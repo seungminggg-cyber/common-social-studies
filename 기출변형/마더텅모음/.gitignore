@@ -1,0 +1,5 @@
+out/
+crops/
+*.pdf
+*.png
+해설.json
