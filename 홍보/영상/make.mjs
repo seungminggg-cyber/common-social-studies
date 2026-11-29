@@ -4,13 +4,14 @@
 //         node 홍보/영상/make.mjs v01 --draft        (작은 화면·낮은 프레임으로 빨리 만들어 보기)
 //         node 홍보/영상/make.mjs v01 --voice ko-KR-InJoonNeural   (목소리 바꿔 보기)
 //         node 홍보/영상/make.mjs v01 --audio 녹음폴더  (AI 목소리 대신 강사 녹음: 녹음폴더/01.m4a, 02.m4a … 문장 순서대로)
+//         node 홍보/영상/make.mjs v01 --audio 녹음.m4a   (한 번에 녹음한 파일 — 문장 사이 1초 쉰 곳에서 자동으로 나눔, 틀리면 5초 쉬고 그 문장부터 다시)
 //   결과: 홍보/영상/out/<원고 이름>/  영상.mp4, 썸네일.png, 자막.srt, 설명_복사용.txt
 //   준비: (cd textbook && npm install) — 글꼴·아이콘. pip install edge-tts. ffmpeg.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { icon } from '../../textbook/lib/icons.js';
 
@@ -47,6 +48,54 @@ const fmtT = (t, sep = ',') => { const ms = Math.round(t * 1000); const h = Math
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(ms % 1000).padStart(3, '0')}`; };
 const clean = (s) => s.replace(/\|/g, ' ').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 
+// 강사 녹음 준비 → 문장마다 wav 경로 목록
+//   폴더: 01.m4a, 02.m4a … (원고.txt 번호 순서)
+//   파일 하나: 문장 사이를 1초쯤 쉬며 한 번에 녹음한 것 → 쉰 곳에서 자동으로 나눔
+//   둘 다 앞뒤 무음은 잘라 내고, 낮은 웅웅거림(80Hz 아래)은 걸러 낸다.
+function prepareRecording(src, n, dir) {
+  rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+  const TRIM = 'highpass=f=80,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.12,areverse';
+  const cut = (input, outF, ss, to) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...(ss !== undefined ? ['-ss', String(ss), '-to', String(to)] : []), '-i', input, '-af', TRIM, '-ac', '1', '-ar', '48000', outF]);
+  const res = [];
+  if (statSync(src).isDirectory()) {
+    for (let i = 0; i < n; i++) {
+      const no = String(i + 1).padStart(2, '0');
+      const hit = readdirSync(src).find((x) => x.startsWith(no + '.'));
+      if (!hit) throw new Error(`녹음 파일이 없습니다: ${no}.* — 원고.txt의 ${no}번 문장`);
+      const o = join(dir, `${no}.wav`); cut(join(src, hit), o); res.push(o);
+    }
+    return res;
+  }
+  // 한 파일: 0.7초 넘게 조용한 곳을 문장 경계로 본다
+  const total = durOf(src);
+  const err = spawnSyncText('ffmpeg', ['-v', 'info', '-i', src, '-af', 'highpass=f=80,silencedetect=noise=-38dB:d=0.7', '-f', 'null', '-']);
+  const starts = [...err.matchAll(/silence_start: ([\d.]+)/g)].map((m) => +m[1]);
+  const ends = [...err.matchAll(/silence_end: ([\d.]+)/g)].map((m) => +m[1]);
+  // 틀렸을 때: 5초쯤 조용히 있다가 그 문장을 처음부터 다시 → 바로 앞 덩어리(틀린 것)는 버림
+  //   '길다'의 기준 = 평소 쉬는 길이(가운데 값)의 1.6배, 적어도 3초. 강사에게는 '틀리면 5초 쉬기'로 안내.
+  const gaps = starts.map((s, k) => (ends[k] ?? total) - s).filter((g, k) => starts[k] > 0.05 && (ends[k] ?? total) < total - 0.05).sort((x, y) => x - y);
+  const retake = Math.max(3, (gaps[Math.floor(gaps.length / 2)] || 1) * 1.6);
+  const segs = [];
+  let from = 0, dropped = 0;
+  starts.forEach((s, k) => {
+    const e = ends[k] ?? total;
+    if (s - from > 0.25) {
+      if (e - s >= retake && e < total - 0.3) dropped++;
+      else segs.push([from, s]);
+    }
+    from = e;
+  });
+  if (total - from > 0.25) segs.push([from, total]);
+  if (dropped) console.log(`  다시 읽은 곳 ${dropped}군데: 앞의 것을 버리고 다시 읽은 것을 씀`);
+  if (segs.length !== n) {
+    console.error(`  ✗ 녹음에서 ${segs.length}덩어리를 찾았는데 원고는 ${n}문장입니다.\n    문장 사이를 1초쯤 쉬고, 문장 중간에는 길게 쉬지 않게 다시 녹음하거나, 문장별 파일(01.m4a …)로 주세요.\n    찾은 덩어리 길이(초): ${segs.map(([a, b]) => (b - a).toFixed(1)).join(', ')}`);
+    process.exit(1);
+  }
+  segs.forEach(([a, b], i) => { const o = join(dir, `${String(i + 1).padStart(2, '0')}.wav`); cut(src, o, Math.max(0, a - 0.08), Math.min(total, b + 0.12)); res.push(o); });
+  return res;
+}
+function spawnSyncText(cmd, args) { return spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 26 }).stderr || ''; }
+
 const browser = await chromium.launch();
 for (const f of files) {
   const name = f.replace(/\.js$/, '');
@@ -61,16 +110,11 @@ for (const f of files) {
 
   // 1) 목소리: 문장마다 mp3 + 단어 시각 (같은 문장·목소리는 다시 만들지 않음)
   const lines = spec.scenes.flatMap((sc) => sc.lines);
-  const audioDir = opt('--audio');
+  const rec = opt('--audio') ? prepareRecording(opt('--audio'), lines.length, join(out, '.rec')) : null;
   const jobs = [];
   lines.forEach((ln, i) => {
     ln.say = clean(ln.say || ln.t);
-    if (audioDir) {
-      const hit = readdirSync(audioDir).find((x) => x.startsWith(String(i + 1).padStart(2, '0') + '.'));
-      if (!hit) throw new Error(`녹음 파일이 없습니다: ${String(i + 1).padStart(2, '0')}.* (${ln.say})`);
-      ln.mp3 = join(audioDir, hit); ln.words = [];
-      return;
-    }
+    if (rec) { ln.mp3 = rec[i]; ln.words = []; return; }
     const h = createHash('sha1').update(`${voice}|${rate}|${ln.say}`).digest('hex').slice(0, 16);
     ln.mp3 = join(CACHE, `${h}.mp3`); ln.json = join(CACHE, `${h}.json`);
     if (!existsSync(ln.mp3) || !existsSync(ln.json)) jobs.push({ text: ln.say, voice, rate, mp3: ln.mp3, json: ln.json });
@@ -88,6 +132,14 @@ for (const f of files) {
       // edge-tts mp3 끝의 조용한 꼬리를 잘라 문장 사이가 늘어지지 않게
       const last = ln.words[ln.words.length - 1];
       if (last) ln.dur = Math.min(ln.dur, last.t + last.d + 0.18);
+    }
+    // 강사 녹음에는 단어 시각이 없으므로 글자 수 비율로 어림한다(움직임이 '그 단어'에 맞춰지도록)
+    if (!ln.words.length) {
+      const ws = ln.say.split(' ').filter(Boolean);
+      const len = (w) => w.replace(/[^\p{L}\p{N}]/gu, '').length || 1;
+      const totalLen = ws.reduce((a, w) => a + len(w) + 0.6, 0);
+      let c = 0;
+      ln.words = ws.map((w) => { const t = 0.05 + (ln.dur - 0.15) * (c / totalLen); c += len(w) + 0.6; return { t, d: 0, w: w.replace(/[.,!?]/g, '') }; });
     }
   }
 
@@ -176,7 +228,7 @@ for (const f of files) {
   writeFileSync(join(out, '자막.srt'), subs.map((s, i) => `${i + 1}\n${fmtT(s.start)} --> ${fmtT(s.end)}\n${s.text}\n`).join('\n'));
   const chapters = spec.scenes.map((sc, i) => sc.chapter ? `${fmtT(scenes[i].start, '.').slice(3, 8)} ${sc.chapter}` : null).filter(Boolean);
   if (chapters[0] && !chapters[0].startsWith('00:00')) chapters[0] = '00:00' + chapters[0].slice(5);
-  writeFileSync(join(out, '원고.txt'), spec.scenes.map((sc, i) => `[${fmtT(scenes[i].start, '.').slice(3, 8)}] ${sc.chapter || sc.id || ''}\n` + sc.lines.map((l, k) => `${String(lines.indexOf(l) + 1).padStart(2, '0')}. ${clean(l.t)}`).join('\n')).join('\n\n') + '\n');
+  writeFileSync(join(out, '원고.txt'), spec.scenes.map((sc, i) => `[${fmtT(scenes[i].start, '.').slice(3, 8)}] ${sc.chapter || sc.id || ''}\n` + sc.lines.map((l, k) => `${String(lines.indexOf(l) + 1).padStart(2, '0')}. ${l.say}`).join('\n')).join('\n\n') + '\n');
   if (spec.description) writeFileSync(join(out, '설명_복사용.txt'), spec.description({ chapters: chapters.join('\n') }).trim() + '\n');
 
   if (STILLS) {
