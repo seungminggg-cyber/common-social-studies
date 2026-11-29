@@ -106,15 +106,16 @@ table.toc tr.sum td { background: var(--mint-p); font-weight: 800; }
 .akey div { border-bottom: .5pt solid var(--rule); border-right: .5pt solid var(--rule); display: grid; grid-template-columns: 1fr 1fr; font-size: 8.6pt; }
 .akey div:nth-child(10n+1) { border-left: .5pt solid var(--rule); }
 .akey div span { background: #f3f4f3; text-align: center; padding: 1.2mm 0; font-weight: 700; }
-.akey div b { text-align: center; padding: 1.2mm 0; color: var(--mint-d); font-weight: 800; }
+.akey div b { text-align: center; padding: 1.2mm 0; color: var(--mint-d); font-weight: 800; font-size: 10pt; }
 .akey-u { font-size: 8.4pt; font-weight: 800; color: var(--mint-d); margin: 3mm 0 1.2mm; }
 .ex-flow { columns: 2; column-gap: 8mm; column-rule: .5pt solid var(--rule); column-fill: auto; }
-.ex-unit { column-span: all; background: var(--mint); color: #fff; font-weight: 800; font-size: 10pt; padding: 1.6mm 3mm; margin: 2mm 0 3mm; display: flex; justify-content: space-between; break-after: avoid; }
+.ex-unit { background: var(--mint); color: #fff; font-weight: 800; font-size: 10pt; padding: 1.6mm 3mm; margin: 2mm 0 3mm; display: flex; justify-content: space-between; break-after: avoid; }
 .ex-unit em { font-style: normal; font-weight: 600; font-size: 8pt; opacity: .9; }
 .ex { break-inside: avoid; margin-bottom: 4.4mm; font-size: 8.4pt; line-height: 1.62; }
 .ex-h { display: flex; align-items: center; gap: 1.8mm; border-bottom: .6pt solid var(--ink); padding-bottom: 1mm; margin-bottom: 1.4mm; }
 .ex-h .qn { font-size: 9.4pt; height: 5.6mm; min-width: 7mm; }
-.ex-h .ans { font-weight: 900; color: var(--mint-d); font-size: 10.5pt; }
+.ex-h .ans { font-weight: 800; color: var(--mint-d); font-size: 10.5pt; }
+.ex-h .ans i { font-style: normal; font-size: 13pt; font-weight: 500; vertical-align: -1pt; }
 .ex-h .qs { margin-left: auto; }
 .ex .pt { font-weight: 800; color: var(--mint-d); margin-bottom: .8mm; }
 .ex p { margin: 0 0 .9mm; }
@@ -193,16 +194,16 @@ const exBlock = (q) => {
     const cls = /^계산/.test(t) ? 'calc' : /^([ㄱ-ㅎ]\.|[①-⑤])/.test(t) ? 'opt' : '';
     return `<p class="${cls}">${esc(t)}</p>`;
   }).join('');
-  return `<div class="ex"><div class="ex-h"><span class="qn">${q.n}</span><span class="ans">정답 ${CIRC[ans]}</span><span class="qs">${esc(src(q))}</span></div>${e?.point ? `<div class="pt">${esc(e.point)}</div>` : ''}${body}${e?.memo ? `<span class="memo">※ ${esc(e.memo)}</span>` : ''}</div>`;
+  return `<div class="ex"><div class="ex-h"><span class="qn">${q.n}</span><span class="ans">정답 <i>${CIRC[ans]}</i></span><span class="qs">${esc(src(q))}</span></div>${e?.point ? `<div class="pt">${esc(e.point)}</div>` : ''}${body}${e?.memo ? `<span class="memo">※ ${esc(e.memo)}</span>` : ''}</div>`;
 };
-const keyGrid = units.map((u) => { const qs = LIST.filter((q) => q.u === u); return `<div class="akey-u">${u} ${esc(UNITS[u][1])} <span style="color:#6b6f73;font-weight:600">· ${esc(passText(u))}</span></div><div class="akey">${qs.map((q) => `<div><span>${q.n}</span><b>${CIRC[EXPL[q.n]?.ans ?? q.key]}</b></div>`).join('')}</div>`; }).join('');
+const keyGrid = units.map((u) => { const qs = LIST.filter((q) => q.u === u); return `<div class="akey-u">${u} ${esc(UNITS[u][1])} <span style="color:#6b6f73;font-weight:600">· ${esc(passText(u))}</span></div><div class="akey">${qs.map((q) => `<div><span>${q.n}</span><b>${EXPL[q.n]?.ans ?? q.key}</b></div>`).join('')}</div>`; }).join('');
 const exHtml = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>마더텅 상 모음 정답과 해설</title><style>${CSS}
 @page { size: A4; margin: 13mm 13mm 16mm; @bottom-center { content: counter(page); font-size: 8pt; color: #6b6f73; } }
 .flowpage { padding: 0; }</style></head><body>
 <div class="flowpage"><div class="ex-title"><h1>정답과 해설</h1><span><b style="color:#0a5c52">MINT</b> 마더텅 '상' 모음 · 통합사회2 기말 · ${total}문항</span></div>
 <h3 class="sec">빠른 정답</h3>${keyGrid}
 <div style="break-before:page"></div>
-<div class="ex-flow">${units.map((u) => `<div class="ex-unit"><span>${u} · ${esc(UNITS[u][1])}</span><em>${esc(passText(u))}</em></div>${LIST.filter((q) => q.u === u).map(exBlock).join('')}`).join('')}</div></div></body></html>`;
+<div class="ex-flow">${units.map((u) => { const qs = LIST.filter((q) => q.u === u); return `<div style="break-inside:avoid"><div class="ex-unit"><span>${u} · ${esc(UNITS[u][1])}</span><em>${esc(passText(u))}</em></div>${exBlock(qs[0])}</div>${qs.slice(1).map(exBlock).join('')}`; }).join('')}</div></div></body></html>`;
 
 writeFileSync(join(outD, '문제지.html'), qHtml);
 writeFileSync(join(outD, '해설지.html'), exHtml);
