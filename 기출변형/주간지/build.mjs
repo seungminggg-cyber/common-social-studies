@@ -89,7 +89,6 @@ for (const d of W.days) {
     else missing.push(id);
   }
   const ox = (d.ox || []).map(([text, o, why]) => ({ text, ox: o, why: why || '' }));
-  if (d.oxLabel) ox.label = d.oxLabel; // 3주차 실전편: '핵심 개념 O/X'(summary.label = '헷갈리는 짝'과 함께)
   days.push({ ...d, unit: d.unit ? UNITS[d.unit] : null, qs, short: null, spec: d.summary ? { summary: d.summary } : null, ox });
 }
 if (missing.length) console.warn(`찾지 못한 문항 ${missing.length}개(빠짐): ${missing.join(', ')}\n  학교 학습지 문제는 content/${school}/private/ 에 있어야 한다(저장소에 없음 — 학습지 사진을 보고 다시 만든다).`);
@@ -216,10 +215,10 @@ function summaryBox(spec) {
   const list = s.items || s.concepts;
   const items = list.map((c) => `<div class="wk-c" style="break-inside: avoid; margin-bottom: 1.4mm"><div class="wk-c-h"><b>${esc(c.no)}</b><h4>${inl(c.title || '')}</h4></div><div class="wk-c-b">${c.lines.map((l) => `<p>${inl(l)}</p>`).join('')}</div></div>`).join('');
   const traps = (s.traps || []).slice(0, 3).map(([a, b]) => `<li><b>${inl(a)}</b> ${inl(b)}</li>`).join('');
-  return `<div class="wk-sum"><div class="wk-sec-t">${esc(s.label || '개념 정리')}</div><p class="wk-core">${inl(s.core)}</p><div class="wk-grid" style="display: block; column-count: 2; column-gap: 5mm">${items}</div>${traps ? `<div class="wk-traps"><span>헷갈리지 말자</span><ul>${traps}</ul></div>` : ''}</div>`;
+  return `<div class="wk-sum"><div class="wk-sec-t">${esc(s.label || '개념 정리')}</div>${s.core ? `<p class="wk-core">${inl(s.core)}</p>` : ''}<div class="wk-grid" style="display: block; column-count: 2; column-gap: 5mm">${items}</div>${traps ? `<div class="wk-traps"><span>헷갈리지 말자</span><ul>${traps}</ul></div>` : ''}</div>`;
 }
 function oxBox(ox) {
-  return `<div class="wk-ox"><div class="wk-sec-t">${esc(ox.label || '개념 O/X')} <i>맞으면 O, 틀리면 X에 동그라미</i></div><ol style="grid-auto-flow: column; grid-template-rows: repeat(${Math.ceil(ox.length / 2)}, auto)">${ox.map((o) => `<li><span class="t">${inl(o.text)}</span><span class="b"><i>O</i><i>X</i></span></li>`).join('')}</ol></div>`;
+  return `<div class="wk-ox"><div class="wk-sec-t">${esc(W.oxLabel || '개념 O/X')} <i>맞으면 O, 틀리면 X에 동그라미</i></div><ol style="grid-auto-flow: column; grid-template-rows: repeat(${Math.ceil(ox.length / 2)}, auto)">${ox.map((o) => `<li><span class="t">${inl(o.text)}</span><span class="b"><i>O</i><i>X</i></span></li>`).join('')}</ol></div>`;
 }
 const sepTop = (label, sub) => `<div class="wk-sep"><b>${label}</b>${sub ? `<i>${sub}</i>` : ''}</div>`;
 const sep = (label, sub) => `<div class="row row-sep" data-keep="next"><div class="main"><div class="wk-sep"><b>${label}</b>${sub ? `<i>${sub}</i>` : ''}</div></div></div>`;
