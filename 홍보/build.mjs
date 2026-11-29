@@ -15,7 +15,8 @@ const { chromium } = require('playwright');
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const FONT = join(ROOT, '../textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2');
 if (!existsSync(FONT)) { console.error('글꼴이 없습니다. textbook 폴더에서 npm install 을 먼저 하세요.'); process.exit(1); }
-const BRAND = readFileSync(join(ROOT, 'lib/brand.css'), 'utf8');
+if (!existsSync(join(ROOT, 'lib/fonts/Paperlogy-7Bold.woff2'))) { console.error('홍보 글꼴이 없습니다. bash 홍보/lib/get-fonts.sh 를 먼저 하세요.'); process.exit(1); }
+const BRAND = readFileSync(join(ROOT, 'lib/fonts.css'), 'utf8') + readFileSync(join(ROOT, 'lib/brand.css'), 'utf8');
 
 // 조각들이 함께 쓰는 작은 부품 (디자인_가이드.md 참고)
 const pad2 = (x) => String(x).padStart(2, '0');
@@ -47,7 +48,8 @@ for (const f of files) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const fontUrl = relative(out, FONT).split('\\').join('/');
-  const css = BRAND.replaceAll('FONT_URL', fontUrl) + (piece.css || '');
+  const fontsDir = relative(out, join(ROOT, 'lib/fonts')).split('\\').join('/');
+  const css = (BRAND.replaceAll('FONT_URL', fontUrl) + (piece.css || '')).replaceAll('FONTS/', fontsDir + '/');
   const page0 = (body, extra = '') => `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${css}${extra}</style></head><body>${body}</body></html>`;
 
   // 1) 장마다 PNG
@@ -56,6 +58,7 @@ for (const f of files) {
   const page = await browser.newPage({ viewport: { width: 2000, height: 1400 }, deviceScaleFactor: 1 });
   await page.goto(pathToFileURL(htmlPath).href);
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => Promise.allSettled([...document.fonts].map((f) => f.load())));
   const fontBad = await page.evaluate(() => [...document.fonts].filter((f) => f.status !== 'loaded').map((f) => f.family));
   if (fontBad.length) { console.error(`  ✗ ${name}: 글꼴을 못 불러옴 (${fontBad.join(', ')})`); process.exit(1); }
   // 넘친 글자 검사: 바깥 여백(안전 영역)을 침범하거나 장 밖으로 나간 요소를 알려 준다

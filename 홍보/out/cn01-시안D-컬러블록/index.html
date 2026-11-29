@@ -1,0 +1,235 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>/* 통합사회 승민T — 홍보물 공통 디자인 (2026-11-28 개편: 덜어 낸 편집 디자인)
+ *  자세한 규칙: 홍보/디자인_가이드.md
+ *  원칙: 위계는 글자 크기·굵기·여백·가는 선으로 만든다. 강조색(민트)은 한 장에 한 곳.
+ *        아이콘·상자·이름표는 쓰지 않는 것이 기본. 제목 위치는 모든 장에서 같다.
+ *  글꼴: Pretendard(SIL OFL). @font-face 주소(../../../textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2)는 build.mjs가 채운다.
+ */
+@font-face { font-family: 'Pretendard Variable'; src: url('../../../textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2'); font-weight: 45 920; font-display: block; }
+
+:root {
+  /* 색 — 이 7개만 쓴다 */
+  --navy: #121d45;      /* 어두운 바탕, 진한 글자 */
+  --ink: #161c2e;       /* 본문 글자 */
+  --ink-2: #4a5168;     /* 보조 글자 */
+  --gray: #8a90a2;      /* 머리줄·캡션·출처 */
+  --rule: #dcdfe6;      /* 가는 선 */
+  --paper: #f5f5f2;     /* 밝은 바탕 */
+  --mint: #3fd8b6;      /* 강조(어두운 바탕 위) */
+  --mint-ink: #0b8c70;  /* 강조(밝은 바탕 위 글자) */
+  /* 어두운 바탕 위 보조색 */
+  --on-dark-2: #b9c1dc; --on-dark-3: #7c87ad; --rule-dark: #2c3a6e;
+
+  /* 글자 크기 단계 (카드뉴스 1080 기준) */
+  --fs-display: 124px; --fs-title: 76px; --fs-big: 54px; --fs-lead: 40px;
+  --fs-body: 36px; --fs-small: 30px; --fs-label: 28px;
+  /* 여백 단계 */
+  --sp-1: 12px; --sp-2: 24px; --sp-3: 40px; --sp-4: 64px; --sp-5: 96px;
+
+  /* (예전 이름 — 블로그 blog01 호환용. 새 작업에는 쓰지 않는다) */
+  --navy-2: #1b2a5f; --navy-3: #2b3d7e; --navy-line: #34478c; --mint-2: #1fb894; --mint-soft: #e2f7f1; --mint-pale: #f1fbf8;
+  --white: #fff; --rule-2: #c9cfdc; --coral: #f2573f; --coral-soft: #fde8e3;
+  --u1: #1d6c74; --u2: #7d3566; --u3: #3c7a37; --u4: #b5651d; --u5: #234e8a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #8a8f9c; }
+body { font-family: 'Pretendard Variable', sans-serif; color: var(--ink); word-break: keep-all; overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased; font-feature-settings: 'ss06' 1; letter-spacing: -0.02em; }
+b, strong { font-weight: 700; }
+.ic { display: inline-block; vertical-align: middle; flex: none; }
+
+/* ════════ 판형 (프레임) ════════
+ * 모든 판형: 바깥 여백(--pad) 안에서만 글자를 둔다. 머리줄(.run)은 맨 위, 제목은 같은 높이에서 시작.
+ */
+.slide, .thumb, .screen { position: relative; overflow: hidden; background: var(--paper); color: var(--ink);
+  display: flex; flex-direction: column; margin: 0 0 40px; }
+.slide  { width: 1080px; height: 1350px; --pad: 96px; padding: 88px var(--pad) var(--pad); }   /* 카드뉴스 4:5 */
+.thumb  { width: 1280px; height: 720px;  --pad: 72px; padding: 64px var(--pad) var(--pad); }    /* 유튜브 썸네일 */
+.screen { width: 1920px; height: 1080px; --pad: 128px; padding: 96px var(--pad) var(--pad); }  /* 영상 화면 16:9 */
+.dark { background: var(--navy); color: #fff; }
+
+/* 머리줄: 왼쪽 채널 이름, 오른쪽 쪽 번호. 작고 회색. */
+.run { display: flex; justify-content: space-between; align-items: baseline; flex: none;
+  font-size: var(--fs-label); font-weight: 600; color: var(--gray); letter-spacing: -0.01em; }
+.run .brandname b { color: var(--ink); font-weight: 800; }
+.dark .run { color: var(--on-dark-3); }
+.dark .run .brandname b { color: #fff; }
+.run .pgno { font-variant-numeric: tabular-nums; }
+
+/* 제목 덩어리: 작은 머리말 → 큰 제목 → 보조 설명. 시작 높이는 모든 장 같음. */
+.head { margin-top: 112px; flex: none; }
+.eyebrow { font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); letter-spacing: 0; }
+.dark .eyebrow { color: var(--on-dark-2); }
+.title { font-size: var(--fs-title); font-weight: 800; line-height: 1.22; letter-spacing: -0.045em; margin-top: var(--sp-2); }
+.display { font-size: var(--fs-display); font-weight: 800; line-height: 1.12; letter-spacing: -0.055em; margin-top: var(--sp-2); }
+.sub { font-size: var(--fs-lead); font-weight: 500; line-height: 1.55; color: var(--ink-2); margin-top: var(--sp-3); letter-spacing: -0.025em; }
+.dark .sub { color: var(--on-dark-2); }
+/* 강조: 한 장에 한 곳만. 글자색만 바꾼다(형광펜·상자 없음). */
+.acc { color: var(--mint-ink); }
+.dark .acc { color: var(--mint); }
+
+/* 본문 영역: 제목 아래 --sp-4 띄우고 시작. .push는 남은 공간을 밀어 아래에 붙인다. */
+.body { margin-top: var(--sp-4); }
+.push { margin-top: auto; }
+
+/* 목록 줄: 맨 위 진한 선 1개 + 줄 사이 가는 선. 왼쪽 작은 이름, 오른쪽 내용. */
+.rows { border-top: 2px solid var(--ink); }
+.dark .rows { border-top-color: #fff; }
+.row { display: grid; grid-template-columns: var(--rl, 150px) 1fr; column-gap: var(--sp-2); padding: 30px 0 32px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.dark .row { border-bottom-color: var(--rule-dark); }
+.row > .k { font-size: var(--fs-label); font-weight: 700; color: var(--gray); }
+.row > .v { font-size: var(--fs-body); font-weight: 500; line-height: 1.5; letter-spacing: -0.03em; }
+.row > .v small { display: block; font-size: var(--fs-small); color: var(--ink-2); font-weight: 500; margin-top: 6px; }
+.dark .row > .v small { color: var(--on-dark-2); }
+.row.big > .k { font-size: var(--fs-big); font-weight: 300; color: var(--gray); line-height: 1.1; }
+.row.big > .v { font-size: var(--fs-lead); font-weight: 700; line-height: 1.42; }
+.row > .end { justify-self: end; font-size: var(--fs-small); font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.row.three { grid-template-columns: var(--rl, 150px) 1fr auto; }
+
+/* 덧붙임: 맨 아래에 붙는 한두 줄. 위에 가는 선, 앞에 작은 이름. 상자 없음. */
+.aside { border-top: 1px solid var(--rule); padding-top: var(--sp-2); display: grid; grid-template-columns: var(--rl, 150px) 1fr; column-gap: var(--sp-2); align-items: baseline; }
+.dark .aside { border-top-color: var(--rule-dark); }
+.aside > .k { font-size: var(--fs-label); font-weight: 700; color: var(--gray); }
+.aside > .v { font-size: var(--fs-small); line-height: 1.55; font-weight: 500; color: var(--ink-2); }
+.aside > .v b { color: var(--ink); }
+.dark .aside > .v { color: var(--on-dark-2); }
+.dark .aside > .v b { color: #fff; }
+
+/* 출처 한 줄 */
+.source { font-size: 24px; color: var(--gray); line-height: 1.5; font-weight: 500; }
+
+/* 상징: 모서리 하나 잘린 작은 네모. 채널 이름 앞과 표지에만. */
+.mark { display: inline-block; width: 16px; height: 16px; background: var(--mint); clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%); vertical-align: 1px; margin-right: 10px; }
+
+/* ════════ 블로그 그림 (가로 1080, 높이 자유) ════════ */
+.fig { width: 1080px; position: relative; background: #fff; padding: 80px 88px 64px; margin: 0 0 40px; overflow: hidden; }
+.fig.dark { background: var(--navy); color: #fff; }
+.fig .head { margin-top: 0; }
+.fig .src { margin-top: 40px; font-size: 21px; color: var(--gray); line-height: 1.5; }
+.fig .brand { position: absolute; right: 88px; bottom: 28px; font-size: 20px; font-weight: 800; color: var(--gray); letter-spacing: -0.02em; }
+.fig.dark .brand { color: var(--on-dark-3); }
+
+/* ════════ (예전 부품 — blog01이 아직 씀. 새 작업에는 쓰지 않는다) ════════ */
+.cut { clip-path: polygon(0 0, calc(100% - var(--cut, 18px)) 0, 100% var(--cut, 18px), 100% 100%, 0 100%); }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 26px; line-height: 1; height: 40px; flex: none; }
+.wm { font-weight: 800; letter-spacing: -0.03em; display: flex; align-items: center; gap: 12px; }
+.wm i { width: 22px; height: 22px; background: var(--mint); display: inline-block; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); }
+.wm .s { font-weight: 500; opacity: .72; }
+.wm .t { color: var(--mint-2); }
+.dark .wm .t { color: var(--mint); }
+.crumb { font-size: 23px; font-weight: 600; color: var(--gray); }
+.dark .crumb { color: #aab4d6; }
+.h { font-size: 76px; font-weight: 850; line-height: 1.16; letter-spacing: -0.045em; }
+.h .m { color: var(--mint-2); }
+.dark .h .m { color: var(--mint); }
+.lead { font-size: 34px; line-height: 1.5; color: var(--ink-2); font-weight: 500; letter-spacing: -0.02em; }
+.dark .lead { color: #c9d1ee; }
+.kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 750; color: var(--mint-ink); }
+.dark .kicker { color: var(--mint); }
+.tag { display: inline-flex; align-items: center; justify-content: center; font-weight: 750; color: #fff; background: var(--navy); --cut: 12px; padding: 10px 22px 11px; font-size: 28px; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; height: 54px; padding: 0 22px; border: 2px solid var(--rule-2); background: #fff; font-size: 27px; font-weight: 650; color: var(--ink-2); --cut: 12px; }
+
+@font-face { font-family: 'Gmarket'; src: url('../../lib/fonts/GmarketSansMedium.woff') format('woff'); font-weight: 500; }
+@font-face { font-family: 'Gmarket'; src: url('../../lib/fonts/GmarketSansBold.woff') format('woff'); font-weight: 700; }
+@font-face { font-family: 'Paperlogy'; src: url('../../lib/fonts/Paperlogy-5Medium.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Paperlogy'; src: url('../../lib/fonts/Paperlogy-6SemiBold.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Paperlogy'; src: url('../../lib/fonts/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Paperlogy'; src: url('../../lib/fonts/Paperlogy-8ExtraBold.woff2') format('woff2'); font-weight: 800; }
+
+  .nd { --navy: #16204a; --mint: #3fd8b6; --mint-d: #0f9e7e; font-family: 'Paperlogy', sans-serif; letter-spacing: -0.025em; color: var(--navy); }
+  .nd b { font-weight: 800; }
+  .d-top { display: flex; justify-content: space-between; align-items: center; font-size: 27px; font-weight: 500; color: #aeb6d6; position: relative; z-index: 1; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo i { width: 26px; height: 26px; background: var(--mint); clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%); }
+  .logo b { color: #fff; font-weight: 800; }
+  .d-pg { font-family: 'Gmarket'; font-weight: 500; font-size: 24px; }
+  .lab { align-self: flex-start; margin-top: 60px; border: 2px solid var(--mint); color: var(--mint); font-size: 27px; font-weight: 700; padding: 10px 20px 8px; border-radius: 6px; position: relative; z-index: 1; }
+
+  /* 표지 */
+  .nd.cover { background: var(--navy); color: #fff; padding: 76px 80px 80px; }
+  .d-h { font-family: 'Gmarket'; font-weight: 700; font-size: 100px; line-height: 1.22; letter-spacing: -0.05em; margin-top: 30px; }
+  .d-h span { color: var(--mint); }
+  .quad { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 54px; border: 2px solid rgba(255,255,255,.22); border-radius: 22px; overflow: hidden; }
+  .quad div { padding: 30px 36px 34px; display: flex; flex-direction: column; border-color: rgba(255,255,255,.22); border-style: solid; border-width: 0; }
+  .quad div:nth-child(1) { border-right-width: 2px; border-bottom-width: 2px; }
+  .quad div:nth-child(2) { border-bottom-width: 2px; align-items: flex-end; text-align: right; }
+  .quad div:nth-child(3) { border-right-width: 2px; }
+  .quad div:nth-child(4) { align-items: flex-end; text-align: right; }
+  .quad em { font-style: normal; font-family: 'Gmarket'; font-weight: 500; font-size: 26px; color: var(--mint); }
+  .quad b { font-family: 'Gmarket'; font-weight: 700; font-size: 48px; margin-top: 12px; letter-spacing: -0.04em; }
+  .quad span { font-size: 30px; color: #aeb6d6; margin-top: 8px; font-weight: 500; }
+  .quad strong { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; background: var(--mint); color: var(--navy);
+    display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Gmarket'; font-weight: 700; font-size: 32px; line-height: 1.2; padding-top: 6px; }
+
+  /* 위아래 나눔 */
+  .nd.split { padding: 0; background: #f3f4f8; }
+  .blk { background: var(--navy); color: #fff; padding: 76px 80px 60px; display: flex; flex-direction: column; position: relative; overflow: hidden; flex: none; }
+  .big { position: absolute; right: 50px; bottom: -60px; font-family: 'Gmarket'; font-weight: 700; font-size: 300px; color: rgba(255,255,255,.06); letter-spacing: -0.05em; line-height: 1; }
+  .d-t { font-family: 'Gmarket'; font-weight: 700; font-size: 88px; letter-spacing: -0.05em; margin-top: 26px; line-height: 1.15; }
+  .d-q { font-size: 44px; font-weight: 700; color: var(--mint); margin-top: 18px; letter-spacing: -0.04em; }
+  .low { flex: 1; padding: 30px 80px 72px; display: flex; flex-direction: column; }
+  .low .r { display: grid; grid-template-columns: 128px 1fr; gap: 20px; align-items: baseline; padding: 26px 0; border-bottom: 2px solid #dfe2ea; }
+  .low .r > span { font-size: 28px; font-weight: 800; color: var(--mint-d); }
+  .low p { font-size: 35px; font-weight: 500; line-height: 1.5; }
+  .low .kw p { display: flex; flex-wrap: wrap; gap: 12px; }
+  .low .kw i { font-style: normal; font-size: 31px; font-weight: 700; background: #fff; border: 2px solid #d5d9e4; border-radius: 8px; padding: 8px 18px 6px; }
+
+  /* 승민T 한마디: 민트 세로줄 + 서명 */
+  .d-say { margin-top: auto; border-left: 8px solid var(--mint); padding: 6px 0 6px 30px; }
+  .d-say p { font-size: 38px; font-weight: 700; line-height: 1.45; letter-spacing: -0.04em; }
+  .d-say span { display: block; font-size: 27px; font-weight: 600; margin-top: 10px; color: #7a82a0; }
+  .cover .d-say { margin-top: auto; }
+  .cover .d-say span { color: #aeb6d6; }
+
+  /* 대화 */
+  .blk.short { padding-bottom: 54px; }
+  .chat { gap: 12px; padding-top: 34px; }
+  .legend { display: flex; justify-content: space-between; font-size: 25px; font-weight: 700; color: #8a90a8; margin-bottom: 4px; }
+  .legend .lt { color: var(--mint-d); }
+  .m { display: flex; flex-direction: column; max-width: 800px; }
+  .m span { font-size: 24px; font-weight: 700; color: #8a90a8; margin-bottom: 8px; }
+  .m p { font-size: 32px; line-height: 1.45; padding: 20px 28px; border-radius: 14px; font-weight: 500; }
+  .m.s p { background: #fff; border: 2px solid #e0e3eb; }
+  .m.t { align-self: flex-end; align-items: flex-end; margin-bottom: 22px; }
+  .m.t span { color: var(--mint-d); }
+  .m.t p { background: var(--navy); color: #fff; }
+  .m.t p b { color: var(--mint); }
+  </style></head><body><section data-shot="01-D표지" class="slide nd cover">
+    <div class="d-top"><span class="logo"><i></i>통합사회 <b>승민T</b></span></div>
+    <span class="lab">통합사회1 · 첫 단원</span>
+    <h1 class="d-h">네 가지 관점,<br><span>한 장</span>으로 정리</h1>
+    <div class="quad">
+      <div><em>01</em><b>시간적</b><span>언제부터?</span></div>
+      <div><em>02</em><b>공간적</b><span>어디서?</span></div>
+      <div><em>03</em><b>사회적</b><span>어떤 제도?</span></div>
+      <div><em>04</em><b>윤리적</b><span>바람직한가?</span></div>
+      <strong>사회<br>현상</strong>
+    </div>
+    <div class="d-say"><p>최근 학평 8번, 모두 1번 문제로 나온 단원이야.</p><span>— 승민T</span></div>
+  </section>
+<section data-shot="02-D시간적" class="slide nd split">
+    <div class="blk">
+      <div class="d-top"><span class="logo"><i></i>통합사회 <b>승민T</b></span><span class="d-pg">03 / 10</span></div>
+      <span class="lab">관점 01</span>
+      <h2 class="d-t">시간적 관점</h2>
+      <p class="d-q">언제부터, 어떻게 변해 왔을까?</p>
+      <span class="big">01</span>
+    </div>
+    <div class="low">
+      <div class="r"><span>주목</span><p>현상이 나타난 <b>시대적 배경</b>과 <b>역사적 맥락</b></p></div>
+      <div class="r"><span>자료</span><p>사료(유물·유적, 옛 신문 기사, 문서 기록), 과거 통계</p></div>
+      <div class="r"><span>예시</span><p>교복 모양이 시대에 따라 어떻게 달라졌는지 조사함</p></div>
+      <div class="r kw"><span>이런 말</span><p><i>언제</i><i>변화</i><i>추이</i><i>역사</i><i>시대</i><i>배경</i><i>기원</i></p></div>
+      <div class="d-say"><p>과거를 분석해서 현재를 이해하고, 미래 변화 방향까지 예측하는 거야.</p><span>— 승민T</span></div>
+    </div>
+  </section>
+<section data-shot="03-D헷갈림" class="slide nd split">
+    <div class="blk short">
+      <div class="d-top"><span class="logo"><i></i>통합사회 <b>승민T</b></span><span class="d-pg">08 / 10</span></div>
+      <span class="lab">헷갈림 주의</span>
+      <h2 class="d-t">이거 맞아요, 쌤?</h2>
+    </div>
+    <div class="low chat">
+      <div class="legend"><span class="ls">학생</span><span class="lt">승민T</span></div>
+      <div class="m s"><p>‘제도’가 보이면 무조건 사회적 관점이죠?</p></div><div class="m t"><p>아니야. 제도의 효과를 <b>분석</b>하면 사회적, 옳은지 <b>평가</b>하면 윤리적 관점이야.</p></div><div class="m s"><p>정치적·경제적 관점은 따로 있는 거죠?</p></div><div class="m t"><p>아니야. 정치·경제는 <b>사회적 관점 안에</b> 들어가.</p></div><div class="m s"><p>한 해 분포 지도로 변화 추이도 알 수 있죠?</p></div><div class="m t"><p>한 해 분포는 공간적 관점이야. 변화는 <b>여러 시기 자료</b>로 봐야 해(시간적).</p></div>
+    </div>
+  </section></body></html>
