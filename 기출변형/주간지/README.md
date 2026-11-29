@@ -91,3 +91,4 @@ node 주간지/build.mjs jakjeon 1 [png]   # → 주간지/out/작전고-1주차
 | 작전고 | session_01QqEa9AKQCHAJRdgnMi2mt9 | claude/summary-jakjeon |
 | 계산여고 | session_01QqEa99NmKs5PH1354tcwGY | claude/summary-gyesan |
 | 서운고 | session_01QqEa988DvydXEhQobCeqWa | claude/summary-seoun |
+- 2026-11-29 작전고 3주차 실전 마무리편(29쪽, 객관식 50, 작전고 채팅): DAY 1~5 = 중단원 07~16에서 1문항씩(실전 10문항, 30분), DAY마다 ①~⑤ 2개씩·상 5·특상 5, DAY 머리 = 헷갈리는 짝 2 + 핵심 개념 O/X 6. 문항 `w3-07.js`~`w3-16.js`(id 끝 숫자 = DAY, 16은 개념서), 설정 `w3.js`(tab '종합', oxLabel). 검토자(Opus) 2명 정답 가리고 다시 풀기 50/50 일치, 지적 반영(독도 문서 연도, 자료 단서, 09-3 진술 교체 등).
