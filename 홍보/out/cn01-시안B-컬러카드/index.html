@@ -1,0 +1,224 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>/* 통합사회 승민T — 홍보물 공통 디자인 (2026-11-28 개편: 덜어 낸 편집 디자인)
+ *  자세한 규칙: 홍보/디자인_가이드.md
+ *  원칙: 위계는 글자 크기·굵기·여백·가는 선으로 만든다. 강조색(민트)은 한 장에 한 곳.
+ *        아이콘·상자·이름표는 쓰지 않는 것이 기본. 제목 위치는 모든 장에서 같다.
+ *  글꼴: Pretendard(SIL OFL). @font-face 주소(../../../textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2)는 build.mjs가 채운다.
+ */
+@font-face { font-family: 'Pretendard Variable'; src: url('../../../textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2'); font-weight: 45 920; font-display: block; }
+
+:root {
+  /* 색 — 이 7개만 쓴다 */
+  --navy: #121d45;      /* 어두운 바탕, 진한 글자 */
+  --ink: #161c2e;       /* 본문 글자 */
+  --ink-2: #4a5168;     /* 보조 글자 */
+  --gray: #8a90a2;      /* 머리줄·캡션·출처 */
+  --rule: #dcdfe6;      /* 가는 선 */
+  --paper: #f5f5f2;     /* 밝은 바탕 */
+  --mint: #3fd8b6;      /* 강조(어두운 바탕 위) */
+  --mint-ink: #0b8c70;  /* 강조(밝은 바탕 위 글자) */
+  /* 어두운 바탕 위 보조색 */
+  --on-dark-2: #b9c1dc; --on-dark-3: #7c87ad; --rule-dark: #2c3a6e;
+
+  /* 글자 크기 단계 (카드뉴스 1080 기준) */
+  --fs-display: 124px; --fs-title: 76px; --fs-big: 54px; --fs-lead: 40px;
+  --fs-body: 36px; --fs-small: 30px; --fs-label: 28px;
+  /* 여백 단계 */
+  --sp-1: 12px; --sp-2: 24px; --sp-3: 40px; --sp-4: 64px; --sp-5: 96px;
+
+  /* (예전 이름 — 블로그 blog01 호환용. 새 작업에는 쓰지 않는다) */
+  --navy-2: #1b2a5f; --navy-3: #2b3d7e; --navy-line: #34478c; --mint-2: #1fb894; --mint-soft: #e2f7f1; --mint-pale: #f1fbf8;
+  --white: #fff; --rule-2: #c9cfdc; --coral: #f2573f; --coral-soft: #fde8e3;
+  --u1: #1d6c74; --u2: #7d3566; --u3: #3c7a37; --u4: #b5651d; --u5: #234e8a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #8a8f9c; }
+body { font-family: 'Pretendard Variable', sans-serif; color: var(--ink); word-break: keep-all; overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased; font-feature-settings: 'ss06' 1; letter-spacing: -0.02em; }
+b, strong { font-weight: 700; }
+.ic { display: inline-block; vertical-align: middle; flex: none; }
+
+/* ════════ 판형 (프레임) ════════
+ * 모든 판형: 바깥 여백(--pad) 안에서만 글자를 둔다. 머리줄(.run)은 맨 위, 제목은 같은 높이에서 시작.
+ */
+.slide, .thumb, .screen { position: relative; overflow: hidden; background: var(--paper); color: var(--ink);
+  display: flex; flex-direction: column; margin: 0 0 40px; }
+.slide  { width: 1080px; height: 1350px; --pad: 96px; padding: 88px var(--pad) var(--pad); }   /* 카드뉴스 4:5 */
+.thumb  { width: 1280px; height: 720px;  --pad: 72px; padding: 64px var(--pad) var(--pad); }    /* 유튜브 썸네일 */
+.screen { width: 1920px; height: 1080px; --pad: 128px; padding: 96px var(--pad) var(--pad); }  /* 영상 화면 16:9 */
+.dark { background: var(--navy); color: #fff; }
+
+/* 머리줄: 왼쪽 채널 이름, 오른쪽 쪽 번호. 작고 회색. */
+.run { display: flex; justify-content: space-between; align-items: baseline; flex: none;
+  font-size: var(--fs-label); font-weight: 600; color: var(--gray); letter-spacing: -0.01em; }
+.run .brandname b { color: var(--ink); font-weight: 800; }
+.dark .run { color: var(--on-dark-3); }
+.dark .run .brandname b { color: #fff; }
+.run .pgno { font-variant-numeric: tabular-nums; }
+
+/* 제목 덩어리: 작은 머리말 → 큰 제목 → 보조 설명. 시작 높이는 모든 장 같음. */
+.head { margin-top: 112px; flex: none; }
+.eyebrow { font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); letter-spacing: 0; }
+.dark .eyebrow { color: var(--on-dark-2); }
+.title { font-size: var(--fs-title); font-weight: 800; line-height: 1.22; letter-spacing: -0.045em; margin-top: var(--sp-2); }
+.display { font-size: var(--fs-display); font-weight: 800; line-height: 1.12; letter-spacing: -0.055em; margin-top: var(--sp-2); }
+.sub { font-size: var(--fs-lead); font-weight: 500; line-height: 1.55; color: var(--ink-2); margin-top: var(--sp-3); letter-spacing: -0.025em; }
+.dark .sub { color: var(--on-dark-2); }
+/* 강조: 한 장에 한 곳만. 글자색만 바꾼다(형광펜·상자 없음). */
+.acc { color: var(--mint-ink); }
+.dark .acc { color: var(--mint); }
+
+/* 본문 영역: 제목 아래 --sp-4 띄우고 시작. .push는 남은 공간을 밀어 아래에 붙인다. */
+.body { margin-top: var(--sp-4); }
+.push { margin-top: auto; }
+
+/* 목록 줄: 맨 위 진한 선 1개 + 줄 사이 가는 선. 왼쪽 작은 이름, 오른쪽 내용. */
+.rows { border-top: 2px solid var(--ink); }
+.dark .rows { border-top-color: #fff; }
+.row { display: grid; grid-template-columns: var(--rl, 150px) 1fr; column-gap: var(--sp-2); padding: 30px 0 32px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.dark .row { border-bottom-color: var(--rule-dark); }
+.row > .k { font-size: var(--fs-label); font-weight: 700; color: var(--gray); }
+.row > .v { font-size: var(--fs-body); font-weight: 500; line-height: 1.5; letter-spacing: -0.03em; }
+.row > .v small { display: block; font-size: var(--fs-small); color: var(--ink-2); font-weight: 500; margin-top: 6px; }
+.dark .row > .v small { color: var(--on-dark-2); }
+.row.big > .k { font-size: var(--fs-big); font-weight: 300; color: var(--gray); line-height: 1.1; }
+.row.big > .v { font-size: var(--fs-lead); font-weight: 700; line-height: 1.42; }
+.row > .end { justify-self: end; font-size: var(--fs-small); font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.row.three { grid-template-columns: var(--rl, 150px) 1fr auto; }
+
+/* 덧붙임: 맨 아래에 붙는 한두 줄. 위에 가는 선, 앞에 작은 이름. 상자 없음. */
+.aside { border-top: 1px solid var(--rule); padding-top: var(--sp-2); display: grid; grid-template-columns: var(--rl, 150px) 1fr; column-gap: var(--sp-2); align-items: baseline; }
+.dark .aside { border-top-color: var(--rule-dark); }
+.aside > .k { font-size: var(--fs-label); font-weight: 700; color: var(--gray); }
+.aside > .v { font-size: var(--fs-small); line-height: 1.55; font-weight: 500; color: var(--ink-2); }
+.aside > .v b { color: var(--ink); }
+.dark .aside > .v { color: var(--on-dark-2); }
+.dark .aside > .v b { color: #fff; }
+
+/* 출처 한 줄 */
+.source { font-size: 24px; color: var(--gray); line-height: 1.5; font-weight: 500; }
+
+/* 상징: 모서리 하나 잘린 작은 네모. 채널 이름 앞과 표지에만. */
+.mark { display: inline-block; width: 16px; height: 16px; background: var(--mint); clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%); vertical-align: 1px; margin-right: 10px; }
+
+/* ════════ 블로그 그림 (가로 1080, 높이 자유) ════════ */
+.fig { width: 1080px; position: relative; background: #fff; padding: 80px 88px 64px; margin: 0 0 40px; overflow: hidden; }
+.fig.dark { background: var(--navy); color: #fff; }
+.fig .head { margin-top: 0; }
+.fig .src { margin-top: 40px; font-size: 21px; color: var(--gray); line-height: 1.5; }
+.fig .brand { position: absolute; right: 88px; bottom: 28px; font-size: 20px; font-weight: 800; color: var(--gray); letter-spacing: -0.02em; }
+.fig.dark .brand { color: var(--on-dark-3); }
+
+/* ════════ (예전 부품 — blog01이 아직 씀. 새 작업에는 쓰지 않는다) ════════ */
+.cut { clip-path: polygon(0 0, calc(100% - var(--cut, 18px)) 0, 100% var(--cut, 18px), 100% 100%, 0 100%); }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 26px; line-height: 1; height: 40px; flex: none; }
+.wm { font-weight: 800; letter-spacing: -0.03em; display: flex; align-items: center; gap: 12px; }
+.wm i { width: 22px; height: 22px; background: var(--mint); display: inline-block; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); }
+.wm .s { font-weight: 500; opacity: .72; }
+.wm .t { color: var(--mint-2); }
+.dark .wm .t { color: var(--mint); }
+.crumb { font-size: 23px; font-weight: 600; color: var(--gray); }
+.dark .crumb { color: #aab4d6; }
+.h { font-size: 76px; font-weight: 850; line-height: 1.16; letter-spacing: -0.045em; }
+.h .m { color: var(--mint-2); }
+.dark .h .m { color: var(--mint); }
+.lead { font-size: 34px; line-height: 1.5; color: var(--ink-2); font-weight: 500; letter-spacing: -0.02em; }
+.dark .lead { color: #c9d1ee; }
+.kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 750; color: var(--mint-ink); }
+.dark .kicker { color: var(--mint); }
+.tag { display: inline-flex; align-items: center; justify-content: center; font-weight: 750; color: #fff; background: var(--navy); --cut: 12px; padding: 10px 22px 11px; font-size: 28px; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; height: 54px; padding: 0 22px; border: 2px solid var(--rule-2); background: #fff; font-size: 27px; font-weight: 650; color: var(--ink-2); --cut: 12px; }
+
+@font-face { font-family: 'Gmarket'; src: url('../../lib/fonts/GmarketSansMedium.woff') format('woff'); font-weight: 500; }
+@font-face { font-family: 'Gmarket'; src: url('../../lib/fonts/GmarketSansBold.woff') format('woff'); font-weight: 700; }
+@font-face { font-family: 'Paperlogy'; src: url('../../lib/fonts/Paperlogy-5Medium.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Paperlogy'; src: url('../../lib/fonts/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Paperlogy'; src: url('../../lib/fonts/Paperlogy-8ExtraBold.woff2') format('woff2'); font-weight: 800; }
+
+  .nb { font-family: 'Paperlogy', sans-serif; letter-spacing: -0.02em; padding: 80px 80px; color: #16204a; }
+  .nb b { font-weight: 800; }
+  .nb.cover { background: #16204a; color: #fff; }
+  .nb.light { background: #dff4ee; }
+  .nb.chat { background: #e8ecf6; }
+  .dots { position: absolute; right: -150px; top: -150px; width: 400px; height: 400px; border-radius: 50%; background: #3fd8b6; opacity: .95; }
+  .dots::after { content: ''; position: absolute; left: -70px; top: 330px; width: 110px; height: 110px; border-radius: 50%; background: #ffd84d; }
+  .pill { align-self: flex-start; position: relative; font-family: 'Gmarket'; font-weight: 700; font-size: 30px; padding: 16px 30px 12px; border-radius: 40px; }
+  .pill.y { background: #ffd84d; color: #16204a; transform: rotate(-3deg); }
+  .pill.n { background: #16204a; color: #fff; }
+  .nb-h { font-family: 'Gmarket'; font-weight: 700; font-size: 108px; line-height: 1.2; letter-spacing: -0.04em; margin-top: 44px; position: relative; }
+  .nb-h span { color: #3fd8b6; }
+  .nb-s { font-size: 38px; font-weight: 500; color: #c3cbe6; margin-top: 26px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: auto; }
+  .tl { background: #fff; color: #16204a; border-radius: 32px; padding: 30px 34px 32px; display: flex; flex-direction: column; }
+  .tl em { font-style: normal; font-family: 'Gmarket'; font-weight: 700; font-size: 28px; color: #fff; background: #3fd8b6; align-self: flex-start; border-radius: 20px; padding: 8px 16px 4px; }
+  .tl b { font-family: 'Gmarket'; font-weight: 700; font-size: 50px; margin-top: 18px; letter-spacing: -0.04em; }
+  .tl span { font-size: 30px; color: #5a6385; margin-top: 8px; font-weight: 500; }
+  .nb-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; font-size: 28px; font-weight: 700; color: #c3cbe6; }
+  .swp { background: #3fd8b6; color: #16204a; padding: 14px 28px 12px; border-radius: 40px; font-family: 'Gmarket'; }
+  .swp i { font-style: normal; margin-left: 6px; }
+
+  .bgno { position: absolute; right: 50px; top: 10px; font-family: 'Gmarket'; font-weight: 700; font-size: 300px; color: #fff; opacity: .7; letter-spacing: -0.05em; }
+  .nb-t { font-family: 'Gmarket'; font-weight: 700; font-size: 92px; letter-spacing: -0.05em; margin-top: 28px; position: relative; }
+  .bub { position: relative; align-self: flex-start; background: #3fd8b6; color: #16204a; font-family: 'Gmarket'; font-weight: 700; font-size: 46px; line-height: 1.3;
+    padding: 30px 44px 26px; border-radius: 40px; margin-top: 30px; }
+  .bub::after { content: ''; position: absolute; left: 70px; bottom: -26px; border: 16px solid transparent; border-top: 22px solid #3fd8b6; border-left: 10px solid #3fd8b6; }
+  .card { background: #fff; border-radius: 36px; padding: 20px 44px 34px; margin-top: 50px; box-shadow: 0 14px 30px rgba(22, 32, 74, .08); }
+  .card .r { display: grid; grid-template-columns: 110px 1fr; gap: 18px; align-items: baseline; padding: 22px 0; border-bottom: 2px solid #eef1f6; }
+  .dot { font-size: 29px; font-weight: 800; color: #0d9c7b; }
+  .card p { font-size: 34px; font-weight: 500; line-height: 1.5; }
+  .kw { padding-top: 24px; }
+  .kw-h { font-size: 29px; font-weight: 800; color: #16204a; }
+  .kw div { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .kw i { font-style: normal; font-size: 31px; font-weight: 700; background: #dff4ee; color: #0b6f58; padding: 10px 22px 8px; border-radius: 30px; }
+  .say { display: flex; gap: 20px; align-items: flex-start; margin-top: auto; }
+  .say p { background: #16204a; color: #fff; font-size: 32px; line-height: 1.45; padding: 24px 30px; border-radius: 6px 30px 30px 30px; font-weight: 500; }
+  .say p b { display: block; font-size: 26px; color: #3fd8b6; margin-bottom: 4px; }
+  .av { flex: none; width: 84px; height: 84px; border-radius: 50%; background: #3fd8b6; color: #16204a; font-family: 'Gmarket'; font-weight: 700; font-size: 38px; display: flex; align-items: center; justify-content: center; padding-top: 6px; }
+  .av.st { background: #fff; color: #7a83a3; font-size: 24px; border: 3px solid #cfd5e6; }
+  .nb-pg { position: absolute; right: 80px; top: 92px; font-family: 'Gmarket'; font-weight: 500; font-size: 26px; color: #6b7598; }
+
+  .msgs { margin-top: 46px; display: flex; flex-direction: column; gap: 20px; }
+  .m { display: flex; gap: 18px; align-items: flex-end; }
+  .m p { font-size: 33px; line-height: 1.45; padding: 24px 30px; max-width: 760px; font-weight: 500; }
+  .m.s p { background: #fff; border-radius: 30px 30px 30px 6px; }
+  .m.t { justify-content: flex-end; }
+  .m.t p { background: #16204a; color: #fff; border-radius: 30px 30px 6px 30px; }
+  .m.t p b { color: #3fd8b6; }
+  </style></head><body><section data-shot="01-B표지" class="slide nb cover">
+    <div class="dots"></div>
+    <div class="pill y">학평 1번 단골</div>
+    <h1 class="nb-h">네 가지 관점<br><span>한 장 정리</span></h1>
+    <p class="nb-s">통합사회1 첫 단원, 이것만 알면 끝</p>
+    <div class="grid4">
+      <div class="tl"><em>01</em><b>시간적</b><span>언제부터 변했나?</span></div>
+      <div class="tl"><em>02</em><b>공간적</b><span>어디서 나타나나?</span></div>
+      <div class="tl"><em>03</em><b>사회적</b><span>어떤 제도 때문?</span></div>
+      <div class="tl"><em>04</em><b>윤리적</b><span>바람직한가?</span></div>
+    </div>
+    <div class="nb-foot"><span>@통합사회 승민T</span><span class="swp">옆으로 넘기기 <i>›</i></span></div>
+  </section>
+<section data-shot="02-B시간적" class="slide nb light">
+    <div class="bgno">01</div>
+    <div class="pill n">관점 01</div>
+    <h2 class="nb-t">시간적 관점</h2>
+    <div class="bub">언제부터, 어떻게<br>변해 왔을까?</div>
+    <div class="card">
+      <div class="r"><span class="dot">주목</span><p>현상이 나타난 <b>시대적 배경</b>과 <b>역사적 맥락</b></p></div>
+      <div class="r"><span class="dot">자료</span><p>사료(유물·유적, 옛 신문 기사, 문서 기록), 과거 통계</p></div>
+      <div class="r"><span class="dot">예시</span><p>교복 모양이 시대에 따라 어떻게 달라졌는지 조사함</p></div>
+      <div class="kw"><span class="kw-h">이런 말이 보이면 시간적!</span><div><i>언제</i><i>변화</i><i>추이</i><i>역사</i><i>시대</i><i>배경</i><i>기원</i></div></div>
+    </div>
+    <div class="say"><span class="av ">T</span><p><b>승민T</b>과거를 분석해 현재를 이해하고, 미래 변화까지 예측함!</p></div>
+    <div class="nb-pg">3 / 10</div>
+  </section>
+<section data-shot="03-B헷갈림" class="slide nb chat">
+    <div class="pill n">헷갈림 주의</div>
+    <h2 class="nb-t">이거 맞아요, 쌤?</h2>
+    <div class="msgs">
+      <div class="m s"><span class="av st">학생</span><p>쌤, ‘제도’가 보이면 무조건 사회적 관점이죠?</p></div>
+      <div class="m t"><p>아님! 제도의 효과를 <b>분석</b>하면 사회적, 옳은지 <b>평가</b>하면 윤리적 관점</p><span class="av ">T</span></div>
+      <div class="m s"><span class="av st">학생</span><p>정치적·경제적 관점은 따로 있는 거죠?</p></div>
+      <div class="m t"><p>정치·경제는 <b>사회적 관점 안에</b> 들어감!</p><span class="av ">T</span></div>
+      <div class="m s"><span class="av st">학생</span><p>한 해 분포 지도로 변화 추이도 알 수 있죠?</p></div>
+      <div class="m t"><p>한 해 분포는 공간적. 변화는 <b>여러 시기 자료</b>로 봐야 함(시간적)</p><span class="av ">T</span></div></div>
+    <div class="nb-pg">8 / 10</div>
+  </section></body></html>
