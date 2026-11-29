@@ -16,7 +16,7 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const FONT = join(ROOT, '../textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2');
 if (!existsSync(FONT)) { console.error('글꼴이 없습니다. textbook 폴더에서 npm install 을 먼저 하세요.'); process.exit(1); }
 if (!existsSync(join(ROOT, 'lib/fonts/Paperlogy-7Bold.woff2'))) { console.error('홍보 글꼴이 없습니다. bash 홍보/lib/get-fonts.sh 를 먼저 하세요.'); process.exit(1); }
-const BRAND = readFileSync(join(ROOT, 'lib/brand.css'), 'utf8');
+const BRAND = readFileSync(join(ROOT, 'lib/fonts.css'), 'utf8') + readFileSync(join(ROOT, 'lib/brand.css'), 'utf8');
 
 // 조각들이 함께 쓰는 작은 부품 (디자인_가이드.md 참고)
 const pad2 = (x) => String(x).padStart(2, '0');
