@@ -5,6 +5,7 @@
 ## 만들기
 ```bash
 (cd textbook && npm install)        # 글꼴·아이콘 (한 번만)
+bash 홍보/lib/get-fonts.sh          # 공통 디자인 글꼴 (한 번만, 파일은 저장소에 안 올림)
 pip install edge-tts                # AI 목소리 (견본 전용)
 node 홍보/영상/make.mjs v01 --stills   # 문장마다 정지 화면만 (빠른 확인, 몇 초)
 node 홍보/영상/make.mjs v01            # 영상 (3분 영상 약 10분 걸림)

@@ -186,7 +186,9 @@ for (const f of files) {
   // 3) 페이지
   const u = W / 1920 * (spec.vertical ? 1920 / 1080 : 1);  // 크기 단위(세로 영상은 1080 폭 기준)
   const vars = `:root{--W:${W}px;--H:${Hh}px;--u:${(W >= Hh ? W / 1920 : W / 1080).toFixed(4)}px;--pad:${spec.pad || (W >= Hh ? 110 : 72)}px;--subB:${spec.subBottom || (W >= Hh ? 64 : 520)}px;--subF:${spec.subSize || (W >= Hh ? 46 : 56)}px;}`;
-  const brand = readFileSync(join(ROOT, '../lib/brand.css'), 'utf8');
+  // 공통 디자인(디자인 채팅 담당): 글꼴 목록 fonts.css + 색·모양 brand.css. 글꼴 파일은 bash 홍보/lib/get-fonts.sh 로 받음
+  const fontsCss = existsSync(join(ROOT, '../lib/fonts.css')) ? readFileSync(join(ROOT, '../lib/fonts.css'), 'utf8') : '';
+  const brand = (fontsCss + readFileSync(join(ROOT, '../lib/brand.css'), 'utf8')).replaceAll('FONTS/', relative(out, join(ROOT, '../lib/fonts')).split('\\').join('/') + '/');
   const motion = readFileSync(join(ROOT, 'lib/motion.css'), 'utf8');
   const fontUrl = relative(out, FONT).split('\\').join('/');
   const sceneCSS = `@keyframes scene-in { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: none; } }
@@ -207,7 +209,7 @@ for (const f of files) {
     await p.goto(pathToFileURL(htmlPath).href);
     await p.evaluate(() => document.fonts.ready);
     if (errs.length) throw new Error(errs.join('\n'));
-    const bad = await p.evaluate(() => [...document.fonts].filter((x) => x.status !== 'loaded').map((x) => x.family));
+    const bad = await p.evaluate(() => [...document.fonts].filter((x) => x.status === 'error').map((x) => x.family));  // 안 쓰는 글꼴은 'unloaded'로 남으므로 오류만 셈
     if (bad.length) throw new Error('글꼴을 못 불러옴: ' + bad.join(', '));
     return p;
   };

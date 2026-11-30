@@ -97,7 +97,9 @@ for (const f of files) {
   };
 
   // 3) 그림 칸들을 투명 PNG로 (위 칸, 그때그때 나오는 그림, 자막 줄, 끝 화면)
-  const brand = readFileSync(join(ROOT, '../lib/brand.css'), 'utf8').replaceAll('FONT_URL', pathToFileURL(FONT).href);
+  const fontsCss = existsSync(join(ROOT, '../lib/fonts.css')) ? readFileSync(join(ROOT, '../lib/fonts.css'), 'utf8') : '';
+  const brand = (fontsCss + readFileSync(join(ROOT, '../lib/brand.css'), 'utf8')).replaceAll('FONT_URL', pathToFileURL(FONT).href)
+    .replaceAll('FONTS/', pathToFileURL(join(ROOT, '../lib/fonts')).href + '/');
   const base = `html,body{background:transparent!important;margin:0;width:${W}px;height:${Hh}px;overflow:hidden}
     .cv{position:absolute;inset:0;width:${W}px;height:${Hh}px}
     .sub{position:absolute;left:50%;transform:translateX(-50%);top:${spec.subTop ?? 1300}px;width:max-content;max-width:${W - 120}px;
