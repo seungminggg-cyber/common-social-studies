@@ -84,7 +84,7 @@ td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align:
 /* 등급 표시 */
 .g { display: inline-block; min-width: 2.4rem; text-align: center; font: 600 0.75rem/1.5 var(--body); padding: 0 0.4rem; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
 .g.A { color: var(--gA); } .g.B { color: var(--gB); } .g.N { color: var(--gN); } .g.X { color: var(--gX); text-decoration: line-through; }
-.chip { display: inline-block; font-size: 0.78rem; padding: 0 0.45rem; border-radius: 4px; background: var(--tint); color: var(--muted); margin: 0 0.2rem 0.2rem 0; white-space: nowrap; }
+.chip { display: inline-block; max-width: 100%; font-size: 0.78rem; padding: 0 0.45rem; border-radius: 4px; background: var(--tint); color: var(--muted); margin: 0 0.2rem 0.2rem 0; white-space: nowrap; }
 a.item { color: var(--book, var(--navy)); font-family: var(--mono); font-size: 0.82rem; text-decoration: none; border-bottom: 1px dotted currentColor; }
 
 /* 단원 고르기 */
@@ -102,6 +102,8 @@ a.item { color: var(--book, var(--navy)); font-family: var(--mono); font-size: 0
 .cc dl { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.15rem 0.6rem; margin: 0.45rem 0 0; font-size: 0.9rem; }
 .cc dt { color: var(--muted); font-size: 0.8rem; padding-top: 0.12rem; }
 .cc dd { margin: 0; min-width: 0; }
+.cc .chip, .qbody .chip { white-space: normal; }
+.picker button { max-width: 100%; text-align: left; }
 .choose { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted); }
 .choose button { font: 600 0.75rem/1.4 var(--body); border: 1px solid var(--rule); background: transparent; color: var(--muted); border-radius: 4px; padding: 0.15rem 0.5rem; cursor: pointer; }
 .choose button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -228,10 +230,10 @@ function vOverview() {
     <div class="fact"><b class="num">39</b><span>분석한 예시문항 (2024 안내서 14 + 2025 예시문항 25)</span></div>
     <div class="fact"><b class="num">39/39</b><span>정답 일치 — 분석 카드 · 독립 풀이 · 평가원 정답</span></div>
     <div class="fact"><b class="num">${stdHit.size}/30</b><span>39문항이 다룬 성취기준</span></div>
-    <div class="fact t1"><b class="num">${sum('t1', '내신')}→${sum('t1', '수능안')}</b><span>통합사회1 본문 쪽수 (내신 → 수능안)</span></div>
-    <div class="fact t2"><b class="num">${sum('t2', '내신') || '…'}→${sum('t2', '수능안') || '…'}</b><span>통합사회2 본문 쪽수 (내신 → 수능안)</span></div>
+    ${(D.toc?.summary?.books || []).map((b) => `<div class="fact ${b.book.includes('2') ? 't2' : 't1'}"><b class="num">${esc(b.nesin)}→${esc(b.suneung)}</b><span>${esc(b.book)} 전체 쪽수 (내신 → 수능안)</span></div>`).join('') ||
+      `<div class="fact t1"><b class="num">${sum('t1', '내신')}→${sum('t1', '수능안')}</b><span>통합사회1 중단원 쪽수</span></div><div class="fact t2"><b class="num">${sum('t2', '내신')}→${sum('t2', '수능안')}</b><span>통합사회2 중단원 쪽수</span></div>`}
   </div>`;
-  h += `<h2>대단원별 쪽수</h2><div class="legend"><span><i style="background:var(--rule)"></i>내신 MINIMAP</span><span><i style="background:var(--navy)"></i>수능안 통합사회1</span><span><i style="background:var(--plum)"></i>수능안 통합사회2</span></div>`;
+  h += `<h2>대단원별 쪽수</h2><p class="muted" style="font-size:0.85rem">중단원 쪽수만 더한 값입니다(간지·차례·출처 등 책 앞뒤는 빼고).</p><div class="legend"><span><i style="background:var(--rule)"></i>내신 MINIMAP</span><span><i style="background:var(--navy)"></i>수능안 통합사회1</span><span><i style="background:var(--plum)"></i>수능안 통합사회2</span></div>`;
   const byBook = {}; U.forEach((u) => { const b = bookOf(u.key); (byBook[b] ||= []).push(u); });
   const max = Math.max(1, ...Object.values(byBook).map((us) => us.reduce((a, u) => a + pg(u, '내신'), 0)));
   h += '<div class="bars">' + Object.entries(byBook).map(([b, us]) => {
@@ -281,7 +283,8 @@ function vToc() {
     for (const c of b.chapters || []) {
       h += `<div class="chap"><div class="h"><b>${esc(c.no)}. ${esc(c.title)}</b><span class="num muted">${esc(c.pages)}쪽</span></div>`;
       for (const u of c.units || []) {
-        h += `<div class="unit"><div class="h"><b>${esc(u.no)} ${esc(u.title)}</b><span class="num muted">${esc(u.nesin)} → <b style="color:var(--book)">${esc(u.pages)}</b>쪽</span></div><ol>` +
+        h += `<div class="unit"><div class="h"><b>${esc(u.no)} ${esc(u.title)}</b><span class="num muted">${esc(u.nesin)} → <b style="color:var(--book)">${esc(u.pages)}</b>쪽</span></div>` +
+          (u.concept_pages != null ? `<p class="muted" style="font-size:0.8rem;margin:0.1rem 0 0">개념 ${esc(u.concept_pages)}쪽 · 문제·정리 ${esc(u.practice_pages)}쪽${u.questions ? ` · 수능형 ${esc(u.questions)}문항` : ''}</p>` : '') + '<ol>' +
           (u.concepts || []).map((k) => `<li><span class="num muted">${esc(k.no)}</span><span>${gchip(k.grade)}</span><span><b>${esc(k.title)}</b>${k.core ? ` — ${esc(k.core)}` : ''}<span class="from">${esc(k.from || '')}${(k.items || []).length ? ' · ' + k.items.map(itemLink).join(' ') : ''}</span></span><span class="pg num muted">${esc(k.pages)}쪽</span></li>`).join('') + '</ol>' +
           (u.dropped?.length ? `<p class="muted" style="font-size:0.85rem">뺌: ${u.dropped.map(esc).join(' · ')}</p>` : '') +
           (u.practice ? `<p style="font-size:0.85rem"><span class="chip">문제</span>${esc(u.practice)}</p>` : '') + '</div>';
