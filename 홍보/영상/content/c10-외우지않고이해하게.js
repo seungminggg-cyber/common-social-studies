@@ -48,14 +48,12 @@ export default function () {
         <div class="tl y">이해하는 수업</div>
       </div>`,
     css: `
-      @font-face { font-family: 'Gmarket'; src: url('FONTS/GmarketSansBold.woff') format('woff'); font-weight: 700; }
-      @font-face { font-family: 'Gmarket'; src: url('FONTS/GmarketSansMedium.woff') format('woff'); font-weight: 500; }
-      .t { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-family: 'Gmarket', sans-serif; color: #fff; }
+      .t { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-family: 'GmarketSans', sans-serif; color: #fff; }
       .tn { font-size: 36px; font-weight: 500; color: #bdbdbd; letter-spacing: -0.5px; margin-bottom: 26px; }
       .tl { font-size: 98px; font-weight: 700; letter-spacing: -4px; line-height: 1.16; }
       .tl.y { color: #ffe14a; }
       .sub { background: none; padding: 0; border-radius: 0; max-width: 1000px;
-        font-family: 'Gmarket', sans-serif; font-weight: 700; font-size: 66px; letter-spacing: -2.5px; line-height: 1.24; color: #fff;
+        font-family: 'GmarketSans', sans-serif; font-weight: 700; font-size: 66px; letter-spacing: -2.5px; line-height: 1.24; color: #fff;
         text-shadow: ${outline(7, '#000')}, 0 6px 16px rgba(0, 0, 0, .5); }
       .sub em { font-style: normal; color: #ffe14a; }
     `,
