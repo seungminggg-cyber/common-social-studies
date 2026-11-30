@@ -29,6 +29,60 @@ const fmt = (t, sep = ',') => { const ms = Math.max(0, Math.round(t * 1000)); re
 const wmHTML = `<div class="wm"><i></i><span><span class="s">통합사회</span> 승민<span class="t">T</span></span></div>`;
 const H = { icon, wm: wmHTML };
 
+// 사람을 따라가는 세로 화면: 원본에서 강사가 있는 곳을 찾아(흰 옷·검은 머리·검은 옷 = 칠판 색이 아닌 곳)
+// 카메라 감독처럼 천천히 따라간다(조금 움직이면 그대로, 많이 움직이면 부드럽게 이동).
+// zoomAt 구간에서는 한 단계 당겨 찍은 화면으로 바로 바꾼다(편집에서 흔히 쓰는 '펀치 인' 컷).
+//   r = { srcY, srcH, outW, outH, zoom: 1.18, zoomAt: [['w:원리', 'w:됩니다+0.5'], …], deadzone: 110 }
+function reframe(r, src, out, keep, toClip, when, clipLen) {
+  const FW = 1920, BY = 84, BH = 912, S = 4, sw = FW / S, sh = BH / S, fps = 5;
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(keep[0][0]), '-to', String(keep[keep.length - 1][1]), '-i', src,
+    '-vf', `fps=${fps},crop=${FW}:${BH}:0:${BY},scale=${sw}:${sh}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 30 });
+  const n = Math.floor(raw.length / (sw * sh * 3));
+  const samples = [];
+  let last = FW / 2;
+  for (let f = 0; f < n; f++) {
+    const xs = [];
+    const o = f * sw * sh * 3;
+    for (let y = Math.floor(sh * 0.15); y < sh; y++) for (let x = 0; x < sw; x++) {
+      const i = o + (y * sw + x) * 3, R = raw[i], G = raw[i + 1], B = raw[i + 2];
+      const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+      if ((mn > 165 && mx - mn < 45) || mx < 55) xs.push(x);   // 흰 옷 또는 검은 머리·옷
+    }
+    if (xs.length > 120) { xs.sort((a, b) => a - b); last = xs[xs.length >> 1] * S; }
+    const t = keep[0][0] + f / fps;
+    if (keep.some(([k0, k1]) => t >= k0 && t < k1)) samples.push([toClip(t), last]);
+  }
+  // 카메라 움직임: 앞뒤 1초쯤을 함께 보고 고르게 한 위치(편집할 때는 다음 움직임을 미리 알 수 있으므로)를
+  // 조금(deadzone) 움직일 때는 그대로 두고, 많이 움직이면 따라간다.
+  const w = Math.round(r.srcH * r.outW / r.outH / 2) * 2, half = w / 2, dz = r.deadzone ?? 50;
+  const sig = (r.smooth ?? 0.6) * fps, K = Math.ceil(sig * 2.5);
+  const smooth = samples.map((_, i) => {
+    let sw = 0, sx = 0;
+    for (let k = -K; k <= K; k++) { const j = Math.min(samples.length - 1, Math.max(0, i + k)); const wt = Math.exp(-(k * k) / (2 * sig * sig)); sw += wt; sx += wt * samples[j][1]; }
+    return sx / sw;
+  });
+  let c = smooth.length ? smooth[0] : FW / 2;
+  const path = samples.map(([t], i) => {
+    const x = smooth[i];
+    if (Math.abs(x - c) > dz) c = x - Math.sign(x - c) * dz;
+    return [t, Math.min(FW - half, Math.max(half, c + (r.bias ?? 0)))];
+  });
+  const zw = Math.round(w / (r.zoom || 1.18) / 2) * 2, zh = Math.round(r.srcH / (r.zoom || 1.18) / 2) * 2;
+  const zy = Math.round(r.srcY + (r.srcH - zh) * (r.zoomFocus ?? 0.3));
+  const lines = path.map(([t, cx]) => {
+    const xa = Math.round(cx - half), xb = Math.round(Math.min(FW - zw, Math.max(0, cx - zw / 2)));
+    return `${t.toFixed(2)} crop@ra x ${xa}, crop@rb x ${xb};`;
+  });
+  const cmd = join(out, '.l/reframe.cmd');
+  writeFileSync(cmd, lines.join('\n') + '\n');
+  const zs = (r.zoomAt || []).map(([a, b]) => `between(t,${when(a).toFixed(3)},${when(b).toFixed(3)})`).join('+') || '0';
+  const esc = cmd.replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'");
+  return `[vc]sendcmd=f='${esc}',split=2[ra][rb];` +
+    `[ra]crop@ra=w=${w}:h=${r.srcH}:x=${Math.round(path[0][1] - half)}:y=${r.srcY},scale=${r.outW}:${r.outH}:flags=lanczos,unsharp=5:5:${r.sharpen ?? 0.5},setsar=1[rn];` +
+    `[rb]crop@rb=w=${zw}:h=${zh}:x=${Math.round(Math.max(0, path[0][1] - zw / 2))}:y=${zy},scale=${r.outW}:${r.outH}:flags=lanczos,unsharp=5:5:${r.sharpen ?? 0.5},setsar=1[rz];` +
+    `[rn][rz]overlay=0:0:enable='${zs}'`;
+}
+
 const files = readdirSync(join(ROOT, 'content')).filter((f) => f.endsWith('.js') && want.some((w) => f.startsWith(w)));
 const browser = await chromium.launch();
 for (const f of files) {
@@ -106,7 +160,7 @@ for (const f of files) {
       padding:16px 30px 18px;background:rgba(10,14,32,.86);color:#fff;font-size:${spec.subSize || 58}px;font-weight:750;letter-spacing:-0.03em;line-height:1.3;text-align:center;border-radius:10px}`;
   const page = await browser.newPage({ viewport: { width: W, height: Hh }, deviceScaleFactor: 1 });
   const shot = async (html, file) => {
-    await page.setContent(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${brand}${base}${spec.css || ''}</style></head><body><div class="cv">${html}</div></body></html>`);
+    await page.setContent(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${brand}${base}${(spec.css || '').replaceAll('FONTS/', pathToFileURL(join(ROOT, '../lib/fonts')).href + '/')}</style></head><body><div class="cv">${html}</div></body></html>`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: file, omitBackground: true });
   };
@@ -114,7 +168,7 @@ for (const f of files) {
   await shot(spec.bg || '', join(out, '.l/bg.png'));
   await shot(spec.html || '', join(out, '.l/top.png')); layers.push([join(out, '.l/top.png'), 0, clipLen, 0]);
   for (const [i, l] of (spec.layers || []).entries()) { const p = join(out, `.l/l${i}.png`); await shot(l.html, p); layers.push([p, when(l.at), l.until !== undefined ? when(l.until) : clipLen, l.fade ?? 0.3]); }
-  for (const [i, s] of subs.entries()) { const p = join(out, `.l/s${i}.png`); await shot(`<div class="sub">${s.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`, p); layers.push([p, s.start, s.end, 0]); }
+  for (const [i, s] of subs.entries()) { const p = join(out, `.l/s${i}.png`); await shot(`<div class="sub">${s.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/ ?\/ ?/g, '<br>').replace(/\*\*(.+?)\*\*/g, '<em>$1</em>')}</div>`, p); layers.push([p, s.start, s.end, 0]); }
   if (spec.endCard) { const p = join(out, '.l/end.png'); await shot(spec.endCard.html, p); layers.push([p, clipLen, total, 0.35]); }
   await page.close();
 
@@ -125,7 +179,9 @@ for (const f of files) {
   const cat = `${keep.map((_, i) => `[v${i}][a${i}]`).join('')}concat=n=${keep.length}:v=1:a=1[vc][ac]`;
   const inputs = ['-i', src, '-loop', '1', '-t', String(total), '-i', join(out, '.l/bg.png')];
   layers.forEach(([p]) => inputs.push('-loop', '1', '-t', String(total), '-i', p));
-  let g = `${seg};${cat};[vc]${crop},scale=${W}:-2,setsar=1,tpad=stop_mode=clone:stop_duration=${endDur}[vs];[1:v]format=rgba[bg0];[bg0][vs]overlay=0:${vY}:shortest=0[c0]`;
+  let vchain = `[vc]${crop},scale=${W}:-2,setsar=1`;
+  if (spec.reframe) vchain = reframe(spec.reframe, src, out, keep, toClip, when, clipLen);
+  let g = `${seg};${cat};${vchain},tpad=stop_mode=clone:stop_duration=${endDur}[vs];[1:v]format=rgba[bg0];[bg0][vs]overlay=0:${vY}:shortest=0[c0]`;
   layers.forEach(([, t0, t1, fade], i) => {
     const li = i + 2;
     g += `;[${li}:v]format=rgba${fade ? `,fade=in:st=${t0.toFixed(3)}:d=${fade}:alpha=1` : ''}[p${i}];[c${i}][p${i}]overlay=0:0:enable='between(t,${t0.toFixed(3)},${t1.toFixed(3)})'[c${i + 1}]`;
@@ -135,7 +191,7 @@ for (const f of files) {
   execFileSync('ffmpeg', ['-y', '-v', 'error', ...inputs, '-filter_complex', g, '-map', `[c${layers.length}]`, '-map', '[aout]', '-t', String(total),
     '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', mp4], { stdio: 'inherit' });
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(Math.min(clipLen - 0.5, (spec.previewAt ?? clipLen * 0.6))), '-i', mp4, '-frames:v', '1', join(out, '미리보기.png')]);
-  writeFileSync(join(out, '자막.srt'), subs.map((s, i) => `${i + 1}\n${fmt(s.start)} --> ${fmt(s.end)}\n${s.text}\n`).join('\n'));
+  writeFileSync(join(out, '자막.srt'), subs.map((s, i) => `${i + 1}\n${fmt(s.start)} --> ${fmt(s.end)}\n${s.text.replace(/\*\*/g, '').replace(/ ?\/ ?/g, ' ')}\n`).join('\n'));
   if (spec.description) writeFileSync(join(out, '설명_복사용.txt'), spec.description.trim() + '\n');
   rmSync(join(out, '.l'), { recursive: true, force: true });
   console.log(`✓ ${relative(process.cwd(), mp4)} (${total.toFixed(1)}초, 자막 ${subs.length}줄)`);
