@@ -19,5 +19,6 @@ export default {
   // 평일 클리닉(강사 2026-11-23): 학교별 핵심 개념 백지 20분 — 학교 학습지에서 특히 자세히 다룬 부분. node build.mjs setc
   c: { name: '클리닉', dir: '클리닉', schools: { 계양고: ['fa', 'fm', 'fw', 'fn', 'foL'], 작전고: ['fa', 'fm', 'fw', 'fn', 'fv1', 'foJ'], 서운고: ['fm', 'fns', 'fv1s', 'fo'], 계산여고: ['fg', 'fm', 'fn', 'foL'], 인천국제고: ['cig'] } },
   // 11/29 수업 '시험 직전 누적 백지'(강사 2026-11-28: 국제고 먼저, 30분) — node build.mjs setf
+  k2: { name: '1130-클리닉', dir: '1130', schools: { 계양고: ['kgy1', 'kgy2', 'kgy3'], 작전고: ['kjj1', 'kjj2', 'kjj3'], 서운고: ['ksw1', 'ksw2', 'ksw3'], 계산여고: ['kgs1', 'kgs2', 'kgs3'] } },
   f: { name: '1129', dir: '1129', schools: { 계양고: ['fa', 'fm', 'fw', 'fn', 'foL'], 작전고: ['fa', 'fm', 'fw', 'fn', 'fv1', 'foJ'], 서운고: ['fm', 'fns', 'fv1s', 'fo'], 계산여고: ['fg', 'fm', 'fn', 'foL'], 인천국제고: ['fk3a', 'fk3b', 'fk5', 'fk6', 'fk7', 'fk8'] } },
 };
