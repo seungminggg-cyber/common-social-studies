@@ -11,3 +11,14 @@
 @font-face { font-family: 'SCDream'; src: url('FONTS/S-CoreDream-9Black.woff') format('woff'); font-weight: 900; }
 @font-face { font-family: 'BlackHan'; src: url('FONTS/BlackHanSans-Regular.ttf') format('truetype'); }
 @font-face { font-family: 'DoHyeon'; src: url('FONTS/DoHyeon-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'GmarketSans'; src: url('FONTS/GmarketSansLight.woff') format('woff'); font-weight: 300; }
+@font-face { font-family: 'GmarketSans'; src: url('FONTS/GmarketSansMedium.woff') format('woff'); font-weight: 500; }
+@font-face { font-family: 'GmarketSans'; src: url('FONTS/GmarketSansBold.woff') format('woff'); font-weight: 700; }
+@font-face { font-family: 'Paperlogy'; src: url('FONTS/Paperlogy-4Regular.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Paperlogy'; src: url('FONTS/Paperlogy-5Medium.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Paperlogy'; src: url('FONTS/Paperlogy-6SemiBold.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Paperlogy'; src: url('FONTS/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Paperlogy'; src: url('FONTS/Paperlogy-8ExtraBold.woff2') format('woff2'); font-weight: 800; }
+@font-face { font-family: 'Paperlogy'; src: url('FONTS/Paperlogy-9Black.woff2') format('woff2'); font-weight: 900; }
+@font-face { font-family: 'NanumPen'; src: url('FONTS/NanumPenScript-Regular.ttf') format('truetype'); }
+/* 쓰는 이름: 'SCDream'(본문) · 'BlackHan'(굵은 제목) · 'DoHyeon' · 'GmarketSans' · 'Paperlogy' · 'NanumPen' */
