@@ -1,0 +1,430 @@
+<title>수능 MINIMAP 설계안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 배치: 교정지처럼 — 위에 고정된 장(章) 탭, 가운데 한 단(최대 60rem), 표는 가로 스크롤 상자 안 */
+:root {
+  --paper: #fbfbfd;      /* 바탕 */
+  --sheet: #ffffff;      /* 카드·표 바탕 */
+  --ink: #1b2130;        /* 본문 */
+  --muted: #5d6576;      /* 보조 글 */
+  --rule: #dfe2ea;       /* 괘선 */
+  --navy: #22346f;       /* 통합사회1 (MINIMAP 남색) */
+  --plum: #5d3a8e;       /* 통합사회2 (MINIMAP 보라) */
+  --gA: #b3202b;         /* A 핵심 */
+  --gB: #2c6a8a;         /* B 이웃 */
+  --gN: #2a7a4b;         /* 새로 */
+  --gX: #8a909c;         /* 빼기 */
+  --tint: #eef0f6;       /* 옅은 칸 */
+  --hl: #fff3b0;         /* 형광 */
+  --display: "Hahmlet", "Noto Serif KR", "Apple SD Gothic Neo", serif;
+  --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #12151d; --sheet: #1a1e28; --ink: #e6e8ef; --muted: #a3aaba; --rule: #2e3443;
+  --navy: #9db0f0; --plum: #c6a8f0; --gA: #ff8a8f; --gB: #7cc3e6; --gN: #7fd3a0; --gX: #8d93a1;
+  --tint: #232837; --hl: #4a4220; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #12151d; --sheet: #1a1e28; --ink: #e6e8ef; --muted: #a3aaba; --rule: #2e3443;
+  --navy: #9db0f0; --plum: #c6a8f0; --gA: #ff8a8f; --gB: #7cc3e6; --gN: #7fd3a0; --gX: #8d93a1;
+  --tint: #232837; --hl: #4a4220; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.65 var(--body); word-break: keep-all; overflow-wrap: anywhere; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.wrap { max-width: 60rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { padding-block: 1.6rem 0.4rem; }
+.eyebrow { font: 500 0.78rem/1.4 var(--body); letter-spacing: 0.08em; color: var(--muted); }
+h1 { font: 700 clamp(1.6rem, 4.5vw, 2.3rem)/1.25 var(--display); margin: 0.2rem 0 0.4rem; text-wrap: balance; }
+h2 { font: 700 1.35rem/1.35 var(--display); margin: 2rem 0 0.6rem; text-wrap: balance; }
+h3 { font: 700 1.08rem/1.4 var(--display); margin: 1.4rem 0 0.4rem; text-wrap: balance; }
+p { margin: 0.35rem 0; max-width: 42rem; }
+.lead { color: var(--muted); max-width: 44rem; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); }
+nav.tabs .wrap { display: flex; gap: 0.25rem; overflow-x: auto; padding-block: 0.4rem; scrollbar-width: none; }
+nav.tabs a { flex: none; padding: 0.4rem 0.8rem; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500; }
+nav.tabs a[aria-current="page"] { color: var(--ink); background: var(--tint); }
+nav.tabs a:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+main { padding-block: 0.5rem 4rem; }
+.muted { color: var(--muted); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* 숫자 줄 */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.6rem; margin: 1rem 0; }
+.fact { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 0.75rem 0.9rem; min-width: 0; }
+.fact b { display: block; font: 700 1.5rem/1.2 var(--display); }
+.fact span { font-size: 0.85rem; color: var(--muted); }
+
+/* 쪽수 막대 */
+.bars { display: grid; gap: 0.5rem; margin: 0.8rem 0 1.2rem; }
+.bar { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.6rem; align-items: center; }
+.bar .lab { font-size: 0.9rem; min-width: 0; }
+.bar .track { position: relative; height: 1.7rem; }
+.bar .old, .bar .new { position: absolute; left: 0; height: 0.75rem; border-radius: 3px; }
+.bar .old { top: 0; background: var(--rule); }
+.bar .new { top: 0.9rem; }
+.bar .val { position: absolute; font: 500 0.72rem/0.75rem var(--mono); white-space: nowrap; padding-left: 0.3rem; color: var(--muted); }
+.t1 { --book: var(--navy); } .t2 { --book: var(--plum); }
+.bar .new { background: var(--book); }
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 0.9rem; height: 0.55rem; border-radius: 2px; margin-right: 0.3rem; vertical-align: middle; }
+@media (max-width: 34rem) { .bar { grid-template-columns: 1fr; gap: 0.15rem; } }
+
+/* 표 */
+.scroll { overflow-x: auto; margin: 0.6rem 0 1rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.02em; background: var(--tint); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* 등급 표시 */
+.g { display: inline-block; min-width: 2.4rem; text-align: center; font: 600 0.75rem/1.5 var(--body); padding: 0 0.4rem; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.g.A { color: var(--gA); } .g.B { color: var(--gB); } .g.N { color: var(--gN); } .g.X { color: var(--gX); text-decoration: line-through; }
+.chip { display: inline-block; font-size: 0.78rem; padding: 0 0.45rem; border-radius: 4px; background: var(--tint); color: var(--muted); margin: 0 0.2rem 0.2rem 0; white-space: nowrap; }
+a.item { color: var(--book, var(--navy)); font-family: var(--mono); font-size: 0.82rem; text-decoration: none; border-bottom: 1px dotted currentColor; }
+
+/* 단원 고르기 */
+.picker { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0; }
+.picker button { font: 500 0.85rem/1.3 var(--body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 0.35rem 0.6rem; cursor: pointer; }
+.picker button[aria-pressed="true"] { border-color: var(--book); color: var(--book); box-shadow: inset 0 -2px 0 var(--book); }
+.picker .sep { flex-basis: 100%; height: 0; }
+
+/* 개념 행 */
+.concepts { display: grid; gap: 0.5rem; }
+.cc { background: var(--sheet); border: 1px solid var(--rule); border-left: 4px solid var(--rule); border-radius: 6px; padding: 0.7rem 0.85rem; min-width: 0; }
+.cc.A { border-left-color: var(--gA); } .cc.B { border-left-color: var(--gB); } .cc.X { border-left-color: var(--gX); } .cc.N { border-left-color: var(--gN); }
+.cc .head { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+.cc .head b { font-weight: 600; }
+.cc dl { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.15rem 0.6rem; margin: 0.45rem 0 0; font-size: 0.9rem; }
+.cc dt { color: var(--muted); font-size: 0.8rem; padding-top: 0.12rem; }
+.cc dd { margin: 0; min-width: 0; }
+.choose { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+.choose button { font: 600 0.75rem/1.4 var(--body); border: 1px solid var(--rule); background: transparent; color: var(--muted); border-radius: 4px; padding: 0.15rem 0.5rem; cursor: pointer; }
+.choose button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.changed { background: var(--hl); padding: 0 0.3rem; border-radius: 3px; color: var(--ink); }
+textarea { width: 100%; min-height: 4.5rem; font: 0.92rem/1.5 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 0.5rem 0.6rem; }
+.save { font-size: 0.78rem; color: var(--muted); min-height: 1.2rem; }
+
+/* 문항 카드 */
+.qlist { display: grid; gap: 0.45rem; }
+details.q { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; min-width: 0; }
+details.q > summary { list-style: none; cursor: pointer; padding: 0.65rem 0.85rem; display: grid; grid-template-columns: 3.6rem 1fr auto; gap: 0.6rem; align-items: baseline; }
+details.q > summary::-webkit-details-marker { display: none; }
+details.q > summary .id { font: 600 0.9rem var(--mono); color: var(--book); }
+details.q > summary .t { min-width: 0; }
+details.q > summary .ans { font: 500 0.8rem var(--mono); color: var(--muted); white-space: nowrap; }
+details.q[open] > summary { border-bottom: 1px solid var(--rule); }
+.qbody { padding: 0.4rem 0.9rem 0.9rem; }
+.qbody h4 { font: 600 0.82rem/1.4 var(--body); color: var(--muted); letter-spacing: 0.04em; margin: 0.9rem 0 0.3rem; }
+.qbody ol, .qbody ul { margin: 0.2rem 0; padding-left: 1.3rem; }
+.ox { font: 700 0.85rem var(--mono); }
+.ox.O { color: var(--gN); } .ox.X { color: var(--gA); }
+.depth { font-size: 0.74rem; color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 0 0.3rem; margin-left: 0.3rem; white-space: nowrap; }
+
+/* 목차안 */
+.chap { margin: 1rem 0; }
+.chap > .h { display: flex; gap: 0.6rem; align-items: baseline; border-bottom: 2px solid var(--book); padding-bottom: 0.3rem; }
+.chap > .h b { font: 700 1.05rem var(--display); color: var(--book); }
+.unit { padding: 0.6rem 0 0.7rem; border-bottom: 1px solid var(--rule); }
+.unit .h { display: flex; justify-content: space-between; gap: 0.6rem; align-items: baseline; }
+.unit .h b { font-weight: 600; }
+.unit ol { list-style: none; padding: 0; margin: 0.35rem 0 0; display: grid; gap: 0.2rem; }
+.unit li { display: grid; grid-template-columns: 2rem 3rem 1fr auto; gap: 0.4rem; font-size: 0.9rem; align-items: baseline; }
+.unit li .from { display: block; font-size: 0.78rem; color: var(--muted); }
+@media (max-width: 34rem) { .unit li { grid-template-columns: 1.8rem 2.8rem 1fr; } .unit li .pg { grid-column: 3; } }
+.decision { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 0.8rem 0.95rem; margin: 0.6rem 0; }
+.decision .q { font-weight: 600; }
+.decision label { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.2rem 0; cursor: pointer; }
+.rec { font-size: 0.75rem; color: var(--gN); border: 1px solid currentColor; border-radius: 3px; padding: 0 0.3rem; margin-left: 0.3rem; white-space: nowrap; }
+
+/* 메모 글 */
+.md h1, .md h2 { font-size: 1.15rem; } .md h3 { font-size: 1rem; }
+.md table { font-size: 0.86rem; }
+.note-box { border-left: 3px solid var(--book, var(--navy)); padding: 0.3rem 0 0.3rem 0.8rem; margin: 0.8rem 0; color: var(--muted); font-size: 0.9rem; }
+.status { font-size: 0.82rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { details.q[open] .qbody { animation: open 0.18s ease-out; } @keyframes open { from { opacity: 0.4; } to { opacity: 1; } } }
+</style>
+
+<header class="top wrap">
+  <div class="eyebrow">2028 수능 통합사회 · 개념서 개편 · 강사 검토용</div>
+  <h1>수능 MINIMAP 설계안</h1>
+  <p class="lead">평가원 예시문항 39개(2024 안내서 14 + 2025 예시문항 25)를 한 문항씩 분석해, 수능 풀이에 필요한 개념만 남기는 안입니다. 내신 MINIMAP은 그대로 둡니다. 개념 옆의 <b>A·B·빼기</b>를 눌러 등급을 바꾸거나, 단원마다 메모를 남기시면 저장되어 Claude가 읽고 반영합니다.</p>
+  <p class="status" id="dbstatus">저장 기능을 확인하는 중…</p>
+</header>
+<nav class="tabs" aria-label="장 고르기"><div class="wrap">
+  <a href="#overview" data-v="overview">한눈에</a>
+  <a href="#toc" data-v="toc">목차안</a>
+  <a href="#units" data-v="units">단원별 개념</a>
+  <a href="#items" data-v="items">39문항 분석</a>
+  <a href="#check" data-v="check">검증·확인할 점</a>
+</div></nav>
+<main class="wrap" id="app"><p class="muted">불러오는 중…</p></main>
+
+<script>
+(() => {
+const BOOKS = {
+  't1-1': ['통합사회1', 'Ⅰ', '통합적 관점'], 't1-2': ['통합사회1', 'Ⅱ', '인간, 사회, 환경과 행복'], 't1-3': ['통합사회1', 'Ⅲ', '자연환경과 인간'],
+  't1-4': ['통합사회1', 'Ⅳ', '문화와 다양성'], 't1-5': ['통합사회1', 'Ⅴ', '생활공간과 사회'],
+  't2-1': ['통합사회2', 'Ⅰ', '인권 보장과 헌법'], 't2-2': ['통합사회2', 'Ⅱ', '사회 정의와 불평등'], 't2-3': ['통합사회2', 'Ⅲ', '시장경제와 지속가능발전'],
+  't2-4': ['통합사회2', 'Ⅳ', '세계화와 평화'], 't2-5': ['통합사회2', 'Ⅴ', '미래와 지속가능한 삶'],
+};
+const GL = { A: 'A 핵심', B: 'B 이웃', '빼기': '빼기', '새로': '새로' };
+const GC = { A: 'A', B: 'B', '빼기': 'X', '새로': 'N' };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bookOf = (key) => key.slice(0, 4);
+const subjOf = (key) => (key.startsWith('t2') ? 't2' : 't1');
+const gchip = (g) => `<span class="g ${GC[g] || 'B'}">${esc(GL[g] || g)}</span>`;
+const itemLink = (id) => `<a class="item" href="#items" data-open="${esc(id)}">${esc(id)}</a>`;
+const num = (v) => (typeof v === 'number' ? v : Number(v) || 0);
+const pg = (u, k) => num(u.pages?.[k]);
+
+let D = null;          // data.json
+let view = 'overview';
+let pickUnit = null;   // 단원별 개념에서 고른 중단원
+let qFilter = 'all';
+let openQ = null;
+// 강사 결정 (db)
+let db = null;
+const dec = {};        // `${unit}__${no}` → {grade}
+const memo = {};       // unit → {text}
+const ans = {};        // d1 → {choice, text}
+
+// ── 간단한 마크다운(검증 메모용): 이스케이프 뒤 제목·목록·표·굵게 ──
+function md(src) {
+  const lines = esc(src).split('\n'); let html = ''; let i = 0;
+  const inline = (t) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^#{1,4} /.test(l)) { const n = l.match(/^#+/)[0].length; html += `<h${Math.min(n + 1, 4)}>${inline(l.replace(/^#+ /, ''))}</h${Math.min(n + 1, 4)}>`; i++; continue; }
+    if (/^\|/.test(l)) {
+      const rows = []; while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+      const cells = (r) => r.replace(/^\||\|$/g, '').split('|').map((c) => inline(c.trim()));
+      const body = rows.filter((r) => !/^\|[\s\-:|]+\|$/.test(r));
+      html += '<div class="scroll"><table><thead><tr>' + cells(body[0]).map((c) => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+        body.slice(1).map((r) => '<tr>' + cells(r).map((c) => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+      continue;
+    }
+    if (/^\s*[-*] /.test(l)) { html += '<ul>'; while (i < lines.length && /^\s*[-*] /.test(lines[i])) { html += `<li>${inline(lines[i].replace(/^\s*[-*] /, ''))}</li>`; i++; } html += '</ul>'; continue; }
+    if (/^\s*\d+\. /.test(l)) { html += '<ol>'; while (i < lines.length && /^\s*\d+\. /.test(lines[i])) { html += `<li>${inline(lines[i].replace(/^\s*\d+\. /, ''))}</li>`; i++; } html += '</ol>'; continue; }
+    if (l.trim()) html += `<p>${inline(l)}</p>`;
+    i++;
+  }
+  return html;
+}
+
+// ── 한눈에 ──
+function vOverview() {
+  const U = D.units, C = D.cards;
+  const cnt = { A: 0, B: 0, '빼기': 0, '새로': 0 };
+  U.forEach((u) => { u.concepts.forEach((c) => { cnt[c.grade] = (cnt[c.grade] || 0) + 1; }); cnt['새로'] += (u.new || []).length; });
+  const sum = (s, k) => U.filter((u) => subjOf(u.key) === s).reduce((a, u) => a + pg(u, k), 0);
+  const stdHit = new Set(C.flatMap((c) => c.standards));
+  const changed = Object.keys(dec).length;
+  let h = `<div class="facts">
+    <div class="fact"><b class="num">39</b><span>분석한 예시문항 (2024 안내서 14 + 2025 예시문항 25)</span></div>
+    <div class="fact"><b class="num">39/39</b><span>정답 일치 — 분석 카드 · 독립 풀이 · 평가원 정답</span></div>
+    <div class="fact"><b class="num">${stdHit.size}/30</b><span>39문항이 다룬 성취기준</span></div>
+    <div class="fact t1"><b class="num">${sum('t1', '내신')}→${sum('t1', '수능안')}</b><span>통합사회1 본문 쪽수 (내신 → 수능안)</span></div>
+    <div class="fact t2"><b class="num">${sum('t2', '내신') || '…'}→${sum('t2', '수능안') || '…'}</b><span>통합사회2 본문 쪽수 (내신 → 수능안)</span></div>
+  </div>`;
+  h += `<h2>대단원별 쪽수</h2><div class="legend"><span><i style="background:var(--rule)"></i>내신 MINIMAP</span><span><i style="background:var(--navy)"></i>수능안 통합사회1</span><span><i style="background:var(--plum)"></i>수능안 통합사회2</span></div>`;
+  const byBook = {}; U.forEach((u) => { const b = bookOf(u.key); (byBook[b] ||= []).push(u); });
+  const max = Math.max(1, ...Object.values(byBook).map((us) => us.reduce((a, u) => a + pg(u, '내신'), 0)));
+  h += '<div class="bars">' + Object.entries(byBook).map(([b, us]) => {
+    const o = us.reduce((a, u) => a + pg(u, '내신'), 0), n = us.reduce((a, u) => a + pg(u, '수능안'), 0);
+    return `<div class="bar ${subjOf(b)}"><div class="lab">${esc(BOOKS[b][0].replace('통합사회', '통사'))} ${esc(BOOKS[b][1])} ${esc(BOOKS[b][2])}</div>
+      <div class="track"><div class="old" style="width:${(o / max) * 88}%"></div><span class="val" style="left:${(o / max) * 88}%;top:0">${o}쪽</span>
+      <div class="new" style="width:${(n / max) * 88}%"></div><span class="val" style="left:${(n / max) * 88}%;top:0.9rem">${n}쪽</span></div></div>`;
+  }).join('') + '</div>';
+  h += `<h2>개념 등급</h2><p>내신 MINIMAP의 개념 하나하나를 39문항과 성취기준에 비추어 나눴습니다.</p>
+  <div class="scroll"><table><thead><tr><th>등급</th><th>뜻</th><th>수능판에서</th><th>개수</th></tr></thead><tbody>
+  <tr><td>${gchip('A')}</td><td>39문항의 정답·오답 선지·자료를 푸는 데 쓰인 개념</td><td>자세히 (풀이 순서·자료 읽기·함정까지)</td><td class="n">${cnt.A}</td></tr>
+  <tr><td>${gchip('B')}</td><td>같은 성취기준에서 소재만 바꿔 나오기 쉬운 개념, 성취기준 문장의 낱말, 학평 출제 개념</td><td>짧게 (반 쪽~1쪽 요점)</td><td class="n">${cnt.B}</td></tr>
+  <tr><td>${gchip('빼기')}</td><td>39문항·성취기준·학평 어디에도 닿지 않는 교과서 세부 내용</td><td>뺌 (내신판에는 남음)</td><td class="n">${cnt['빼기']}</td></tr>
+  <tr><td>${gchip('새로')}</td><td>39문항을 푸는 데 필요한데 내신판에 없거나 얕은 개념·자료 읽기 기술</td><td>새로 씀</td><td class="n">${cnt['새로']}</td></tr>
+  </tbody></table></div>`;
+  if (changed) h += `<p class="note-box">강사님이 등급을 바꾼 개념: <b>${changed}개</b>. Claude가 읽고 반영합니다.</p>`;
+  if (D.toc?.decisions?.length) h += `<h2>강사님이 정할 것</h2>${decisionsHtml()}`;
+  h += `<h2>어떻게 만들었나</h2><ol>
+    <li><b>문항 분석</b> — Fable 5.2(high)가 39문항을 한 문항씩 풀며 선지별 O/X·근거, 꼭 알아야 할 개념과 깊이, 함정, 이웃 개념을 카드로 정리했습니다.</li>
+    <li><b>교차 검증</b> — Opus 5.5(high)가 정답과 카드를 보지 않고 따로 풀었습니다. 정답과 선지 판단이 모두 같았고, 이유가 갈린 두 곳은 Fable 5.2(max)로 다시 따졌습니다.</li>
+    <li><b>개념 지도</b> — Fable 5.2(high)가 카드·성취기준·학평 200문항을 근거로 개념마다 등급과 남길 내용을 정했습니다.</li>
+    <li><b>목차안</b> — Opus 5.5(high)가 두 권의 목차와 쪽수 안을 만들었습니다.</li></ol>`;
+  return h;
+}
+
+function decisionsHtml() {
+  return D.toc.decisions.map((d) => {
+    const cur = ans[d.id]?.choice;
+    return `<div class="decision"><div class="q">${esc(d.q)}</div>
+      ${(d.options || []).map((o, i) => `<label><input type="radio" name="dec-${esc(d.id)}" id="dec-${esc(d.id)}-${i}" data-dec="${esc(d.id)}" value="${esc(o)}" ${cur === o ? 'checked' : ''} ${db ? '' : 'disabled'}><span>${esc(o)}${o === d.recommend ? '<span class="rec">추천</span>' : ''}</span></label>`).join('')}
+      ${d.why ? `<p class="muted" style="font-size:0.85rem">${esc(d.why)}</p>` : ''}
+      <div class="save" id="save-${esc(d.id)}">${cur ? '저장됨' : ''}</div></div>`;
+  }).join('');
+}
+
+// ── 목차안 ──
+function vToc() {
+  if (!D.toc) return `<h2>목차안</h2><p class="muted">목차안을 만드는 중입니다. 완성되면 이 칸이 채워집니다.</p>`;
+  const T = D.toc; let h = '<h2>목차안</h2>';
+  if (T.summary?.points?.length) h += '<ul>' + T.summary.points.map((p) => `<li>${esc(p)}</li>`).join('') + '</ul>';
+  if (T.summary?.books?.length) h += '<div class="scroll"><table><thead><tr><th>책</th><th>내신 MINIMAP</th><th>수능안 (본문)</th><th>앞뒤</th><th>합계</th></tr></thead><tbody>' +
+    T.summary.books.map((b) => `<tr><td>${esc(b.book)}</td><td class="n">${esc(b.nesin)}쪽</td><td class="n">${esc(b.body)}쪽</td><td class="n">${esc(b.front_back)}쪽</td><td class="n"><b>${esc(b.suneung)}쪽</b></td></tr>`).join('') + '</tbody></table></div>';
+  for (const b of T.books || []) {
+    const s = b.book.includes('2') ? 't2' : 't1';
+    h += `<section class="${s}"><h2 style="color:var(--book)">${esc(b.book)}</h2>`;
+    if (b.front?.length) h += `<h3>책 앞</h3><ul>${b.front.map((f) => `<li><b>${esc(f.title)}</b> <span class="num muted">${esc(f.pages)}쪽</span> — ${esc(f.why)}</li>`).join('')}</ul>`;
+    for (const c of b.chapters || []) {
+      h += `<div class="chap"><div class="h"><b>${esc(c.no)}. ${esc(c.title)}</b><span class="num muted">${esc(c.pages)}쪽</span></div>`;
+      for (const u of c.units || []) {
+        h += `<div class="unit"><div class="h"><b>${esc(u.no)} ${esc(u.title)}</b><span class="num muted">${esc(u.nesin)} → <b style="color:var(--book)">${esc(u.pages)}</b>쪽</span></div><ol>` +
+          (u.concepts || []).map((k) => `<li><span class="num muted">${esc(k.no)}</span><span>${gchip(k.grade)}</span><span><b>${esc(k.title)}</b>${k.core ? ` — ${esc(k.core)}` : ''}<span class="from">${esc(k.from || '')}${(k.items || []).length ? ' · ' + k.items.map(itemLink).join(' ') : ''}</span></span><span class="pg num muted">${esc(k.pages)}쪽</span></li>`).join('') + '</ol>' +
+          (u.dropped?.length ? `<p class="muted" style="font-size:0.85rem">뺌: ${u.dropped.map(esc).join(' · ')}</p>` : '') +
+          (u.practice ? `<p style="font-size:0.85rem"><span class="chip">문제</span>${esc(u.practice)}</p>` : '') + '</div>';
+      }
+      h += '</div>';
+    }
+    if (b.back?.length) h += `<h3>책 뒤</h3><ul>${b.back.map((f) => `<li><b>${esc(f.title)}</b> <span class="num muted">${esc(f.pages)}쪽</span> — ${esc(f.why)}</li>`).join('')}</ul>`;
+    h += '</section>';
+  }
+  if (T.decisions?.length) h += `<h2>강사님이 정할 것</h2>${decisionsHtml()}`;
+  return h;
+}
+
+// ── 단원별 개념 ──
+function vUnits() {
+  const U = D.units; if (!U.length) return '<p class="muted">개념 지도를 만드는 중입니다.</p>';
+  if (!pickUnit || !U.find((u) => u.key === pickUnit)) pickUnit = U[0].key;
+  const u = U.find((x) => x.key === pickUnit); const s = subjOf(u.key);
+  let h = '<h2>단원별 개념</h2><div class="picker" role="group" aria-label="중단원 고르기">';
+  let last = '';
+  for (const x of U) {
+    const sx = subjOf(x.key); if (last && last !== sx) h += '<span class="sep"></span>'; last = sx;
+    const nChanged = x.concepts.filter((c) => dec[`${x.key}__${c.no}`]).length;
+    h += `<button type="button" class="${sx}" data-unit="${esc(x.key)}" aria-pressed="${x.key === pickUnit}">${sx === 't1' ? '①' : '②'} ${esc(x.key.slice(-2))} ${esc(x.title.length > 12 ? x.title.slice(0, 12) + '…' : x.title)}${nChanged ? ' •' : ''}</button>`;
+  }
+  h += '</div>';
+  const b = BOOKS[bookOf(u.key)];
+  h += `<section class="${s}"><h3 style="color:var(--book)">${esc(b[0])} ${esc(b[1])} · ${esc(u.key.slice(-2))} ${esc(u.title)}</h3>
+    <p><span class="num">${pg(u, '내신')}쪽 → <b style="color:var(--book)">${pg(u, '수능안')}쪽</b></span> <span class="muted" style="font-size:0.85rem">${esc(u.pages?.why || '')}</span></p>`;
+  h += `<p style="font-size:0.88rem">${(u.standards || []).map((c) => `<span class="chip">${esc(c)}</span> ${esc(D.std[c] || '')}`).join('<br>')}</p>`;
+  h += `<p>연결 문항: ${(u.items || []).length ? u.items.map(itemLink).join(' ') : '<span class="muted">없음</span>'}</p>`;
+  h += '<div class="concepts">' + u.concepts.map((c) => {
+    const k = `${u.key}__${c.no}`; const g = dec[k]?.grade || c.grade;
+    return `<div class="cc ${GC[g] || 'B'}"><div class="head"><span class="num muted">${esc(c.no)}</span>${gchip(g)}<b>${esc(c.title)}</b>${c.depth && c.depth !== '-' ? `<span class="depth">깊이: ${esc(c.depth)}</span>` : ''}${dec[k] ? `<span class="changed">제안 ${esc(GL[c.grade] || c.grade)} → 강사 ${esc(GL[g] || g)}</span>` : ''}</div>
+      <dl>${c.keep ? `<dt>남길 것</dt><dd>${esc(c.keep)}</dd>` : ''}${c.cut ? `<dt>줄일 것</dt><dd>${esc(c.cut)}</dd>` : ''}${(c.evidence || []).length ? `<dt>근거</dt><dd>${c.evidence.map((e) => `<span class="chip">${esc(e)}</span>`).join('')}</dd>` : ''}${c.note ? `<dt>메모</dt><dd class="muted">${esc(c.note)}</dd>` : ''}</dl>
+      ${db ? `<div class="choose" role="group" aria-label="등급 바꾸기">등급 바꾸기 ${['A', 'B', '빼기'].map((x) => `<button type="button" data-grade="${esc(x)}" data-key="${esc(k)}" data-orig="${esc(c.grade)}" aria-pressed="${g === x}">${esc(x)}</button>`).join('')}<span class="save" id="save-${esc(k)}"></span></div>` : ''}</div>`;
+  }).join('') + '</div>';
+  if ((u.new || []).length) h += `<h3>새로 넣을 것</h3><div class="concepts">${u.new.map((n) => `<div class="cc N"><div class="head">${gchip('새로')}<b>${esc(n.title)}</b></div><dl><dt>필요한 곳</dt><dd>${esc(n.why)}</dd>${n.where ? `<dt>놓을 곳</dt><dd>${esc(n.where)}</dd>` : ''}</dl></div>`).join('')}</div>`;
+  if ((u.skills || []).length) h += `<h3>꼭 연습시킬 자료 읽기·계산</h3><ul>${u.skills.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (db) h += `<h3>이 단원 메모</h3><label for="memo-${esc(u.key)}" class="muted" style="font-size:0.85rem">더 넣을 것, 뺄 것, 바꿀 것을 적어 주세요. 칸 밖을 누르면 저장됩니다.</label><textarea id="memo-${esc(u.key)}" data-memo="${esc(u.key)}">${esc(memo[u.key]?.text || '')}</textarea><div class="save" id="save-memo-${esc(u.key)}">${memo[u.key]?.text ? '저장됨' : ''}</div>`;
+  h += '</section>';
+  return h;
+}
+
+// ── 39문항 ──
+function vItems() {
+  const C = D.cards;
+  const groups = [['all', '전체'], ['24', '2024 안내서'], ['25', '2025 예시문항'], ['t1', '통합사회1'], ['t2', '통합사회2']];
+  let h = `<h2>39문항 분석</h2><p class="muted">문항 문장은 저작권 때문에 옮기지 않고, 새 문장으로 요약했습니다. 문항을 누르면 풀이가 펼쳐집니다.</p><div class="picker" role="group" aria-label="문항 거르기">` +
+    groups.map(([k, l]) => `<button type="button" data-qf="${k}" aria-pressed="${qFilter === k}">${esc(l)}</button>`).join('') + '</div><div class="qlist">';
+  const ok = (c) => qFilter === 'all' || c.id.startsWith(qFilter) || (c.units || []).some((u) => String(u.book).startsWith(qFilter));
+  for (const c of C.filter(ok)) {
+    const s = (c.units || [])[0] ? subjOf(String(c.units[0].book)) : 't1';
+    const unitTxt = (c.units || []).map((u) => `${u.book} ${u.unit}`).join(', ');
+    h += `<details class="q ${s}" id="q-${esc(c.id)}" ${openQ === c.id ? 'open' : ''}><summary><span class="id">${esc(c.id)}</span><span class="t">${esc((c.type || []).join(' · '))} <span class="muted">— ${esc(unitTxt)}</span></span><span class="ans">정답 ${esc(c.ans)}${c.pts ? ` · ${esc(c.pts)}점` : ''} · ${esc(c.level)}</span></summary><div class="qbody">
+      <p class="muted" style="font-size:0.85rem">${esc(c.src)} · ${esc(c.form)} · ${(c.standards || []).map(esc).join(', ')}${(c.views || []).length ? ' · 관점: ' + c.views.map(esc).join('·') : ''}</p>
+      ${c.cross ? `<p><span class="chip">단원 결합</span>${esc(c.cross)}</p>` : ''}
+      <h4>자료 요약</h4><p>${esc(c.material)}</p>
+      ${(c.clues || []).length ? `<h4>단서</h4><ul>${c.clues.map((x) => `<li><b>${esc(x[0])}</b> → ${esc(x[1])}</li>`).join('')}</ul>` : ''}
+      ${(c.steps || []).length ? `<h4>풀이 순서</h4><ol>${c.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      <h4>선지 판단</h4><div class="scroll"><table><thead><tr><th>선지</th><th>요지</th><th>판단</th><th>근거</th></tr></thead><tbody>${(c.options || []).map((o) => `<tr><td class="num">${esc(o.no)}</td><td>${esc(o.gist)}</td><td><span class="ox ${esc(o.ox)}">${esc(o.ox)}</span></td><td>${esc(o.why)}${o.concept ? ` <span class="chip">${esc(o.concept)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      <h4>꼭 알아야 할 개념 — 정답 고르기</h4><ul>${(c.need?.key || []).map((n) => `<li><b>${esc(n.concept)}</b><span class="depth">${esc(n.depth)}</span> — ${esc(n.point)}</li>`).join('')}</ul>
+      ${(c.need?.distractor || []).length ? `<h4>꼭 알아야 할 개념 — 오답 지우기</h4><ul>${c.need.distractor.map((n) => `<li><b>${esc(n.concept)}</b><span class="depth">${esc(n.depth)}</span> — ${esc(n.point)}</li>`).join('')}</ul>` : ''}
+      ${(c.need?.skills || []).length ? `<h4>자료 읽기·계산</h4><ul>${c.need.skills.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${(c.traps || []).length ? `<h4>함정</h4><ul>${c.traps.map((x) => `<li><b>${esc(x[0])}</b> — ${esc(x[1])}</li>`).join('')}</ul>` : ''}
+      ${(c.neighbors || []).length ? `<h4>다음에 나올 만한 이웃 개념</h4><ul>${c.neighbors.map((x) => `<li><b>${esc(x.concept)}</b> <span class="chip">${esc(x.standard)}</span> ${esc(x.why)}</li>`).join('')}</ul>` : ''}
+      ${c.kice ? `<h4>평가원이 밝힌 출제 의도 (요약)</h4><p>${esc(c.kice)}</p>` : ''}
+      ${c.notes ? `<h4>메모</h4><p class="muted">${esc(c.notes)}</p>` : ''}
+    </div></details>`;
+  }
+  return h + '</div>';
+}
+
+function vCheck() {
+  return `<div class="md">${md(D.check || '')}</div>${D.rejudge ? `<div class="md">${md(D.rejudge)}</div>` : '<p class="muted">재판정 결과를 기다리는 중입니다.</p>'}`;
+}
+
+// ── 그리기 ──
+const app = document.getElementById('app');
+function render() {
+  const keepY = window.scrollY;
+  document.querySelectorAll('nav.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.v === view ? 'page' : 'false'));
+  if (!D) return;
+  app.innerHTML = { overview: vOverview, toc: vToc, units: vUnits, items: vItems, check: vCheck }[view]();
+  return keepY;
+}
+function route() {
+  const v = (location.hash || '#overview').slice(1);
+  view = ['overview', 'toc', 'units', 'items', 'check'].includes(v) ? v : 'overview';
+  render(); window.scrollTo(0, 0);
+  if (view === 'items' && openQ) document.getElementById('q-' + openQ)?.scrollIntoView({ block: 'start' });
+}
+window.addEventListener('hashchange', route);
+
+app.addEventListener('click', async (e) => {
+  const t = e.target.closest('button, a.item'); if (!t) return;
+  if (t.dataset.open) { openQ = t.dataset.open; qFilter = 'all'; if (location.hash === '#items') route(); return; }
+  if (t.dataset.unit) { pickUnit = t.dataset.unit; render(); return; }
+  if (t.dataset.qf) { qFilter = t.dataset.qf; render(); return; }
+  if (t.dataset.grade && db) {
+    const k = t.dataset.key, g = t.dataset.grade, orig = t.dataset.orig; const sv = document.getElementById('save-' + k);
+    try {
+      if (g === orig) { await db.collection('decisions').doc(k).delete(); }
+      else { await db.collection('decisions').doc(k).set({ grade: g, proposed: orig, at: new Date().toISOString() }); }
+      if (sv) sv.textContent = '저장됨';
+    } catch (err) { if (sv) sv.textContent = '저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; }
+  }
+});
+app.addEventListener('toggle', (e) => { if (e.target.matches?.('details.q') && e.target.open) openQ = e.target.id.slice(2); }, true);
+app.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.dataset.dec && db) {
+    const sv = document.getElementById('save-' + t.dataset.dec);
+    try { await db.collection('answers').doc(t.dataset.dec).set({ choice: t.value, at: new Date().toISOString() }); if (sv) sv.textContent = '저장됨'; }
+    catch { if (sv) sv.textContent = '저장하지 못했습니다. 다시 골라 주세요.'; }
+  }
+  if (t.dataset.memo && db) {
+    const k = t.dataset.memo, v = t.value.trim(); const sv = document.getElementById('save-memo-' + k);
+    if ((memo[k]?.text || '') === v) return;
+    try { if (v) await db.collection('memos').doc(k).set({ text: v, at: new Date().toISOString() }); else await db.collection('memos').doc(k).delete(); if (sv) sv.textContent = '저장됨'; }
+    catch { if (sv) sv.textContent = '저장하지 못했습니다. 다시 적어 주세요.'; }
+  }
+});
+
+// ── 데이터 ──
+fetch('data.json').then((r) => r.json()).then((d) => { D = d; route(); }).catch(() => { app.innerHTML = '<p>자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>'; });
+
+// ── 강사 결정 저장 (db) ──
+const st = document.getElementById('dbstatus');
+(async () => {
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch { db = null; }
+  if (!db) { st.textContent = '이 화면에서는 저장 기능을 쓸 수 없습니다. 의견은 Claude와의 대화로 알려 주세요.'; render(); return; }
+  st.textContent = '등급 바꾸기·메모·선택은 자동으로 저장됩니다.';
+  const timer = setTimeout(() => { st.textContent = '저장된 의견을 아직 불러오지 못했습니다. 바꾸신 내용은 저장됩니다.'; }, 10000);
+  const sub = (name, store) => db.collection(name).onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    for (const k of Object.keys(store)) delete store[k];
+    snap.docs.forEach((d) => { store[d.id] = d.data(); });
+    const active = document.activeElement; if (active && active.tagName === 'TEXTAREA') return; // 쓰는 중에는 다시 그리지 않음
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }, () => { clearTimeout(timer); st.textContent = '저장 기능에 연결하지 못했습니다. 의견은 Claude와의 대화로 알려 주세요.'; });
+  sub('decisions', dec); sub('memos', memo); sub('answers', ans);
+  render();
+})();
+})();
+</script>
