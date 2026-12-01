@@ -430,6 +430,48 @@ function climdev(b) {
   return { W, H, s };
 }
 
+// ── 기준 지역과의 차이 그래프 (수능 2024 안내서 예시형, 2026-12 추가) ──
+//   값 = 해당 지역 - 기준 지역(예: 서울). 0선이 기준 지역이다.
+//   what: 'temp' → 꺾은선(지역마다 한 줄), 'precip' → 0선에서 위아래로 뻗는 막대(지역마다 한 줄씩 나란히)
+//   series: [{ name, values: [12달 차이] }], y: { min, max, step }, base: 0선 이름표(예: '서울 = 0'), unit: '℃' | 'mm'
+function climdiff(b) {
+  const W = b.w || 300, H = b.h || 210;
+  const L = 42, R = 12, hasLegend = b.series.length > 1, T = hasLegend ? 40 : 30, B = 28, pw = W - L - R, ph = H - T - B;
+  const y = b.y || {}, min = y.min ?? -30, max = y.max ?? 30, step = y.step ?? 10;
+  const sy = (v) => T + ph - ((Math.max(min, Math.min(max, v)) - min) / (max - min)) * ph;
+  const band = pw / 12;
+  let s = '';
+  for (const v of ticks(min, max, step)) {
+    if (v !== 0) s += `<line x1="${L}" y1="${r1(sy(v))}" x2="${L + pw}" y2="${r1(sy(v))}" class="grid"/>`;
+    s += text(L - 5, sy(v) + 4, (v > 0 ? '+' : '') + fmt(v), { size: 10.5, anchor: 'end', cls: 'tick' });
+  }
+  if (b.what === 'precip') {
+    const n = b.series.length, gw = band * 0.7, bw = gw / n;
+    b.series.forEach((ser, j) => ser.values.forEach((v, i) => {
+      const x = L + band * i + (band - gw) / 2 + bw * j, y0 = sy(0), y1 = sy(v);
+      s += `<rect x="${r1(x + 0.6)}" y="${r1(Math.min(y0, y1))}" width="${r1(bw - 1.2)}" height="${r1(Math.max(0.8, Math.abs(y1 - y0)))}" class="fl s${ser.color || j + 1}"/>`;
+    }));
+  } else {
+    b.series.forEach((ser, j) => {
+      const pts = ser.values.map((v, i) => [L + band * i + band / 2, sy(v)]);
+      s += `<path d="M${pts.map((p) => `${r1(p[0])},${r1(p[1])}`).join('L')}" class="ln s${ser.color || j + 1}${ser.dash ? ' dash' : ''}"/>`;
+      pts.forEach((p) => (s += `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="2.8" class="dot s${ser.color || j + 1}"/>`));
+    });
+  }
+  s += `<line x1="${L}" y1="${r1(sy(0))}" x2="${L + pw}" y2="${r1(sy(0))}" class="zero" style="stroke-width:1.8"/>`;
+  if (b.base) s += text(L + pw - 2, sy(0) - 4, b.base, { size: 10, anchor: 'end', cls: 'axl', weight: 700 });
+  s += `<line x1="${L}" y1="${T + ph}" x2="${L + pw}" y2="${T + ph}" class="axis"/>`;
+  for (let m = 1; m <= 12; m++) s += text(L + band * (m - 1) + band / 2, T + ph + 16, `${m}`, { size: 10, anchor: 'middle', cls: 'tick' });
+  s += text(L - 5, T - 10, `(${b.unit || (b.what === 'precip' ? 'mm' : '℃')})`, { size: 10.5, anchor: 'end', cls: 'axl' });
+  if (b.label) s += text(L + 4, T - 10, b.label, { size: 12, cls: 'cat', weight: 700 });
+  if (hasLegend) {
+    const items = b.series.map((x, j) => ({ ...x, cls: `s${x.color || j + 1}` }));
+    const kind = b.what === 'precip' ? 'box' : 'line';
+    s += legend(items, W - R - legendWidth(items, 11, kind), 14, { kind });
+  }
+  return { W, H, s };
+}
+
 // ── 벤 다이어그램 ──
 function venn(b) {
   const W = b.w || 600, H = b.h || 250, r = Math.min(b.r || 120, (H - 44) / 2), cy = H / 2 + 14, gap = r * 0.95;
@@ -518,7 +560,7 @@ function pyramid(b) {
   return { W, H, s };
 }
 
-const KINDS = { bar, hbar, stack100, line, scatter, pie, climate, climdev, radar, pyramid };
+const KINDS = { bar, hbar, stack100, line, scatter, pie, climate, climdev, climdiff, radar, pyramid };
 
 // 그림 블록 → HTML (<figure>)
 // inl: 글자 안의 **굵게** 등을 HTML로 바꾸는 함수 (render.js 가 넘김) — 도식·사진의 설명에 쓴다
