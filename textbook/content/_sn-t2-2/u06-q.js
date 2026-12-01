@@ -17,7 +17,7 @@ const AT = {
   서울: [126.99, 37.56], 인천: [126.5, 37.47], 경기: [127.42, 37.2], 강원: [128.35, 37.7],
   충북: [127.78, 36.83], 충남: [126.82, 36.52], 세종: [127.25, 36.6], 대전: [127.4, 36.33],
   전북: [127.1, 35.74], 광주: [126.86, 35.15], 전남: [126.95, 34.8], 경북: [128.78, 36.42],
-  대구: [128.6, 35.98], 울산: [129.27, 35.56], 부산: [129.05, 35.18], 경남: [128.22, 35.35], 제주: [126.55, 33.38],
+  대구: [128.6, 35.98], 울산: [129.25, 35.55], 부산: [129.1, 35.2], 경남: [128.22, 35.35], 제주: [126.55, 33.38],
 };
 const FULL = {
   서울: '서울특별시', 인천: '인천광역시', 경기: '경기도', 강원: '강원특별자치도', 충북: '충청북도', 충남: '충청남도',
@@ -150,7 +150,7 @@ export default {
       stem: '다음 자료에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은?',
       data: [
         { t: 'p', text: '__㉠ 노인 장기 요양 보험__은 나이가 들거나 노인성 질병으로 혼자서 일상생활을 하기 어려운 사람이 요양 서비스를 받을 수 있게 하는 제도이다. 이 제도를 주로 이용하는 65세 이상 인구가 주민 등록 인구에서 차지하는 비율은 2025년 말 전국 21.2%였으며, 시·도에 따라 12.3%에서 28.5%까지 차이가 났다. 지도는 시·도별 65세 이상 인구 비율(%)을 나타낸 것이다.' },
-        { t: 'map', view: VIEW, w: 420, h: 440, width: 82,
+        { t: 'map', view: VIEW, w: 420, h: 440, width: 100,
           style: 'thematic', deg: false, rivers: false, lakes: false, krRivers: false, seas: SEAS, scale: false,
           subregions: { file: 'kr-provinces.json', fills: agedFills, base: '#f4f0e6' },
           labels: Object.entries(AGED).map(([n, v]) => ({ at: AT[n], text: v.toFixed(1), size: 11, cls: 'strong' })),
@@ -178,16 +178,16 @@ export default {
       level: '하', concept: '03', type: '지도 해석',
       stem: '지도의 A~E 지역에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'map', view: [125.3, 34.5, 130.1, 38.4], w: 400, h: 380, width: 74,
+        { t: 'map', view: [125.3, 34.5, 130.1, 38.4], w: 400, h: 380, width: 86,
           style: 'thematic', deg: false, rivers: false, lakes: false, krRivers: false, scale: false,
           seas: [['동 해', 129.6, 37.4, 12], ['황 해', 125.75, 36.2, 12]],
           subregions: { file: 'kr-provinces.json', fills: markFills, base: '#f4f0e6' },
           labels: [
-            { at: [126.42, 37.62], text: 'A', size: 14, cls: 'strong' },
-            { at: [127.02, 36.72], text: 'B', size: 14, cls: 'strong' },
-            { at: [127.62, 36.2], text: 'C', size: 14, cls: 'strong' },
-            { at: [129.52, 35.62], text: 'D', size: 14, cls: 'strong' },
-            { at: [129.3, 35.05], text: 'E', size: 14, cls: 'strong' },
+            { at: [126.22, 37.36], text: 'A', size: 16, cls: 'strong' },
+            { at: [127.02, 36.72], text: 'B', size: 16, cls: 'strong' },
+            { at: [127.62, 36.2], text: 'C', size: 16, cls: 'strong' },
+            { at: [129.52, 35.62], text: 'D', size: 16, cls: 'strong' },
+            { at: [129.3, 35.05], text: 'E', size: 16, cls: 'strong' },
           ],
           source: '지도 자료: 통계청 시·도 경계, Natural Earth' },
       ],
