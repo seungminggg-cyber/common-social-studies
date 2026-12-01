@@ -11,7 +11,7 @@
 //   econflow   { gov: true }                                           민간 경제의 순환 (가계·기업·시장)
 //   cultchange { items: [{ title, text }] ×3 }                          문화 변동의 양상 (동화·병존·융합)
 //   venn3      { sets: [이름×3], center, texts: [설명×3] }              세 원 (예: 지속가능발전)
-//   yesno      { start, tree, legend }                                 예/아니요 순서도(사상가 입장 탐구 등)
+//   yesno      { start, tree, legend }                                 예/아니요 순서도(사상가 입장 탐구 등) — legend: false 없음, 'below' 아래 한 줄
 //              tree: { q: 'A', yes: 노드|'갑의 입장', no: 노드|'을의 입장' } — 예는 아래로(실선), 아니요는 오른쪽으로(점선)
 //   citymodel  { items: [{ key, title, text }] }                        도시 내부 구조 모식도(도심·부도심·주거·공업·개발 제한 구역·위성 도시)
 //              색은 우리나라 용도 지역 지도의 관례를 따른다(상업 분홍, 주거 노랑, 공업 보라, 녹지 초록)
@@ -71,7 +71,9 @@ export function diagram(b, inl) {
       };
       const root = place(b.tree, 0, 1);
       const cols = width(b.tree), rows = Math.max(...items.map((i) => i.row)) + 1;
-      const W = PADX * 2 + cols * CW + (b.legend === false ? 0 : 150), H = PADY * 2 + rows * RH - 18;
+      // legend: 'below'면 범례를 그림 아래 한 줄로(좁은 단 — 수능형 문제 칸 — 에서 그림·글자가 커진다)
+      const below = b.legend === 'below';
+      const W = Math.max(PADX * 2 + cols * CW + (b.legend === false || below ? 0 : 150), below ? 330 : 0), H = PADY * 2 + rows * RH - 18 + (below ? 30 : 0);
       const cx = (c) => PADX + c * CW + CW / 2, cy = (r) => PADY + r * RH + DH / 2;
       const wrap = (t, n) => { const out = []; let line = ''; for (const w of String(t).split(' ')) { if ((line + ' ' + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); } if (line) out.push(line); return out; };
       const txt = (x, y, t, n, size = 11, w = 400) => { const ls = wrap(t, n); return ls.map((l, i) => `<text x="${r1(x)}" y="${r1(y + (i - (ls.length - 1) / 2) * (size + 2) + size * 0.35)}" text-anchor="middle" style="font-size:${size}px;font-weight:${w}" class="yn-t">${esc(l)}</text>`).join(''); };
@@ -98,7 +100,19 @@ export function diagram(b, inl) {
           g += `<path d="M${r1(x + DW / 2)},${r1(y)} H${r1(nx)} V${r1(ty - 2)}" class="yn-a yn-no" marker-end="url(#ynah)"/>` + `<text x="${r1((x + DW / 2 + nx) / 2)}" y="${r1(y - 5)}" text-anchor="middle" class="yn-l">아니요</text>`;
         }
       }
-      if (b.legend !== false) {
+      if (below) {
+        const ly = H - 16; let x = PADX;
+        g += `<rect x="${PADX - 6}" y="${ly - 12}" width="${W - PADX * 2 + 12}" height="24" class="yn-lg"/>`;
+        [['start', '출발 조건'], ['q', '판단 내용'], ['a', '판단 방향'], ['end', '사상가의 입장']].forEach(([k, lab]) => {
+          const y = ly;
+          g += k === 'start' ? `<rect x="${x}" y="${y - 6}" width="18" height="11" class="yn-start"/>`
+            : k === 'q' ? `<polygon points="${x + 9},${y - 7} ${x + 19},${y} ${x + 9},${y + 7} ${x - 1},${y}" class="yn-q"/>`
+            : k === 'a' ? `<line x1="${x}" y1="${y}" x2="${x + 18}" y2="${y}" class="yn-a" marker-end="url(#ynah)"/>`
+            : `<path d="M${x},${y - 6} h18 v9 q-4.5,4 -9,0 t-9,0 z" class="yn-end"/>`;
+          g += `<text x="${x + 23}" y="${y + 4}" class="yn-l" style="text-anchor:start">${lab}</text>`;
+          x += lab.length > 5 ? 92 : 76;
+        });
+      } else if (b.legend !== false) {
         const lx = PADX + cols * CW + 14, ly = PADY + 6;
         g += `<rect x="${lx - 6}" y="${ly - 4}" width="140" height="92" class="yn-lg"/><text x="${lx + 64}" y="${ly + 8}" text-anchor="middle" class="yn-l">(범 례)</text>`;
         const rowsL = [['start', '출발 조건'], ['q', '판단 내용'], ['a', '판단 방향'], ['end', '사상가의 입장']];
