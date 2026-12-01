@@ -329,3 +329,9 @@ mark { background: linear-gradient(transparent 62%, var(--c1-soft) 62%); }
 .mmbook .gd-n { width: 9.5mm; height: 9.5mm; font-size: 10pt; }
 .mmbook .guide-list b { font-size: 12pt; }
 .mmbook .guide-list p { margin-top: 1.4mm; font-size: 9.6pt; line-height: 1.7; }
+
+/* 수능판(ed-sn): 수능형 문항이 길어 문제 칸을 조금 촘촘하게 (강사 요청 2026-12-01: 공백 줄이기) */
+.ed-sn .region-exam .q { line-height: 1.62; }
+.ed-sn .region-exam .q-data, .ed-sn .region-exam .bogi { padding: 2mm 2.6mm; }
+.ed-sn .region-exam .q-data { margin: 1.4mm 0; }
+.ed-sn .region-exam .choices { margin-top: 1.2mm; }

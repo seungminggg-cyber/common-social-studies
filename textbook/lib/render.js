@@ -380,7 +380,7 @@ function question(q, n, u) {
   const choices = `<ol class="choices${short ? ' short' : ''}">${q.choices
     .map((c, i) => `<li class="${q.answer === i + 1 ? 'ok' : ''}"><span class="cn">${CIRCLED[i]}</span><span>${inl(c)}</span></li>`)
     .join('')}</ol>`;
-  return `<div class="row row-q"><div class="main"><div class="q">
+  return `<div class="row row-q"${q._i != null && u ? ` data-qid="${esc(u.no)}-${q._i}"` : ''}><div class="main"><div class="q">
     <div class="q-head"><span class="q-no">${two(n)}</span><span class="q-lv lv-${q.level}" title="난이도">${esc(q.level)}</span>${qMeta(q, u)}</div>
     ${q.twin ? `<div class="q-twin">${esc(q.twin)}</div>` : ''}
     <div class="q-stem">${inl(q.stem)}</div>
@@ -491,7 +491,7 @@ ${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/b
 <link rel="stylesheet" href="../themes/base.css">
 <link rel="stylesheet" href="../themes/${theme}.css">
 </head>
-<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'e' ? 'b theme-d theme-e' : theme === 'f' ? 'b theme-d theme-f' : theme === 'g' ? 'b theme-d theme-g' : theme === 'h' ? 'b theme-d theme-h' : theme === 'i' ? 'b theme-d theme-h theme-i' : theme} mode-${mode} tb">
+<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'e' ? 'b theme-d theme-e' : theme === 'f' ? 'b theme-d theme-f' : theme === 'g' ? 'b theme-d theme-g' : theme === 'h' ? 'b theme-d theme-h' : theme === 'i' ? 'b theme-d theme-h theme-i' : theme} mode-${mode} tb${SN ? ' ed-sn' : ''}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>

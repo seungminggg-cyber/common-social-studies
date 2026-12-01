@@ -9,7 +9,7 @@
 //   out/<단원>.json            한글 파일 만들기(hwpx_build.py)에 넘길 내용 (그림 번호 포함)
 //   out/fig/<단원>/<번호>.png   그래프·지도 그림 (한글 파일에 넣을 그림)
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { renderBook } from './lib/render.js';
@@ -73,8 +73,68 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 2 });
 let failed = false;
 
+// ── 수능판(sn) 문항 싣는 순서 ──
+// 문항이 길어 단 아래가 비지 않게, 실제 높이를 재서 단마다 꼭 맞게 채운 순서를 content/_<책>/order.json에 둔다.
+//   만들기: node build.mjs sn-<책> h order   (문항을 고치거나 더하면 다시)
+//   쌍둥이(twin) 문항은 늘 앞에 두고, 나머지를 채운다. order.json에 없는 문항은 단원 끝에 붙는다.
+function applySnOrder(book, bookName) {
+  if (book.edition !== 'sn') return;
+  const f = join(ROOT, 'content', `_${bookName}`, 'order.json');
+  const ord = existsSync(f) && !args.includes('order') ? JSON.parse(readFileSync(f, 'utf8')) : {};
+  for (const u of book.units) {
+    if (!u.exam) continue;
+    u.exam.forEach((q, i) => { q._i = i; });
+    const o = ord[u.no];
+    if (o) { const pos = new Map(o.map((k, i) => [k, i])); u.exam = [...u.exam].sort((a, b) => (pos.get(a._i) ?? 999 + a._i) - (pos.get(b._i) ?? 999 + b._i)); }
+  }
+}
+
+async function measureAndPack(page, book) {
+  const m = await page.evaluate(() => {
+    document.querySelectorAll('.page.tight').forEach((p) => p.classList.remove('tight'));
+    const rows = [...document.querySelectorAll('.row-q[data-qid]')];
+    const h = {}; rows.forEach((r) => (h[r.dataset.qid] = r.getBoundingClientRect().height));
+    const second = rows.find((r) => r.previousElementSibling && r.previousElementSibling.classList.contains('row-q'));
+    const gap = second ? parseFloat(getComputedStyle(second).marginTop) || 0 : 0;
+    const slots = [...document.querySelectorAll('.slot')].filter((s) => s.querySelector('.row-q'));
+    const H = Math.max(...[...document.querySelectorAll('.slot')].map((s) => s.clientHeight));
+    const first = {}; // 단원 첫 문항: 그 단에서 문항이 쓸 수 있는 높이(단 위쪽의 띠·다른 내용 뺀 것)
+    for (const r of rows) {
+      const no = r.dataset.qid.split('-')[0]; if (first[no]) continue;
+      const slot = r.closest('.slot'); const top = r.getBoundingClientRect().top - slot.getBoundingClientRect().top;
+      first[no] = { cap: slot.clientHeight - top, region: slot.clientHeight };
+    }
+    return { h, gap, H, first };
+  });
+  const order = {};
+  for (const u of book.units) {
+    if (!u.exam?.length) continue;
+    const qs = u.exam.map((q) => ({ k: q._i, id: `${u.no}-${q._i}`, level: q.level, twin: !!q.twin }));
+    const f = m.first[u.no] || { cap: m.H, region: m.H };
+    let col = 0, colCap = f.region, R = f.cap, fresh = R >= colCap - 1;
+    const nextCol = () => { if (col === 0) { col = 1; R = colCap; } else { col = 0; colCap = m.H; R = m.H; } fresh = true; };
+    const out = []; let left = qs.filter((q) => !q.twin); let lastLv = null;
+    const need = (q) => m.h[q.id] + (fresh ? 0 : m.gap);
+    const put = (q) => { R -= need(q); fresh = false; out.push(q); lastLv = q.level; left = left.filter((x) => x !== q); };
+    for (const q of qs.filter((q) => q.twin)) { if (need(q) > R + 1 && !fresh) nextCol(); put(q); } // 쌍둥이는 앞에
+    while (left.length) {
+      const ok = left.filter((q) => need(q) <= R + 1);
+      if (ok.length) {
+        const best = Math.max(...ok.map((q) => m.h[q.id]));
+        const near = ok.filter((q) => m.h[q.id] >= best - 45);
+        put(near.find((q) => q.level !== lastLv) || near[0]); continue;
+      }
+      if (fresh) { put([...left].sort((a, b) => m.h[b.id] - m.h[a.id])[0]); continue; } // 한 단보다 큰 문항
+      nextCol();
+    }
+    order[u.no] = out.map((q) => q.k);
+  }
+  return order;
+}
+
 for (const bookName of books) {
   const book = (await import(`./content/${bookName}.js`)).default;
+  applySnOrder(book, bookName);
   const nFig = numberFigures(book);
   ensureTerrain(book.units); // 지형도 바탕 그림이 없으면 만든다
   writeFileSync(join(OUT, `${bookName}.json`), JSON.stringify(book));
@@ -95,6 +155,13 @@ for (const bookName of books) {
       const { pages, warn } = await page.evaluate(() => ({ pages: window.PAGES, warn: window.WARN }));
       if (warn.length) console.warn(`[${name}] 경고:\n  ` + warn.join('\n  '));
 
+      if (args.includes('order') && book.edition === 'sn') { // 문항 순서만 만들고 끝
+        const order = await measureAndPack(page, book);
+        writeFileSync(join(ROOT, 'content', `_${bookName}`, 'order.json'), JSON.stringify(order, null, 1) + '\n');
+        console.log(`${bookName}: 문항 순서 저장 → content/_${bookName}/order.json`, JSON.stringify(order));
+        await page.close();
+        continue;
+      }
       await page.pdf({ path: join(OUT, `${name}.pdf`), preferCSSPageSize: true, printBackground: true });
       if (wantPng) {
         for (const f of readdirSync(join(OUT, 'png'))) if (f.startsWith(`${name}-`) && f.endsWith('.png')) unlinkSync(join(OUT, 'png', f));
