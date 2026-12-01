@@ -287,7 +287,7 @@ body.theme-i { font-family: var(--sans-i); letter-spacing: var(--track); color: 
   background: var(--t10); border: 0; border-top: 1.6pt solid var(--c1); border-bottom: .6pt solid var(--c1); border-radius: 0; padding: 3mm 5mm; font-size: 10.8pt; font-weight: 500; line-height: 1.6; letter-spacing: -.035em; }
 .theme-i .sm-core span { display: inline-block; margin: 0 3mm 0 0; vertical-align: .3mm; padding: .2mm 2.2mm; background: var(--c1); color: #fff; font-size: 7.8pt; font-weight: 700; letter-spacing: 0; }
 .theme-i .sm-core b { color: var(--c1-dark); font-weight: 800; }
-.theme-i .sm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; margin-top: 4.5mm; border: 0; }
+.theme-i .sm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; margin-top: 0; border: 0; }
 .theme-i .sm-grid .sm-c, .theme-i .sm-c.st3 { margin: 0; padding: 0 0 1.4mm; background: #fff; border: .5pt solid var(--rule); border-radius: 0; }
 .theme-i .sm-grid .sm-ch { display: flex; align-items: center; gap: 2mm; margin: 0 0 1.1mm; padding: 1mm 2.6mm; background: var(--t10); border-bottom: .5pt solid var(--t28); font-size: 9.4pt; }
 .theme-i .sm-ch b { flex: none; font-family: var(--num-i); font-size: 11.5pt; font-weight: 700; color: var(--c1); }
@@ -360,3 +360,9 @@ body.theme-i { font-family: var(--sans-i); letter-spacing: var(--track); color: 
 
 /* 간격을 줄여 맞춘 쪽 */
 .theme-i .page.tight .slot > .row-concept { margin-top: 6mm; }
+
+/* 한 장 정리: 쪽 아래가 비지 않게 개념 칸을 쪽 높이에 맞춰 늘린다(한 줄 요약을 뺀 자리, 2026-12-01) */
+.theme-i .region-summary .slot > .row-summary { min-height: 100%; display: flex; flex-direction: column; }
+.theme-i .region-summary .row-summary > .main { flex: 1; display: flex; flex-direction: column; }
+.theme-i .region-summary .sm { flex: 1; }
+.theme-i .region-summary .sm-grid { flex: 1; }

@@ -275,7 +275,9 @@ function summaryHtml(u) {
     .map(([a, b2]) => `<tr><th>${inl(a)}</th><td>${inl(b2)}</td></tr>`).join('')}</tbody></table></div>` : '';
   const checks = S.checks ? `<div class="sm-checks"><div class="sm-kh">${isI() ? '시험 전 체크<span>말로 설명할 수 있으면 칸에 ✓</span>' : '시험 전 체크 — 말로 설명할 수 있으면 칸에 표시'}</div><ul>${S.checks
     .map((x) => `<li><i></i><span>${inl(x)}</span></li>`).join('')}</ul></div>` : '';
-  return `<div class="sm"><div class="sm-core"><span>한 줄 요약</span>${inl(S.core)}</div>${S._grid || `<div class="sm-tree" style="--n:${S.branches.length}">${br}</div>`}${traps}${checks}`
+  // 시안 I: 한 줄 요약은 싣지 않는다(2026-12-01 강사)
+  const core = isI() ? '' : `<div class="sm-core"><span>한 줄 요약</span>${inl(S.core)}</div>`;
+  return `<div class="sm">${core}${S._grid || `<div class="sm-tree" style="--n:${S.branches.length}">${br}</div>`}${traps}${checks}`
     + (isI() ? `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수이다. 최다 빈출 3번 이상, 빈출 1~2번, 기본 개념은 직접 출제는 없지만 다른 문항의 바탕이 되는 개념.</div></div>` : '')
     + (isI() ? '' : `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수입니다. ★★★ 최다 빈출(3번 이상), ★★ 빈출(1~2번), ★ 기본 개념(직접 나온 적은 없지만 다른 문항의 바탕이 되는 개념).</div></div>`);
 }
