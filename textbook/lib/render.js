@@ -386,7 +386,7 @@ function question(q, n, u) {
     <div class="q-stem">${inl(q.stem)}</div>
     ${data ? `<div class="q-data">${data}</div>` : ''}
     ${bogi}${choices}
-    <div class="q-explain"><b>정답 ${CIRCLED[q.answer - 1]}</b> ${inl(q.explain)}</div>
+    <div class="q-explain"><b>정답 ${CIRCLED[q.answer - 1]}</b> ${SN ? '<span class="qx-see">해설은 정답과 해설 쪽</span>' : inl(q.explain)}</div>
   </div></div></div>`;
 }
 
