@@ -385,7 +385,7 @@ function qMeta(q, u) {
   const lv = { 하: 1, 중: 2, 상: 3 }[q.level] || 2;
   const dots = `<span class="q-dots" title="난이도 ${esc(q.level)}">${[1, 2, 3].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
   const cc = q.concept && u ? u.concept.find((b) => b.t === 'concept' && b.no === q.concept) : null;
-  const tags = `${q.concept ? `<span class="q-cc">개념 ${esc(q.concept)}${cc ? `<em>${inl(String(cc.title).split(' — ')[0])}</em>` : ''}</span>` : ''}${q.type ? `<span class="q-type">${esc(q.type)}</span>` : ''}`;
+  const tags = `${q.concept ? `<span class="q-cc">개념 ${esc(q.concept)}${cc ? `<em>${inl(String(cc.title).split(' — ')[0])}</em>` : ''}</span>` : ''}${q.type ? `<span class="q-type">${esc(q.type)}</span>` : ''}${q.twin ? `<span class="q-twin">${esc(q.twin)}</span>` : ''}`; // twin: 수능판 '예시문항 쌍둥이' 표시(예: '2025 예시 15번 쌍둥이')
   return `${dots}${tags ? `<span class="q-meta">${tags}</span>` : ''}`;
 }
 

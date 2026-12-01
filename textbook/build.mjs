@@ -44,7 +44,8 @@ export const THEMES = {
 const args = process.argv.slice(2);
 const allBooks = readdirSync(join(ROOT, 'content')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)).sort();
 const bookArg = args.find((a) => allBooks.includes(a) || a.split(',').every((x) => allBooks.includes(x)));
-const books = bookArg ? bookArg.split(',') : allBooks.filter((b) => !b.startsWith('z-'));
+// 수능 MINIMAP(수능판)은 content/sn-*.js — 책 이름 없이 돌리면 'sn'을 줄 때만 수능판, 아니면 내신판만
+const books = bookArg ? bookArg.split(',') : allBooks.filter((b) => !b.startsWith('z-') && (args.includes('sn') ? b.startsWith('sn-') : !b.startsWith('sn-')));
 const themeArg = args.find((a) => /^(all|[a-i](,[a-i])*)$/.test(a)) || 'h'; // 기본 디자인: 시안 H(편집 디자인형, 강사 확정 2026-11), 예전은 d
 const themes = themeArg === 'all' ? Object.keys(THEMES) : themeArg.split(',');
 const modeArg = args.find((a) => ['student', 'teacher', 'both'].includes(a)) || 'student';

@@ -265,6 +265,8 @@ mark { background: linear-gradient(transparent 62%, var(--c1-soft) 62%); }
 .q-cc em { font-style: normal; font-weight: 400; color: var(--ink-2); margin-left: 1mm; }
 .q-type { color: var(--gray); white-space: nowrap; }
 .q-type::before { content: '·'; color: var(--rule); margin-right: 2mm; }
+.q-twin { color: var(--red); font-weight: 700; white-space: nowrap; } /* 수능판: 예시문항 쌍둥이 */
+.q-twin::before { content: '·'; color: var(--rule); margin-right: 2mm; font-weight: 400; }
 .q-stem { font-weight: 700; }
 .choices .cn { color: var(--c1-dark); }
 
