@@ -41,6 +41,12 @@ function curlyQuotes(h) {
 // 지금 그리는 시안. 시안 I(시중 교재형)만 몇몇 블록의 짜임이 다르다(나머지 시안은 예전과 같은 HTML).
 let STYLE = '';
 const isI = () => STYLE === 'i';
+// 수능 MINIMAP(수능판) 여부 — 책(book.edition / full.edition)이 'sn'이면 출제 빈도 기준 문구가 다르다
+let SN = false;
+const FREQ_BASIS = () => (SN ? '2028 수능 예시문항 39개·학평 기준' : '최근 기출 9회 기준');
+const FREQ_NOTE = () => SN
+  ? '출제 빈도: 최다 빈출 = 2028 수능 예시문항 39개(2024 안내서 14 + 2025 예시문항 25)에 직접 나온 개념, 빈출 = 학력평가에만 나온 개념, 기본 개념 = 직접 출제는 없지만 다른 문항의 바탕이 되는 개념.'
+  : null;
 // 시안 I: 출제 빈도 이름표(칸 1~3 + 글자)
 const freqTag = (st, cls = 'cc-tag') => `<span class="${cls} st${st}">${[1, 2, 3].map((k) => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}<em>${FREQ[st]}</em></span>`;
 // 시안 I: '제목 — 부제'를 제목과 부제로 나눈다
@@ -216,7 +222,9 @@ function thinkerRows(b) {
   parts.push(`<div class="tk tk-head${face ? ' has-photo' : ''}" data-initial="${esc([...String(b.name)][0])}">${face}<div class="tk-top"><span class="tk-name">${inl(b.name)}</span>${
     b.era ? `<span class="tk-era">${esc(b.era)}</span>` : ''}</div>${keys ? `<div class="tk-keys">${keys}</div>` : ''}</div>`
     + `<div class="tk tk-body"><div class="tk-label">핵심 주장</div><ol class="tk-claims">${b.claims
-      .map((c, i) => `<li><span class="tk-n">${i + 1}</span><span>${inl(c)}</span></li>`).join('')}</ol>${terms}</div>`);
+      .map((c, i) => `<li><span class="tk-n">${i + 1}</span><span>${inl(c)}</span></li>`).join('')}</ol>${terms}${
+      // 짧은 카드(기출 선지 없음, 수능판 B 사상가): '헷갈리지 말자'를 핵심 주장 바로 아래에
+      b.vs && !b.ox?.length ? `<div class="tk-vs"><b>헷갈리지 말자</b> ${inl(b.vs)}</div>` : ''}</div>`);
   if (b.quotes?.length)
     parts.push(`<div class="tk tk-quote"><div class="tk-label">원전 읽기</div>${b.quotes
       .map((q) => `<div class="tk-q"><p class="serif">${inl(q.text)}</p><div class="tk-from">— ${esc(q.from)}</div>${
@@ -278,8 +286,9 @@ function summaryHtml(u) {
   // 시안 I: 한 줄 요약은 싣지 않는다(2026-12-01 강사)
   const core = isI() ? '' : `<div class="sm-core"><span>한 줄 요약</span>${inl(S.core)}</div>`;
   return `<div class="sm">${core}${S._grid || `<div class="sm-tree" style="--n:${S.branches.length}">${br}</div>`}${traps}${checks}`
-    + (isI() ? `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수이다. 최다 빈출 3번 이상, 빈출 1~2번, 기본 개념은 직접 출제는 없지만 다른 문항의 바탕이 되는 개념.</div></div>` : '')
-    + (isI() ? '' : `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수입니다. ★★★ 최다 빈출(3번 이상), ★★ 빈출(1~2번), ★ 기본 개념(직접 나온 적은 없지만 다른 문항의 바탕이 되는 개념).</div></div>`);
+    + (SN ? `<div class="sm-legend">${FREQ_NOTE()}</div></div>` : '')
+    + (!SN && isI() ? `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수이다. 최다 빈출 3번 이상, 빈출 1~2번, 기본 개념은 직접 출제는 없지만 다른 문항의 바탕이 되는 개념.</div></div>` : '')
+    + (SN || isI() ? '' : `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수입니다. ★★★ 최다 빈출(3번 이상), ★★ 빈출(1~2번), ★ 기본 개념(직접 나온 적은 없지만 다른 문항의 바탕이 되는 개념).</div></div>`);
 }
 
 // 쪽 나누기의 단위. 제목(sec)은 다음 블록과 같은 쪽에 붙어 다닌다(data-keep).
@@ -325,10 +334,10 @@ function opener(book, u) {
 function conceptIndex(u) {
   const cs = u.concept.filter((b) => b.t === 'concept');
   if (!cs.length) return '';
-  if (isI()) return `<div class="cc-index"><div class="cc-index-h"><span>이 단원의 개념</span><em>출제 빈도: 최근 기출 9회 기준</em></div><ol>${cs
+  if (isI()) return `<div class="cc-index"><div class="cc-index-h"><span>이 단원의 개념</span><em>출제 빈도: ${FREQ_BASIS()}</em></div><ol>${cs
     .map((c) => { const st = Math.max(1, Math.min(3, c.stars || 1)); return `<li class="st${st}"><b>${esc(c.no)}</b><span class="ci-t">${inl(splitTitle(c.title)[0])}</span>${freqTag(st, 'ci-tag')}<span class="ci-dots"></span><span class="ci-pg" data-pg="k${esc(u.no)}-${esc(c.no)}"></span></li>`; })
     .join('')}</ol></div>`;
-  return `<div class="cc-index"><div class="cc-index-h">이 단원의 개념 <span>최근 기출 9회 기준 출제 빈도</span></div><ol>${cs
+  return `<div class="cc-index"><div class="cc-index-h">이 단원의 개념 <span>${FREQ_BASIS()} 출제 빈도</span></div><ol>${cs
     .map((c) => { const st = Math.max(1, Math.min(3, c.stars || 1)); return `<li class="st${st}"><b>개념 ${esc(c.no)}</b><span>${inl(c.title)}</span><i>${'★'.repeat(st)}<s>${'★'.repeat(3 - st)}</s></i><em>${FREQ[st]}</em></li>`; })
     .join('')}</ol></div>`;
 }
@@ -430,6 +439,7 @@ function creditsSection(root, attrs) {
 
 export function renderBook(book, { theme, themeName, mode, layout, paginateJs }) {
   STYLE = theme;
+  SN = book.edition === 'sn';
   const headLeft = `${esc(book.subject)} <b>${esc(book.chapter.no)}. ${esc(book.chapter.title)}</b>`;
   const sections = [];
 
@@ -497,6 +507,7 @@ ${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/b
 //   주면 옛 표지 대신 속표지(mmtitle), 옛 간지 대신 MINIMAP 간지(mmdiv)를 넣는다. 나머지 쪽은 그대로.
 export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null }) {
   STYLE = theme;
+  SN = full.edition === 'sn';
   const { subject, chapters } = full;
   const sections = [];
   const add = (kind, attrs, inner) => sections.push(`<section class="flow" data-kind="${kind}" ${attrs || ''}>${inner}</section>`);
