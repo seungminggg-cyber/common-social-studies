@@ -71,6 +71,16 @@
   `node build.mjs 2 mock mx`(본문 + 정답과 해설 별책) → `node cover/build-cover.mjs maxifinal` → `python3 cover/assemble.py maximin` → `out/MAXIMIN-완성본/`.
 - 뒷표지 대표 문장의 네온 글자는 `cover/mm-letters.js`의 HANGUL에 직접 그린 글자만 쓸 수 있다(새 글자는 그려 넣어야 함).
 
+## MINIMAX 합본 — 과목별 두 권 (강사 결정 2026-11-07)
+- 강사: "기본편과 심화편을 나누는 게 의미가 있나, 섞어서 한 권으로" → **MINIMAX 기출분석 통합사회1 · 통합사회2** 두 권(개념서 MINIMAP 1·2와 짝). 기본편(02)·심화편(03)은 더 만들지 않는다(옛 빌드 명령은 남겨 둠).
+- 권 안: 중단원마다 **STEP 1 기본(1차 문항) → STEP 2 심화(2차 문항)**, 문항 번호는 중단원 안에서 이어진다. 차례 다음 쪽 '이 책의 구성'. 권 끝에 1차 실전 모의고사(통합사회1 권 1회 = 1차 m1, 통합사회2 권 1~3회 = 1차 m2·m3·m4, 엄지 색인 '모의'). 정답과 해설은 별책(STEP 표시). MAXIMIN(2차 모의고사 10회)은 따로.
+- 문항 파일(`content/1`, `content/2`)과 문항 id는 그대로. 합본 순서는 `content/order-vol.json`(단계마다 실제 높이로 단을 채움) — 문항을 고치거나 더하면 `node build.mjs vol order` 다시.
+- 표지·간지: '네온 길' 그대로, 글자만 '통합사회 기출분석 / 통합사회1(2)'. 통합사회1 = 남색·하늘 네온, 통합사회2 = 보라·분홍 네온(`cover/mmx.js` X5_PAL, MINIMAP과 같은 짝).
+- 만들기: `node build.mjs vol order`(문항이 바뀐 때만) → `node build.mjs vol t1 [teacher]`(t2) → `out/vol/MINIMAX-통합사회1-본문.pdf`(178쪽)·`-정답과해설.pdf`(49쪽)·`-교사용.pdf`
+  → `node cover/build-cover.mjs mmvol` → `python3 cover/assemble.py x1`(x2) → `out/MINIMAX-통합사회1-완성본/`
+  → 한글 `python3 -I hwpx_wb.py out/vol/MINIMAX-통합사회1-본문.json out/vol/MINIMAX-통합사회1.hwpx [teacher]` → `python3 -I tools/hwpx-check.py vol`
+  · 쪽 검사 `node tools/page-check.mjs --dir out/vol`. 통합사회2: 본문 215쪽 · 정답과 해설 65쪽.
+
 ## 다음 검수 방식 (강사 결정 2026-11-06)
 - **바뀐 문항만 검수한다.** 1,350문항 전체 검수는 2차 검수(main `893eeb8`)로 끝났다. 다음부터는 그 뒤에 바뀌거나 새로 생긴 문항만 본다(`git diff 893eeb8 -- 기출변형/content`에서 문항 id를 뽑음). 검수가 끝나면 이 기준 커밋을 새로 적는다.
 - **그림 확인은 프로그램 검사부터.** 쪽 그림에서 글자가 그림·단 밖으로 나감, 글자 겹침, 단 아래 넘침, 큰 빈 단, 너무 작은 글씨를 먼저 자동으로 찾는다. 눈으로는 검사에 걸린 쪽과 바뀐 문항이 있는 쪽만 본다.
@@ -89,3 +99,17 @@
 
 바뀐 문항 검수 순서: `changed.mjs --ids` → 그 문항을 읽고 고침 → `check`·`explain-check --ids`·`note-check`·`dup-check` → `build.mjs <차수> order` → 빌드 → `page-check --only <id들>`(전체도 한 번) → 걸린 쪽만 PNG로 눈 확인 → 한글 파일 → `hwpx-check`.
 
+## Paffy 견본 주문 파일 (2026-11-07, MINIMAP 개념서 1·2권)
+- Paffy(대성전산 교재 제작 플랫폼) 규격(사이트 프로그램·공개 옵션에서 확인): A4, 표지 한 면 213mm(210 + 바깥 도련 3) × 303mm(297 + 도련 3×2),
+  펼침 표지 = 뒷표지 + 책등 + 앞표지 한 장. 책등 = 내지 두께 × 쪽수 ÷ 2를 0.5mm 단위로 올림(미색 모조플러스 100g = 0.11mm, 80g = 0.09mm),
+  무선 제본은 짝수 쪽(홀수면 끝 백지), 49쪽 이상. 자동 검수: 쪽 크기 같음·글자 윤곽선·Acrobat PDF 여부·주석 없음(권장 CMYK).
+- 만들기: textbook에서 `node build-book.mjs mm`, `mm t2` → 기출변형에서 `node cover/build-cover.mjs mmappaffy`(본문 쪽수로 책등 계산, 책등 디자인 `cover/mmap.js`의 m1Spine)
+  → `python3 cover/paffy.py`(표지 크기 정확히, 내지 A4·짝수 쪽, Ghostscript로 글자 윤곽선) → `out/paffy/`(커밋하지 않음).
+- 첫 견본(2026-11-07): 통합사회1 내지 274쪽(273 + 빈 쪽) 책등 15.5mm, 통합사회2 270쪽 책등 15mm. 색은 RGB 그대로(인쇄소가 변환), 내지는 도련 없는 A4.
+- 2차(2026-11-07 밤, 강사): 속표지·특강 진도표·학습 계획표 빼기, 이 책의 구성 → 차례 순, 간지 문구 정리, 쪽수 줄이기(간지 오른쪽 고정 해제, 날개 없는 글 쪽 폭 전체,
+  간격 줄임, 개념 확인 2단 + 수능형 문제 띠는 쪽 폭 전체로 이어 붙임 `softRegion`) → 통합사회1 259쪽(+빈 쪽 = 260, 책등 14.5mm), 통합사회2 258쪽(14.5mm).
+  이 모양은 MINIMAP 빌드(`build-book.mjs mm`, body.mmbook)에만 적용된다.
+- 책등(강사 고름): 'linemid' — 위 작은 네온 지구본, 네온 선, 가운데 MINIMAP 로고·책 이름(중간 크기), 네온 선, 아래 '승민T 통합사회'. 앞표지 왼쪽 위 '승민T 통합사회'는 뺌.
+  표지만 다시 만들 때: `node cover/build-cover.mjs mmappaffy` → `python3 cover/paffy.py cover`. 책등 시안 비교는 `mmapspines [mid]`.
+- 대단원 간지 = **두 쪽 펼침**(강사 2026-11-07, 가 시안): 왼쪽 쪽(늘 짝수 쪽, `data-even`) 네온 번호 + 큰 지구본, 오른쪽 쪽 '대단원 Ⅰ'(18pt)·대단원 이름(46pt, 밑에 가는 네온 선)·중단원 표·핵심 개념을 쪽 가운데에(`mmap-div.js`의 mmapChapterLeft/Right).
+  시안 비교 `mmapdivspread [top]`. 인쇄소용 도련 낱장 간지도 10쪽. 결과: 통합사회1 266쪽, 통합사회2 265쪽(+빈 쪽 = 266), 책등 둘 다 15mm.
