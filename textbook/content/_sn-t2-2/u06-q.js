@@ -188,15 +188,16 @@ export default {
         { t: 'map', view: VIEW, w: 440, h: 400, width: 100,
           style: 'thematic', deg: false, rivers: false, lakes: false, krRivers: false, scale: false, north: false, seas: SEAS,
           subregions: { file: 'kr-provinces.json', fills: markFills, base: '#f4f0e6' },
-          labels: [
-            { at: [126.15, 37.32], text: 'A', size: 15, cls: 'strong' },
-            { at: [126.98, 36.72], text: 'B', size: 15, cls: 'strong' },
-            { at: [127.68, 36.2], text: 'C', size: 15, cls: 'strong' },
-            { at: [129.58, 35.62], text: 'D', size: 15, cls: 'strong' },
-            { at: [129.36, 35.02], text: 'E', size: 15, cls: 'strong' },
-            ...ISLES,
+          labels: [...ISLES],
+          // A~E는 구역 안에 찍은 점 바로 옆에 붙인다(세종 B와 대전 C를 바꿔 읽지 않게)
+          markers: [
+            { lon: 126.66, lat: 37.46, label: 'A', pos: 'left', r: 2.4, size: 15 },
+            { lon: 127.27, lat: 36.58, label: 'B', pos: 'left', r: 2.4, size: 15 },
+            { lon: 127.4, lat: 36.33, label: 'C', pos: 'right', r: 2.4, size: 15 },
+            { lon: 129.24, lat: 35.56, label: 'D', pos: 'right', r: 2.4, size: 15 },
+            { lon: 129.06, lat: 35.17, label: 'E', pos: 'right', r: 2.4, size: 15, dy: 6 },
+            DOKDO,
           ],
-          markers: [DOKDO],
           source: '지도 자료: 통계청 시·도 경계, Natural Earth' },
       ],
       choices: [
