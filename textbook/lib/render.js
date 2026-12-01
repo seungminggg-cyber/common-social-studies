@@ -19,19 +19,39 @@ function blank(ans) {
 }
 
 // 문장 안 표시법: [[빈칸]] **굵게** ==형광펜== __밑줄__
+// 짧은 굵은 글씨(핵심어, 공백 포함 14자 이하)에는 nw 표시 → 개념서 CSS가 한 줄로 묶는다(개념어가 두 줄로 쪼개지지 않게)
+const nwTerm = (t) => [...t.replace(/<[^>]+>/g, '').replace(/&\w+;/g, '_')].length <= 14 && /[\s·(]/.test(t);
 export function inl(s) {
-  return esc(s)
+  const h = esc(s)
     .replace(/\[\[(.+?)\]\]/g, (_, a) => blank(a))
-    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\*\*(.+?)\*\*/g, (_, t) => `<b${nwTerm(t) ? ' class="nw"' : ''}>${t}</b>`)
     .replace(/==(.+?)==/g, '<mark>$1</mark>')
     .replace(/__(.+?)__/g, '<u>$1</u>');
+  return isI() ? curlyQuotes(h) : h;
 }
+
+// 시안 I: 곧은 따옴표를 둥근 따옴표로(인쇄 교재 표기). 태그 밖 글자에서만, 여는·닫는 따옴표를 번갈아 바꾼다.
+function curlyQuotes(h) {
+  let dq = 0, sq = 0;
+  return h.split(/(<[^>]*>)/).map((part) => (part.startsWith('<') ? part : part
+    .replace(/&quot;/g, () => (dq++ % 2 ? '”' : '“'))
+    .replace(/'/g, () => (sq++ % 2 ? '’' : '‘')))).join('');
+}
+
+// 지금 그리는 시안. 시안 I(시중 교재형)만 몇몇 블록의 짜임이 다르다(나머지 시안은 예전과 같은 HTML).
+let STYLE = '';
+const isI = () => STYLE === 'i';
+// 시안 I: 출제 빈도 이름표(칸 1~3 + 글자)
+const freqTag = (st, cls = 'cc-tag') => `<span class="${cls} st${st}">${[1, 2, 3].map((k) => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}<em>${FREQ[st]}</em></span>`;
+// 시안 I: '제목 — 부제'를 제목과 부제로 나눈다
+const splitTitle = (t) => { const [a, ...b] = String(t ?? '').split(' — '); return [a, b.join(' — ')]; };
 
 const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
 const GANADA = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ'];
 const two = (n) => String(n).padStart(2, '0');
 
 // ── 블록 하나 그리기 ─────────────────────────────
+const r2 = (v) => Math.round(v * 100) / 100;
 export function block(b) {
   switch (b.t) {
     case 'sec':
@@ -52,10 +72,13 @@ export function block(b) {
     case 'table': {
       // 칸: 글자 또는 { text, rs(세로 합치기), cs(가로 합치기), cls: 'hl'(노랑) | 'em'(굵게) | 'hatch'(빗금 빈칸), align }
       // head: ['a','b'] 한 줄 또는 [['a',{text:'b',cs:2}],['c','d']] 여러 줄
-      const cellHtml = (c, tag, align) => {
+      // 짧은 칸(공백 포함 12자 이하, 띄어쓰기 있음)은 nw 표시 → 개념서에서 한 줄로. hal: 머리 칸도 그 열의 정렬을 따름(개념서만)
+      const cellHtml = (c, tag, align, hal) => {
         const o = c && typeof c === 'object' ? c : { text: c };
         const at = [o.rs > 1 ? ` rowspan="${o.rs}"` : '', o.cs > 1 ? ` colspan="${o.cs}"` : ''].join('');
-        const cls = [o.cls, (o.align || align) ? `al-${o.align || align}` : ''].filter(Boolean).join(' ');
+        const plain = String(o.text ?? '').replace(/\*\*|==|__|\[\[|\]\]/g, '');
+        const cls = [o.cls, (o.align || align) ? `al-${o.align || align}` : '', hal ? `hal-${hal}` : '',
+          [...plain].length <= 12 && /[\s·(]/.test(plain) ? 'nw' : ''].filter(Boolean).join(' ');
         return `<${tag}${at}${cls ? ` class="${cls}"` : ''}>${inl(o.text ?? '')}</${tag}>`;
       };
       const grid = (rows) => {
@@ -78,7 +101,7 @@ export function block(b) {
       const rowHead = b.rowHeader !== false;
       const cols = (b.widths || []).map((w) => `<col style="width:${w}%">`).join('');
       const thead = headRows.length
-        ? `<thead>${grid(headRows).map((row) => `<tr>${row.map(({ cell }) => cellHtml(cell, 'th')).join('')}</tr>`).join('')}</thead>` : '';
+        ? `<thead>${grid(headRows).map((row) => `<tr>${row.map(({ cell, col }) => cellHtml(cell, 'th', null, (cell && typeof cell === 'object' && cell.cs > 1) ? null : al[col])).join('')}</tr>`).join('')}</thead>` : '';
       const tbody = `<tbody>${grid(b.rows).map((row) => `<tr>${row
         .map(({ cell, col }) => cellHtml(cell, col === 0 && rowHead ? 'th' : 'td', al[col]))
         .join('')}</tr>`).join('')}</tbody>`;
@@ -93,7 +116,8 @@ export function block(b) {
               .join('')}</div>`)
             .join('')}</div>`
         : '';
-      const title = b.title ? `<div class="tbl-title">${inl(b.title)}</div>` : '';
+      const [tMain, tSub] = isI() ? splitTitle(b.title) : [b.title, ''];
+      const title = b.title ? `<div class="tbl-title">${inl(tMain)}${tSub ? `<span class="tt-sub">${inl(tSub)}</span>` : ''}</div>` : '';
       const foot = b.source || b.note
         ? `<div class="fig-foot">${b.note ? `<span class="fig-note">${inl(b.note)}</span>` : ''}${b.source ? `<span class="fig-src">${esc(b.source)}</span>` : ''}</div>` : '';
       return `<div class="tbl-wrap${stack ? ' stackable' : ''}">${title}${table}${stack}${foot}</div>`;
@@ -106,10 +130,12 @@ export function block(b) {
       return figure(b, inl);
     case 'figrow': {
       // 그림 여러 개를 가로로 나란히 (기후 그래프 비교 등). 한글 파일에는 줄 전체를 한 장의 그림으로 넣는다.
+      // sameHeight: 그림마다 가로·세로 비율대로 칸 너비를 나눠 높이를 같게(예: 세계 지도 + 유럽 지도)
       const foot = b.source || b.note
         ? `<div class="fig-foot">${b.note ? `<span class="fig-note">${inl(b.note)}</span>` : ''}${b.source ? `<span class="fig-src">${esc(b.source)}</span>` : ''}</div>` : '';
       return `<div class="figrow-wrap">${b.title ? `<div class="tbl-title">${inl(b.title)}</div>` : ''}<div class="figrow"${
-        b._fig ? ` data-row="${b._fig}"` : ''} style="grid-template-columns:repeat(${b.cols || b.items.length},1fr)">${b.items.map((x) => figure(x, inl)).join('')}</div>${foot}</div>`;
+        b._fig ? ` data-row="${b._fig}"` : ''} style="grid-template-columns:${
+        b.sameHeight ? b.items.map((x) => `${r2((x.w || 600) / (x.h || 300))}fr`).join(' ') : `repeat(${b.cols || b.items.length},1fr)`}">${b.items.map((x) => figure(x, inl)).join('')}</div>${foot}</div>`;
     }
     case 'hub':
       return `<div class="hub"><div class="hub-center"><span>${inl(b.center)}</span></div>${b.spokes
@@ -131,6 +157,11 @@ export function block(b) {
     case 'concept': {
       // 개념 카드 머리: 번호 + 제목(+기출 표시) + 출제 빈도 별점·스티커 + 회독 체크
       const st = Math.max(1, Math.min(3, b.stars || 1));
+      if (isI()) {
+        const [main, sub] = splitTitle(b.title);
+        return `<div class="cc st${st}"${b._id ? ` id="${b._id}"` : ''}><span class="cc-no"><small>개념</small>${esc(b.no)}</span>`
+          + `<div class="cc-mid"><span class="cc-title">${inl(main)}</span>${sub ? `<span class="cc-sub">${inl(sub)}</span>` : ''}</div>${freqTag(st)}</div>`;
+      }
       const hits = (b.hits || []).map((h) => `<span class="cc-hit">${esc(h)}</span>`).join('');
       const tags = [...(st === 3 ? ['자주 나옴'] : []), ...(b.tags || [])]
         .map((t) => `<span class="stk stk-${STICKER[t]?.[0] || 'etc'}">${icon(STICKER[t]?.[1] || 'tag', { size: 11, cls: 'ic stk-ic', stroke: 2.2 })}${esc(t)}</span>`).join('');
@@ -207,12 +238,13 @@ function thinkerRows(b) {
 const FREQ = { 3: '최다 빈출', 2: '빈출', 1: '기본 개념' }; // 최근 기출 9회: 3번 이상 / 1~2번 / 직접 출제 없음
 // 개념 머리 스티커: 이름 → [색 종류, 아이콘]
 const STICKER = { '자주 나옴': ['hot', 'flame'], '헷갈림 주의': ['warn', 'alert-triangle'], '자료 해석': ['data', 'chart-bar'], '계산': ['calc', 'calculator'] };
-function conceptHtml(list) {
+function conceptHtml(list, uno) {
   let inC = false;
   return list.map((b) => {
     if (b.t === 'concept') inC = true;
     else if (b.t === 'sec') inC = false;
-    return row({ ...b, _inc: inC && b.t !== 'concept' });
+    const id = isI() && b.t === 'concept' && uno ? { _id: `k${uno}-${b.no}` } : {};
+    return row({ ...b, ...id, _inc: inC && b.t !== 'concept' });
   }).join('\n');
 }
 
@@ -225,6 +257,8 @@ function summaryHtml(u) {
     const cards = S.concepts.map((c) => {
       const cc = C[c.no] || {};
       const st = Math.max(1, Math.min(3, cc.stars || 1));
+      if (isI()) return `<div class="sm-c st${st}"><div class="sm-ch"><b>${esc(c.no)}</b><span>${inl(splitTitle(c.title || cc.title || '')[0])}</span>${freqTag(st)}</div><ul>${c.lines
+        .map((l) => `<li>${inl(l)}</li>`).join('')}</ul></div>`;
       return `<div class="sm-c st${st}"><div class="sm-ch"><b>개념 ${esc(c.no)}</b><span>${inl(c.title || cc.title || '')}</span><i>${star(st)}</i><em>${FREQ[st]}</em></div><ul>${c.lines
         .map((l) => `<li>${inl(l)}</li>`).join('')}</ul></div>`;
     }).join('');
@@ -239,22 +273,38 @@ function summaryHtml(u) {
     }).join('')}</div>`).join('');
   const traps = S.traps ? `<div class="sm-traps"><div class="sm-th">헷갈리지 말자</div><table><tbody>${S.traps
     .map(([a, b2]) => `<tr><th>${inl(a)}</th><td>${inl(b2)}</td></tr>`).join('')}</tbody></table></div>` : '';
-  const checks = S.checks ? `<div class="sm-checks"><div class="sm-kh">시험 전 체크 — 말로 설명할 수 있으면 칸에 표시</div><ul>${S.checks
+  const checks = S.checks ? `<div class="sm-checks"><div class="sm-kh">${isI() ? '시험 전 체크<span>말로 설명할 수 있으면 칸에 ✓</span>' : '시험 전 체크 — 말로 설명할 수 있으면 칸에 표시'}</div><ul>${S.checks
     .map((x) => `<li><i></i><span>${inl(x)}</span></li>`).join('')}</ul></div>` : '';
-  return `<div class="sm"><div class="sm-core"><span>한 줄 요약</span>${inl(S.core)}</div>${S._grid || `<div class="sm-tree" style="--n:${S.branches.length}">${br}</div>`}${traps}${checks}`
-    + `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수입니다. ★★★ 최다 빈출(3번 이상), ★★ 빈출(1~2번), ★ 기본 개념(직접 나온 적은 없지만 다른 문항의 바탕이 되는 개념).</div></div>`;
+  // 시안 I: 한 줄 요약은 싣지 않는다(2026-12-01 강사)
+  const core = isI() ? '' : `<div class="sm-core"><span>한 줄 요약</span>${inl(S.core)}</div>`;
+  return `<div class="sm">${core}${S._grid || `<div class="sm-tree" style="--n:${S.branches.length}">${br}</div>`}${traps}${checks}`
+    + (isI() ? `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수이다. 최다 빈출 3번 이상, 빈출 1~2번, 기본 개념은 직접 출제는 없지만 다른 문항의 바탕이 되는 개념.</div></div>` : '')
+    + (isI() ? '' : `<div class="sm-legend">출제 빈도는 최근 기출 9회(2028 수능 예시문항, 2025~2026 고1·고2 학력평가 8회)에서 그 개념을 직접 물은 횟수입니다. ★★★ 최다 빈출(3번 이상), ★★ 빈출(1~2번), ★ 기본 개념(직접 나온 적은 없지만 다른 문항의 바탕이 되는 개념).</div></div>`);
 }
 
 // 쪽 나누기의 단위. 제목(sec)은 다음 블록과 같은 쪽에 붙어 다닌다(data-keep).
 function row(b) {
   if (b.t === 'thinker') return thinkerRows(b);
   if (b.t === 'photo' && !b.items.some((it) => hasPhoto(it.src))) return ''; // 사진을 아직 못 받았으면 건너뜀
-  const keep = b.t === 'sec' || b.t === 'concept' ? ' data-keep="next"' : '';
+  // keepNext: 다음 블록과 같은 쪽에 두기(예: 지도와 그 지도를 정리한 표)
+  const keep = b.t === 'sec' || b.t === 'concept' || b.keepNext ? ' data-keep="next"' : '';
   return `<div class="row row-${b.t}${b.side ? ' has-side' : ''}${b._inc ? ' in-cc' : ''}"${keep}><div class="main">${block(b)}</div>${note(b.side)}</div>`;
 }
 
 // ── 단원 첫머리 (큰 번호 + 제목 + 핵심 질문 + 수능 포인트) ──
 function opener(book, u) {
+  if (isI()) return `<div class="top" id="u${esc(u.no)}">
+    <div class="opener op-i">
+      <div class="op-brand">MINIMAP<span>${esc(book.subject || '')}</span></div>
+      <div class="op-chapter"><span>${esc(book.chapter.no)}</span>${esc(book.chapter.title)}</div>
+      <div class="op-row"><div class="op-no">${esc(u.no)}</div><h1 class="op-title">${esc(u.title)}</h1></div>
+    </div>
+    <div class="goal">
+      <div class="goal-box goal-q"><div class="goal-label">핵심 질문</div><ul>${u.questions
+        .map((q, i) => `<li><span class="gq-n">${i + 1}</span><span>${inl(q)}</span></li>`).join('')}</ul></div>
+      <div class="goal-box goal-p"><div class="goal-label">수능 포인트</div><p>${inl(u.point)}</p></div>
+    </div>${conceptIndex(u)}
+  </div>`;
   return `<div class="top" id="u${esc(u.no)}">
     <div class="opener">
       <div class="op-deco"><i></i><i></i><i></i></div>
@@ -275,6 +325,9 @@ function opener(book, u) {
 function conceptIndex(u) {
   const cs = u.concept.filter((b) => b.t === 'concept');
   if (!cs.length) return '';
+  if (isI()) return `<div class="cc-index"><div class="cc-index-h"><span>이 단원의 개념</span><em>출제 빈도: 최근 기출 9회 기준</em></div><ol>${cs
+    .map((c) => { const st = Math.max(1, Math.min(3, c.stars || 1)); return `<li class="st${st}"><b>${esc(c.no)}</b><span class="ci-t">${inl(splitTitle(c.title)[0])}</span>${freqTag(st, 'ci-tag')}<span class="ci-dots"></span><span class="ci-pg" data-pg="k${esc(u.no)}-${esc(c.no)}"></span></li>`; })
+    .join('')}</ol></div>`;
   return `<div class="cc-index"><div class="cc-index-h">이 단원의 개념 <span>최근 기출 9회 기준 출제 빈도</span></div><ol>${cs
     .map((c) => { const st = Math.max(1, Math.min(3, c.stars || 1)); return `<li class="st${st}"><b>개념 ${esc(c.no)}</b><span>${inl(c.title)}</span><i>${'★'.repeat(st)}<s>${'★'.repeat(3 - st)}</s></i><em>${FREQ[st]}</em></li>`; })
     .join('')}</ol></div>`;
@@ -284,15 +337,17 @@ function bandTop(kind, title, u) {
   const id = u && (kind === 'check' || kind === 'exam' || kind === 'summary') ? ` id="${kind[0]}${esc(u.no)}"` : '';
   const lv = (x) => (u?.exam || []).filter((q) => q.level === x).length;
   const sub = kind === 'exam' && u?.exam?.length ? `<span class="band-sub">${u.exam.length}문항 · 상 ${lv('상')} · 중 ${lv('중')} · 하 ${lv('하')}</span>` : '';
-  return `<div class="top"${id}><div class="band band-${kind}"><span class="band-title">${esc(title)}</span>${sub}${
+  const en = isI() ? (title === '사진·자료 출처' ? 'CREDITS' : { summary: 'SUMMARY', check: 'CHECK UP', exam: 'EXERCISE', answers: 'ANSWERS' }[kind]) : '';
+  return `<div class="top"${id}><div class="band band-${kind}"><span class="band-title">${en ? `<small class="band-en">${en}</small>` : ''}${esc(title)}</span>${sub}${
     u ? `<span class="band-unit"><b>${esc(u.no)}</b> ${esc(u.title)}</span>` : ''}</div></div>`;
 }
 
 // ── 개념 확인 (OX · 빈칸) ──
 function checkRows(u) {
   const out = [];
-  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">다음 문장이 맞으면 O, 틀리면 X에 표시하시오.</div></div></div>`);
+  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${isI() ? '다음 문장이 옳으면 O, 옳지 않으면 X를 쓰시오.' : '다음 문장이 맞으면 O, 틀리면 X에 표시하시오.'}</div></div></div>`);
   u.check.ox.forEach(([q, a], i) => {
+    if (isI()) return out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-p"><b>${a}</b></span></div></div></div>`);
     out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-a"><i class="${a === 'O' ? 'ok' : ''}">O</i><i class="${a === 'X' ? 'ok' : ''}">X</i></span></div></div></div>`);
   });
   out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">다음 빈칸에 알맞은 말을 쓰시오.</div></div></div>`);
@@ -374,10 +429,11 @@ function creditsSection(root, attrs) {
 }
 
 export function renderBook(book, { theme, themeName, mode, layout, paginateJs }) {
+  STYLE = theme;
   const headLeft = `${esc(book.subject)} <b>${esc(book.chapter.no)}. ${esc(book.chapter.title)}</b>`;
   const sections = [];
 
-  sections.push(`<section class="flow" data-kind="cover"><div class="top"><div class="cover">
+  if (!isI()) sections.push(`<section class="flow" data-kind="cover"><div class="top"><div class="cover">
     <div class="cv-deco"><i></i><i></i><i></i></div>
     <div class="cv-brand">승민T 통합사회</div>
     <div class="cv-title">개념서</div>
@@ -389,9 +445,9 @@ export function renderBook(book, { theme, themeName, mode, layout, paginateJs })
   let qNo = 1;
   const qStart = [];
   for (const u of book.units) {
-    const headRight = `${esc(u.no)} ${esc(u.title)}`;
+    const headRight = isI() ? `<b class="ph-no">${esc(u.no)}</b>${esc(u.title)}` : `${esc(u.no)} ${esc(u.title)}`;
     const attrs = `data-tab="${esc(book.chapter.no)}" data-head-left="${esc(headLeft)}" data-head-right="${esc(headRight)}"`;
-    sections.push(`<section class="flow" data-kind="concept" ${attrs}>${opener(book, u)}${conceptHtml(u.concept)}</section>`);
+    sections.push(`<section class="flow" data-kind="concept" ${attrs}>${opener(book, u)}${conceptHtml(u.concept, u.no)}</section>`);
     if (u.summary) sections.push(`<section class="flow" data-kind="summary" ${attrs}>${bandTop('summary', '한 장 정리', u)}<div class="row row-summary"><div class="main">${summaryHtml(u)}</div></div></section>`);
     if (u.check?.ox?.length || u.check?.blank?.length)
       sections.push(`<section class="flow" data-kind="check" ${attrs}>${bandTop('check', '개념 확인', u)}${checkRows(u)}</section>`);
@@ -414,7 +470,9 @@ export function renderBook(book, { theme, themeName, mode, layout, paginateJs })
 <link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-kr/600.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/nanum-pen-script/400.css">
 ${['e', 'f', 'g'].includes(theme) ? '<link rel="stylesheet" href="../node_modules/@fontsource-variable/hahmlet/index.css">' : ''}
-${theme === 'h' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
+${theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
+${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/barlow-semi-condensed/500.css', '@fontsource/barlow-semi-condensed/600.css', '@fontsource/barlow-semi-condensed/700.css']
+  .map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n') : ''}
 <style>
 @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-style: normal; font-display: block;
   src: url('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
@@ -422,7 +480,7 @@ ${theme === 'h' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/
 <link rel="stylesheet" href="../themes/base.css">
 <link rel="stylesheet" href="../themes/${theme}.css">
 </head>
-<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'e' ? 'b theme-d theme-e' : theme === 'f' ? 'b theme-d theme-f' : theme === 'g' ? 'b theme-d theme-g' : theme === 'h' ? 'b theme-d theme-h' : theme} mode-${mode}">
+<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'e' ? 'b theme-d theme-e' : theme === 'f' ? 'b theme-d theme-f' : theme === 'g' ? 'b theme-d theme-g' : theme === 'h' ? 'b theme-d theme-h' : theme === 'i' ? 'b theme-d theme-h theme-i' : theme} mode-${mode} tb">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>
@@ -438,6 +496,7 @@ ${theme === 'h' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/
 // mm(선택, MINIMAP 완성본 — build-book.mjs mm): { title: () => 속표지 HTML, chapter: (ch, ci, dividerData) => 대단원 간지 HTML }
 //   주면 옛 표지 대신 속표지(mmtitle), 옛 간지 대신 MINIMAP 간지(mmdiv)를 넣는다. 나머지 쪽은 그대로.
 export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null }) {
+  STYLE = theme;
   const { subject, chapters } = full;
   const sections = [];
   const add = (kind, attrs, inner) => sections.push(`<section class="flow" data-kind="${kind}" ${attrs || ''}>${inner}</section>`);
@@ -458,8 +517,8 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         `${bandTop('answers', `${ch.chapter.no}. ${ch.chapter.title}`)}${ch.units.map((u, i) => answerRows(u, starts[i])).join('\n')}`);
     });
   } else {
-    // 표지 (MINIMAP 완성본이면 표지와 같은 그림의 속표지)
-    if (mm?.title) add('mmtitle', '', `<div class="top">${mm.title()}</div>`);
+    // 표지. MINIMAP 완성본은 앞표지를 따로 인쇄하므로 같은 그림의 속표지를 넣지 않는다(2026-11-07 강사: 같은 앞표지가 두 번)
+    if (mm) { /* 속표지 없음 */ }
     else add('cover', '', `<div class="top"><div class="cover">
       <div class="cv-brand">승민T 통합사회</div>
       <div class="cv-title">개념서</div>
@@ -468,7 +527,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       <ul class="cv-chapters">${chapterList}</ul>
     </div></div>`);
     // 표지 뒤: 이 책의 주인 (+ 특강 진도표가 있으면 함께)
-    const sc = full.schedule;
+    const sc = mm ? null : full.schedule; // MINIMAP 완성본은 특강 진도표 없이 '이 책의 주인'만(2026-11-07 강사)
     if (sc) add('owner', '', `<div class="top"><div class="owner owner-plan">
       <div class="ow-box ow-compact"><div class="ow-title">이 책의 주인</div><div class="ow-grid">
         <div class="ow-line"><span>학교</span><i></i></div><div class="ow-line"><span>학년 · 반</span><i></i></div>
@@ -494,6 +553,29 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       <div class="ow-note">이 책의 설명·자료·문제는 승민T 통합사회 수업을 위해 새로 쓴 것입니다. 사상가의 글은 원전을 새로 옮기거나 요지만 정리했고,
       그래프와 지도의 출처는 각 그림 아래에 적었습니다. "개념도"는 원리를 보여 주려고 단순하게 그린 그림, "가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
     </div></div>`);
+    // 이 책의 구성 (차례보다 앞, 2026-11-07 강사)
+    const GUIDE = [
+      mm ? ['간지', '대단원을 시작하기 전에 중단원 목록과 대단원 핵심 개념을 먼저 확인한다.']
+        : ['간지 · 학습 계획표', '대단원을 시작하기 전에 중단원 목록과 꼭 잡을 내용을 확인하고, 뒷면의 계획표에 공부한 날과 점수를 적는다.'],
+      ['단원 첫머리', '핵심 질문, 수능 포인트, 이 단원에서 배울 개념과 출제 빈도를 먼저 보고 시작한다.'],
+      ['개념 번호와 출제 빈도', `중단원을 개념 01, 02 …로 나눴다. 별은 최근 기출 9회에서 그 개념이 나온 정도: ★ 기본 개념, ★★ 빈출, ★★★ 최다 빈출.`],
+      ['개념 정리 · 빈칸', `${esc(full.basis || '교과서 9종의 공통 내용')}을 수능에 맞게 정리했다. <b class="nw">굵은 글씨</b>는 핵심어. 번호 빈칸의 정답은 그 쪽 맨 아래 띠에 있다.`],
+      ['날개 · 개념 더하기', '본문 옆 날개에 용어 뜻, 헷갈리는 개념, 사진을 두었다. 본문을 읽고 날개로 한 번 더 확인한다.'],
+      ['이렇게 나온다', '개념이 끝날 때마다 기출 선지 모양의 문장을 O/X로 판단한다. 틀린 문장에는 이유를 적어 두었다.'],
+      ['사상가 카드', '핵심 주장 → 원전 읽기 → 기출 선지로 확인하기 → 헷갈리지 말자. 사상가 문제는 카드 한 장으로 끝낸다.'],
+      ['그래프 · 지도 · 자료 읽기', '수능 자료와 같은 모양으로 그렸다. 그림 아래의 설명과 출처, "개념도·가상 자료" 표시를 함께 읽는다.'],
+      ['한 장 정리', '중단원 끝 한 쪽에 개념별 핵심, 헷갈리지 말자, 시험 전 체크를 모았다. 시험 직전에 이 쪽만 다시 본다.'],
+      ['개념 확인', `O/X와 빈칸 채우기로 개념을 점검한다.${mm ? ' 틀린 문항은 그 개념으로 돌아가 다시 읽는다.' : ' 맞힌 개수를 학습 계획표에 적는다.'}`],
+      ['수능형 문제', '문제마다 관련 개념 번호와 문제 유형, 난이도를 적었다. 틀리면 그 개념으로 돌아가 다시 읽는다. 해설은 별책.'],
+      ['정리 노트', '남는 칸에 핵심어를 다시 쓰거나 틀린 문제를 적는다. 시험 직전에 다시 볼 한 줄 정리를 직접 만든다.'],
+    ];
+    add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
+      <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+      ${mm // MINIMAP 완성본: 공부 순서 줄 없이 12개 항목만(2026-11-07 강사)
+        ? ''
+        : '<div class="guide-flow"><span>1회독</span> 개념을 읽으며 빈칸 채우기와 이렇게 나온다 → <span>2회독</span> 개념 확인과 수능형 문제 풀기 → <span>시험 직전</span> 한 장 정리·오답 노트 다시 보기</div>'}
+    </div></div>`);
+
     // 차례
     const tocUnits = (ch) => unitsOf(ch).map((u) => `<li class="toc-u"><span class="toc-no">${esc(u.no)}</span><span class="toc-t">${esc(u.title)}</span>
         <span class="toc-sub">${u.summary ? `한 장 정리 <i data-pg="s${esc(u.no)}"></i> · ` : ''}개념 확인 <i data-pg="c${esc(u.no)}"></i> · 수능형 문제 <i data-pg="e${esc(u.no)}"></i></span><span class="toc-dots"></span><span class="toc-pg" data-pg="u${esc(u.no)}"></span></li>`).join('');
@@ -501,31 +583,16 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       <ul class="toc-list"><li class="toc-guide"><span class="toc-t">이 책의 구성</span><span class="toc-dots"></span><span class="toc-pg" data-pg="guide"></span></li>
       ${chapters.map((ch, i) => `<li class="toc-ch"><span class="toc-chno">${esc(ch.chapter.no)}</span><span class="toc-t">${esc(ch.chapter.title)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="ch${i}"></span></li>${tocUnits(ch)}`).join('')}
       </ul><div class="toc-foot">별책 · 정답과 해설</div></div></div>`);
-    // 이 책의 구성
-    const GUIDE = [
-      ['간지 · 학습 계획표', '대단원을 시작하기 전에 중단원 목록과 꼭 잡을 내용을 확인하고, 뒷면의 계획표에 공부한 날과 점수를 적는다.'],
-      ['단원 첫머리', '핵심 질문, 수능 포인트, 이 단원에서 배울 개념과 출제 빈도를 먼저 보고 시작한다.'],
-      ['개념 번호와 출제 빈도', `중단원을 개념 01, 02 …로 나눴다. 별은 최근 기출 9회에서 그 개념이 나온 정도: ★ 기본 개념, ★★ 빈출, ★★★ 최다 빈출.`],
-      ['개념 정리 · 빈칸', `${esc(full.basis || '교과서 9종의 공통 내용')}을 수능에 맞게 정리했다. <b>굵은 글씨</b>는 핵심어. 번호 빈칸의 정답은 그 쪽 맨 아래 띠에 있다.`],
-      ['날개 · 개념 더하기', '본문 옆 날개에 용어 뜻, 헷갈리는 개념, 사진을 두었다. 본문을 읽고 날개로 한 번 더 확인한다.'],
-      ['이렇게 나온다', '개념이 끝날 때마다 기출 선지 모양의 문장을 O/X로 판단한다. 틀린 문장에는 이유를 적어 두었다.'],
-      ['사상가 카드', '핵심 주장 → 원전 읽기 → 기출 선지로 확인하기 → 헷갈리지 말자. 사상가 문제는 카드 한 장으로 끝낸다.'],
-      ['그래프 · 지도 · 자료 읽기', '수능 자료와 같은 모양으로 그렸다. 그림 아래의 설명과 출처, "개념도·가상 자료" 표시를 함께 읽는다.'],
-      ['한 장 정리', '중단원 끝 한 쪽에 개념별 핵심, 헷갈리지 말자, 시험 전 체크를 모았다. 시험 직전에 이 쪽만 다시 본다.'],
-      ['개념 확인', 'O/X와 빈칸 채우기로 개념을 점검한다. 맞힌 개수를 학습 계획표에 적는다.'],
-      ['수능형 문제', '문제마다 관련 개념 번호와 문제 유형, 난이도를 적었다. 틀리면 그 개념으로 돌아가 다시 읽는다. 해설은 별책.'],
-      ['정리 노트 · 승민T 한마디', '남는 칸에 핵심어를 다시 쓰거나 틀린 문제를 적는다. 승민T 한마디는 시험 직전에 다시 볼 한 줄 정리.'],
-    ];
-    add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
-      <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
-      <div class="guide-flow"><span>1회독</span> 개념을 읽으며 빈칸 채우기와 이렇게 나온다 → <span>2회독</span> 개념 확인과 수능형 문제 풀기 → <span>시험 직전</span> 한 장 정리·오답 노트 다시 보기</div>
-    </div></div>`);
-
     chapters.forEach((ch, ci) => {
       const d = full.dividers?.[ch.chapter.no] || {};
       const headLeft = `${esc(subject)} <b>${esc(ch.chapter.no)}. ${esc(ch.chapter.title)}</b>`;
       // 간지 (오른쪽 쪽). MINIMAP 완성본이면 MINIMAP 간지
-      if (mm?.chapter) add('mmdiv', `data-odd="1" data-tab="${esc(ch.chapter.no)}"`, `<div class="top" id="ch${ci}">${mm.chapter(ch, ci, d)}</div>`);
+      // MINIMAP: 두 쪽 펼침 간지(왼쪽 쪽은 짝수 쪽에서 시작 → 펼쳤을 때 마주 보게)
+      if (mm?.chapterLeft) {
+        add('mmdiv', `data-even="1" data-tab="${esc(ch.chapter.no)}"`, `<div class="top" id="ch${ci}">${mm.chapterLeft(ch, ci, d)}</div>`);
+        add('mmdiv', `data-tab="${esc(ch.chapter.no)}"`, `<div class="top">${mm.chapterRight(ch, ci, d)}</div>`);
+      }
+      else if (mm?.chapter) add('mmdiv', `data-tab="${esc(ch.chapter.no)}"`, `<div class="top" id="ch${ci}">${mm.chapter(ch, ci, d)}</div>`);
       else add('divider', `data-odd="1" data-tab="${esc(ch.chapter.no)}"`, `<div class="top" id="ch${ci}"><div class="divider">
         <div class="dv-bg">${esc(ch.chapter.no)}</div>
         <div class="dv-label">대단원 ${ci + 1}</div>
@@ -533,9 +600,10 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         <div class="dv-title">${esc(ch.chapter.title)}</div>
         ${d.lead ? `<div class="dv-lead">${inl(d.lead)}</div>` : ''}
         <ol class="dv-units">${unitsOf(ch).map((u) => `<li><b>${esc(u.no)}</b><span>${esc(u.title)}</span><i data-pg="u${esc(u.no)}"></i></li>`).join('')}</ol>
-        ${d.keys ? `<div class="dv-keys"><div class="dv-kt">이 대단원에서 꼭 잡을 것</div><ul>${d.keys.map((k) => `<li>${inl(k)}</li>`).join('')}</ul></div>` : ''}
+        ${d.keys ? `<div class="dv-keys"><div class="dv-kt">대단원 핵심 개념</div><ul>${d.keys.map((k) => `<li>${inl(k)}</li>`).join('')}</ul></div>` : ''}
       </div></div>`);
-      // 간지 뒷면: 학습 계획표
+      // 간지 뒷면: 학습 계획표 (MINIMAP 완성본은 쪽수를 줄이려고 뺀다, 2026-11-07 강사)
+      if (!mm) {
       const rows = unitsOf(ch).map((u) => {
         const nc = (u.check?.ox?.length || 0) + (u.check?.blank?.length || 0);
         return `<tr><td class="pl-u"><b>${esc(u.no)}</b> ${esc(u.title)}</td><td class="pl-pg" data-pg="u${esc(u.no)}"></td><td>월 &nbsp;&nbsp; 일</td><td>월 &nbsp;&nbsp; 일</td><td>&nbsp;&nbsp;&nbsp; / ${nc}</td><td>&nbsp;&nbsp;&nbsp; / ${u.exam?.length || 0}</td></tr>`;
@@ -544,13 +612,14 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         <div class="band band-plan"><span class="band-title">학습 계획표</span><span class="band-unit"><b>${esc(ch.chapter.no)}</b> ${esc(ch.chapter.title)}</span></div>
         <table class="plan-t"><thead><tr><th>중단원</th><th>쪽</th><th>1회독</th><th>2회독</th><th>개념 확인</th><th>수능형 문제</th></tr></thead><tbody>${rows}</tbody></table>
         <ul class="plan-how"><li><b>1회독</b> 개념 정리를 읽고 빈칸을 채운 날을 적는다.</li><li><b>2회독</b> 개념 확인·수능형 문제를 다시 푼 날을 적는다.</li><li>맞힌 개수가 80%가 안 되는 중단원은 시험 전에 한 번 더 본다.</li></ul>
-        <div class="memo plan-memo"><div class="memo-head"><span class="memo-tag">나의 목표</span><span class="memo-q">이 대단원을 마치면 꼭 설명할 수 있어야 할 것을 적어 보자.</span></div><div class="memo-lines"></div></div>
+        <div class="memo plan-memo"><div class="memo-head"><span class="memo-tag">나의 목표</span></div><div class="memo-lines"></div></div>
       </div></div>`);
+      }
       // 중단원들 (수능형 문제 번호는 대단원마다 01부터)
       let qNo = 1;
       for (const u of ch.units) {
-        const attrs = `data-tab="${esc(ch.chapter.no)}" data-head-left="${headLeft}" data-head-right="${esc(u.no)} ${esc(u.title)}"`;
-        add('concept', attrs, `${opener(ch, u)}${conceptHtml(u.concept)}`);
+        const attrs = `data-tab="${esc(ch.chapter.no)}" data-head-left="${headLeft}" data-head-right="${isI() ? esc(`<b class="ph-no">${esc(u.no)}</b>${esc(u.title)}`) : `${esc(u.no)} ${esc(u.title)}`}"`;
+        add('concept', attrs, `${opener(ch, u)}${conceptHtml(u.concept, u.no)}`);
         if (u.summary) add('summary', attrs, `${bandTop('summary', '한 장 정리', u)}<div class="row row-summary"><div class="main">${summaryHtml(u)}</div></div>`);
         if (u.check?.ox?.length || u.check?.blank?.length) add('check', attrs, `${bandTop('check', '개념 확인', u)}${checkRows(u)}`);
         if (u.exam?.length) add('exam', attrs, `${bandTop('exam', '수능형 문제', u)}${u.exam.map((q) => question(q, qNo++, u)).join('\n')}`);
@@ -585,7 +654,9 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
 <link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-kr/400.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-kr/600.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/nanum-pen-script/400.css">
-${theme === 'h' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
+${theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
+${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/barlow-semi-condensed/500.css', '@fontsource/barlow-semi-condensed/600.css', '@fontsource/barlow-semi-condensed/700.css']
+  .map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n') : ''}
 <style>
 @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-style: normal; font-display: block;
   src: url('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
@@ -593,10 +664,10 @@ ${theme === 'h' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/
 <link rel="stylesheet" href="../themes/base.css">
 <link rel="stylesheet" href="../themes/${theme}.css">
 <link rel="stylesheet" href="../themes/book.css">
-${theme === 'd' || theme === 'h' ? '<link rel="stylesheet" href="../themes/d-book.css">' : ''}
-${theme === 'h' ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}
+${theme === 'd' || theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../themes/d-book.css">' : ''}
+${theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}
 </head>
-<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'h' ? 'b theme-d theme-h' : theme} mode-${mode} full-book part-${part}">
+<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'h' ? 'b theme-d theme-h' : theme === 'i' ? 'b theme-d theme-h theme-i' : theme} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>

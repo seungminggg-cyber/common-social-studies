@@ -14,6 +14,7 @@
 | `themes/d.css` | **시안 D · 교과서형 (강사 확정, 기본값)** — B를 바탕으로 대단원별 색, 엄지 색인 |
 | `themes/e.css` | 시안 E · 시험지와 판서 (견본, 강사 확인 대기) — D 위에 덮어씀. 제목·원문·자료·수능형 문제는 명조(Hahmlet), 설명은 고딕. 상자 대신 괘선, 대단원 색 형광펜, 단원 첫 쪽만 크게. `node build.mjs t2-2 e student png` |
 | `themes/f.css`·`g.css`·`h.css` | 견본(강사 확인 대기). F: 기출 데이터형(개념 카드·별점·이렇게 나온다·한 장 정리, 진한 색). G: F의 구조 + 차분한 겉모습 + 회독 체크·스티커. H: 편집 디자인형(KoPub World 글꼴, 본문+바깥 날개 단 격자, 모서리 잘린 네모 상징, 인쇄용 차분한 색, 알약 이름표·아이콘 없음). 견본 내용은 `content/z-sample-f.js` → `node build.mjs z-sample-f h student png` |
+| `themes/i.css` | 시안 I · 시중 교재형 (견본, 2026-11-30, 강사 확인 대기) — H 위에 덮어씀. 짜임은 H 그대로, 겉모습만 시중 교재 문법: 본고딕(Noto Sans KR, 자간 -2.5%)·굵은 제목, 숫자는 Barlow Semi Condensed, 문제·원전은 KoPub 바탕. 개념 머리 = 단원 색 번호 칸 + 옅은 띠, 표 머리 채움, 이름표 탭, 말풍선 한마디, 개념 목록에 쪽 번호, 둥근 따옴표, 설명 문단은 글자 단위 줄바꿈. 렌더러는 시안 i일 때만 다르게 그림(`render.js`의 `isI()`). `node build.mjs z-sample-i i both png`. 제본판(MINIMAP 완성본)과 같은 길로는 `node build-book.mjs mm t2 i png` |
 | `themes/base.css` | 모든 시안이 함께 쓰는 A4 쪽 뼈대 |
 | `content/t1-2.js` | 통합사회1 Ⅱ단원 내용 |
 | `content/t1-3.js` ~ `t1-5.js` | 통합사회1 Ⅲ~Ⅴ단원. 길어서 중단원마다 `_t1-3/u05.js`처럼 나눠 두고 여기서 모은다 (밑줄로 시작하는 폴더는 단원 목록에 안 잡힘) |
@@ -72,7 +73,13 @@ Playwright(크롬)가 설치된 환경이 필요합니다.
 | `{ t: 'figrow', items: [그림, 그림] }` | 그림 나란히 놓기 (기후 그래프 비교 등). 기후 그래프는 `compact: true`. 한글 파일에는 줄 전체가 그림 한 장으로 들어감 |
 | `{ t: 'table' }` | 칸 합치기 `{ text, rs, cs }`, 여러 줄 머리, 열 정렬 `align`, 강조 칸 `cls: 'hl'`, 빗금 빈칸 `cls: 'hatch'` |
 
-공통: `title`(제목), `source`(출처), `note`(설명), `width`(폭 %), `h`(높이), `w`(좁은 단에서 글자를 키우려면 420 정도).
+공통: `title`(제목), `source`(출처), `note`(설명), `width`(폭 %), `h`(높이), `w`(좁은 단에서 글자를 키우려면 420 정도), `keepNext: true`(다음 블록과 같은 쪽에 두기 — 지도와 그 표 등).
+- `kind: 'line'`의 `between: { a, b, pos: { label, x, y }, neg: {…}, rate: { end } }`: 두 선 사이를 a > b면 초록, a < b면 빨강으로 칠하고, `rate`를 주면 a − b 값을 점선으로(인구 변천 모형). `y.min`이 음수면 0 기준선.
+- `kind: 'hbar'`의 `labW`(이름 칸 폭을 맞춰 여러 그래프의 막대 시작점 맞추기), `digits`(값 소수 자리, 6 → 6.0).
+
+개념서에만 적용되는 모양(그림 아래 설명 글씨·출처 크기, 개념어 한 줄 묶기, 개념 더하기 가운데 정렬)은 `themes/h.css` 끝의 `.tb` 규칙이다.
+`<body class="… tb">`는 개념서 렌더러(`renderBook`, `renderFull`)만 붙이므로 같은 CSS를 쓰는 문제집(기출변형)에는 적용되지 않는다.
+한글 파일도 같은 이유로 `hwpx_build.py`의 `TEXTBOOK`(직접 실행할 때만 참)으로 나눈다.
 출처를 확인한 숫자만 실제 자료로 쓰고, 나머지는 "개념도"나 "가상 자료"라고 적습니다.
 
 ## 지도 (2026-11 새 방식, `lib/maps.js`)

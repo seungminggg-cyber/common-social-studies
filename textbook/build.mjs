@@ -35,14 +35,17 @@ export const THEMES = {
   f: { name: '시안 F · 기출 데이터형', layout: { concept: 1, summary: 1, check: 1, exam: 2, answers: 2, credits: 2, soft: ['check', 'exam'] } },
   g: { name: '시안 G · 기출 데이터형(차분한 판)', layout: { concept: 1, summary: 1, check: 1, exam: 2, answers: 2, credits: 2, soft: ['check', 'exam'] } },
   // 시안 H: 큰 빈 곳(쪽의 40% 이상)만 정리 노트로 채우고, 나머지는 여백으로 고르게 나눈다
-  h: { name: '시안 H · 편집 디자인형', layout: { concept: 1, summary: 1, check: 1, exam: 2, answers: 2, credits: 2, soft: ['check', 'exam'], memoMin: 0.4, spreadMax: 9 } },
+  // 개념 확인은 늘 새 쪽에서, 정리 노트 옆 안내 문구 없음(2026-11 강사 피드백)
+  h: { name: '시안 H · 편집 디자인형', layout: { concept: 1, summary: 1, check: 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], memoMin: 0.4, spreadMax: 9, memoPrompt: false, keepTerms: true } },
+  // 시안 I: 시중 교재형(견본, 2026-11-30) — H의 짜임(개념 번호·날개 단)과 제본판 규칙 그대로, 겉모습만 시중 교재 문법으로
+  i: { name: '시안 I · 시중 교재형', layout: { concept: 1, summary: 1, check: 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], memoMin: 0.4, spreadMax: 9, memoPrompt: false, keepTerms: true } },
 };
 
 const args = process.argv.slice(2);
 const allBooks = readdirSync(join(ROOT, 'content')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)).sort();
 const bookArg = args.find((a) => allBooks.includes(a) || a.split(',').every((x) => allBooks.includes(x)));
 const books = bookArg ? bookArg.split(',') : allBooks.filter((b) => !b.startsWith('z-'));
-const themeArg = args.find((a) => /^(all|[a-h](,[a-h])*)$/.test(a)) || 'h'; // 기본 디자인: 시안 H(편집 디자인형, 강사 확정 2026-11), 예전은 d
+const themeArg = args.find((a) => /^(all|[a-i](,[a-i])*)$/.test(a)) || 'h'; // 기본 디자인: 시안 H(편집 디자인형, 강사 확정 2026-11), 예전은 d
 const themes = themeArg === 'all' ? Object.keys(THEMES) : themeArg.split(',');
 const modeArg = args.find((a) => ['student', 'teacher', 'both'].includes(a)) || 'student';
 const modes = modeArg === 'both' ? ['student', 'teacher'] : [modeArg];
