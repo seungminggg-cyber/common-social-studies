@@ -132,18 +132,22 @@ async function measureAndPack(page, book) {
   return order;
 }
 
+// u=NN: 그 중단원만 빌드(결과 이름 <책>-uNN-…) — 수능판 작업에서 도우미 여럿이 같은 책을 동시에 빌드해도 겹치지 않게
+const unitArg = (args.find((a) => /^u=\d\d$/.test(a)) || '').slice(2);
 for (const bookName of books) {
   const book = (await import(`./content/${bookName}.js`)).default;
   applySnOrder(book, bookName);
+  if (unitArg) book.units = book.units.filter((u) => u.no === unitArg);
+  const outName = unitArg ? `${bookName}-u${unitArg}` : bookName;
   const nFig = numberFigures(book);
   ensureTerrain(book.units); // 지형도 바탕 그림이 없으면 만든다
-  writeFileSync(join(OUT, `${bookName}.json`), JSON.stringify(book));
+  writeFileSync(join(OUT, `${outName}.json`), JSON.stringify(book));
   let figsSaved = false;
 
   for (const theme of themes) {
     for (const mode of modes) {
       const t = THEMES[theme];
-      const name = `${bookName}-${theme}-${mode}`;
+      const name = `${outName}-${theme}-${mode}`;
       const html = renderBook(book, { theme, themeName: t.name, mode, layout: t.layout, paginateJs });
       const htmlPath = join(OUT, `${name}.html`);
       writeFileSync(htmlPath, html);
@@ -155,7 +159,7 @@ for (const bookName of books) {
       const { pages, warn } = await page.evaluate(() => ({ pages: window.PAGES, warn: window.WARN }));
       if (warn.length) console.warn(`[${name}] 경고:\n  ` + warn.join('\n  '));
 
-      if (args.includes('order') && book.edition === 'sn') { // 문항 순서만 만들고 끝
+      if (args.includes('order') && book.edition === 'sn' && !unitArg) { // 문항 순서만 만들고 끝(책 전체로만)
         const order = await measureAndPack(page, book);
         writeFileSync(join(ROOT, 'content', `_${bookName}`, 'order.json'), JSON.stringify(order, null, 1) + '\n');
         console.log(`${bookName}: 문항 순서 저장 → content/_${bookName}/order.json`, JSON.stringify(order));
@@ -172,7 +176,7 @@ for (const bookName of books) {
       }
       // 한글 파일용 그림: 시안 b·d·h로 만들 때 한 번만 저장 (그래프 색은 세 시안이 같다)
       if (nFig && ['b', 'd', 'h'].includes(theme) && !figsSaved) {
-        const dir = join(OUT, 'fig', bookName);
+        const dir = join(OUT, 'fig', outName);
         mkdirSync(dir, { recursive: true });
         for (const f of readdirSync(dir)) if (f.endsWith('.png')) unlinkSync(join(dir, f)); // 예전 번호의 그림이 남지 않게
         for (const el of await page.$$('figure[data-fig]')) {
