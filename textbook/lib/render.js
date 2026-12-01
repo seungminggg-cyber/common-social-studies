@@ -343,7 +343,7 @@ function bandTop(kind, title, u) {
 // ── 개념 확인 (OX · 빈칸) ──
 function checkRows(u) {
   const out = [];
-  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${isI() ? '다음 문장이 옳으면 O, 옳지 않으면 X를 (　　) 안에 쓰시오.' : '다음 문장이 맞으면 O, 틀리면 X에 표시하시오.'}</div></div></div>`);
+  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${isI() ? '다음 문장이 옳으면 O, 옳지 않으면 X를 쓰시오.' : '다음 문장이 맞으면 O, 틀리면 X에 표시하시오.'}</div></div></div>`);
   u.check.ox.forEach(([q, a], i) => {
     if (isI()) return out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-p"><b>${a}</b></span></div></div></div>`);
     out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-a"><i class="${a === 'O' ? 'ok' : ''}">O</i><i class="${a === 'X' ? 'ok' : ''}">X</i></span></div></div></div>`);
@@ -616,7 +616,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       // 중단원들 (수능형 문제 번호는 대단원마다 01부터)
       let qNo = 1;
       for (const u of ch.units) {
-        const attrs = `data-tab="${esc(ch.chapter.no)}" data-head-left="${headLeft}" data-head-right="${esc(u.no)} ${esc(u.title)}"`;
+        const attrs = `data-tab="${esc(ch.chapter.no)}" data-head-left="${headLeft}" data-head-right="${isI() ? esc(`<b class="ph-no">${esc(u.no)}</b>${esc(u.title)}`) : `${esc(u.no)} ${esc(u.title)}`}"`;
         add('concept', attrs, `${opener(ch, u)}${conceptHtml(u.concept, u.no)}`);
         if (u.summary) add('summary', attrs, `${bandTop('summary', '한 장 정리', u)}<div class="row row-summary"><div class="main">${summaryHtml(u)}</div></div>`);
         if (u.check?.ox?.length || u.check?.blank?.length) add('check', attrs, `${bandTop('check', '개념 확인', u)}${checkRows(u)}`);

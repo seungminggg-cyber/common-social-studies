@@ -14,7 +14,7 @@
 | `themes/d.css` | **시안 D · 교과서형 (강사 확정, 기본값)** — B를 바탕으로 대단원별 색, 엄지 색인 |
 | `themes/e.css` | 시안 E · 시험지와 판서 (견본, 강사 확인 대기) — D 위에 덮어씀. 제목·원문·자료·수능형 문제는 명조(Hahmlet), 설명은 고딕. 상자 대신 괘선, 대단원 색 형광펜, 단원 첫 쪽만 크게. `node build.mjs t2-2 e student png` |
 | `themes/f.css`·`g.css`·`h.css` | 견본(강사 확인 대기). F: 기출 데이터형(개념 카드·별점·이렇게 나온다·한 장 정리, 진한 색). G: F의 구조 + 차분한 겉모습 + 회독 체크·스티커. H: 편집 디자인형(KoPub World 글꼴, 본문+바깥 날개 단 격자, 모서리 잘린 네모 상징, 인쇄용 차분한 색, 알약 이름표·아이콘 없음). 견본 내용은 `content/z-sample-f.js` → `node build.mjs z-sample-f h student png` |
-| `themes/i.css` | 시안 I · 시중 교재형 (견본, 2026-11-30, 강사 확인 대기) — H 위에 덮어씀. 짜임은 H 그대로, 겉모습만 시중 교재 문법: 본고딕(Noto Sans KR, 자간 -2.5%)·굵은 제목, 숫자는 Barlow Semi Condensed, 문제·원전은 KoPub 바탕. 개념 머리 = 단원 색 번호 칸 + 옅은 띠, 표 머리 채움, 이름표 탭, 말풍선 한마디, 개념 목록에 쪽 번호, 둥근 따옴표, 설명 문단은 글자 단위 줄바꿈. 렌더러는 시안 i일 때만 다르게 그림(`render.js`의 `isI()`). `node build.mjs z-sample-i i both png` |
+| `themes/i.css` | 시안 I · 시중 교재형 (견본, 2026-11-30, 강사 확인 대기) — H 위에 덮어씀. 짜임은 H 그대로, 겉모습만 시중 교재 문법: 본고딕(Noto Sans KR, 자간 -2.5%)·굵은 제목, 숫자는 Barlow Semi Condensed, 문제·원전은 KoPub 바탕. 개념 머리 = 단원 색 번호 칸 + 옅은 띠, 표 머리 채움, 이름표 탭, 말풍선 한마디, 개념 목록에 쪽 번호, 둥근 따옴표, 설명 문단은 글자 단위 줄바꿈. 렌더러는 시안 i일 때만 다르게 그림(`render.js`의 `isI()`). `node build.mjs z-sample-i i both png`. 제본판(MINIMAP 완성본)과 같은 길로는 `node build-book.mjs mm t2 i png` |
 | `themes/base.css` | 모든 시안이 함께 쓰는 A4 쪽 뼈대 |
 | `content/t1-2.js` | 통합사회1 Ⅱ단원 내용 |
 | `content/t1-3.js` ~ `t1-5.js` | 통합사회1 Ⅲ~Ⅴ단원. 길어서 중단원마다 `_t1-3/u05.js`처럼 나눠 두고 여기서 모은다 (밑줄로 시작하는 폴더는 단원 목록에 안 잡힘) |

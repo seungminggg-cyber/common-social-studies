@@ -29,7 +29,7 @@ const args = process.argv.slice(2);
 const { default: full } = await import(args.includes('t2') ? './content/_book/t2.js' : './content/_book/t1.js');
 const wantPng = args.includes('png');
 ensureTerrain(full); // 지형도 바탕 그림이 없으면 만든다
-const theme = args.includes('b') ? 'b' : args.includes('d') ? 'd' : 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안
+const theme = args.includes('b') ? 'b' : args.includes('d') ? 'd' : args.includes('i') ? 'i' : 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
 const picked = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
 const mmMode = args.includes('mm');
 const jobs = mmMode ? ['student'] : picked.length ? picked : ['student', 'teacher', 'answers'];
@@ -62,7 +62,7 @@ if (mmMode) {
 // 시안 B 배치 (개념 1단, 개념 확인 1단, 수능형 문제·정답 2단)
 // 개념 확인은 늘 새 쪽에서 시작(개념 부분과 나눔), 정리 노트·오답 노트 옆 안내 문구는 뺀다(2026-11 강사 피드백)
 // MINIMAP 완성본(mm)은 쪽수를 줄이려고 개념 확인을 두 단으로(새 쪽에서 시작하는 것은 같음, 2026-11-07 강사)
-const layout = { concept: 1, summary: 1, check: mmMode ? 2 : 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], ...(mmMode ? { softRegion: ['exam'] } : {}), memoPrompt: false, keepTerms: true, ...(theme === 'h' ? { memoMin: 0.4, spreadMax: 9 } : {}) };
+const layout = { concept: 1, summary: 1, check: mmMode ? 2 : 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], ...(mmMode ? { softRegion: ['exam'] } : {}), memoPrompt: false, keepTerms: true, ...(theme === 'h' || theme === 'i' ? { memoMin: 0.4, spreadMax: 9 } : {}) };
 const NAMES = { student: '개념서-학생용', teacher: '개념서-교사용', answers: '정답과해설' };
 const paginateJs = readFileSync(join(ROOT, 'lib/paginate.js'), 'utf8');
 
