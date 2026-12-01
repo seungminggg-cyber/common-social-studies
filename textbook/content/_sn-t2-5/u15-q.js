@@ -76,7 +76,7 @@ export default {
       level: '중', concept: '03', type: '그래프 해석', twin: '2025 예시 25번 쌍둥이',
       stem: '다음 자료에 대한 설명으로 옳은 것은? (단, (가)~(라)는 각각 석유, 석탄, 수력, 천연가스 중 하나이다.)',
       data: [
-        { t: 'chart', kind: 'stack100', title: '세계의 1차 에너지원별 소비 비율 변화', w: 430, rowH: 24, width: 100,
+        { t: 'chart', kind: 'stack100', title: '세계의 1차 에너지원별 소비 비율 변화', w: 430, rowH: 21, width: 100,
           categories: ['1980년', '2000년', '2024년'],
           series: [
             { name: '(가)', values: [45.8, 39.2, 31.5] },
@@ -86,14 +86,14 @@ export default {
             { name: '원자력', values: [2.5, 6.5, 3.9] },
             { name: '재생', values: [0.2, 0.7, 8.6] },
           ] },
-        { t: 'map', view: 'world', w: 430, h: 215, width: 100, rivers: false, lakes: false,
+        { t: 'map', view: 'world', w: 430, h: 205, width: 100, rivers: false, lakes: false,
           highlight: [
-            { country: 'COL', cls: 'h1', label: 'A', at: [-73, 3.5] },
-            { country: 'ZAF', cls: 'h1', label: 'B', at: [24, -30] },
-            { country: 'IRN', cls: 'h1', label: 'C', at: [54, 32.5] },
+            { country: 'COL', cls: 'h1', label: 'A', at: [-86, 3] },
+            { country: 'ZAF', cls: 'h1', label: 'B', at: [11, -32] },
+            { country: 'IRN', cls: 'h1', label: 'C', at: [54.5, 32] },
             { country: 'JPN', cls: 'h1', label: 'D', at: [149, 35] },
           ] },
-        { t: 'chart', kind: 'stack100', title: '지도에 표시된 네 나라의 1차 에너지원별 소비 비율(2024년)', w: 430, rowH: 24, width: 100,
+        { t: 'chart', kind: 'stack100', title: '지도에 표시된 네 나라의 소비 비율(2024년)', w: 430, rowH: 21, width: 100,
           categories: ['A', 'B', 'C', 'D'],
           series: [
             { name: '(가)', values: [41.6, 19.7, 29.1, 37.4] },
@@ -103,8 +103,8 @@ export default {
             { name: '원자력', values: [0, 1.4, 0.5, 4.3] },
             { name: '재생', values: [4.2, 3.4, 0.2, 8.7] },
           ],
-          note: '재생은 수력을 뺀 재생 에너지(태양광·풍력·지열·바이오 등)이다.',
-          source: '자료: Energy Institute, Our World in Data(2024년 값) / 지도: Natural Earth' },
+          note: '재생은 수력을 뺀 재생 에너지(태양광·풍력 등)이다.',
+          source: '자료: Energy Institute, Our World in Data(2024년 값)' },
       ],
       choices: [
         '(나)는 (가)보다 매장 지역이 한쪽으로 치우쳐 있어 국제 이동량이 많다.',
@@ -124,7 +124,7 @@ export default {
       level: '중', concept: '02', type: '그래프 해석',
       stem: '그래프는 화석 에너지 (가)~(다)의 지역별 생산량과 소비량 비율을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, (가)~(다)는 각각 석유, 석탄, 천연가스 중 하나이고, 에너지마다 세계 전체의 생산량과 소비량은 같다고 본다.)',
       data: [
-        { t: 'chart', kind: 'stack100', w: 430, rowH: 22, width: 100,
+        { t: 'chart', kind: 'stack100', w: 430, rowH: 20, width: 100,
           categories: ['(가) 생산', '(가) 소비', '(나) 생산', '(나) 소비', '(다) 생산', '(다) 소비'],
           series: [
             { name: '아시아·태평양', values: [80.3, 83.4, 7.6, 38.1, 17.2, 23.6] },
@@ -133,18 +133,18 @@ export default {
             { name: '기타', values: [13.2, 11.3, 34.0, 30.4, 34.3, 34.6] },
           ],
           unit: '(단위: %) 2024년',
-          note: '중동은 서남아시아의 페르시아만 연안 나라들이 중심이다. 기타는 유럽, 러시아와 그 주변, 아프리카, 중·남아메리카이다.',
+          note: '중동은 서남아시아의 페르시아만 연안이 중심이다.',
           source: '자료: Energy Institute, Our World in Data(2024년 값)' },
       ],
       choices: [
         '아시아·태평양은 석유 소비량이 석유 생산량의 4배를 넘는다.',
         '석탄은 석유보다 생산된 지역을 벗어나 다른 지역에서 소비되는 비율이 높다.',
         '중동은 천연가스 소비량이 천연가스 생산량보다 많다.',
-        '세 에너지 중 연소할 때 오염 물질을 가장 적게 내보내는 것은 아시아·태평양의 생산 비율이 가장 높다.',
+        '연소할 때 오염 물질을 가장 적게 내보내는 에너지는 아시아·태평양에서 가장 많이 생산된다.',
         '(나)의 지역별 생산 비율과 소비 비율이 크게 어긋나는 까닭은 자원의 가변성으로 설명된다.',
       ],
       answer: 1,
-      explain: '아시아·태평양에서 80% 넘게 생산·소비되는 (가)는 석탄, 중동의 생산 비율이 가장 높고 생산 지역과 소비 지역이 크게 어긋나는 (나)는 석유, 생산과 소비의 지역 구성이 비슷한 (다)는 천연가스이다. ① 세계 생산량과 소비량이 같으므로 같은 에너지 안에서는 비율로 양을 견줄 수 있다. 아시아·태평양의 석유는 소비 38.1%, 생산 7.6%로 약 5배이다. ② 석탄은 생산 비율과 소비 비율이 거의 같아 지역 밖으로 나가는 몫이 작다. ③ 중동의 천연가스는 생산 17.9%, 소비 14.4%이다. ④ 오염 물질이 가장 적은 것은 천연가스(다)인데, 아시아·태평양의 생산 비율이 가장 높은 것은 석탄(가)이다. ⑤ 일부 지역에 치우쳐 묻혀 있는 편재성 때문이다.',
+      explain: '아시아·태평양에서 80% 넘게 생산·소비되는 (가)는 석탄, 중동의 생산 비율이 가장 높고 생산 지역과 소비 지역이 크게 어긋나는 (나)는 석유, 생산과 소비의 지역 구성이 비슷한 (다)는 천연가스이다. ① 세계 생산량과 소비량이 같으므로 같은 에너지 안에서는 비율로 양을 견줄 수 있다. 아시아·태평양의 석유는 소비 38.1%, 생산 7.6%로 약 5배이다. ② 석탄은 생산 비율과 소비 비율이 거의 같아 지역 밖으로 나가는 몫이 작다. ③ 중동의 천연가스는 생산 17.9%, 소비 14.4%이다. ④ 오염 물질이 가장 적은 것은 천연가스(다)인데, 천연가스는 북아메리카(30.6%)에서 가장 많이 생산된다. 아시아·태평양에서 가장 많이 생산되는 것은 석탄(가)이다. ⑤ 일부 지역에 치우쳐 묻혀 있는 편재성 때문이다.',
       trap: '③: (나)와 (다)를 구별하지 못하거나 생산·소비 막대를 바꿔 읽으면 고른다. ⑤: 편재성을 가변성으로 바꿈(특성 이름 바꾸기). ②: 석탄 생산이 한 지역에 몰려 있다는 것만 보고 이동량이 많다고 착각.',
     },
 
@@ -154,14 +154,14 @@ export default {
       level: '상', concept: '03', type: '지도 해석',
       stem: '지도는 유럽의 네 나라 A~D를, 그래프는 이 나라들의 발전량 구성을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, (가)~(라)는 각각 A~D 중 하나이고, ㉠~㉢은 각각 수력, 원자력, 풍력 중 하나이다.)',
       data: [
-        { t: 'map', view: [-27, 40, 33, 72], w: 430, h: 300, width: 100, rivers: false, lakes: false, deg: false, scale: false,
+        { t: 'map', view: [-27, 42, 33, 71.5], w: 430, h: 245, width: 100, rivers: false, lakes: false, deg: false, scale: false, north: false,
           highlight: [
             { country: 'ISL', cls: 'h1', label: 'A', at: [-18.5, 64.9] },
             { country: 'NOR', cls: 'h1', label: 'B', at: [8.5, 61] },
-            { country: 'DNK', cls: 'h1', label: 'C', at: [9.3, 56.1] },
+            { country: 'DNK', cls: 'h1', label: 'C', at: [5.6, 56.2] },
             { country: 'FRA', cls: 'h1', label: 'D', at: [2.5, 46.8] },
           ] },
-        { t: 'chart', kind: 'stack100', w: 430, rowH: 24, width: 100,
+        { t: 'chart', kind: 'stack100', w: 430, rowH: 21, width: 100,
           categories: ['(가)', '(나)', '(다)', '(라)'],
           series: [
             { name: '㉠', values: [0.1, 70.7, 12.7, 88.8] },
@@ -172,7 +172,7 @@ export default {
           ],
           unit: '(단위: %) 2024년',
           note: '기타는 화석 연료, 태양광, 바이오 에너지 등이다.',
-          source: '자료: Ember·Energy Institute, Our World in Data(2024년 값) / 지도: Natural Earth' },
+          source: '자료: Ember, Our World in Data(2024년 값)' },
       ],
       choices: [
         'A는 네 나라 중 ㉡으로 생산한 전력의 비율이 가장 높다.',
@@ -193,14 +193,13 @@ export default {
       level: '상', concept: '03', type: '그래프 해석',
       stem: '그래프는 독일의 1차 에너지원별 소비량을 나타낸 것이다. 이에 대한 옳은 분석만을 <보기>에서 고른 것은?',
       data: [
-        { t: 'chart', kind: 'bar', title: '독일의 1차 에너지원별 소비량(2000년 전체 소비량 = 100)', w: 430, h: 225, width: 100,
+        { t: 'chart', kind: 'bar', title: '독일의 1차 에너지원별 소비량(2000년 전체 소비량 = 100)', w: 470, h: 215, width: 100,
           categories: ['석유', '석탄', '천연가스', '원자력', '재생 에너지'],
           y: { min: 0, max: 40, step: 10 },
           series: [
             { name: '2000년', values: [39.5, 25.0, 20.9, 11.9, 2.7] },
             { name: '2024년', values: [29.6, 11.0, 19.8, 0, 19.1] },
           ],
-          note: '재생 에너지는 수력, 풍력, 태양광, 바이오 에너지 등을 합한 것이다.',
           source: '자료: Energy Institute, Our World in Data(2024년 값)' },
       ],
       bogi: [
@@ -222,16 +221,16 @@ export default {
       level: '중', concept: '04', type: '그래프 해석',
       stem: '그래프와 표는 네 나라의 이산화 탄소 배출 현황을 나타낸 것이다. 이에 대한 옳은 설명만을 <보기>에서 고른 것은? (단, (가)~(라)는 각각 독일, 미국, 인도, 중국 중 하나이다.)',
       data: [
-        { t: 'chart', kind: 'bar', title: '세계 이산화 탄소 배출량에서 차지하는 비율', w: 430, h: 220, width: 100,
+        { t: 'chart', kind: 'bar', title: '세계 이산화 탄소 배출량에서 차지하는 비율', w: 430, h: 200, width: 100,
           categories: ['(가)', '(나)', '(다)', '(라)'],
           y: { min: 0, max: 40, step: 10, label: '(%)' },
           series: [
             { name: '2024년 배출량', values: [32.1, 12.7, 8.2, 1.5] },
             { name: '1750~2024년 누적 배출량', values: [15.5, 23.5, 3.6, 5.2] },
-          ] },
-        { t: 'table', head: ['구분', '(가)', '(나)', '(다)', '(라)'], widths: [44, 14, 14, 14, 14], align: [null, 'center', 'center', 'center', 'center'],
-          rows: [['1인당 배출량(t, 2024년)', '8.7', '14.2', '2.2', '6.8']],
-          note: '자료: Global Carbon Project, Our World in Data(2024년 값)' },
+          ],
+          source: '자료: Global Carbon Project, Our World in Data(2024년 값)' },
+        { t: 'table', head: ['2024년', '(가)', '(나)', '(다)', '(라)'], widths: [40, 15, 15, 15, 15], align: [null, 'center', 'center', 'center', 'center'],
+          rows: [['1인당 배출량(t)', '8.7', '14.2', '2.2', '6.8']] },
       ],
       bogi: [
         '(다)는 (나)보다 인구가 많다.',
