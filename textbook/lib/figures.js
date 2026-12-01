@@ -475,11 +475,21 @@ function radar(b) {
     s += text(lx, ly + 4, a, { size: 11.5, anchor: an, cls: 'cat', weight: 700 });
   });
   if (b.ringLabels) b.ringLabels.forEach((t, k) => { const [x, y] = pt(0, (k + 1) / rings); s += text(x + 4, y + 4, t, { size: 9.5, cls: 'tick' }); });
+  // 계열 옵션: shape:false = 다각형·점을 그리지 않음, label:true = 값(순위) 숫자를 점 자리 옆에 씀
   b.series.forEach((ser, j) => {
     const c = ser.color || j + 1;
     const pts = ser.values.map((v, i) => pt(i, frac(v)));
-    s += `<polygon points="${pts.map((p) => p.map(r1).join(',')).join(' ')}" class="ln s${c}${ser.dash ? ' dash' : ''}" style="fill-opacity:.08"/>`;
-    pts.forEach((p) => (s += `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="3.2" class="dot s${c}"/>`));
+    if (ser.shape !== false) {
+      s += `<polygon points="${pts.map((p) => p.map(r1).join(',')).join(' ')}" class="ln s${c}${ser.dash ? ' dash' : ''}" style="fill-opacity:.08"/>`;
+      pts.forEach((p) => (s += `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="3.2" class="dot s${c}"/>`));
+    }
+    if (ser.label) {
+      ser.values.forEach((v, i) => {
+        const f = frac(v), off = ser.shape === false ? 0 : 9 / R;
+        const [x, y] = pt(i, Math.max(f - off, 0.08));
+        s += text(x, y + 4, String(v), { size: ser.labelSize || 11, anchor: 'middle', cls: 'cat', weight: 700 });
+      });
+    }
   });
   if (hasLegend) s += legend(b.series.map((x, j) => ({ ...x, cls: `s${x.color || j + 1}` })), W / 2 - legendWidth(b.series, 11, 'line') / 2, 16, { kind: 'line' });
   return { W, H, s };
