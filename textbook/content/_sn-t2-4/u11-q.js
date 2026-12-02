@@ -17,7 +17,7 @@
 // 계열의 label: true(숫자를 순위 자리에 찍음)는 시험해 보니 (나)의 33·36위가 가운데에서 겹치고 1~3위 숫자가 A·D 글자와 겹쳐서 쓰지 않았다.
 // 대신 shape: false로 틀만 두고 축 이름에 순위를 붙였다(원문처럼 숫자가 꼭짓점 바깥에 놓임). 실제 순위를 그대로 넣음.
 const RK = (title, v) => ({
-  t: 'chart', kind: 'radar', title, w: 212, h: 152, max: 40, rings: 1, reverse: true,
+  t: 'chart', kind: 'radar', title, w: 212, h: 168, max: 40, rings: 1, reverse: true, pad: 50, labelSize: 15, frame: true,
   axes: [`A ${v[0]}`, `B ${v[1]}`, `C ${v[2]}`, `D ${v[3]}`, `거주 ${v[4]}`, `환경 ${v[5]}`],
   series: [{ name: title, values: v, shape: false }],
 });

@@ -154,7 +154,7 @@ export default {
       level: '상', concept: '03', type: '지도 해석',
       stem: '지도는 유럽의 네 나라 A~D를, 그래프는 이 나라들의 발전량 구성을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, (가)~(라)는 각각 A~D 중 하나이고, ㉠~㉢은 각각 수력, 원자력, 풍력 중 하나이다.)',
       data: [
-        { t: 'map', view: [-27, 42, 33, 71.5], w: 430, h: 245, width: 100, rivers: false, lakes: false, deg: false, scale: false, north: false,
+        { t: 'map', view: [-27, 43, 33, 71.3], w: 430, h: 222, width: 100, rivers: false, lakes: false, deg: false, scale: false, north: false,
           highlight: [
             { country: 'ISL', cls: 'h1', label: 'A', at: [-18.5, 64.9] },
             { country: 'NOR', cls: 'h1', label: 'B', at: [8.5, 61] },
@@ -193,7 +193,7 @@ export default {
       level: '상', concept: '03', type: '그래프 해석',
       stem: '그래프는 독일의 1차 에너지원별 소비량을 나타낸 것이다. 이에 대한 옳은 분석만을 <보기>에서 고른 것은?',
       data: [
-        { t: 'chart', kind: 'bar', title: '독일의 1차 에너지원별 소비량(2000년 전체 소비량 = 100)', w: 470, h: 215, width: 100,
+        { t: 'chart', kind: 'bar', title: '독일의 1차 에너지원별 소비량(2000년 전체 소비량 = 100)', w: 470, h: 190, width: 100,
           categories: ['석유', '석탄', '천연가스', '원자력', '재생 에너지'],
           y: { min: 0, max: 40, step: 10 },
           series: [
@@ -221,7 +221,7 @@ export default {
       level: '중', concept: '04', type: '그래프 해석',
       stem: '그래프와 표는 네 나라의 이산화 탄소 배출 현황을 나타낸 것이다. 이에 대한 옳은 설명만을 <보기>에서 고른 것은? (단, (가)~(라)는 각각 독일, 미국, 인도, 중국 중 하나이다.)',
       data: [
-        { t: 'chart', kind: 'bar', title: '세계 이산화 탄소 배출량에서 차지하는 비율', w: 430, h: 200, width: 100,
+        { t: 'chart', kind: 'bar', title: '세계 이산화 탄소 배출량에서 차지하는 비율', w: 430, h: 178, width: 100,
           categories: ['(가)', '(나)', '(다)', '(라)'],
           y: { min: 0, max: 40, step: 10, label: '(%)' },
           series: [

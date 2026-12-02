@@ -500,21 +500,23 @@ function radar(b) {
   const n = b.axes.length, max = b.max ?? 10, rings = b.rings ?? 5, rev = !!b.reverse;
   const hasLegend = b.series.length > 1;
   const cx = W / 2, cy = (hasLegend ? 34 : 14) + (H - (hasLegend ? 34 : 14) - 14) / 2;
-  const R = Math.min(W / 2 - 64, (H - (hasLegend ? 34 : 14) - 14) / 2 - 20);
+  // pad: 좌우 여백(축 이름 자리, 기본 64), labelSize: 축 이름 글자 크기(기본 11.5), frame: true면 바깥 틀·축선을 진하게
+  const R = Math.min(W / 2 - (b.pad ?? 64), (H - (hasLegend ? 34 : 14) - 14) / 2 - 20);
   const ang = (i) => -Math.PI / 2 + (2 * Math.PI * i) / n;
   const pt = (i, f) => [cx + Math.cos(ang(i)) * R * f, cy + Math.sin(ang(i)) * R * f];
   const frac = (v) => (rev ? (max - v + 1) / max : v / max);
   let s = '';
   for (let k = 1; k <= rings; k++) {
     const f = k / rings;
-    s += `<polygon points="${b.axes.map((_, i) => pt(i, f).map(r1).join(',')).join(' ')}" class="grid" fill="none"/>`;
+    s += `<polygon points="${b.axes.map((_, i) => pt(i, f).map(r1).join(',')).join(' ')}" class="${b.frame && k === rings ? 'axis' : 'grid'}" fill="none"/>`;
   }
   b.axes.forEach((a, i) => {
     const [x, y] = pt(i, 1);
-    s += `<line x1="${r1(cx)}" y1="${r1(cy)}" x2="${r1(x)}" y2="${r1(y)}" class="grid"/>`;
+    s += `<line x1="${r1(cx)}" y1="${r1(cy)}" x2="${r1(x)}" y2="${r1(y)}" class="${b.frame ? 'axis' : 'grid'}"/>`;
     const [lx, ly] = pt(i, 1.13);
     const an = Math.abs(lx - cx) < 4 ? 'middle' : lx > cx ? 'start' : 'end';
-    s += text(lx, ly + 4, a, { size: 11.5, anchor: an, cls: 'cat', weight: 700 });
+    const ls = b.labelSize || 11.5;
+    s += text(lx, ly + ls * 0.35, a, { size: ls, anchor: an, cls: 'cat', weight: 700 });
   });
   if (b.ringLabels) b.ringLabels.forEach((t, k) => { const [x, y] = pt(0, (k + 1) / rings); s += text(x + 4, y + 4, t, { size: 9.5, cls: 'tick' }); });
   // 계열 옵션: shape:false = 다각형·점을 그리지 않음, label:true = 값(순위) 숫자를 점 자리 옆에 씀
