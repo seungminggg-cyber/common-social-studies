@@ -142,7 +142,7 @@ export default {
       ],
     },
     {
-      t: 'map', view: 'world', title: '이 단원의 기후 그래프 도시', h: 300, style: 'terrain', palette: 'soft', rivers: false,
+      t: 'map', view: 'world', title: '이 단원의 기후 그래프 도시', h: 300, width: 72, style: 'terrain', palette: 'soft', rivers: false,
       markers: [
         { lon: 103.8, lat: 1.4, label: '싱가포르', pos: 'bottom', cls: 'k1', size: 10.5 },
         { lon: 100.5, lat: 13.8, label: '방콕', pos: 'left', cls: 'k1', size: 10.5 },
