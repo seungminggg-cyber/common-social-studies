@@ -378,6 +378,16 @@ export default {
       ],
     },
     {
+      t: 'map', view: 'world', title: '지진과 화산이 잦은 곳 — 판의 경계(조산대)', h: 270, width: 72, center: 150, style: 'terrain', plates: true, rivers: false,
+      legend: [{ line: 'plate', label: '판의 경계' }],
+      seas: [['태 평 양', -165, -18, 13], ['인 도 양', 80, -28, 12]],
+      markers: [{ lon: 140, lat: 37, ring: 14, label: '일본', pos: 'right' }, { lon: 112, lat: -6, ring: 14, label: '인도네시아', pos: 'bottom' }, { lon: -72, lat: -32, ring: 14, label: '칠레', pos: 'left' }, { lon: 85, lat: 28, ring: 12, label: '히말라야', pos: 'top' }],
+      labels: [{ at: [-138, 12], text: '환태평양 조산대', size: 12.5, cls: 'strong' }, { at: [64, 14], text: '알프스-히말라야 조산대', size: 11.5 }],
+      equator: true,
+      note: '태평양을 둘러싼 **환태평양 조산대**와 유럽 남부에서 히말라야로 이어지는 **알프스-히말라야 조산대**는 지각이 불안정해 지진·화산 활동이 잦다. 우리나라는 판의 경계에서 떨어져 있다.',
+      source: '지도 자료: Natural Earth, 판의 경계 Ahlenius·Bird(2003, ODC-By), 고도 AWS Terrain Tiles',
+    },
+    {
       t: 'source', title: '헌법에 담긴 안전하게 살 권리',
       caption: '대한민국 헌법 (조문 그대로)',
       dialog: [
@@ -393,9 +403,9 @@ export default {
       t: 'example', title: '서울과의 차이 그래프 — 기준값을 넣어 어림하기',
       stem: 'A, B는 런던과 모스크바 가운데 하나이다. 그래프의 값은 **(그 도시의 값) − (서울의 값)**이다. A, B를 가리고 실제 값을 어림해 보자.',
       data: { t: 'figrow', items: [
-        { t: 'chart', kind: 'climdiff', what: 'temp', title: '월평균 기온 차이', base: '서울 = 0', y: { min: -15, max: 10, step: 5 }, h: 200,
+        { t: 'chart', kind: 'climdiff', what: 'temp', title: '월평균 기온 차이', base: '서울 = 0', y: { min: -15, max: 10, step: 5 }, h: 230,
           series: [{ name: 'A', values: minus(LONDON.temp, SEOUL.temp) }, { name: 'B', values: minus(MOSCOW.temp, SEOUL.temp), color: 3 }] },
-        { t: 'chart', kind: 'climdiff', what: 'precip', title: '월 강수량 차이', base: '서울 = 0', y: { min: -400, max: 100, step: 100 }, h: 200,
+        { t: 'chart', kind: 'climdiff', what: 'precip', title: '월 강수량 차이', base: '서울 = 0', y: { min: -400, max: 100, step: 100 }, h: 230,
           series: [{ name: 'A', values: minus(LONDON.precip, SEOUL.precip) }, { name: 'B', values: minus(MOSCOW.precip, SEOUL.precip), color: 3 }] },
       ], source: '도시별 평년값을 단순화한 근삿값으로 계산' },
       steps: [
