@@ -101,15 +101,14 @@ export default {
       level: '중', concept: '02', type: '그래프 해석', twin: '2024 안내서 예시 3번 쌍둥이',
       stem: '그래프는 지도에 표시된 두 지역 A, B의 기후 값에서 서울의 기후 값을 뺀 차이를 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, A, B는 각각 지도에 점으로 표시된 두 지역 중 하나임.)',
       data: [
-        { t: 'map', view: [55, -50, 179, 52], w: 360, h: 345, width: 58, rivers: false, lakes: false, scale: false,
-          markers: [{ lon: 126.98, lat: 37.57, r: 3, label: '서울', pos: 'right', size: 12 }, { lon: 72.9, lat: 19.1 }, { lon: 174.8, lat: -36.9 }],
+        { t: 'map', view: [55, -50, 179, 52], w: 280, h: 268, width: 50, rivers: false, lakes: false, scale: false, borders: false,
+          markers: [{ lon: 126.98, lat: 37.57, r: 3, label: '서울', pos: 'right', size: 13 }, { lon: 72.9, lat: 19.1 }, { lon: 174.8, lat: -36.9 }],
           parallels: [{ lat: 0, label: '0°' }] },
-        { t: 'figrow', items: [
-          { t: 'chart', kind: 'climdiff', what: 'temp', title: '서울과의 월평균 기온 차이', base: '서울 = 0', y: { min: -20, max: 30, step: 10 }, h: 240,
-            series: [{ name: 'A', values: minus(NZ.temp, SEOUL.temp) }, { name: 'B', values: minus(INDIA_W.temp, SEOUL.temp), color: 3 }] },
-          { t: 'chart', kind: 'climdiff', what: 'precip', title: '서울과의 월 강수량 차이', base: '서울 = 0', y: { min: -300, max: 500, step: 100 }, h: 240,
-            series: [{ name: 'A', values: minus(NZ.precip, SEOUL.precip) }, { name: 'B', values: minus(INDIA_W.precip, SEOUL.precip), color: 3 }] },
-        ], source: '서울: 기상청 평년값(1991~2020)을 단순화한 근삿값, A·B: 가상 자료(실제 기후 특징을 단순화함) · ' + MAPSRC },
+        { t: 'chart', kind: 'climdiff', what: 'temp', title: '서울과의 월평균 기온 차이', base: '서울 = 0', y: { min: -20, max: 30, step: 10 }, w: 440, h: 185,
+          series: [{ name: 'A', values: minus(NZ.temp, SEOUL.temp) }, { name: 'B', values: minus(INDIA_W.temp, SEOUL.temp), color: 3 }] },
+        { t: 'chart', kind: 'climdiff', what: 'precip', title: '서울과의 월 강수량 차이', y: { min: -300, max: 500, step: 100 }, w: 440, h: 215,
+          series: [{ name: 'A', values: minus(NZ.precip, SEOUL.precip) }, { name: 'B', values: minus(INDIA_W.precip, SEOUL.precip), color: 3 }],
+          source: '서울: 기상청 평년값(1991~2020)을 단순화한 근삿값, A·B: 가상 자료(실제 기후 특징을 단순화함) · ' + MAPSRC },
       ],
       choices: [
         'A에서는 여름 계절풍이 몰고 오는 많은 비를 이용하여 벼농사를 짓는다.',
@@ -131,16 +130,16 @@ export default {
       level: '상', concept: '06', type: '그래프 해석', twin: '2025 예시 5번 쌍둥이',
       stem: '다음 자료의 (가)~(다) 지역에 대한 설명으로 옳은 것은? (단, (가)~(다)는 각각 지도에 표시된 세 지역 중 하나임.)',
       data: [
-        { t: 'p', text: '지도에 표시된 세 지역은 기후가 서로 달라 주민들이 살아온 모습도 다르다. 한 지역에서는 샘이 솟는 곳 둘레에 모여 대추야자를 기르거나 낙타에 짐을 싣고 먼 길을 오갔다. 다른 한 지역에서는 숲에 불을 놓아 만든 밭에서 카사바와 얌을 기르다가 몇 해 뒤 자리를 옮겼다. 나머지 한 지역에서는 볕이 잘 드는 비탈에 포도밭을 일구어 포도주를 빚어 왔다. 세 지역의 기후는 다음 두 지표로 견줄 수 있다.\n○ 월 기온 편차 = 월평균 기온 − 연평균 기온\n○ 월 강수 편차 = 월 강수량 − (연 강수량 ÷ 12)' },
+        { t: 'p', text: '지도에 표시된 세 지역은 기후가 서로 달라 주민들이 살아온 모습도 다르다. 한 지역에서는 샘이 솟는 곳 둘레에 모여 대추야자를 기르거나 낙타에 짐을 싣고 먼 길을 오갔다. 다른 한 지역에서는 숲에 불을 놓아 만든 밭에서 카사바와 얌을 기르다가 몇 해 뒤 자리를 옮겼다. 나머지 한 지역에서는 볕이 잘 드는 비탈에 포도밭을 일구어 포도주를 빚어 왔다. 세 지역의 기후는 두 지표로 견줄 수 있다. 월 기온 편차는 월평균 기온에서 연평균 기온을 뺀 값이고, 월 강수 편차는 월 강수량에서 연 강수량을 12로 나눈 값을 뺀 값이다.' },
         { t: 'figrow', cols: 2, items: [
-          { t: 'map', view: [-28, -37, 65, 38], w: 300, h: 260, rivers: false, lakes: false, scale: false, deg: false,
+          { t: 'map', view: [-28, -37, 65, 38], w: 240, h: 208, rivers: false, lakes: false, scale: false, deg: false,
             markers: [{ lon: 4, lat: 27 }, { lon: 23.5, lat: 0.4 }, { lon: 18.8, lat: -33.5 }],
             parallels: [{ lat: 0, label: '0°' }] },
-          { t: 'chart', kind: 'climdev', label: '(가)', h: 260, tRange: 15, pRange: 100,
+          { t: 'chart', kind: 'climdev', label: '(가)', w: 240, h: 208, tRange: 15, pRange: 100,
             temp: [25, 25, 25.5, 25.5, 25, 25, 24.5, 24.5, 25, 25, 25, 25], precip: [90, 110, 170, 180, 160, 120, 110, 150, 190, 220, 190, 110] },
-          { t: 'chart', kind: 'climdev', label: '(나)', h: 260, tRange: 15, pRange: 100,
+          { t: 'chart', kind: 'climdev', label: '(나)', w: 240, h: 208, tRange: 15, pRange: 100,
             temp: [13, 16, 21, 26, 31, 36, 38, 37, 33, 27, 19, 14], precip: [1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1] },
-          { t: 'chart', kind: 'climdev', label: '(다)', h: 260, tRange: 15, pRange: 100,
+          { t: 'chart', kind: 'climdev', label: '(다)', w: 240, h: 208, tRange: 15, pRange: 100,
             temp: [21, 21, 20, 17.5, 15, 13, 12.5, 13, 14.5, 16.5, 18.5, 20], precip: [15, 17, 20, 41, 69, 93, 82, 77, 40, 30, 14, 17] },
         ], note: '꺾은선은 기온 편차(왼쪽 눈금, ℃), 막대는 강수 편차(오른쪽 눈금, mm)이다.', source: '가상 자료(실제 기후 특징을 단순화함) · ' + MAPSRC },
       ],
@@ -161,8 +160,8 @@ export default {
       level: '하', concept: '01', type: '지도 해석',
       stem: '지도의 A~E 지역에 대한 설명으로 옳은 것은? (단, A~C는 위도가 서로 비슷하고 모두 해발 고도가 낮다.)',
       data: [
-        { t: 'map', view: [-15, -6, 140, 60], w: 420, h: 222, width: 100, style: 'terrain', palette: 'soft', rivers: false, scale: false,
-          markers: [PIN('A', -9, 39.3, 'left'), PIN('B', 64, 41, 'top'), PIN('C', 127.3, 37.4, 'right'), PIN('D', 103.8, 1.4, 'left'), PIN('E', 88, 32, 'top')],
+        { t: 'map', view: [-15, -6, 140, 60], w: 420, h: 222, width: 100, style: 'terrain', palette: 'soft', rivers: false, scale: false, borders: false, deg: false,
+          markers: [PIN('A', -9, 39.3, 'top'), PIN('B', 64, 41, 'top'), PIN('C', 127.3, 37.4, 'right'), PIN('D', 103.8, 1.4, 'left'), PIN('E', 88, 32, 'top')],
           parallels: [{ lat: 0, label: '0°' }], source: TERSRC },
       ],
       choices: [
@@ -186,7 +185,7 @@ export default {
           x: { min: -40, max: 30, step: 10, label: '가장 추운 달 평균 기온(℃)' }, y: { min: 0, max: 50, step: 10, label: '기온의 연교차(℃)' },
           groups: [{ name: '지역', points: [[-2, 28], [27, 2], [5, 15], [-25, 45], [-30, 35]] }],
           labels: [
-            { x: -2, y: 28, text: '서울', pos: 'top' }, { x: 27, y: 2, text: 'A', pos: 'top' }, { x: 5, y: 15, text: 'B', pos: 'top' },
+            { x: -2, y: 28, text: '서울', pos: 'left' }, { x: 27, y: 2, text: 'A', pos: 'top' }, { x: 5, y: 15, text: 'B', pos: 'top' },
             { x: -25, y: 45, text: 'C', pos: 'right' }, { x: -30, y: 35, text: 'D', pos: 'bottom' },
           ], source: '가상 자료(서울은 평년값을 단순화한 근삿값)' },
       ],
@@ -224,7 +223,7 @@ export default {
       level: '상', concept: '04', type: '그래프 해석',
       stem: '그래프는 서울과 (가), (나) 지역의 계절별 강수 비율을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, (가), (나)는 모두 북반구의 온대 기후 지역이고, 괄호 안의 숫자는 연 강수량이다.)',
       data: [
-        { t: 'chart', kind: 'stack100', w: 520, rowH: 34,
+        { t: 'chart', kind: 'stack100', w: 420, rowH: 32,
           categories: ['서울 (1,400mm)', '(가) (600mm)', '(나) (800mm)'],
           series: [
             { name: '봄(3~5월)', values: [15, 22, 22] }, { name: '여름(6~8월)', values: [63, 8, 25] },
@@ -276,13 +275,13 @@ export default {
       choices: [
         'A는 C보다 고위도에 있어 연평균 기온이 낮다.',
         'B는 바다에서 불어오는 습한 바람의 영향을 크게 받아 숲이 울창하다.',
-        'C는 6~8월에 덥고 메마른 날씨가 이어진다.',
+        'D는 대륙의 동쪽 해안에 있어 일 년 내내 비가 거의 내리지 않는다.',
         '오스트레일리아의 인구는 D가 있는 해안보다 B가 있는 내륙에 더 많이 모여 있다.',
         'C는 D와 위도가 비슷하지만 D와 달리 가장 더운 시기에 비가 매우 적게 내린다.',
       ],
       answer: 5,
-      explain: 'A는 북부의 사바나 기후, B는 남회귀선이 지나는 내륙의 건조 기후, C는 남서부의 지중해성 기후, D는 동부 해안의 온난 습윤 기후 지역이다. ⑤ C와 D는 모두 남위 32~34° 부근이다. 대륙 서안의 C는 여름이 덥고 건조한 지중해성 기후이고, 대륙 동안의 D는 여름에도 비가 내린다. ① 남반구에서는 북쪽이 적도 쪽(저위도)이다. A가 C보다 저위도에 있어 연평균 기온이 높다(방위 뒤집기). ② B는 대륙 한가운데의 건조 기후로 사막과 초원이 펼쳐진다. ③ 남반구의 6~8월은 겨울이다. C는 이때 비가 내리고, 덥고 메마른 때는 12~2월이다(북반구의 달로 읽음). ④ 인구는 비가 넉넉하고 기후가 온화한 동부·남동부 해안에 몰려 있다.',
-      trap: '①: 지도의 위쪽(북쪽)을 고위도로 읽는 북반구식 습관. ③: C가 지중해성 기후라는 것까지는 맞히고도 "여름 = 6~8월"로 읽음. 정답 ⑤는 "대륙 서안은 여름 건조, 대륙 동안은 여름비"라는 북반구에서 익힌 원리를 남반구에 그대로 옮겨야 한다.',
+      explain: 'A는 북부의 사바나 기후, B는 남회귀선이 지나는 내륙의 건조 기후, C는 남서부의 지중해성 기후, D는 동부 해안의 온난 습윤 기후 지역이다. ⑤ C와 D는 모두 남위 32~34° 부근이다. 대륙 서안의 C는 여름이 덥고 건조한 지중해성 기후이고, 대륙 동안의 D는 여름에도 비가 내린다. ① 남반구에서는 북쪽이 적도 쪽(저위도)이다. A가 C보다 저위도에 있어 연평균 기온이 높다(방위 뒤집기). ② B는 대륙 한가운데의 건조 기후로 사막과 초원이 펼쳐진다. ③ 비가 거의 없는 곳은 내륙의 B이다. 동쪽 해안의 D는 바다에서 불어오는 바람의 영향으로 일 년 내내 비가 내린다(지역 바꾸기). ④ 인구는 비가 넉넉하고 기후가 온화한 동부·남동부 해안에 몰려 있다.',
+      trap: '①: 지도의 위쪽(북쪽)을 고위도로 읽는 북반구식 습관 — 가장 많이 고르는 오답이다. ③: "오스트레일리아는 대부분 건조하다"는 지식을 해안까지 넓혀 적용함. 정답 ⑤는 "대륙 서안은 여름 건조, 대륙 동안은 여름비"라는 북반구에서 익힌 원리를 남반구에 그대로 옮겨야 한다.',
     },
 
     // 09 ─ 개념 07: 세계의 지형과 생활(피오르·화산·삼각주·카르스트·계단식 논)
@@ -290,7 +289,7 @@ export default {
       level: '하', concept: '07', type: '지도 해석',
       stem: '지도의 A~E 지역에서 볼 수 있는 지형과 주민 생활에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'map', view: [-30, -12, 135, 72], w: 420, h: 300, width: 100, style: 'terrain', palette: 'soft', rivers: 3, scale: false,
+        { t: 'map', view: [-30, -12, 135, 72], w: 420, h: 300, width: 100, style: 'terrain', palette: 'soft', rivers: 2, scale: false, borders: false,
           markers: [PIN('A', 6, 61.2, 'left'), PIN('B', -19, 64.8, 'bottom'), PIN('C', 31, 31, 'top'), PIN('D', 107.1, 20.9, 'left'), PIN('E', 121.1, 16.9)],
           source: TERSRC },
       ],
@@ -336,9 +335,9 @@ export default {
       stem: '그래프는 (가), (나) 지역의 기후를 나타낸 것이다. 두 지역에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
       data: [
         { t: 'figrow', items: [
-          { t: 'chart', kind: 'climate', compact: true, label: '(가)', h: 200, tMin: -30, tMax: 40, tStep: 10, pMax: 140,
+          { t: 'chart', kind: 'climate', compact: true, label: '(가)', w: 240, h: 190, tMin: -30, tMax: 40, tStep: 10, pMax: 140,
             temp: [14, 17, 21, 26, 32, 35, 36, 36, 33, 27, 20, 15], precip: [12, 8, 22, 25, 8, 0, 0, 0, 0, 1, 8, 12] },
-          { t: 'chart', kind: 'climate', compact: true, label: '(나)', h: 200, tMin: -30, tMax: 40, tStep: 10, pMax: 140,
+          { t: 'chart', kind: 'climate', compact: true, label: '(나)', w: 240, h: 190, tMin: -30, tMax: 40, tStep: 10, pMax: 140,
             temp: [-18, -14, -5, 4, 12, 17, 19, 17, 10, 2, -8, -16], precip: [3, 3, 5, 10, 20, 55, 90, 75, 35, 12, 6, 4] },
         ], note: '꺾은선은 월평균 기온(왼쪽 눈금, ℃), 막대는 월 강수량(오른쪽 눈금, mm)이다.', source: '가상 자료(실제 기후 특징을 단순화함)' },
       ],
