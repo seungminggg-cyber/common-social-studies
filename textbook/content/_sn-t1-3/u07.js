@@ -121,7 +121,7 @@ export default {
       ] },
     },
     {
-      t: 'map', view: 'world', title: '바다의 5대 쓰레기 지대와 북태평양의 해류 (개념도)', h: 225, width: 74,
+      t: 'map', view: 'world', title: '바다의 5대 쓰레기 지대와 북태평양의 해류 (개념도)', h: 265, width: 88,
       style: 'terrain', center: -150, rivers: false,
       seas: [['태 평 양', -165, -6, 14], ['대 서 양', -32, 8, 12], ['인 도 양', 70, -8, 12]],
       legend: [{ ring: 'k4', label: '쓰레기 지대' }, { line: 'warm', label: '난류' }, { line: 'cold', label: '한류' }],
@@ -160,7 +160,7 @@ export default {
         { lon: 73.5, lat: 3.2, shape: 'tri', cls: 'k6', label: '몰디브', pos: 'left', size: 10 },
         { lon: 90.3, lat: 22.3, shape: 'tri', cls: 'k6', label: '방글라데시', pos: 'bottom', size: 10 },
       ],
-      labels: [{ at: [148, -63], text: '남극 상공 오존 구멍', size: 10.5 }],
+      labels: [{ at: [163, -66], text: '남극 상공 오존 구멍', size: 10 }],
       equator: true,
       note: '자리를 보면 문제가 보인다. **사막 둘레의 띠**는 사막화, **적도 부근 대륙의 숲**은 열대림 파괴, **대양 한가운데**는 쓰레기 지대, **공업 지역과 그 바람이 불어 가는 쪽**은 산성비, **남극 상공**은 오존층 파괴, **산호섬 나라·큰 강 하구의 저지대**는 해수면 상승 피해이다.',
       source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (위치는 개념도)',
