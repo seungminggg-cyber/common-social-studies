@@ -220,9 +220,11 @@ function line(b) {
   }
   // 그래프 안 글씨 (구간 이름 등): notes: [{ x, y, text }]
   for (const n of b.notes || []) s += text(sx(n.x), sy(n.y), n.text, { size: n.size || 12, anchor: n.anchor || 'middle', cls: 'refl', weight: n.weight ?? 700 });
-  // 축
+  // 축 (axes: false → 축 없이 선·점만: 가상 교통망 개념도 등, 2026-12)
+  if (b.axes !== false) {
   s += `<line x1="${L}" y1="${T + ph}" x2="${L + pw + (schem ? 10 : 0)}" y2="${T + ph}" class="axis"${schem ? ' marker-end="url(#ah)"' : ''}/>`;
   s += `<line x1="${L}" y1="${T + ph}" x2="${L}" y2="${T - (schem ? 10 : 0)}" class="axis"${schem ? ' marker-end="url(#ah)"' : ''}/>`;
+  }
   if (y.label) s += schem ? text(L + 6, T - 2, y.label, { size: 11.5, cls: 'axl' }) : (tw(y.label, 11) > L - 8 ? text(2, T - 12, y.label, { size: 11, cls: 'axl' }) : text(L - 6, T - 12, y.label, { size: 11, anchor: 'end', cls: 'axl' }));
   if (xx.label) s += text(L + pw + (schem ? 8 : 0), T + ph + 30, xx.label, { size: 11.5, anchor: 'end', cls: 'axl' });
   // x 눈금
@@ -231,7 +233,7 @@ function line(b) {
     const v = typeof t === 'object' ? t.v : t, lab = typeof t === 'object' ? t.label : fmt(t);
     s += text(sx(v), T + ph + 17, lab, { size: 11, anchor: 'middle', cls: 'tick' });
   }
-  if (schem && !cats && ymin >= 0) s += text(L - 6, T + ph + 14, '0', { size: 11, anchor: 'end', cls: 'tick' });
+  if (schem && b.axes !== false && !cats && ymin >= 0) s += text(L - 6, T + ph + 14, '0', { size: 11, anchor: 'end', cls: 'tick' });
   // 두 선 사이 칠하기 + 차이(a − b) 선
   if (b.between) {
     const bw = b.between;
