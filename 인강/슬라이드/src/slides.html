@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>집강 빔 슬라이드</title>
+<!-- 빔(엡손 EB-535W, 1280×800)으로 칠판 가운데 80cm 칸에 띄우는 검은 바탕 슬라이드.
+     빔을 가장 작게 비춰도 폭이 약 114cm라서, 내용은 가운데 70%(x 192~1088)에만 둔다.
+     글꼴(@font-face)은 build.mjs가 넣는다. 숫자 자료는 저장소 기록에서 가져온 값이다. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #000; font-family: 'Pretendard', sans-serif; }
+  .slide { width: 1280px; height: 800px; background: #000; position: relative; overflow: hidden; margin-bottom: 20px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<section class="slide" id="s1-units"><svg id="g1" width="1280" height="800" viewBox="0 0 1280 800"></svg></section>
+<section class="slide" id="s2-climate"><svg id="g2" width="1280" height="800" viewBox="0 0 1280 800"></svg></section>
+<section class="slide" id="s3-map"><svg id="g3" width="1280" height="800" viewBox="0 0 1280 800"></svg></section>
+<section class="slide" id="s3-map-marked"><svg id="g4" width="1280" height="800" viewBox="0 0 1280 800"></svg></section>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const C = {
+  text: '#f2f2ee', sub: '#aeb4bd', faint: '#4a5058',
+  yellow: '#f3e27a', pink: '#f2a3c0',
+  bar: '#6f7f91',             // 강조하지 않은 막대
+  t1: '#8db4ff', t2: '#c3a3ff' // 통합사회1 남색 → 밝은 파랑, 통합사회2 보라 → 밝은 보라 (MINIMAP 표지 색)
+};
+const L = 192, R = 1088; // 안전 영역(가운데 70%)
+function el(svg, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  svg.appendChild(e); return e;
+}
+function t(svg, x, y, s, size, fill, weight = 500, anchor = 'start') {
+  return el(svg, 'text', { x, y, 'font-size': size, fill, 'font-weight': weight, 'text-anchor': anchor }, s);
+}
+
+// ── 1. 어디서 많이 나왔나: 전 범위 시험 100문항의 단원별 문항 수 (textbook/참고/기출분석.md) ──
+(function () {
+  const g = document.getElementById('g1');
+  t(g, L, 72, '어디서 많이 나왔나', 44, C.text, 800);
+  t(g, L, 112, '전 범위 시험 100문항: 2028 예시문항 25 + 2026 고2 학평 3회 75', 24, C.sub, 500);
+  const rows = [
+    ['통합사회1', [['Ⅰ 통합적 관점', 3], ['Ⅱ 인간, 사회, 환경과 행복', 5], ['Ⅲ 자연환경과 인간', 14], ['Ⅳ 문화와 다양성', 14], ['Ⅴ 생활공간과 사회', 7]], C.t1],
+    ['통합사회2', [['Ⅰ 인권 보장과 헌법', 13], ['Ⅱ 사회 정의와 불평등', 10], ['Ⅲ 시장경제와 지속가능발전', 15], ['Ⅳ 세계화와 평화', 10], ['Ⅴ 미래와 지속가능한 삶', 9]], C.t2],
+  ];
+  const top4 = new Set(['Ⅲ 자연환경과 인간', 'Ⅳ 문화와 다양성', 'Ⅰ 인권 보장과 헌법', 'Ⅲ 시장경제와 지속가능발전']);
+  const labelW = 372, barX = L + labelW, maxW = R - barX - 56, unit = maxW / 15;
+  let y = 162;
+  for (const [book, list, color] of rows) {
+    el(g, 'rect', { x: L, y: y - 20, width: 6, height: 24, rx: 2, fill: color });
+    t(g, L + 16, y, book, 26, C.text, 700);
+    y += 18;
+    for (const [name, n] of list) {
+      const hi = top4.has(name), cy = y + 22;
+      t(g, L, cy + 9, name, 25, hi ? C.text : C.sub, hi ? 700 : 500);
+      const w = n * unit;
+      // 막대: 바닥은 각지게, 끝만 4px 둥글게
+      el(g, 'path', { d: `M${barX} ${cy - 13} H${barX + w - 4} Q${barX + w} ${cy - 13} ${barX + w} ${cy - 9} V${cy + 9} Q${barX + w} ${cy + 13} ${barX + w - 4} ${cy + 13} H${barX} Z`, fill: hi ? C.yellow : C.bar });
+      t(g, barX + w + 12, cy + 10, String(n), 28, C.text, 800);
+      y += 46;
+    }
+    y += 34;
+  }
+  t(g, L, 742, '많이 나온 네 단원을 노랑으로 표시 · 문항 수는 승민T 분석', 22, C.sub, 500);
+  t(g, L, 774, '※ 평가원: 예시문항의 영역 비율은 실제 수능 출제 비율과 무관하다', 22, C.pink, 600);
+})();
+
+// ── 2. 기후 그래프 읽는 순서 (가상 자료: 북반구 지중해성 기후의 특징을 단순화한 값) ──
+(function () {
+  const g = document.getElementById('g2');
+  t(g, L, 72, '기후 그래프 읽는 순서', 44, C.text, 800);
+  el(g, 'rect', { x: 652, y: 44, width: 104, height: 36, rx: 6, fill: 'none', stroke: C.sub, 'stroke-width': 1.5 });
+  t(g, 704, 70, '가상 자료', 20, C.sub, 600, 'middle');
+  const temp = [8, 9, 11, 14, 18, 22, 25, 25, 22, 17, 12, 9];
+  const rain = [90, 80, 70, 60, 35, 15, 8, 12, 50, 90, 110, 100];
+  const x0 = 268, x1 = 700, step = (x1 - x0) / 12;
+  const mx = i => x0 + step * (i + 0.5);
+  // 위 칸: 기온 (-10~30℃)
+  const tTop = 140, tBot = 400, ty = v => tBot - (v + 10) / 40 * (tBot - tTop);
+  t(g, x0, tTop - 14, '기온(℃)', 22, C.sub, 600);
+  for (const v of [-10, 0, 10, 20, 30]) {
+    el(g, 'line', { x1: x0, x2: x1, y1: ty(v), y2: ty(v), stroke: C.faint, 'stroke-width': 1 });
+    t(g, x0 - 12, ty(v) + 7, String(v), 20, C.sub, 500, 'end');
+  }
+  for (const [v, lab] of [[18, '18℃'], [-3, '-3℃']]) {
+    el(g, 'line', { x1: x0, x2: x1, y1: ty(v), y2: ty(v), stroke: C.pink, 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    t(g, x1 + 8, ty(v) + 7, lab, 20, C.pink, 700);
+  }
+  el(g, 'polyline', { points: temp.map((v, i) => `${mx(i)},${ty(v)}`).join(' '), fill: 'none', stroke: C.text, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+  temp.forEach((v, i) => el(g, 'circle', { cx: mx(i), cy: ty(v), r: 5, fill: C.text, stroke: '#000', 'stroke-width': 2 }));
+  // 아래 칸: 강수량 (0~120mm)
+  const pTop = 450, pBot = 640, py = v => pBot - v / 120 * (pBot - pTop);
+  t(g, x0, pTop - 14, '강수량(mm)', 22, C.sub, 600);
+  for (const v of [0, 50, 100]) {
+    el(g, 'line', { x1: x0, x2: x1, y1: py(v), y2: py(v), stroke: C.faint, 'stroke-width': 1 });
+    t(g, x0 - 12, py(v) + 7, String(v), 20, C.sub, 500, 'end');
+  }
+  const bw = step - 8;
+  rain.forEach((v, i) => {
+    const x = mx(i) - bw / 2, y = py(v), h = pBot - y;
+    el(g, 'path', { d: `M${x} ${pBot} V${y + 4} Q${x} ${y} ${x + 4} ${y} H${x + bw - 4} Q${x + bw} ${y} ${x + bw} ${y + 4} V${pBot} Z`, fill: '#7fa7d9' });
+  });
+  for (let i = 0; i < 12; i++) t(g, mx(i), pBot + 30, String(i + 1), 20, C.sub, 500, 'middle');
+  t(g, (x0 + x1) / 2, pBot + 60, '(월)', 20, C.sub, 500, 'middle');
+  // 오른쪽: 읽는 순서
+  const sx = 790;
+  const steps = [
+    ['가장 더운 달', '→ 북반구? 남반구?'],
+    ['가장 추운 달 기온', '→ 분홍 점선과 비교'],
+    ['비는 언제 많이?', '→ 여름? 겨울? 고르게?'],
+    ['기후 이름 붙이기', '→ (\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0) 기후'],
+  ];
+  steps.forEach(([a, b], k) => {
+    const y = 170 + k * 128;
+    el(g, 'circle', { cx: sx + 18, cy: y - 9, r: 19, fill: C.yellow });
+    t(g, sx + 18, y, String(k + 1), 24, '#000', 800, 'middle');
+    t(g, sx + 50, y, a, 27, C.text, 700);
+    t(g, sx + 50, y + 40, b, 24, C.sub, 500);
+  });
+  t(g, L, 774, '기온·강수량은 설명용 가상 값이다. 시험에서는 두 그래프가 한 그림에 겹쳐 나오기도 한다.', 20, C.sub, 500);
+})();
+
+// ── 3. MINIMAP 개념강의 30강 한 장 지도 (빈 판 / 표시본) ──
+const UNITS = [
+  ['통합사회1', C.t1, [
+    ['Ⅰ 통합적 관점', [1, 2]],
+    ['Ⅱ 인간, 사회, 환경과 행복', [3, 4]],
+    ['Ⅲ 자연환경과 인간', [5, 6, 7]],
+    ['Ⅳ 문화와 다양성', [8, 9, 10, 11]],
+    ['Ⅴ 생활공간과 사회', [12, 13, 14]],
+  ]],
+  ['통합사회2', C.t2, [
+    ['Ⅰ 인권 보장과 헌법', [15, 16, 17]],
+    ['Ⅱ 사회 정의와 불평등', [18, 19, 20]],
+    ['Ⅲ 시장경제와 지속가능발전', [21, 22, 23, 24]],
+    ['Ⅳ 세계화와 평화', [25, 26, 27]],
+    ['Ⅴ 미래와 지속가능한 삶', [28, 29, 30]],
+  ]],
+];
+// 별: '3번 이상 나온 개념(★★★)'이 3개 이상인 강 (textbook/content/_cc 출제 빈도)
+const STAR = new Set([1, 5, 7, 9, 10, 15, 16, 23]);
+// 동그라미: 변별 포인트가 몰린 강 — 기후(05), 사상가 비교(03 행복, 06 자연관, 19 정의관), 경제 계산(22 합리적 선택, 24 국제 무역)
+const RING = new Set([3, 5, 6, 19, 22, 24]);
+function starPath(cx, cy, r) {
+  let d = '';
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r;
+    d += (k ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+}
+function drawMap(g, marked) {
+  t(g, L, 64, 'MINIMAP', 40, C.yellow, 800);
+  t(g, L + 190, 64, '개념강의 30강 지도', 40, C.text, 800);
+  const colW = 436;
+  UNITS.forEach(([book, color, units], c) => {
+    const cx0 = L + c * (colW + 24);
+    el(g, 'rect', { x: cx0, y: 92, width: colW, height: 4, rx: 2, fill: color });
+    t(g, cx0, 130, book, 28, color, 800);
+    units.forEach(([name, nums], r) => {
+      const top = 140 + r * 118;
+      t(g, cx0, top + 28, name, 24, C.text, 600);
+      const sy = top + 82, s0 = cx0 + 30, gap = 96;
+      if (nums.length > 1) el(g, 'line', { x1: s0, x2: s0 + gap * (nums.length - 1), y1: sy, y2: sy, stroke: color, 'stroke-width': 5, 'stroke-linecap': 'round' });
+      nums.forEach((n, k) => {
+        const x = s0 + gap * k;
+        if (marked && RING.has(n)) el(g, 'circle', { cx: x, cy: sy, r: 32, fill: 'none', stroke: C.pink, 'stroke-width': 4 });
+        el(g, 'circle', { cx: x, cy: sy, r: 23, fill: '#000', stroke: color, 'stroke-width': 4 });
+        t(g, x, sy + 9, String(n).padStart(2, '0'), 24, C.text, 800, 'middle');
+        if (marked && STAR.has(n)) el(g, 'path', { d: starPath(x + 34, sy - 30, 15), fill: C.yellow });
+      });
+    });
+  });
+  // 범례
+  el(g, 'path', { d: starPath(L + 14, 759, 14), fill: C.yellow });
+  t(g, L + 36, 768, '최다 빈출(자주 나온 개념이 많은 강)', 22, C.text, 600);
+  el(g, 'circle', { cx: L + 486, cy: 759, r: 14, fill: 'none', stroke: C.pink, 'stroke-width': 3.5 });
+  t(g, L + 510, 768, '변별 포인트(기후·계산·사상가)', 22, C.text, 600);
+}
+drawMap(document.getElementById('g3'), false);
+drawMap(document.getElementById('g4'), true);
+</script>
+</body>
+</html>
