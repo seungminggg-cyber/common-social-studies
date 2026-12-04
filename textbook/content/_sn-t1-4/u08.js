@@ -302,14 +302,14 @@ export default {
     {
       t: 'example', title: '경계선으로 이름 붙이고 "옳지 않은 것" 고르기 — 아메리카 대륙',
       stem: '지도의 ㉠은 두 문화권을 가르는 강이고, A~D는 네 지역이다. 문화권 이름을 붙이고 아래 다섯 진술 가운데 옳지 않은 것을 찾아보자.<br>① A에서는 프랑스어를 쓰는 주민이 많다. ② B와 C는 ㉠을 사이에 두고 서로 다른 문화권에 속한다. ③ C에서는 원주민과 유럽계의 혼혈 인구가 많다. ④ D가 속한 나라는 포르투갈의 식민 지배를 받았다. ⑤ A와 D는 같은 나라의 식민 지배를 받아 같은 언어를 쓴다.',
-      data: { t: 'map', view: [-125, -35, -30, 58], h: 300, width: 52, style: 'terrain', palette: 'soft', rivers: false,
+      data: { t: 'map', view: [-125, -35, -30, 58], h: 300, width: 52, style: 'terrain', palette: 'soft', rivers: false, riverEmph: ['Rio Grande'],
         markers: [
           { lon: -73.6, lat: 45.5, label: 'A', pos: 'right', size: 13 },
           { lon: -97.7, lat: 30.3, label: 'B', pos: 'left', size: 13 },
           { lon: -99.1, lat: 19.4, label: 'C', pos: 'left', size: 13 },
           { lon: -47.9, lat: -15.8, label: 'D', pos: 'right', size: 13 },
         ],
-        labels: [{ at: [-102.5, 26.6], text: '㉠', size: 13, cls: 'strong' }],
+        labels: [{ at: [-101.5, 28.2], text: '㉠', size: 13, cls: 'strong' }],
         equator: true, source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles' },
       steps: [
         '**경계부터**: ㉠은 미국과 멕시코의 국경을 이루는 **리오그란데강** → 북쪽은 **앵글로아메리카**, 남쪽은 **라틴 아메리카**.',
