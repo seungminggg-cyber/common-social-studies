@@ -237,7 +237,7 @@ function thinkerRows(b) {
   // 나뉜 경우 다음 쪽 맨 위 조각에 "(이어서)" 이름표가 보인다.
   const cont = `<div class="tk-cont">${inl(b.name)} <span>(이어서)</span></div>`;
   return parts
-    .map((h, i) => `<div class="row row-tk${i === 0 ? ' tk-first' : ''}${i === parts.length - 1 ? ' tk-last' : ''}${b._inc ? ' in-cc' : ''}"${
+    .map((h, i) => `<div${i === 0 && b._tid ? ` id="${esc(b._tid)}"` : ''} class="row row-tk${i === 0 ? ' tk-first' : ''}${i === parts.length - 1 ? ' tk-last' : ''}${b._inc ? ' in-cc' : ''}"${
       i < parts.length - 1 ? ' data-keep="card"' : ''} data-tk="${esc(b.name)}"><div class="main">${i ? cont : ''}${h}</div></div>`)
     .join('');
 }
@@ -380,7 +380,7 @@ function question(q, n, u) {
   const choices = `<ol class="choices${short ? ' short' : ''}">${q.choices
     .map((c, i) => `<li class="${q.answer === i + 1 ? 'ok' : ''}"><span class="cn">${CIRCLED[i]}</span><span>${inl(c)}</span></li>`)
     .join('')}</ol>`;
-  return `<div class="row row-q"${q._i != null && u ? ` data-qid="${esc(u.no)}-${q._i}"` : ''}><div class="main"><div class="q">
+  return `<div class="row row-q"${q._i != null && u ? ` data-qid="${esc(u.no)}-${q._i}"` : ''}${q._tid ? ` id="${esc(q._tid)}"` : ''}><div class="main"><div class="q">
     <div class="q-head"><span class="q-no">${two(n)}</span><span class="q-lv lv-${q.level}" title="난이도">${esc(q.level)}</span>${qMeta(q, u)}</div>
     ${q.twin ? `<div class="q-twin">${esc(q.twin)}</div>` : ''}
     <div class="q-stem">${inl(q.stem)}</div>
@@ -506,7 +506,25 @@ ${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/b
 // 쪽 번호가 필요한 곳은 data-pg="찾을 id" 를 달아 두면 쪽 나누기가 끝난 뒤 채워진다.
 // mm(선택, MINIMAP 완성본 — build-book.mjs mm): { title: () => 속표지 HTML, chapter: (ch, ci, dividerData) => 대단원 간지 HTML }
 //   주면 옛 표지 대신 속표지(mmtitle), 옛 간지 대신 MINIMAP 간지(mmdiv)를 넣는다. 나머지 쪽은 그대로.
-export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null }) {
+// 차례에 넣을 수능판 앞뒤 쪽 줄
+const tocExtra = (xs) => (xs || []).map((x) => `<li class="toc-guide toc-snx"><span class="toc-t">${esc(x.toc)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="${esc(x.id)}"></span></li>`).join('');
+// 수능판 '이 책의 구성' (12개 항목, 내신판과 같은 칸 수)
+const SN_GUIDE = () => [
+  ['간지', '대단원을 시작하기 전에 중단원 목록, 대단원 핵심 개념, 그 대단원의 예시문항이 묻는 것을 확인한다.'],
+  ['예시문항 한눈에', '차례 다음 쪽에 2028 수능 예시문항 가운데 이 권에 걸린 문항을 모았다. 문항마다 묻는 것과 이 책의 쌍둥이 문항 위치를 적었다.'],
+  ['단원 첫머리', '핵심 질문, 수능 포인트, 이 단원에서 배울 개념과 출제 빈도를 먼저 보고 시작한다.'],
+  ['개념 번호와 출제 빈도', '중단원을 개념 01, 02 …로 나눴다. 최다 빈출 = 예시문항 39개에 직접 나온 개념, 빈출 = 학력평가에만 나온 개념, 기본 개념 = 다른 문항의 바탕이 되는 개념.'],
+  ['개념 정리 · 빈칸', '교육과정 성취기준과 예시문항 분석으로 수능에 꼭 필요한 내용만 골랐다. <b class="nw">굵은 글씨</b>는 핵심어. 번호 빈칸의 정답은 그 쪽 맨 아래 띠에 있다.'],
+  ['날개 · 개념 더하기', '본문 옆 날개에 용어 뜻, 헷갈리는 개념, 사진을 두었다. 본문을 읽고 날개로 한 번 더 확인한다.'],
+  ['이렇게 나온다', '개념이 끝날 때마다 수능 선지 모양의 문장을 O/X로 판단한다. 틀린 문장에는 이유를 적어 두었다.'],
+  ['사상가 카드', '핵심 주장 → 원전 읽기 → 선지로 확인하기 → 헷갈리지 말자. 책 끝 \'사상가 한눈에\'에서 이 권의 사상가를 한 표로 다시 본다.'],
+  ['그래프 · 지도 · 자료 읽기', '수능 자료와 같은 모양으로 그렸다. 해석 연습에서 쓰는 규칙은 책 끝 \'자료 읽기 기술 모음\'에 짧은 예와 함께 모았다.'],
+  ['한 장 정리', '중단원 끝 한 쪽에 개념별 핵심, 헷갈리지 말자, 시험 전 체크를 모았다. 시험 직전에 이 쪽만 다시 본다.'],
+  ['개념 확인', 'O/X와 빈칸 채우기로 개념을 점검한다. 틀린 문항은 그 개념으로 돌아가 다시 읽는다.'],
+  ['수능형 문제', '◆ 표시는 예시문항과 출제 의도·형식이 같은 쌍둥이 문항이다. 문제마다 관련 개념과 유형, 난이도를 적었다. 해설은 별책.'],
+];
+
+export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null, extra = null }) {
   STYLE = theme;
   SN = full.edition === 'sn';
   const { subject, chapters } = full;
@@ -530,7 +548,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
     });
   } else {
     // 표지. MINIMAP 완성본은 앞표지를 따로 인쇄하므로 같은 그림의 속표지를 넣지 않는다(2026-11-07 강사: 같은 앞표지가 두 번)
-    if (mm) { /* 속표지 없음 */ }
+    if (mm) { if (mm.withTitle) add('mmtitle', '', `<div class="top">${mm.title()}</div>`); } // 기본은 속표지 없음(mm.withTitle: 수능판 표지 견본 확인용)
     else add('cover', '', `<div class="top"><div class="cover">
       <div class="cv-brand">승민T 통합사회</div>
       <div class="cv-title">개념서</div>
@@ -581,6 +599,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       ['수능형 문제', '문제마다 관련 개념 번호와 문제 유형, 난이도를 적었다. 틀리면 그 개념으로 돌아가 다시 읽는다. 해설은 별책.'],
       ['정리 노트', '남는 칸에 핵심어를 다시 쓰거나 틀린 문제를 적는다. 시험 직전에 다시 볼 한 줄 정리를 직접 만든다.'],
     ];
+    if (SN) GUIDE.splice(0, GUIDE.length, ...SN_GUIDE(mm));
     add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
       <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
       ${mm // MINIMAP 완성본: 공부 순서 줄 없이 12개 항목만(2026-11-07 강사)
@@ -592,9 +611,11 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
     const tocUnits = (ch) => unitsOf(ch).map((u) => `<li class="toc-u"><span class="toc-no">${esc(u.no)}</span><span class="toc-t">${esc(u.title)}</span>
         <span class="toc-sub">${u.summary ? `한 장 정리 <i data-pg="s${esc(u.no)}"></i> · ` : ''}개념 확인 <i data-pg="c${esc(u.no)}"></i> · 수능형 문제 <i data-pg="e${esc(u.no)}"></i></span><span class="toc-dots"></span><span class="toc-pg" data-pg="u${esc(u.no)}"></span></li>`).join('');
     add('toc', '', `<div class="top"><div class="toc"><div class="toc-head"><span class="toc-title">차례</span><span class="toc-en">CONTENTS</span></div>
-      <ul class="toc-list"><li class="toc-guide"><span class="toc-t">이 책의 구성</span><span class="toc-dots"></span><span class="toc-pg" data-pg="guide"></span></li>
+      <ul class="toc-list"><li class="toc-guide"><span class="toc-t">이 책의 구성</span><span class="toc-dots"></span><span class="toc-pg" data-pg="guide"></span></li>${tocExtra(extra?.front)}
       ${chapters.map((ch, i) => `<li class="toc-ch"><span class="toc-chno">${esc(ch.chapter.no)}</span><span class="toc-t">${esc(ch.chapter.title)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="ch${i}"></span></li>${tocUnits(ch)}`).join('')}
-      </ul><div class="toc-foot">별책 · 정답과 해설</div></div></div>`);
+      ${tocExtra(extra?.back)}</ul><div class="toc-foot">별책 · 정답과 해설</div></div></div>`);
+    // 수능판 앞쪽(예시문항 한눈에): 차례 뒤, 첫 대단원 앞
+    for (const x of extra?.front || []) add(x.kind, `data-head-left="${esc(subject)} <b>${esc(x.head)}</b>" data-head-right="2028 수능 대비"`, x.html);
     chapters.forEach((ch, ci) => {
       const d = full.dividers?.[ch.chapter.no] || {};
       const headLeft = `${esc(subject)} <b>${esc(ch.chapter.no)}. ${esc(ch.chapter.title)}</b>`;
@@ -637,6 +658,8 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         if (u.exam?.length) add('exam', attrs, `${bandTop('exam', '수능형 문제', u)}${u.exam.map((q) => question(q, qNo++, u)).join('\n')}`);
       }
     });
+    // 수능판 뒤쪽(사상가 한눈에·자료 읽기 기술 모음): 마지막 대단원 뒤, 사진·자료 출처 앞
+    for (const x of extra?.back || []) add(x.kind, `data-head-left="${esc(subject)} <b>부록</b>" data-head-right="${esc(x.head)}"`, x.html);
     // 사진 출처
     const cr = creditsSection(full.chapters, `data-tab="출처" data-head-left="${esc(subject)}" data-head-right="사진·자료 출처"`);
     // MINIMAP 완성본은 예전 뒤표지 쪽을 뺀다(2026-11-07 강사: 따로 인쇄하는 뒷표지가 있음). 진도표 마지막 주의 쪽 범위는
@@ -677,9 +700,9 @@ ${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/b
 <link rel="stylesheet" href="../themes/${theme}.css">
 <link rel="stylesheet" href="../themes/book.css">
 ${theme === 'd' || theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../themes/d-book.css">' : ''}
-${theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}
+${theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}${SN ? '\n<link rel="stylesheet" href="../themes/sn-book.css">' : ''}
 </head>
-<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'h' ? 'b theme-d theme-h' : theme === 'i' ? 'b theme-d theme-h theme-i' : theme} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}">
+<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'h' ? 'b theme-d theme-h' : theme === 'i' ? 'b theme-d theme-h theme-i' : theme} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>

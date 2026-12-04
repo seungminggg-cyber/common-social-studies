@@ -6,6 +6,13 @@
 //   node build-book.mjs t2         통합사회2 (기본은 통합사회1)
 //   node build-book.mjs mm [t2]    MINIMAP 완성본 본문(학생용): 속표지·대단원 간지를 MINIMAP 표지 디자인으로, 인쇄용 TrueType 글꼴
 //                                  → out/MINIMAP-통합사회1-본문.pdf + MINIMAP-통합사회1-쪽.json(간지 표의 쪽 번호, 도련 낱장 간지용)
+//   node build-book.mjs sn t1|t2 [student|teacher|answers] [png]
+//                                  수능 MINIMAP(수능판, content/_book/sn-t1.js·sn-t2.js) → out/수능MINIMAP-통합사회2-학생용.pdf …
+//                                  앞쪽 '2028 수능 예시문항 한눈에', 뒤쪽 '사상가 한눈에'·'자료 읽기 기술 모음'(lib/sn-book.js),
+//                                  문항 배치는 각 대단원 책의 order.json 그대로(lib/sn-order.js)
+//   node build-book.mjs mm sn t2   수능 MINIMAP 완성본 본문 → out/수능MINIMAP-통합사회2-본문.pdf + -쪽.json
+//                                  + 표지 견본(앞표지와 같은 그림에 '수능' 이름표) out/수능MINIMAP-통합사회2-표지견본.pdf·png
+//                                  title 을 더 주면 그 속표지를 본문 첫 쪽에도 넣는다(내신판 완성본은 속표지를 뺐다)
 //
 // 결과: out/통합사회1-개념서-학생용.pdf, out/통합사회1-개념서-교사용.pdf, out/통합사회1-정답과해설.pdf (t2 면 통합사회2-…)
 // 양면 인쇄용: 간지는 늘 오른쪽(홀수) 쪽에 오고, 필요하면 앞에 메모 쪽이 들어간다.
@@ -16,6 +23,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { renderFull } from './lib/render.js';
 import { ensureTerrain } from './lib/terrain.js';
+import { applySnOrder } from './lib/sn-order.js';
+import { snPrepare, snExtras } from './lib/sn-book.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = (() => {
@@ -25,8 +34,15 @@ const { chromium } = (() => {
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, 'out');
 const args = process.argv.slice(2);
-// 어느 책을 만들지: 기본은 통합사회1, t2 를 주면 통합사회2
-const { default: full } = await import(args.includes('t2') ? './content/_book/t2.js' : './content/_book/t1.js');
+// 어느 책을 만들지: 기본은 통합사회1, t2 를 주면 통합사회2. sn 을 주면 수능 MINIMAP(수능판)
+const snMode = args.includes('sn');
+const { default: full } = await import(`./content/_book/${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.js`);
+let extra = null;
+if (snMode) { // 문항 순서(order.json) → 쌍둥이·사상가 카드에 쪽 찾기 id → 앞뒤 쪽
+  full.chapters.forEach((ch, i) => applySnOrder(ch, full.chapterIds[i], ROOT));
+  extra = snExtras(full, snPrepare(full));
+}
+const PRE_NAME = snMode ? '수능MINIMAP' : 'MINIMAP'; // 완성본·결과 파일 이름 앞머리
 const wantPng = args.includes('png');
 ensureTerrain(full); // 지형도 바탕 그림이 없으면 만든다
 const theme = args.includes('b') ? 'b' : args.includes('d') ? 'd' : args.includes('i') ? 'i' : 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
@@ -53,7 +69,8 @@ if (mmMode) {
   mmHead = `<style>${faces}\n${MMAP_DIV_CSS}</style>`;
   // 대단원 간지는 두 쪽 펼침(2026-11-07 강사): 왼쪽 쪽 = 네온 번호 + 지구본, 오른쪽 쪽 = 대단원 이름·중단원 표·핵심 개념
   mmOpt = {
-    title: () => mmapTitlePage(v),
+    title: () => mmapTitlePage(v, { sn: snMode }),
+    withTitle: snMode && args.includes('title'), // 수능판 표지 견본을 본문 첫 쪽에도 넣어 볼 때만
     chapterLeft: (ch, ci) => mmapChapterLeft(v, chapterInfo(ch, ci), { uid: `c${ci}` }),
     chapterRight: (ch, ci, d) => mmapChapterRight(v, chapterInfo(ch, ci), { keys: d.keys || [], uid: `c${ci}` }),
   };
@@ -76,9 +93,9 @@ for (const job of jobs) {
   const part = job === 'answers' ? 'answers' : 'book';
   const mode = job === 'teacher' ? 'teacher' : job === 'answers' ? 'teacher' : 'student';
   // 별책은 대단원을 새 쪽에서 시작하지 않고 이어 붙인다 (자리가 넉넉할 때)
-  let html = renderFull(full, { mode, layout: part === 'answers' ? { ...layout, soft: ['answers'] } : layout, paginateJs, part, theme, mm: mmOpt });
+  let html = renderFull(full, { mode, layout: part === 'answers' ? { ...layout, soft: ['answers'] } : layout, paginateJs, part, theme, mm: mmOpt, extra: part === 'book' ? extra : null });
   if (mmMode) html = html.replace(/@font-face \{ font-family: 'Pretendard Variable';[^}]*\}/, '').replace('</head>', `${mmHead}</head>`);
-  const base = `book-${job}`;
+  const base = `${snMode ? 'snbook' : 'book'}-${job}`;
   const htmlPath = join(OUT, `${base}.html`);
   writeFileSync(htmlPath, html);
   const page = await ctx.newPage();
@@ -87,10 +104,10 @@ for (const job of jobs) {
   await page.waitForFunction(() => window.PAGINATED === true, null, { timeout: 300000 });
   const { pages, warn } = await page.evaluate(() => ({ pages: window.PAGES, warn: window.WARN }));
   if (warn.length) console.warn(`[${job}] 경고:\n  ` + warn.join('\n  '));
-  const pdf = join(OUT, mmMode ? `MINIMAP-${full.subject}-본문.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
+  const pdf = join(OUT, mmMode ? `${PRE_NAME}-${full.subject}-본문.pdf` : snMode ? `${PRE_NAME}-${full.subject}-${NAMES[job].replace('개념서-', '')}.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
   if (mmMode) { // 간지 표의 쪽 번호(중단원 u01…, 대단원 ch0…) → 도련 낱장 간지에 같은 번호를 쓴다
     const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[id]')].filter((el) => /^(u\d+|ch\d)$/.test(el.id)).map((el) => [el.id, +el.closest('.page')?.querySelector('.folio span')?.textContent || null])));
-    writeFileSync(join(OUT, `MINIMAP-${full.subject}-쪽.json`), JSON.stringify(pg, null, 1));
+    writeFileSync(join(OUT, `${PRE_NAME}-${full.subject}-쪽.json`), JSON.stringify(pg, null, 1));
   }
   await page.pdf({ path: pdf, preferCSSPageSize: true, printBackground: true, timeout: 0 });
   if (wantPng) {
@@ -100,6 +117,21 @@ for (const job of jobs) {
   }
   pageCounts[job] = pages;
   console.log(`${job}: ${pages}쪽 → ${pdf}`);
+  await page.close();
+}
+// 수능판 완성본: 표지 견본(앞표지와 같은 그림 + '수능' 이름표) — 최종 표지는 강사가 고른 뒤 기출변형/cover에서 만든다
+if (mmMode && snMode) {
+  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${mmHead}<style>@page { size: 210mm 297mm; margin: 0; } body { margin: 0; }
+    .sheet { position: relative; width: 210mm; height: 297mm; overflow: hidden; }</style></head><body><div class="sheet">${mmOpt.title()}</div></body></html>`;
+  const htmlPath = join(OUT, 'snbook-cover.html');
+  writeFileSync(htmlPath, html);
+  const page = await ctx.newPage();
+  await page.goto(pathToFileURL(htmlPath).href);
+  await page.evaluate(() => document.fonts.ready);
+  const pdf = join(OUT, `${PRE_NAME}-${full.subject}-표지견본.pdf`);
+  await page.pdf({ path: pdf, preferCSSPageSize: true, printBackground: true });
+  await (await page.$('.sheet')).screenshot({ path: join(OUT, `${PRE_NAME}-${full.subject}-표지견본.png`) });
+  console.log(`표지 견본 → ${pdf}`);
   await page.close();
 }
 await browser.close();

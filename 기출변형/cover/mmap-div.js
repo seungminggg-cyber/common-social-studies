@@ -120,7 +120,12 @@ export function mmapChapterRight(v, info, { keys = [], uid = 'c', pages = null, 
 }
 
 // 속표지(본문 첫 쪽) = 앞표지와 똑같은 그림(MINIMAX와 같은 방식)
-export const mmapTitlePage = (v) => wrap(m1Inner(v, 'tt'));
+// o.sn: 수능 MINIMAP(수능판) — 같은 그림의 왼쪽 위(예전 '승민T 통합사회' 자리)에 작은 네온 '수능' 이름표 하나만 더한다(2026-12 기본안, 강사 확인 대기)
+const snTag = (v) => {
+  const c = C1[v.n];
+  return `<div class="abs" style="left:16mm;top:12.4mm;font-family:${SANS};font-size:10.5pt;font-weight:700;letter-spacing:.2em;line-height:1;color:#fff;padding:1.3mm 1.9mm 1.1mm 2.6mm;border:.35mm solid ${c.neon};box-shadow:0 0 1.4mm ${c.neon}, inset 0 0 1mm ${c.neon};text-shadow:0 0 1.1mm ${c.neon}">수능</div>`;
+};
+export const mmapTitlePage = (v, o = {}) => wrap(m1Inner(v, 'tt') + (o.sn ? snTag(v) : ''));
 
 // 본문 빌드에 넣을 CSS: 속표지·간지 쪽은 머리글·쪽 번호를 숨기고, 표지와 같은 글꼴 변수를 쓴다(엄지 색인은 간지에만)
 export const MMAP_DIV_CSS = `

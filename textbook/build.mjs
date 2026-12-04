@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path';
 import { renderBook } from './lib/render.js';
 import { FIGURE_TYPES } from './lib/figures.js';
 import { ensureTerrain } from './lib/terrain.js';
+import { applySnOrder } from './lib/sn-order.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = (() => {
@@ -73,21 +74,8 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 2 });
 let failed = false;
 
-// ── 수능판(sn) 문항 싣는 순서 ──
-// 문항이 길어 단 아래가 비지 않게, 실제 높이를 재서 단마다 꼭 맞게 채운 순서를 content/_<책>/order.json에 둔다.
+// ── 수능판(sn) 문항 싣는 순서: lib/sn-order.js (통합본 build-book.mjs와 같이 씀) ──
 //   만들기: node build.mjs sn-<책> h order   (문항을 고치거나 더하면 다시)
-//   쌍둥이(twin) 문항은 늘 앞에 두고, 나머지를 채운다. order.json에 없는 문항은 단원 끝에 붙는다.
-function applySnOrder(book, bookName) {
-  if (book.edition !== 'sn') return;
-  const f = join(ROOT, 'content', `_${bookName}`, 'order.json');
-  const ord = existsSync(f) && !args.includes('order') ? JSON.parse(readFileSync(f, 'utf8')) : {};
-  for (const u of book.units) {
-    if (!u.exam) continue;
-    u.exam.forEach((q, i) => { q._i = i; });
-    const o = ord[u.no];
-    if (o) { const pos = new Map(o.map((k, i) => [k, i])); u.exam = [...u.exam].sort((a, b) => (pos.get(a._i) ?? 999 + a._i) - (pos.get(b._i) ?? 999 + b._i)); }
-  }
-}
 
 async function measureAndPack(page, book) {
   const m = await page.evaluate(() => {
@@ -136,7 +124,7 @@ async function measureAndPack(page, book) {
 const unitArg = (args.find((a) => /^u=\d\d$/.test(a)) || '').slice(2);
 for (const bookName of books) {
   const book = (await import(`./content/${bookName}.js`)).default;
-  applySnOrder(book, bookName);
+  applySnOrder(book, bookName, ROOT, { skip: args.includes('order') });
   if (unitArg) book.units = book.units.filter((u) => u.no === unitArg);
   const outName = unitArg ? `${bookName}-u${unitArg}` : bookName;
   const nFig = numberFigures(book);

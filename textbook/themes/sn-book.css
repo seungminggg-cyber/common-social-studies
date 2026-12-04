@@ -1,0 +1,89 @@
+/* 수능 MINIMAP 통합본(build-book.mjs sn)만: 앞쪽 '2028 수능 예시문항 한눈에', 뒤쪽 '사상가 한눈에'·'자료 읽기 기술 모음'
+ * 시안 H의 문법 그대로 — 굵은 선과 모서리 잘린 네모, 먹색 + 강조 빨강. 대단원 색은 대단원 이름표에만 쓴다.
+ */
+.page-snfront, .page-snback { --c1: var(--ink); --c1-dark: var(--ink); --c1-soft: #eeece9; --c1-line: var(--rule); --c1-pale: #f6f5f3; }
+.page-snfront .ph-left::before, .page-snback .ph-left::before { background: var(--red); }
+
+/* 띠 제목: 다른 띠와 같은 모양(제목 + 굵은 선), 네모만 빨강 */
+.band-snx .band-title::before { background: var(--red); }
+.band-snx .band-unit { margin-left: auto; }
+.band-snx .band-unit b { color: var(--red); }
+
+.row-snx .main { min-width: 0; }
+.region-snfront .slot > .row + .row, .region-snback .slot > .row + .row { margin-top: 3.2mm; }
+.region-snfront .slot > .row[data-keep] + .row, .region-snback .slot > .row[data-keep] + .row { margin-top: 1.4mm; }
+
+/* 머리말 */
+.snx-intro p { margin: 0; font-size: 9pt; line-height: 1.72; color: var(--ink-2); }
+.snx-intro b { color: var(--ink); }
+.snx-stats { display: flex; flex-wrap: wrap; gap: 0; margin-top: 2.6mm; border-top: .9pt solid var(--ink); border-bottom: .5pt solid var(--rule); }
+.snx-stats span { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 1.4mm; padding: 1.8mm 1mm; font-size: 8pt; color: var(--ink-2); white-space: nowrap; }
+.snx-stats span + span { border-left: .5pt solid var(--rule); }
+.snx-stats b { font-size: 13pt; color: var(--ink); }
+.snx-stats .snx-st2 b { color: var(--red); }
+
+/* 묶음 머리(대단원·사상가 묶음) */
+.snx-gh { display: flex; align-items: baseline; gap: 2.4mm; padding-bottom: 1.2mm; }
+.snx-gh b { font-size: 11.5pt; font-weight: 700; }
+.snx-gh em { font-style: normal; font-size: 8pt; color: var(--gray); margin-left: auto; }
+.snx-mark { display: inline-flex; align-items: center; justify-content: center; min-width: 6.4mm; height: 5.6mm; padding: 0 1.2mm; background: var(--ink); color: #fff; font-size: 9pt; font-weight: 700;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); align-self: center; }
+.snx-empty { flex-wrap: wrap; border-top: .9pt solid var(--ink); padding-top: 2mm; }
+.snx-empty em { margin-left: 0; flex-basis: 100%; font-size: 8.4pt; line-height: 1.6; }
+
+/* 공통 표 */
+.snx-t { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8pt; line-height: 1.5; }
+.snx-t thead th { font-size: 7.4pt; font-weight: 700; color: var(--ink); text-align: left; padding: 1.2mm 1.6mm; border-top: 1.2pt solid var(--ink); border-bottom: .6pt solid var(--ink); background: none; }
+.snx-t td, .snx-t tbody th { padding: 1.5mm 1.6mm; vertical-align: top; border-bottom: .5pt solid var(--rule); text-align: left; font-weight: 400; background: none; }
+.snx-t tbody tr:last-child > * { border-bottom: .9pt solid var(--ink); }
+.snx-t tbody th { font-weight: 700; color: var(--ink); }
+.snx-t b { font-weight: 700; }
+
+/* 예시문항 표 */
+.snx-src { display: block; font-size: 7pt; color: var(--gray); white-space: nowrap; }
+.snx-qn { display: block; font-size: 10pt; color: var(--ink); }
+.snx-uno { color: var(--red); margin-right: .6mm; }
+.snx-rel { display: block; margin-top: .4mm; font-size: 7pt; color: var(--gray); }
+.snx-form { display: block; font-size: 7.8pt; }
+.snx-type { display: block; font-size: 7.2pt; color: var(--gray); }
+.snx-ask { font-size: 8.3pt; color: var(--ink); }
+.snx-tw { display: block; font-size: 7.8pt; color: var(--red); font-weight: 700; white-space: nowrap; }
+.snx-tw b { color: var(--red); }
+.snx-pg { display: block; font-size: 7.4pt; color: var(--ink-2); white-space: nowrap; }
+.snx-pg i { font-style: normal; font-weight: 700; color: var(--ink); margin-right: .3mm; }
+.snx-wip { display: inline-block; font-size: 7.4pt; color: var(--gray); border: .5pt dashed var(--rule); padding: .2mm 1.4mm; }
+
+/* 사상가 표 */
+.snx-tk tbody th { font-size: 8.6pt; }
+.snx-tk td { font-size: 8.1pt; }
+.snx-tk td b { color: var(--ink); }
+.snx-vs { color: var(--ink-2); }
+.snx-vs b { color: var(--red) !important; }
+.snx-where { font-size: 7.6pt !important; color: var(--ink-2); }
+
+/* 자료 읽기 기술: 왼쪽 이름 칸 + 오른쪽 규칙·예 */
+.snx-sk { display: grid; grid-template-columns: 38mm minmax(0, 1fr); column-gap: 5mm; border-top: .9pt solid var(--ink); padding-top: 1.8mm; }
+.snx-sk-h { display: flex; flex-direction: column; gap: .8mm; }
+.snx-sk-h b { font-size: 10pt; line-height: 1.35; }
+.snx-sk-n { display: inline-flex; align-items: center; justify-content: center; width: 7mm; height: 5.2mm; background: var(--red); color: #fff; font-size: 8.4pt; font-weight: 700;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.snx-sk-w { font-size: 7pt; line-height: 1.45; color: var(--gray); }
+.snx-sk-b p { margin: 0; font-size: 8.7pt; line-height: 1.66; }
+.snx-sk-b p.snx-sk-ex { margin-top: 1mm; font-size: 8.2pt; color: var(--ink-2); }
+.snx-sk-ex span { display: inline-block; margin-right: 1.8mm; padding: 0 1.2mm; border: .6pt solid var(--ink-2); font-size: 7pt; font-weight: 700; color: var(--ink); line-height: 1.4; vertical-align: .3pt; }
+
+/* 나라 규모 표 */
+.snx-ct td { text-align: right; font-variant-numeric: tabular-nums; }
+.snx-ct thead th:not(:first-child) { text-align: right; }
+.snx-ct td, .snx-ct tbody th { padding: 1mm 1.6mm; }
+.snx-ct tbody th.em, .snx-ct tr:last-child > * { background: var(--c1-pale); }
+.snx-note { margin: 1.8mm 0 0; font-size: 8pt; line-height: 1.6; color: var(--ink); }
+.snx-src2 { margin: .4mm 0 0; text-align: right; font-size: 6pt; color: #9a948e; }
+
+/* 차례: 앞뒤 쪽 줄이 더해져 대단원·중단원 줄 간격을 조금 좁힌다 */
+.ed-sn .toc-head { margin-bottom: 3mm; }
+.ed-sn .toc-ch { margin-top: 2.6mm; }
+.ed-sn .toc-u { padding-top: 1mm; }
+.ed-sn .toc-foot { padding-top: 3mm; }
+.toc-snx .toc-t { color: var(--ink); }
+.toc-u + .toc-snx { margin-top: 3.2mm; padding-top: 2mm; border-top: 1.2pt solid var(--ink); }
