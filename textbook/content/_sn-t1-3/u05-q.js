@@ -21,6 +21,17 @@ const INDIA_W = { temp: [24, 25, 27, 28.5, 30, 29, 27.5, 27, 27.5, 28.5, 27.5, 2
 const MAPSRC = '지도 자료: Natural Earth';
 const TERSRC = '지도 자료: Natural Earth, 고도 AWS Terrain Tiles';
 const PIN = (label, lon, lat, pos = 'right') => ({ lon, lat, label, pos, size: 13 });
+// 02번: 세 지역의 1월·7월 값만 보여 주는 그래프(지역마다 한 칸, 1월 → 7월). vals = [[(가) 1월, 7월], [(나) …], [(다) …]]
+const TWO = (title, unit, y, vals, color) => ({
+  t: 'chart', kind: 'line', title, w: 440, h: 190, legend: false,
+  categories: ['1월', '7월', '1월', '7월', '1월', '7월'], x: { min: -0.6, max: 5.6 }, y: { ...y, label: unit },
+  vlines: [{ x: 1.5 }, { x: 3.5 }],
+  notes: ['(가)', '(나)', '(다)'].map((text, k) => ({ x: 2 * k + 0.5, y: y.max * 1.09, text })),
+  series: [
+    { name: '0', points: [[-0.6, 0], [5.6, 0]], marker: false, color: 2 },
+    ...vals.map((v, k) => ({ name: ['(가)', '(나)', '(다)'][k], points: [[2 * k, v[0]], [2 * k + 1, v[1]]], color })),
+  ],
+});
 
 // '이렇게 나온다' O/X — 개념 계획 파일(_cc/sn-t1-3.js)의 개념별 pattern으로 끼워 넣는다. [문장, 'O'|'X', 틀린 이유]
 // 수능형 문항과 같은 함정을 다른 소재·문장으로 연습시킨다(같은 문장을 미리 보여 주지 않음).
