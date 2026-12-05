@@ -10,7 +10,7 @@
 //   style: 'terrain'(지형도) | 'political'(나라별 색) | 'thematic'(옅은 땅 + 주제 색, 기본)
 //   highlight: [{ country, cls, label, at, fill }]   나라 색칠 (cls: h1~h4, k1~k8, 또는 fill: '#색')
 //   choro: { data: { ISO3: 값 }, breaks: [...], colors: [...], title, labels }   단계 구분도
-//   markers: [{ lon, lat, label, pos, cls, ring, city, shape }]   arrows: [{ from, to, bend, cls, label }]
+//   markers: [{ lon, lat, label, pos, cls, ring, city, shape }]   arrows: [{ from, to, bend, cls, label, dash }]
 //     shape: 'star'(★, 예: 발상지) · 'square' · 'tri' — 점(●)과 다른 기호로 구분할 때
 //   subregions: { file: 'seoul-gu.json', fills: { 이름: '#색' }, base: '#색', names: true|[이름…], size, labelAt: { 이름: [경도, 위도] } }
 //     시·군·구처럼 작은 행정 구역을 색칠하고 이름을 쓴다(서울 자치구 = data/geo/seoul-gu.json, 통계청 2013)
@@ -19,7 +19,7 @@
 //   seas: true(세계 지도 대양 이름 자동) | [[이름, 경도, 위도, 크기, 기울기]]
 //   rivers: false | 등급(1~9)   riverEmph: ['Mekong'](강조할 강, Natural Earth 영어 이름)   lakes: false | 등급   krRivers: 최소 유역(km²)   provinces: true(시·도 경계)
 //   borders: false(국경선 끄기)  deg: false(경위도 숫자 끄기)  north: false(방위표 끄기)  scale: false | km  frame: false
-//   legend: [{ cls, label } | { line: 'border'|'river'|'prov'|'mdl'|'warm'|'cold'|'wind', label } | { pin: 'k1', label } | { shape: 'star', pin: 'k1', label } | { ring: 'k3', label }]
+//   legend: [{ cls, label } | { line: 'border'|'river'|'prov'|'mdl'|'warm'|'cold'|'wind'|'solid'|'dash', label } | { pin: 'k1', label } | { shape: 'star', pin: 'k1', label } | { ring: 'k3', label }]
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -347,7 +347,8 @@ export function drawMap(b, h) {
   for (const a of b.arrows || []) {
     const [x1, y1] = proj(a.from), [x2, y2] = proj(a.to);
     const mx = (x1 + x2) / 2 - (y2 - y1) * (a.bend ?? 0.2), my = (y1 + y2) / 2 + (x2 - x1) * (a.bend ?? 0.2);
-    s += `<path d="M${r1(x1)},${r1(y1)}Q${r1(mx)},${r1(my)} ${r1(x2)},${r1(y2)}" class="arrow ${a.cls || ''}" marker-end="url(#${a.cls ? `ah-${a.cls}` : 'ah2'})"/>`;
+    // dash: true → 점선(예: 수송관). 없으면 예전과 같은 실선
+    s += `<path d="M${r1(x1)},${r1(y1)}Q${r1(mx)},${r1(my)} ${r1(x2)},${r1(y2)}" class="arrow ${a.cls || ''}"${a.dash ? ' stroke-dasharray="4 2.6"' : ''} marker-end="url(#${a.cls ? `ah-${a.cls}` : 'ah2'})"/>`;
     if (a.label) s += text(mx, my - 4, a.label, { size: a.size || 11, anchor: 'middle', cls: 'mapl' });
   }
   for (const m of b.markers || []) {
@@ -401,7 +402,7 @@ export function drawMap(b, h) {
       let x = lx + 7; const y = ly + 3 + (i + 1) * lh - 3;
       for (const it of row) {
         if (it.line) {
-          const st = { border: 'stroke="#8a4f8f" stroke-width="1.2" stroke-dasharray="5 2 1.5 2"', river: `stroke="${water}" stroke-width="1.8"`, prov: 'stroke="#7a6290" stroke-width=".9" stroke-dasharray="3 1.6"', mdl: 'stroke="#a61e4d" stroke-width="1.3" stroke-dasharray="6 2 1.5 2"', plate: 'stroke="#c92a2a" stroke-width="1.6"', warm: 'stroke="#e03131" stroke-width="2"', cold: 'stroke="#1971c2" stroke-width="2"', wind: 'stroke="#868e96" stroke-width="2" stroke-dasharray="5 3"' }[it.line];
+          const st = { border: 'stroke="#8a4f8f" stroke-width="1.2" stroke-dasharray="5 2 1.5 2"', river: `stroke="${water}" stroke-width="1.8"`, prov: 'stroke="#7a6290" stroke-width=".9" stroke-dasharray="3 1.6"', mdl: 'stroke="#a61e4d" stroke-width="1.3" stroke-dasharray="6 2 1.5 2"', plate: 'stroke="#c92a2a" stroke-width="1.6"', warm: 'stroke="#e03131" stroke-width="2"', cold: 'stroke="#1971c2" stroke-width="2"', wind: 'stroke="#868e96" stroke-width="2" stroke-dasharray="5 3"', solid: 'stroke="#495057" stroke-width="2.2"', dash: 'stroke="#495057" stroke-width="2.2" stroke-dasharray="4 2.6"' }[it.line];
           s += `<path d="M${r1(x)},${r1(y - 4)}h20" fill="none" ${st}/>`; x += 26;
         } else if (it.shape) { s += shapeMark(it.shape, x + 5, y - 4, 6, `pin ${it.pin || ''}`); x += 16; }
         else if (it.ring) { s += `<circle cx="${r1(x + 5)}" cy="${r1(y - 4)}" r="5.2" class="ring ${it.ring}"/>`; x += 16; }
