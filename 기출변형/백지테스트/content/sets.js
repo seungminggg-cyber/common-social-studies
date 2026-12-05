@@ -22,5 +22,5 @@ export default {
   k2: { name: '1130-클리닉', dir: '1130', schools: { 계양고: ['kgy1', 'kgy2', 'kgy3'], 작전고: ['kjj1', 'kjj2', 'kjj3'], 서운고: ['ksw1', 'ksw2', 'ksw3'], 계산여고: ['kgs1', 'kgs2', 'kgs3'] } },
   f: { name: '1129', dir: '1129', schools: { 계양고: ['fa', 'fm', 'fw', 'fn', 'foL'], 작전고: ['fa', 'fm', 'fw', 'fn', 'fv1', 'foJ'], 서운고: ['fm', 'fns', 'fv1s', 'fo'], 계산여고: ['fg', 'fm', 'fn', 'foL'], 인천국제고: ['fk3a', 'fk3b', 'fk5', 'fk6', 'fk7', 'fk8'] } },
   // 12/7~10 시험 직보 계양고 마지막 백지(강사 2026-12-05: 학습지 중요 내용 전부, 쪽 단위 약 20분) — node build.mjs setzgy
-  zgy: { name: '직보', dir: '직보', schools: { 계양고: ['zgy1', 'zgy2', 'zgy3', 'zgy4', 'zgy5', 'zgy6', 'zgy7', 'zgy8', 'zgy9', 'zgy10', 'zgy11', 'zgy12', 'zgy13', 'zgy14', 'zgy15'] } },
+  zgy: { name: '직보', dir: '직보', schools: { 계양고: ['zgy1', 'zgy2', 'zgy3', 'zgy4', 'zgy5', 'zgy6', 'zgy7', 'zgy8', 'zgy9', 'zgy10', 'zgy10b', 'zgy11', 'zgy12', 'zgy13', 'zgy13b', 'zgy14', 'zgy14b', 'zgy15'] } },
 };

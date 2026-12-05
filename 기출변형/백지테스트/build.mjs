@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = (() => { try { return require('playwright'); } catch { return require('/opt/node-tools/node_modules/playwright'); } })();
@@ -23,6 +24,9 @@ const SET = (args.find((a) => /^set\w+$/.test(a)) || '').slice(3); // set1 = 1�
 if (!units.length && !SET) { console.error('중단원 번호나 회차를 적어 주세요. 예: node build.mjs 07 / node build.mjs set1'); process.exit(1); }
 const OUT = join(ROOT, 'out');
 const TB = join(ROOT, '../../textbook');
+// 지도 그림(강사 2026-12-05 계양고 직보: 지도를 보고 화석 에너지 맞히기) — 개념서 그림 기능과 그 그림 CSS만 빌려 씀
+const { figure } = await import(pathToFileURL(join(TB, 'lib/figures.js')).href);
+const FIG_CSS = readFileSync(join(TB, 'themes/base.css'), 'utf8').split('\n').filter((l) => /^(\.fig|:root \{ --fig)/.test(l) && l.trim().endsWith('}')).join('\n');
 
 // 대단원 색(개념서 시안 H와 같음)
 const COLOR = { 'Ⅰ': ['#1d6c74', '#e6f0f1'], 'Ⅱ': ['#7d3566', '#f3e8ef'], 'Ⅲ': ['#3c7a37', '#eaf2e8'], 'Ⅳ': ['#b5651d', '#f7ede3'], 'Ⅴ': ['#234e8a', '#e7edf6'] };
@@ -56,6 +60,10 @@ function blockHtml(b, i) {
     const th = `<tr>${b.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>`;
     const tr = b.rows.map((r) => `<tr><th class="rh">${esc(r[0])}</th>${r.slice(1).map((c) => `<td>${ans(c)}</td>`).join('')}</tr>`).join('');
     return `<section class="bk${b.wide ? '' : ' half'}">${head}<table class="cmp"><colgroup><col style="width:${b.head || '22mm'}">${b.cols.slice(1).map(() => '<col>').join('')}</colgroup>${th}${tr}</table></section>`;
+  }
+  if (b.t === 'maps') {
+    // 지도 보고 답 쓰기: 왼쪽 지도(개념서 지도 기능으로 그림), 오른쪽 답 칸 — 쓰는 쪽에만 나오고 다른 쪽은 그대로
+    return `<section class="bk">${head}<div class="mq">${b.items.map((it) => `<div class="mq-row"><div class="mq-map"><span class="mq-lb">${esc(it.label)}</span>${figure({ t: 'map', ...it.map })}</div><dl class="mq-ans">${it.cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${ans(v)}</dd></div>`).join('')}</dl></div>`).join('')}</div></section>`;
   }
   if (b.t === 'keys') {
     return `<section class="bk">${head}<dl class="keys">${b.items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${ans(v)}</dd></div>`).join('')}</dl></section>`;
@@ -137,6 +145,16 @@ dl.keys { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5mm; }
 dl.keys > div { display: grid; grid-template-columns: 24mm 1fr; border-bottom: .5pt solid #bbb; min-height: 10.5mm; }
 dl.keys dt { font-weight: 800; color: var(--c1); padding: 1.4mm 0; display: flex; align-items: center; }
 dl.keys dd { padding: 1.4mm 0 1.4mm 2mm; border-left: .5pt dotted #bbb; }
+/* 지도 보고 답 쓰기 */
+.mq-row { display: grid; grid-template-columns: var(--mqw, 112mm) 1fr; gap: 4mm; border-bottom: .5pt solid #bbb; padding: 1.4mm 0; }
+.mq-map { position: relative; }
+.mq-lb { position: absolute; left: 1mm; top: 1mm; z-index: 2; background: #fff; border: .7pt solid #1a1a1a; font-weight: 800; padding: 0 1.4mm; font-size: 9pt; }
+.mq-map .fig { margin: 0; }
+.mq-map .fig-svg { width: 100%; height: auto; display: block; }
+dl.mq-ans { display: flex; flex-direction: column; }
+dl.mq-ans > div { display: grid; grid-template-columns: 17mm 1fr; border-bottom: .5pt dotted #bbb; flex: 1; }
+dl.mq-ans dt { font-weight: 800; color: var(--c1); font-size: 8.2pt; padding: 1.4mm 0; display: flex; align-items: center; }
+dl.mq-ans dd { padding: 1.4mm 0 1.4mm 2mm; border-left: .5pt dotted #bbb; }
 /* 빈칸 정리 */
 ol.fill { list-style: none; counter-reset: f; }
 ol.fill li { counter-increment: f; padding: 1.5mm 0 1.5mm 6mm; position: relative; border-bottom: .5pt dotted #bbb; line-height: 2.05; font-size: 9.2pt; }
@@ -151,7 +169,7 @@ ol.fill li::before { content: counter(f); position: absolute; left: 0; top: 2.1m
 .g b { font-weight: 600; }
 .m-blank .a { color: transparent; }
 .m-blank .a b { color: transparent; }
-.m-blank .fl-cell:has(.a):not(:has(.kw)), .m-blank .cmp td:has(.a):not(:has(.kw)), .m-blank dl.keys dd:has(.a):not(:has(.kw)) { background-image: repeating-linear-gradient(transparent 0 5.6mm, #e2e2e2 5.6mm 5.85mm); background-position: 0 1.4mm; }
+.m-blank .fl-cell:has(.a):not(:has(.kw)), .m-blank .cmp td:has(.a):not(:has(.kw)), .m-blank dl.keys dd:has(.a):not(:has(.kw)), .m-blank dl.mq-ans dd:has(.a) { background-image: repeating-linear-gradient(transparent 0 5.6mm, #e2e2e2 5.6mm 5.85mm); background-position: 0 1.4mm; }
 .m-teacher .a { color: #c8102e; }
 .m-teacher .a b { color: #c8102e; text-decoration: underline; text-decoration-thickness: .7pt; text-underline-offset: 1.2pt; }
 `;
@@ -163,7 +181,7 @@ const load = async (no) => (await import(pathToFileURL(join(ROOT, 'content', `${
 // 쪽 묶음 하나를 PDF로(쪽마다 남는 높이는 답 칸에 나눠 줌)
 async function make(name, pages, dir = OUT) {
   mkdirSync(dir, { recursive: true });
-  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${name}</title><style>${CSS}</style></head><body>${pages.join('\n')}</body></html>`;
+  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${name}</title><style>${CSS}${FIG_CSS}</style></head><body>${pages.join('\n')}</body></html>`;
   const hp = join(OUT, 'html', `${name}.html`);
   writeFileSync(hp, html);
   const pg = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 2 });
