@@ -9,7 +9,7 @@
 // 형식: 개념 지도(flow) · 비교 표(table) · 키워드(keys) · 빈칸 정리(fill) — 강사가 고른 가·나·다·마.
 // 주의: 학교 학습지·문제집 원문은 저장소에 올리지 않는다. 내용 파일 문장은 새로 쓴다.
 import { createRequire } from 'node:module';
-import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -30,6 +30,9 @@ const COLOR = { 'Ⅰ': ['#1d6c74', '#e6f0f1'], 'Ⅱ': ['#7d3566', '#f3e8ef'], '�
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const bold = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 let blanks = 0; // 한 쪽의 채점 칸 수
+let curMode = 'memo'; // 지금 그리는 판(답지·테스트·교사용) — 그림 블록의 '답지에만' 처리에 씀
+// 그림 블록(img)의 그림 폴더: 학습지 사진에서 잘라 낸 그림은 저작권 때문에 저장소 밖에 둔다(강사 2026-12-05, 서운고 직보)
+const IMG_DIR = process.env.BJ_IMG || '/home/user/학습지/crop';
 // 칸 전체가 답. '!'로 시작하면 주어진 칸(테스트에도 보이고 칸 수에 넣지 않음) — 1시간 분량 맞추기(강사 2026-11-12)
 // '~'로 시작하면 핵심어만 쓰는 칸: 나머지 글은 테스트에도 보이고, **굵은** 핵심어만 빈칸(하나씩 1칸) — 강사 2026-11-12
 const ans = (s) => {
@@ -40,7 +43,9 @@ const ans = (s) => {
 const fillLine = (s) => esc(s).replace(/\{(.+?)\}/g, (_, x) => { blanks += 1; return `<span class="a f">${x}</span>`; });
 
 function blockHtml(b, i) {
-  const head = `<div class="bk-h"><span class="bk-no">${i + 1}</span><span class="bk-kind">${esc(b.kind)}</span>${b.title ? `<h3>${esc(b.title)}</h3>` : ''}${b.pass?.length ? `<span class="pass">패스 ${b.pass.map(esc).join(' · ')}</span>` : ''}</div>`; // pass = 시험 범위가 아니어서 건너뛸 학교(2회부터)
+  // memo: true = 답지·교사용에만 싣는 참고 블록(테스트에는 없음, 번호 대신 '참고')
+  if (b.memo && curMode === 'blank') return '';
+  const head = `<div class="bk-h"><span class="bk-no${b.memo ? ' ref' : ''}">${b.memo ? '참고' : i + 1}</span><span class="bk-kind">${esc(b.kind)}</span>${b.title ? `<h3>${esc(b.title)}</h3>` : ''}${b.pass?.length ? `<span class="pass">패스 ${b.pass.map(esc).join(' · ')}</span>` : ''}</div>`; // pass = 시험 범위가 아니어서 건너뛸 학교(2회부터)
   if (b.t === 'flow') {
     const n = b.steps.length;
     const cols = `${b.label || '7.5em'} repeat(${n}, 1fr)`;
@@ -63,6 +68,17 @@ function blockHtml(b, i) {
   if (b.t === 'fill') {
     return `<section class="bk">${head}<ol class="fill">${b.lines.map((l) => `<li>${fillLine(l)}</li>`).join('')}</ol></section>`;
   }
+  if (b.t === 'img') {
+    // 그림 블록: items [{ src, h, ans: [답 칸…] }] — ans가 있으면 그림 오른쪽에 답 칸(테스트에서 빈칸), cols = 답 칸 제목
+    const it = b.items.map((x) => {
+      const f = join(IMG_DIR, x.src);
+      if (!existsSync(f)) console.warn(`그림 없음: ${f}`);
+      const img = `<div class="im-f" style="height:${x.h || b.h || '60mm'}">${x.tag ? `<span class="im-tag">${esc(x.tag)}</span>` : ''}<img src="${pathToFileURL(f).href}"></div>`; // tag = 그림 이름표((가) 등, 테스트에도 보임)
+      if (!x.ans) return `<div class="im-1">${img}</div>`;
+      return `<div class="im-1 side">${img}<dl class="im-a">${x.ans.map((a, k) => `<div><dt>${esc(b.cols?.[k] || '')}</dt><dd>${ans(a)}</dd></div>`).join('')}</dl></div>`;
+    }).join('');
+    return `<section class="bk">${head}<div class="im">${it}</div></section>`;
+  }
   throw new Error('모르는 블록: ' + b.t);
 }
 
@@ -74,10 +90,11 @@ const MODE = {
 };
 
 function page(u, mode) {
-  blanks = 0;
+  blanks = 0; curMode = mode;
   const [c1, c2] = COLOR[u.big];
   // 비교 표 두 개는 나란히(half)
-  const body = u.blocks.map(blockHtml);
+  let no = 0; // 번호는 테스트에도 나오는 블록만 센다(답지 전용 '참고' 블록은 빼고) — 답지와 테스트 번호가 같게
+  const body = u.blocks.map((b) => blockHtml(b, b.memo ? -1 : no++)).filter(Boolean);
   const html = [];
   for (let i = 0; i < body.length; i++) {
     if (body[i].includes('bk half') && body[i + 1]?.includes('bk half')) { html.push(`<div class="pair">${body[i]}${body[i + 1]}</div>`); i++; }
@@ -137,6 +154,21 @@ dl.keys { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5mm; }
 dl.keys > div { display: grid; grid-template-columns: 24mm 1fr; border-bottom: .5pt solid #bbb; min-height: 10.5mm; }
 dl.keys dt { font-weight: 800; color: var(--c1); padding: 1.4mm 0; display: flex; align-items: center; }
 dl.keys dd { padding: 1.4mm 0 1.4mm 2mm; border-left: .5pt dotted #bbb; }
+/* 그림(img) — 답지 전용 참고 블록은 번호 칸을 회색으로 */
+.bk-no.ref { width: auto; padding: 0 1.4mm; background: #6b6b6b; font-size: 7.4pt; }
+.im { display: grid; gap: 2.4mm; }
+.im-f { display: flex; justify-content: center; align-items: center; position: relative; }
+.im-tag { position: absolute; left: 0; top: 0; background: var(--c1); color: #fff; font-weight: 800; font-size: 10pt; padding: .4mm 2mm; z-index: 1; }
+.im-f img { max-width: 100%; max-height: 100%; object-fit: contain; border: .5pt solid #bbb; }
+.im-1.side .im-f { align-items: flex-start; justify-content: flex-start; }
+.im-1.side { display: grid; grid-template-columns: 1fr 46mm; gap: 3mm; align-items: stretch; }
+dl.im-a { display: flex; flex-direction: column; border: .5pt solid #888; }
+dl.im-a > div { flex: 1; display: flex; flex-direction: column; border-top: .5pt solid #bbb; }
+dl.im-a > div:first-child { border-top: 0; }
+dl.im-a dt { background: var(--c2); font-size: 7.8pt; font-weight: 700; text-align: center; padding: .6mm; }
+dl.im-a dd { flex: 1; padding: 1.4mm 1.8mm; }
+dl.im-a > div:first-child dd { font-size: 12pt; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.m-blank dl.im-a dd:has(.a) { background-image: repeating-linear-gradient(transparent 0 5.6mm, #e2e2e2 5.6mm 5.85mm); background-position: 0 1.4mm; }
 /* 빈칸 정리 */
 ol.fill { list-style: none; counter-reset: f; }
 ol.fill li { counter-increment: f; padding: 1.5mm 0 1.5mm 6mm; position: relative; border-bottom: .5pt dotted #bbb; line-height: 2.05; font-size: 9.2pt; }
