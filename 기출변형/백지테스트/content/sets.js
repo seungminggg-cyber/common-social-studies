@@ -21,4 +21,6 @@ export default {
   // 11/29 수업 '시험 직전 누적 백지'(강사 2026-11-28: 국제고 먼저, 30분) — node build.mjs setf
   k2: { name: '1130-클리닉', dir: '1130', schools: { 계양고: ['kgy1', 'kgy2', 'kgy3'], 작전고: ['kjj1', 'kjj2', 'kjj3'], 서운고: ['ksw1', 'ksw2', 'ksw3'], 계산여고: ['kgs1', 'kgs2', 'kgs3'] } },
   f: { name: '1129', dir: '1129', schools: { 계양고: ['fa', 'fm', 'fw', 'fn', 'foL'], 작전고: ['fa', 'fm', 'fw', 'fn', 'fv1', 'foJ'], 서운고: ['fm', 'fns', 'fv1s', 'fo'], 계산여고: ['fg', 'fm', 'fn', 'foL'], 인천국제고: ['fk3a', 'fk3b', 'fk5', 'fk6', 'fk7', 'fk8'] } },
+  // 서운고 시험 직보 마지막 백지(강사 2026-12-05): 학습지 전 쪽 다시 분석, 쪽마다 약 20분. 범위 Ⅱ-3, Ⅲ-3·4, Ⅳ-2·3, Ⅴ 전체 — node build.mjs setzsw
+  zsw: { name: '직보', dir: '직보', schools: { 서운고: ['zsw1', 'zsw2', 'zsw3', 'zsw14', 'zsw4', 'zsw5', 'zsw6', 'zsw7', 'zsw8', 'zsw9', 'zsw10', 'zsw11', 'zsw12', 'zsw13'] } },
 };
