@@ -69,3 +69,8 @@ node 주간지/build.mjs jakjeon 1 [png]   # → 주간지/out/작전고-1주차
 | 인천국제고 | 주간지 · 인천국제고 | claude/weekly-inguk | session_01QqEa9ARsP6krFyyfNnBLFm |
 - **조정 채팅 = '주간지 · 조정 채팅 (디자인·견본 수정)'**(session_01QqEa98Z8tj8bZXnLwjd2Cn, 2026-11-09부터 — 앞 조정 채팅은 대화가 길어져 넘김), 브랜치 claude/practical-lamport-a7zkp4. 이 채팅이 강사의 견본 수정 사항을 받아
   ① 이 README의 '강사가 정한 규칙'에 적고 ② 위 5개 채팅에 메시지(send_message)로 보낸다. 각 채팅은 공통 브랜치를 merge해 반영한다.
+
+## 학습지 연습문제 변형 세트 (2026-12-05, 작전고)
+- `node 주간지/build-variant.mjs jakjeon [png]` → `주간지/out/작전고-학습지변형-문제.pdf`·`-정답과해설.pdf`. 문항 `content/jakjeon/variant/items.js`(jj-v-01~18), 분석 `content/jakjeon/variant/분석.md`.
+- 작전고 학습지의 연습문제(예시 포함)는 '기회비용'(6~8쪽)과 '무역 이론'(9~12쪽)에만 있다(주제 1·3 학습 노트에는 없음) → 기회비용 7 + 무역 8문항. 강사 요청으로 주제 4 필기(금리 인상·환율·전쟁) 3문항 추가.
+- 다른 검토자(Opus)가 정답을 가리고 다시 풀어 18/18 일치, 표현 4곳 고침(동점 막는 '~만이 합리적', '예금하려는', '주식 같은 금융 상품').
