@@ -1,4 +1,4 @@
-// 학교 학습지 연습문제 변형 세트 만들기: node 주간지/build-variant.mjs gyesan [3-4|3-3] [png] (학교모의고사/build.mjs를 복사해 고친 것)
+// 학교 학습지 연습문제 변형 세트 만들기: node 주간지/build-variant.mjs gyesan [all|3-3|3-4] [png] (학교모의고사/build.mjs를 복사해 고친 것)
 // (아래는 원래 설명) 학교별 실전 모의고사 만들기 (인천 계양 고1 통합사회2 기말 대비, 2026-11-21 시작)
 //
 //   node 학교모의고사/build.mjs inguk 1 [png]   인천국제고 1회 → 학교모의고사/out/인천국제고-모의고사1-문제.pdf · -정답과해설.pdf
@@ -25,8 +25,9 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const target = args[0] || '';
 const round = '1';
-const SET = /^3-[34]$/.test(args[1] || '') ? args[1] : '3-4'; // 세트: 3-4(무역, 기본) · 3-3(환율)
-const SETNAME = { '3-4': 'Ⅲ-4 무역 이론', '3-3': 'Ⅲ-3 환율' }[SET];
+const SET = /^(3-[34]|all)$/.test(args[1] || '') ? args[1] : 'all'; // 세트: all(환율 + 무역 합본, 기본) · 3-3(환율) · 3-4(무역)
+const SETNAME = { all: 'Ⅲ-3 환율 · Ⅲ-4 무역 이론', '3-4': 'Ⅲ-4 무역 이론', '3-3': 'Ⅲ-3 환율' }[SET];
+const SETNO = { all: 'Ⅲ-3·4', '3-4': 'Ⅲ-4', '3-3': 'Ⅲ-3' }[SET];
 const wantPng = args.includes('png');
 const OUT = join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
@@ -48,7 +49,8 @@ const CIRCLED = ['①', '②', '③', '④', '⑤'];
 
 // ── 문항 모으기 ──
 const load = async (f) => (existsSync(f) ? (await import(pathToFileURL(f).href)).default.questions : []);
-let qsAll = await load(join(ROOT, 'content', target, 'variant', `${SET}.js`));
+let qsAll = [];
+for (const f of SET === 'all' ? ['3-3', '3-4'] : [SET]) qsAll.push(...(await load(join(ROOT, 'content', target, 'variant', `${f}.js`))));
 if (!qsAll.length) throw new Error(`문항 파일이 없음: content/${target}/variant/${SET}.js`);
 {
   const msg = [];
@@ -83,9 +85,9 @@ function ccName(q) {
 
 function partPage(p) {
   const total = p.qs.length * 4;
-  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 학습지 연습문제 변형 ${SET === '3-4' ? ' Ⅲ-4' : ' Ⅲ-3'} · ${p.qs.length}문항 · ${p.qs.length * 2 + 2}분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
+  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 학습지 연습문제 변형  ${SETNO} · ${p.qs.length}문항 · ${p.qs.length * 2 + 2}분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
   const top = `<div class="top" id="part-1">${idLine}<div class="wk-day">
-      <div class="wk-day-no"><span>변형</span><em>${SET === '3-4' ? 'Ⅲ-4' : 'Ⅲ-3'}</em></div>
+      <div class="wk-day-no"><span>변형</span><em>${SETNO}</em></div>
       <div class="wk-day-t"><span>${SETNAME} (학교 학습지 연습문제)</span><h2>${esc(p.title)}</h2></div>
       <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>맞은 수 <i></i>/ ${p.qs.length}</span></div>
     </div><div class="wk-sep"><b>객관식</b><i>${p.qs.length}문항 · 5지 선다</i></div></div>`;
@@ -104,7 +106,7 @@ function answersSection() {
   return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · 학습지 연습문제 변형</span></div></div>${rows.join('\n')}</section>`;
 }
 
-const name = `${SC.name}-${SET}-학습지변형`;
+const name = `${SC.name}-${SET === 'all' ? '3-3·4' : SET}-학습지변형`;
 const doc = (title, sections) => `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
