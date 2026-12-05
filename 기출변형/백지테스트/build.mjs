@@ -63,6 +63,14 @@ function blockHtml(b, i) {
   if (b.t === 'fill') {
     return `<section class="bk">${head}<ol class="fill">${b.lines.map((l) => `<li>${fillLine(l)}</li>`).join('')}</ol></section>`;
   }
+  if (b.t === 'img') {
+    // 그림 블록(계산여고 직보 2026-12-05, 강사 요청: 지도 보고 쓰기·지도 위 빈칸) — 그림은 zgs-maps.mjs가 out/img/에 만든다.
+    // items: [{ src, blank(테스트용 그림, 없으면 src), cap(그림 이름), ans(그림 아래 답 칸) }], marks: 그림 속 빈칸 수(칸 수에 더함)
+    blanks += b.marks || 0;
+    const im = (it) => pathToFileURL(join(OUT, 'img', curMode === 'blank' && it.blank ? it.blank : it.src)).href;
+    const cells = b.items.map((it) => `<div class="im-it"><img src="${im(it)}" style="${b.h ? `height:${b.h}` : 'width:100%'}">${it.cap ? `<div class="im-cap">${esc(it.cap)}</div>` : ''}${it.ans ? `<div class="im-ans">${ans(it.ans)}</div>` : ''}</div>`).join('');
+    return `<section class="bk">${head}<div class="im-row"${b.cols ? ` style="display:grid;grid-template-columns:repeat(${b.cols},1fr)"` : ''}>${cells}${b.side ? `<div class="im-side">${bold(b.side)}</div>` : ''}</div></section>`;
+  }
   throw new Error('모르는 블록: ' + b.t);
 }
 
@@ -73,8 +81,9 @@ const MODE = {
   teacher: { tag: '교사용 모범 답안' },
 };
 
+let curMode = 'memo'; // 지금 그리는 판(그림 블록이 테스트용 그림을 고를 때 씀)
 function page(u, mode) {
-  blanks = 0;
+  blanks = 0; curMode = mode;
   const [c1, c2] = COLOR[u.big];
   // 비교 표 두 개는 나란히(half)
   const body = u.blocks.map(blockHtml);
@@ -94,6 +103,12 @@ function page(u, mode) {
 }
 
 const CSS = `
+.im-row { display: flex; gap: 3mm; justify-content: center; align-items: flex-start; }
+.im-it { display: flex; flex-direction: column; align-items: center; gap: 1mm; flex: 1; min-width: 0; }
+.im-it img { max-width: 100%; object-fit: contain; border: .5pt solid #bbb; }
+.im-cap { font-weight: 800; color: var(--c1); }
+.im-side { white-space: pre-line; align-self: center; text-align: center; border: .8pt solid var(--c1); border-radius: 1.5mm; padding: 4mm; font-size: 10pt; line-height: 1.8; }
+.im-ans { width: 70%; min-height: 8mm; border-bottom: .8pt solid #1a1a1a; text-align: center; font-weight: 700; padding-top: 1.5mm; }
 @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; src: url('${pathToFileURL(join(TB, 'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2')).href}') format('woff2-variations'); }
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
