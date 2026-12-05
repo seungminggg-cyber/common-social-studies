@@ -88,6 +88,7 @@
 /* ── 내지 보완(강사 확인 2026-11-09) ── */
 /* 정답과 해설: 청록 대신 검정·회색(본문과 맞춤) */
 .wk-s1 .page[data-ch="답"] { --c1: #1f1d1b; --c1-dark: #1f1d1b; --c1-soft: #eeeae5; --c1-line: #cfcac4; --c1-pale: #f7f5f2; }
+.wk-s1 .page[data-ch="종합"] { --c1: #1f1d1b; --c1-dark: #1f1d1b; --c1-soft: #eeeae5; --c1-line: #cfcac4; --c1-pale: #f7f5f2; } /* 3주차 실전 마무리편: 전 범위가 섞인 날(강사 2026-11-29) */
 /* O/X 정답 한 줄 + X만 이유 */
 .wk-s1 .wk-oxa-row { display: flex; flex-wrap: wrap; gap: .4mm 3.2mm; margin-bottom: .6mm; }
 .wk-s1 .wk-oxa-row span { display: inline; font-weight: 700; }
