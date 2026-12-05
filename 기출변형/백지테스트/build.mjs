@@ -63,7 +63,7 @@ function blockHtml(b, i) {
   }
   if (b.t === 'maps') {
     // 지도 보고 답 쓰기: 왼쪽 지도(개념서 지도 기능으로 그림), 오른쪽 답 칸 — 쓰는 쪽에만 나오고 다른 쪽은 그대로
-    return `<section class="bk">${head}<div class="mq">${b.items.map((it) => `<div class="mq-row"><div class="mq-map"><span class="mq-lb">${esc(it.label)}</span>${figure({ t: 'map', ...it.map })}</div><dl class="mq-ans">${it.cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${ans(v)}</dd></div>`).join('')}</dl></div>`).join('')}</div></section>`;
+    return `<section class="bk">${head}<div class="mq">${b.items.map((it) => `<div class="mq-row${it.cells?.length ? '' : ' full'}"><div class="mq-map">${it.label ? `<span class="mq-lb">${esc(it.label)}</span>` : ''}${figure({ t: 'map', ...it.map })}</div>${it.cells?.length ? `<dl class="mq-ans">${it.cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${ans(v)}</dd></div>`).join('')}</dl>` : ''}</div>`).join('')}</div></section>`;
   }
   if (b.t === 'keys') {
     return `<section class="bk">${head}<dl class="keys">${b.items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${ans(v)}</dd></div>`).join('')}</dl></section>`;
@@ -147,6 +147,7 @@ dl.keys dt { font-weight: 800; color: var(--c1); padding: 1.4mm 0; display: flex
 dl.keys dd { padding: 1.4mm 0 1.4mm 2mm; border-left: .5pt dotted #bbb; }
 /* 지도 보고 답 쓰기 */
 .mq-row { display: grid; grid-template-columns: var(--mqw, 112mm) 1fr; gap: 4mm; border-bottom: .5pt solid #bbb; padding: 1.4mm 0; }
+.mq-row.full { grid-template-columns: 1fr; } /* 답 칸 없이 지도만 넓게(아래 키워드에 답) */
 .mq-map { position: relative; }
 .mq-lb { position: absolute; left: 1mm; top: 1mm; z-index: 2; background: #fff; border: .7pt solid #1a1a1a; font-weight: 800; padding: 0 1.4mm; font-size: 9pt; }
 .mq-map .fig { margin: 0; }
