@@ -15,10 +15,11 @@
 | 범위 | 상태 | 커밋 |
 |---|---|---|
 | 01~13 (`content/jakjeon-2-a.js`) | 출제 끝, Opus 다시 풀기 13/13 일치, combo-check 통과 | 9e78dd3 |
-| 14~25 (`content/jakjeon-2-b.js`) | Fable(xhigh) 출제 중 — 2~3문항마다 저장 | — |
+| 14~25 (`content/jakjeon-2-b.js`) | 출제 끝, Opus 다시 풀기 12/12 일치, combo-check 통과 | 0ad35fb |
+| 빌드 | `node 학교모의고사/build.mjs jakjeon 2 png` → 문제 13쪽·해설 7쪽, 경고 없음, 쪽 그림 확인 | (이 커밋) |
 
 ## 다음 할 일
-1. 14~25 저장되는 대로 커밋·push → 끝나면 Opus 다시 풀기(정답 가리고), combo-check.
-2. `node 학교모의고사/build.mjs jakjeon 2 png` → 경고 없게 → 쪽 그림 확인.
+1. (끝) 출제·다시 풀기 25/25·빌드.
+2. 검수 채팅에 보냄(대기 중).
 3. 커밋 해시·파일 경로를 검수 채팅에 보냄 → 검수 결과(오답률·결함) 받아 고침.
 4. 검수 통과 뒤 강사에게 PDF(SendUserFile).
