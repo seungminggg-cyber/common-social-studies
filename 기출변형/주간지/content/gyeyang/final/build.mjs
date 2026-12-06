@@ -1,6 +1,6 @@
 // 계양고 2학기 기말 직전 보강(직보) — '기출유사' 시험지 만들기 (2026-12-06)
 //
-//   node 기출변형/주간지/content/gyeyang/final/build.mjs [png]
+//   node 기출변형/주간지/content/gyeyang/final/build.mjs [2] [png]   (2 = 2회: final2-a.js·final2-b.js, 28문항)
 //   → final/out/계양고-직보-기출유사-문제.pdf · -정답과해설.pdf(교사용: 출제 근거·기출 유형·예상 오답률)
 //
 // 학교모의고사/build.mjs를 복사해 고친 것: 배점이 문항마다 다름(계양고 기출처럼 소수 한 자리, 합 100),
@@ -23,6 +23,8 @@ const { bigMapText, cleanLabels, numberFigures } = await import(pathToFileURL(jo
 const require = createRequire(import.meta.url);
 const { chromium } = (() => { try { return require('playwright'); } catch { return require('/opt/node-tools/node_modules/playwright'); } })();
 const wantPng = process.argv.includes('png');
+const R2 = process.argv.includes('2');
+const NQ = R2 ? 28 : 25;
 const OUT = join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
 
@@ -30,14 +32,14 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const two = (n) => String(n).padStart(2, '0');
 const CIRCLED = ['①', '②', '③', '④', '⑤'];
 const SC = { name: '계양고', range: '통합사회2 Ⅲ·Ⅳ, Ⅴ-2·3', units: ['07', '08', '09', '10', '11', '12', '13', '15', '16'] };
-const TITLE = '기말 직보 · 기출유사';
+const TITLE = R2 ? '기말 직보 · 기출유사 2회' : '기말 직보 · 기출유사';
 
 // ── 문항 모으기 ──
 const load = async (f) => (await import(pathToFileURL(join(ROOT, f)).href)).default.questions;
-const qsAll = [...(await load('final-a.js')), ...(await load('final-b.js'))];
+const qsAll = R2 ? [...(await load('final2-a.js')), ...(await load('final2-b.js'))] : [...(await load('final-a.js')), ...(await load('final-b.js'))];
 {
   const msg = [];
-  if (qsAll.length !== 25) msg.push(`문항 ${qsAll.length}개(계획 25)`);
+  if (qsAll.length !== NQ) msg.push(`문항 ${qsAll.length}개(계획 ${NQ})`);
   const sum = Math.round(qsAll.reduce((s, q) => s + q.points, 0) * 10) / 10;
   if (sum !== 100) msg.push(`배점 합 ${sum}(계획 100)`);
   const out = qsAll.filter((q) => !SC.units.includes(q.unit.slice(3))).map((q) => q.id);
@@ -61,7 +63,7 @@ function examPage() {
   const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 2학기 기말 대비 · ${all.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
   const top = `<div class="top" id="part-1">${idLine}<div class="wk-day">
       <div class="wk-day-no"><span>FINAL</span><em>직보</em></div>
-      <div class="wk-day-t"><span>${esc(SC.range)} · 문항 배점은 문제 끝에 표시(${total}점)</span><h2>기출유사 실전 시험지</h2></div>
+      <div class="wk-day-t"><span>${esc(SC.range)} · 문항 배점은 문제 끝에 표시(${total}점)</span><h2>기출유사 실전 시험지${R2 ? ' 2회' : ''}</h2></div>
       <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>점수 <i></i>/ ${total}</span></div>
     </div><div class="wk-sep"><b>선택형</b><i>${all.length}문항 · 5지 선다</i></div></div>`;
   const qrows = all.map((q) => questionHtml({ ...q, points: q.points.toFixed(1) }, q._n, { unit: UNITS[q.unit], mock: true })).join('\n');
@@ -75,7 +77,7 @@ function answersSection() {
   const avg = Math.round(all.reduce((s, q) => s + q.wrong, 0) / all.length);
   const cell = (q) => `<td style="text-align:center;padding:.6mm 0;border:.4pt solid #999">${two(q._n)}<br><b>${q.wrong}%</b></td>`;
   const tbl = (qs) => `<tr>${qs.map(cell).join('')}</tr>`;
-  rows.push(`<div class="row"><div class="main"><div style="font:600 8.5pt var(--disp);margin:1mm 0 1mm">예상 오답률(학원 고1 중위권 기준) · 평균 약 ${avg}%</div><table style="width:100%;border-collapse:collapse;font-size:7.6pt">${tbl(all.slice(0, 13))}${tbl(all.slice(13))}</table></div></div>`);
+  rows.push(`<div class="row"><div class="main"><div style="font:600 8.5pt var(--disp);margin:1mm 0 1mm">예상 오답률(학원 고1 중위권 기준) · 평균 약 ${avg}%</div><table style="width:100%;border-collapse:collapse;font-size:7.6pt">${tbl(all.slice(0, Math.ceil(all.length / 2)))}${tbl(all.slice(Math.ceil(all.length / 2)))}</table></div></div>`);
   for (const q of all) {
     const meta = `${q.points.toFixed(1)}점 · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)} · 예상 오답률 ${q.wrong}%`;
     const basis = `<div class="aq-note"><b>출제 근거</b> ${inl(q.basis)}<br><b>계양고 기출 유형</b> ${inl(q.form)}</div>`;
@@ -153,7 +155,7 @@ async function render(file, html) {
   console.log(`${file}: ${pages}쪽 → final/out/${file}.pdf`);
   await pg.close();
 }
-const name = `${SC.name}-직보-기출유사`;
+const name = `${SC.name}-직보-기출유사${R2 ? '2' : ''}`;
 await render(`${name}-문제`, doc(`${SC.name} ${TITLE}`, [examPage()]));
 await render(`${name}-정답과해설`, doc(`${name} 정답과 해설`, [answersSection()]));
 await browser.close();
