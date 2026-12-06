@@ -23,6 +23,11 @@ const args = process.argv.slice(2);
 const target = 'gyesan';
 const round = '직보';
 const wantPng = args.includes('png');
+// 회차: 기본 = 기출유사 1회(25문항), '2' = 기출 변형 2회차(20문항, 작년 기말·올해 중간 틀)
+const R2 = args.includes('2');
+const CFG = R2
+  ? { files: ['final2.js'], count: 20, title: '기말 직전 보강 · 기출 변형 2회차', label: '기출 변형 2회차', tag: '2회', file: '직보-기출변형2회' }
+  : { files: ['final-a.js', 'final-b.js'], count: 25, title: '기말 직전 보강 · 기출유사 시험지', label: '기출유사', tag: '직보', file: '직보-기출유사' };
 const OUT = join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
 
@@ -43,14 +48,17 @@ const CIRCLED = ['①', '②', '③', '④', '⑤'];
 
 // ── 문항 모으기 ──
 const load = async (f) => (existsSync(f) ? (await import(pathToFileURL(f).href)).default.questions : []);
-const qsAll = [...(await load(join(ROOT, 'final-a.js'))), ...(await load(join(ROOT, 'final-b.js')))];
+const qsAll = (await Promise.all(CFG.files.map((f) => load(join(ROOT, f))))).flat();
 // 예상 오답률(%) — 이 학원 고1 중위권 기준(출제자 추정, 검수 뒤 고침)
 // 출제자 추정, 다시 풀기(Opus)·모의고사 검수 채팅 추정을 함께 보고 정함(2026-12-06, 검수 뒤 4·6·13·20·25 어렵게 고침)
 const WRONG = { 'gs-F-01': 12, 'gs-F-02': 35, 'gs-F-03': 25, 'gs-F-04': 25, 'gs-F-05': 20, 'gs-F-06': 25, 'gs-F-07': 25, 'gs-F-08': 40, 'gs-F-09': 45, 'gs-F-10': 30, 'gs-F-11': 50, 'gs-F-12': 35, 'gs-F-13': 25,
   'gs-F-14': 20, 'gs-F-15': 35, 'gs-F-16': 40, 'gs-F-17': 30, 'gs-F-18': 20, 'gs-F-19': 30, 'gs-F-20': 20, 'gs-F-21': 35, 'gs-F-22': 40, 'gs-F-23': 20, 'gs-F-24': 25, 'gs-F-25': 40 };
+// 2회차: 작년 기말(평균 30%)·올해 중간(29%) 기출에 매긴 것과 같은 잣대
+Object.assign(WRONG, { 'gs-F2-01': 25, 'gs-F2-02': 30, 'gs-F2-03': 30, 'gs-F2-04': 25, 'gs-F2-05': 30, 'gs-F2-06': 35, 'gs-F2-07': 35, 'gs-F2-08': 45, 'gs-F2-09': 45, 'gs-F2-10': 30,
+  'gs-F2-11': 40, 'gs-F2-12': 25, 'gs-F2-13': 20, 'gs-F2-14': 15, 'gs-F2-15': 20, 'gs-F2-16': 25, 'gs-F2-17': 25, 'gs-F2-18': 30, 'gs-F2-19': 30, 'gs-F2-20': 20 });
 {
   const msg = [];
-  if (qsAll.length !== 25) msg.push(`문항 ${qsAll.length}개(계획 25)`);
+  if (qsAll.length !== CFG.count) msg.push(`문항 ${qsAll.length}개(계획 ${CFG.count})`);
   const sum = Math.round(qsAll.reduce((a, q) => a + q.points, 0) * 10) / 10;
   if (sum !== 100) msg.push(`배점 합 ${sum}점(계획 100)`);
   const out = qsAll.filter((q) => !SC.units.includes(q.unit.slice(3))).map((q) => q.id);
@@ -60,7 +68,7 @@ const WRONG = { 'gs-F-01': 12, 'gs-F-02': 35, 'gs-F-03': 25, 'gs-F-04': 25, 'gs-
   if (msg.length) console.warn(`계획과 다름: ${msg.join(' / ')}`);
 }
 const lvName = (q) => q.level;
-const parts = [{ no: 1, title: '기말 직전 보강 · 기출유사 시험지', qs: qsAll.map((q) => structuredClone(q)) }];
+const parts = [{ no: 1, title: CFG.title, qs: qsAll.map((q) => structuredClone(q)) }];
 const live = parts;
 let qn = 0;
 for (const p of live) for (const q of p.qs) q._n = ++qn;
@@ -72,7 +80,7 @@ await ensureTerrain(all);
 
 // ── HTML ──
 const TAB = '종합'; // 여러 대단원이 섞이므로 색은 먹색(아래 doc의 style)
-const headLeft = `<b>MINT</b> | 기출유사 직보 · ${esc(SC.name)}`;
+const headLeft = `<b>MINT</b> | ${CFG.label} · ${esc(SC.name)}`;
 // 문제 머리: 개념서 번호 없이 '중단원 번호 + 개념 이름'(주간지와 같은 방식, 긴 이름은 줄임)
 function ccName(q) {
   const unit = UNITS[q.unit];
@@ -85,9 +93,9 @@ function ccName(q) {
 
 function partPage(p) {
   const total = Math.round(p.qs.reduce((a, q) => a + q.points, 0));
-  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 2학기 기말 직보 · 기출유사 ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
+  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 2학기 기말 직보 · ${CFG.label} ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
   const top = `<div class="top" id="part-1">${idLine}<div class="wk-day">
-      <div class="wk-day-no"><span>FINAL</span><em>직보</em></div>
+      <div class="wk-day-no"><span>FINAL</span><em>${CFG.tag}</em></div>
       <div class="wk-day-t"><span>${esc(SC.range)} · 배점은 문항 끝 [ ] 안(${total}점)</span><h2>${esc(p.title)}</h2></div>
       <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>점수 <i></i>/ ${total}</span></div>
     </div><div class="wk-sep"><b>객관식</b><i>${p.qs.length}문항 · 5지 선다</i></div></div>`;
@@ -107,10 +115,10 @@ function answersSection() {
       rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-${esc(q.level)}">${esc(lvName(q))}</span><span class="aq-meta">${q.points}점 · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)} · 예상 오답률 ${WRONG[q.id]}%</span></div><p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}${q.basis ? `<div class="aq-note"><b>근거</b> ${inl(q.basis)}</div>` : ''}</div></div></div>`);
     }
   }
-  return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · 기말 직보 기출유사 시험지</span></div></div>${rows.join('\n')}</section>`;
+  return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · 기말 직보 ${CFG.label}</span></div></div>${rows.join('\n')}</section>`;
 }
 
-const name = `${SC.name}-직보-기출유사`;
+const name = `${SC.name}-${CFG.file}`;
 const doc = (title, sections) => `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
@@ -167,9 +175,9 @@ async function render(file, html) {
       if (!tab) return;
       tab.classList.add('wk-dtab');
       tab.style.top = '40mm';
-      tab.innerHTML = `<span><small>FINAL</small><b>직보</b></span>`;
+      tab.innerHTML = `<span><small>FINAL</small><b>${r}</b></span>`;
     });
-  }, round);
+  }, CFG.tag);
   await pg.pdf({ path: join(OUT, `${file}.pdf`), preferCSSPageSize: true, printBackground: true });
   if (wantPng) {
     const dir = join(OUT, 'png', file);
@@ -181,7 +189,7 @@ async function render(file, html) {
   console.log(`${file}: ${pages}쪽 → final/out/${file}.pdf`);
   await pg.close();
 }
-await render(`${name}-문제`, doc(`${SC.name} 기말 직보 기출유사 시험지`, live.map(partPage)));
+await render(`${name}-문제`, doc(`${SC.name} 기말 직보 ${CFG.label}`, live.map(partPage)));
 await render(`${name}-정답과해설`, doc(`${name} 정답과 해설`, [answersSection()]));
 await browser.close();
 // 정답 번호 고르게: ①~⑤ 몇 번씩
