@@ -116,7 +116,7 @@ function hbar(b) {
     const hl = (b.highlight || []).includes(i) ? ' hl' : '';
     s += text(L - 10, yy + rowH / 2 + 4, c, { size: 12, anchor: 'end', cls: `cat${hl}` });
     s += `<rect x="${L}" y="${r1(yy + rowH * 0.18)}" width="${r1(sx(ser.values[i]) - L)}" height="${r1(rowH * 0.64)}" rx="2" class="fl s1${hl}"/>`;
-    s += text(sx(ser.values[i]) + 6, yy + rowH / 2 + 4, fmt(ser.values[i]) + (b.valueSuffix || ''), { size: 11, cls: `val${hl}` });
+    s += text(sx(ser.values[i]) + 6, yy + rowH / 2 + 4, (b.digits != null ? Number(ser.values[i]).toFixed(b.digits) : fmt(ser.values[i])) + (b.valueSuffix || ''), { size: 11, cls: `val${hl}` }); // digits: 소수 자릿수 고정(예: 6 → 6.0)
   });
   s += `<line x1="${L}" y1="${T - 4}" x2="${L}" y2="${H - B + 2}" class="axis"/>`;
   if (x.label) s += text(W - R + 50, H - 4, x.label, { size: 11, anchor: 'end', cls: 'axl' });
