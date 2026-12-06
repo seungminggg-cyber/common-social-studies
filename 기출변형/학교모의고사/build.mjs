@@ -83,14 +83,15 @@ function ccName(q) {
 }
 
 function partPage(p) {
-  const total = p.qs.length * 4;
+  const total = Math.round(p.qs.reduce((s, q) => s + (q.points ?? 4), 0) * 10) / 10; // 문항별 배점(없으면 4점)
+  const same4 = p.qs.every((q) => (q.points ?? 4) === 4);
   const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 실전 모의고사 ${esc(round)}회 · ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
   const top = `<div class="top" id="part-1">${idLine}<div class="wk-day">
       <div class="wk-day-no"><span>MOCK</span><em>${esc(round)}회</em></div>
-      <div class="wk-day-t"><span>${esc(SC.range)} · 문항마다 4점(${total}점)</span><h2>${esc(p.title)}</h2></div>
+      <div class="wk-day-t"><span>${esc(SC.range)} · ${same4 ? '문항마다 4점' : '문항별 배점'}(${total}점)</span><h2>${esc(p.title)}</h2></div>
       <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>점수 <i></i>/ ${total}</span></div>
     </div><div class="wk-sep"><b>객관식</b><i>${p.qs.length}문항 · 5지 선다</i></div></div>`;
-  const qrows = p.qs.map((q) => questionHtml({ ...q, points: 4 }, q._n, { unit: UNITS[q.unit], mock: true })).join('\n');
+  const qrows = p.qs.map((q) => questionHtml({ ...q, points: q.points ?? 4 }, q._n, { unit: UNITS[q.unit], mock: true })).join('\n');
   return `<section class="flow" data-kind="day" data-tab="${TAB}" data-head-left="${headLeft}" data-head-right="${esc(p.title)}">${top}${qrows}</section>`;
 }
 
@@ -99,7 +100,7 @@ function answersSection() {
   rows.push(`<div class="row row-ac"><div class="main"><div class="ans-check wb-quick"><div class="ans-list">${all.map((q) => `<span><b>${two(q._n)}</b> ${CIRCLED[q.answer - 1]}</span>`).join('')}</div></div></div></div>`);
   for (const p of live) {
     for (const q of p.qs) {
-      rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">4점 · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}</span></div><p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}</div></div></div>`);
+      rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">${q.points ?? 4}점 · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}</span></div><p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}</div></div></div>`);
     }
   }
   return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · 실전 모의고사 ${esc(round)}회</span></div></div>${rows.join('\n')}</section>`;
