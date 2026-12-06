@@ -23,6 +23,9 @@ const args = process.argv.slice(2);
 const target = 'jakjeon';
 const round = '직보';
 const wantPng = args.includes('png');
+// set=f2 → 기출 변형 2회차(items-f2.js, 24문항). 없으면 기출유사(items.js, 25문항)
+const SET = (args.find((a) => a.startsWith('set=')) || 'set=f1').slice(4);
+const F2 = SET === 'f2';
 const OUT = join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
 
@@ -42,10 +45,10 @@ const two = (n) => String(n).padStart(2, '0');
 const CIRCLED = ['①', '②', '③', '④', '⑤'];
 
 // ── 문항 모으기 ──
-const qsAll = (await import(pathToFileURL(join(ROOT, 'items.js')).href)).default.questions;
+const qsAll = (await import(pathToFileURL(join(ROOT, F2 ? 'items-f2.js' : 'items.js')).href)).default.questions;
 {
   const msg = [];
-  if (qsAll.length !== 25) msg.push(`문항 ${qsAll.length}개(계획 25)`);
+  if (qsAll.length !== (F2 ? 24 : 25)) msg.push(`문항 ${qsAll.length}개(계획 ${F2 ? 24 : 25})`);
   const total = Math.round(qsAll.reduce((a, q) => a + q.points, 0) * 10) / 10;
   if (total !== 100) msg.push(`배점 합 ${total}점(계획 100)`);
   const out = qsAll.filter((q) => !SC.units.includes(q.unit.slice(3))).map((q) => q.id);
@@ -54,7 +57,8 @@ const qsAll = (await import(pathToFileURL(join(ROOT, 'items.js')).href)).default
   if (msg.length) console.warn(`계획과 다름: ${msg.join(' / ')}`);
 }
 const lvName = (q) => q.level;
-const parts = [{ no: 1, title: '기말 직보 · 기출유사 시험지', qs: qsAll.map((q) => structuredClone(q)) }];
+const TITLE = F2 ? '기말 직보 · 기출 변형 2회' : '기말 직보 · 기출유사 시험지';
+const parts = [{ no: 1, title: TITLE, qs: qsAll.map((q) => structuredClone(q)) }];
 // 그림 블록(svgfig)은 자리표시 글로 바꿔 두었다가 HTML에서 그림으로 바꾼다
 for (const q of parts[0].qs) q.data = (q.data || []).map((d) => (d.t === 'svgfig' ? { t: 'p', text: `@@SVG:${d.key}@@` } : d));
 const live = parts;
@@ -100,6 +104,29 @@ const SVGS = {
     s += arr('M547,168 H363', '㉣', 454, 160) + arr('M361,190 H545', '공공 서비스', 454, 216);
     return `<div class="fig" style="margin:1mm 0"><svg viewBox="0 0 640 362" style="width:100%;height:auto;font-family:var(--sans, sans-serif)">${s}</svg></div>`;
   })(),
+  // 변형 2회 2번: 질문 (가)(나) → A~C 예(실선)·아니요(점선) 화살표
+  arrows: (() => {
+    let s = '<defs><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f1d1b"/></marker></defs>';
+    const box = (y, t) => `<rect x="14" y="${y}" width="200" height="58" fill="#fff" stroke="#1f1d1b" stroke-width="1.6"/><text x="114" y="${y + 37}" text-anchor="middle" font-size="24" font-weight="700">${t}</text>`;
+    const circ = (y, t) => `<circle cx="440" cy="${y}" r="30" fill="#fff" stroke="#1f1d1b" stroke-width="1.8"/><text x="440" y="${y + 9}" text-anchor="middle" font-size="26" font-weight="700">${t}</text>`;
+    const arr = (y1, y2, yes) => { const x1 = 216, x2 = 440, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), k = (L - 33) / L; return `<line x1="${x1}" y1="${y1}" x2="${(x1 + dx * k).toFixed(1)}" y2="${(y1 + dy * k).toFixed(1)}" stroke="#1f1d1b" stroke-width="1.8"${yes ? '' : ' stroke-dasharray="7 5"'} marker-end="url(#aa)"/>`; };
+    s += box(40, '(가)') + box(170, '(나)') + circ(40, 'A') + circ(135, 'B') + circ(230, 'C');
+    s += arr(69, 40, true) + arr(69, 135, false) + arr(69, 230, true);
+    s += arr(199, 40, false) + arr(199, 135, true) + arr(199, 230, true);
+    s += `<rect x="494" y="92" width="140" height="86" fill="#fff" stroke="#1f1d1b" stroke-width="1.2"/><line x1="504" y1="120" x2="550" y2="120" stroke="#1f1d1b" stroke-width="1.8" marker-end="url(#aa)"/><text x="558" y="128" font-size="23">예</text><line x1="504" y1="154" x2="550" y2="154" stroke="#1f1d1b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#aa)"/><text x="558" y="162" font-size="23">아니요</text>`;
+    return `<div class="fig" style="margin:1mm 0"><svg viewBox="0 0 642 270" style="width:100%;height:auto;font-family:var(--sans, sans-serif)">${s}</svg></div>`;
+  })(),
+  // 변형 2회 10번: 민간 경제 순환의 일부((가) 시장 — A — 생산물 시장)
+  flow2: (() => {
+    let s = '<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f1d1b"/></marker></defs>';
+    const box = (x, t) => `<rect x="${x}" y="52" width="160" height="64" fill="#fff" stroke="#1f1d1b" stroke-width="1.6"/><text x="${x + 80}" y="92" text-anchor="middle" font-size="22" font-weight="700">${t}</text>`;
+    const ln = (x1, x2, y, solid, lab, ly) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#1f1d1b" stroke-width="1.8"${solid ? '' : ' stroke-dasharray="7 5"'} marker-end="url(#fa)"/><text x="${(x1 + x2) / 2}" y="${ly}" text-anchor="middle" font-size="24">${lab}</text>`;
+    s += box(8, '(가) 시장') + box(442, '생산물 시장') + `<circle cx="305" cy="84" r="34" fill="#fff" stroke="#1f1d1b" stroke-width="1.8"/><text x="305" y="93" text-anchor="middle" font-size="26" font-weight="700">A</text>`;
+    s += ln(270, 170, 70, true, '㉠', 56) + ln(170, 270, 100, false, '㉡', 130);
+    s += ln(440, 340, 70, true, '재화·서비스', 40) + ln(340, 440, 100, false, '㉢', 130);
+    s += `<rect x="175" y="150" width="260" height="66" fill="#fff" stroke="#1f1d1b" stroke-width="1.2"/><text x="190" y="178" font-size="23">실물의 흐름</text><line x1="335" y1="170" x2="420" y2="170" stroke="#1f1d1b" stroke-width="1.8" marker-end="url(#fa)"/><text x="190" y="206" font-size="23">화폐의 흐름</text><line x1="335" y1="198" x2="420" y2="198" stroke="#1f1d1b" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#fa)"/>`;
+    return `<div class="fig" style="margin:1mm 0"><svg viewBox="0 0 610 224" style="width:100%;height:auto;font-family:var(--sans, sans-serif)">${s}</svg></div>`;
+  })(),
   // 23번: 흑백 인쇄용 막대그래프((가) 흰 막대, (나) 빗금 막대), 축 글씨 진하게
   energy: (() => {
     const L = 70, R = 590, T = 46, B = 250, max = 200;
@@ -125,9 +152,9 @@ const svgFill = (html) => mathSym(html.replace(/<p class="p">@@SVG:(\w+)@@<\/p>/
 
 function partPage(p) {
   const total = Math.round(p.qs.reduce((a, q) => a + q.points, 0));
-  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 2학기 기말 대비 직보 · 기출유사 ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
+  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 2학기 기말 대비 직보 · ${F2 ? '기출 변형 2회' : '기출유사'} ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
   const top = `<div class="top" id="part-1">${idLine}<div class="wk-day">
-      <div class="wk-day-no"><span>FINAL</span><em>직보</em></div>
+      <div class="wk-day-no"><span>FINAL</span><em>${F2 ? '변형2' : '직보'}</em></div>
       <div class="wk-day-t"><span>${esc(SC.range)} · ${total}점 만점 · 배점은 문항 끝에</span><h2>${esc(p.title)}</h2></div>
       <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>점수 <i></i>/ ${total}</span></div>
     </div><div class="wk-sep"><b>객관식</b><i>${p.qs.length}문항 · 5지 선다</i></div></div>`;
@@ -143,10 +170,10 @@ function answersSection() {
       rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">${q.points}점 · 예상 오답률 ${q.wrong}% · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}</span></div>${mathSym(`<p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}`)}<div class="aq-note"><b>근거</b> ${inl(q.basis)}</div></div></div></div>`);
     }
   }
-  return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · 기말 직보 기출유사 (교사용: 근거·예상 오답률)</span></div></div>${rows.join('\n')}</section>`;
+  return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · ${esc(TITLE)} (교사용: 근거·예상 오답률)</span></div></div>${rows.join('\n')}</section>`;
 }
 
-const name = `${SC.name}-기말직보-기출유사`;
+const name = F2 ? `${SC.name}-기말직보-변형2회` : `${SC.name}-기말직보-기출유사`;
 const doc = (title, sections) => `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
@@ -205,7 +232,7 @@ async function render(file, html) {
       tab.style.top = '40mm';
       tab.innerHTML = `<span><small>FINAL</small><b>${r}</b></span>`;
     });
-  }, round);
+  }, F2 ? '변형2' : round);
   await pg.pdf({ path: join(OUT, `${file}.pdf`), preferCSSPageSize: true, printBackground: true });
   if (wantPng) {
     const dir = join(OUT, 'png', file);
@@ -217,7 +244,7 @@ async function render(file, html) {
   console.log(`${file}: ${pages}쪽 → ${join(OUT, file)}.pdf`);
   await pg.close();
 }
-await render(`${name}-문제`, doc(`${SC.name} 기말 직보 기출유사`, live.map(partPage)));
+await render(`${name}-문제`, doc(`${SC.name} ${TITLE}`, live.map(partPage)));
 await render(`${name}-정답과해설`, doc(`${name} 정답과 해설`, [answersSection()]));
 await browser.close();
 // 정답 번호 고르게: ①~⑤ 몇 번씩
