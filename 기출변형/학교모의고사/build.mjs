@@ -112,11 +112,11 @@ function answersSection() {
   rows.push(`<div class="row row-ac"><div class="main"><div class="ans-check wb-quick"><div class="ans-list">${all.map((q) => `<span><b>${two(q._n)}</b> ${CIRCLED[q.answer - 1]}</span>`).join('')}</div></div></div></div>`);
   if (FINAL) {
     // slot = 같은 형식·배점의 올해 기출(2학기 중간) 문항 번호 → 그 문항의 추정 오답률과 나란히 보여 준다(기출유사 2회부터)
-    const GC = [35, 45, 20, 30, 35, 50, 25, 25, 30, 35, 30, 25, 20, 40, 45, 25, 45, 45, 35, 30, 35, 40, 45, 15]; // 2학기 중간 기출 1~24번 추정 오답률(같은 기준)
+    const GC = [30, 35, 30, 20, 15, 50, 10, 20, 10, 30, 40, 15, 15, 40, 40, 20, 45, 30, 35, 30, 25, 35, 40, 5]; // 2학기 중간 기출 1~24번 예상 오답률 — 2회 다시 풀기 검토자가 시험지 사진을 보고 2회와 같은 잣대로 어림(실측 아님)
     const hasSlot = all.every((q) => q.slot);
     const gAvg = hasSlot ? (all.reduce((s, q) => s + GC[q.slot - 1], 0) / all.length).toFixed(1) : '';
     const items = all.map((q) => `<span><b>${two(q._n)}</b> ${q.wrong}% <small>(${ptsTxt(q)}점${hasSlot ? ` · 기출 ${q.slot}번 ${GC[q.slot - 1]}%` : ''})</small></span>`).join('');
-    rows.push(`<div class="row row-ac"><div class="main"><div class="aq-h"><span class="aq-meta">예상 오답률(이 학원 고1 중위권 기준, 문항 구조로 어림한 값) · 평균 약 ${(all.reduce((s, q) => s + q.wrong, 0) / all.length).toFixed(1)}%${hasSlot ? ` — 올해 기출(2학기 중간) 같은 형식 문항 평균 ${gAvg}%` : ''}</span></div><div class="ans-check wb-quick"><div class="ans-list${hasSlot ? ' gc' : ''}">${items}</div></div></div></div>`);
+    rows.push(`<div class="row row-ac"><div class="main"><div class="aq-h"><span class="aq-meta">예상 오답률(이 학원 고1 중위권 기준${hasSlot ? ', 다시 풀기 검토자가 기출과 같은 잣대로 어림 — 실측 아님' : ', 문항 구조로 어림한 값'}) · 평균 약 ${(all.reduce((s, q) => s + q.wrong, 0) / all.length).toFixed(1)}%${hasSlot ? ` — 올해 기출(2학기 중간) 24문항 평균 ${(GC.reduce((s, v) => s + v, 0) / GC.length).toFixed(1)}%${gAvg !== (GC.reduce((s, v) => s + v, 0) / GC.length).toFixed(1) ? `, 같은 형식 문항 평균 ${gAvg}%` : ''}` : ''}</span></div><div class="ans-check wb-quick"><div class="ans-list${hasSlot ? ' gc' : ''}">${items}</div></div></div></div>`);
   }
   for (const p of live) {
     for (const q of p.qs) {
