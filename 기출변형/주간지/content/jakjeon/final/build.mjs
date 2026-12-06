@@ -82,28 +82,46 @@ function ccName(q) {
 // 국민 경제의 순환 그림(A·B·(가)·(나)·㉠~㉣) — 학습지 3쪽 자료 1을 새로 그림. 실물·화폐 구분 없이 같은 선(학생이 판별)
 const SVGS = {
   econ: (() => {
-    const box = (x, y, w, h, t, fs) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#1f1d1b" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + h / 2 + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700">${t}</text>`;
-    const arr = (d, lab, lx, ly) => `<path d="${d}" fill="none" stroke="#1f1d1b" stroke-width="1.4" marker-end="url(#ea)"/><text x="${lx}" y="${ly}" text-anchor="middle" font-size="17">${lab}</text>`;
-    let s = '<defs><marker id="ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f1d1b"/></marker></defs>';
-    s += box(8, 130, 90, 66, 'A', 26) + box(502, 130, 90, 66, 'B', 26);
-    s += box(220, 12, 160, 50, '(가)', 19) + box(220, 274, 160, 50, '(나)', 19) + box(255, 140, 90, 46, '정부', 18);
-    // 위: (가) ↔ A, (가) ↔ B
-    s += arr('M218,26 H36 V127', '재화·서비스', 128, 19);
-    s += arr('M74,128 V50 H217', '소비 지출', 150, 72);
-    s += arr('M564,128 V26 H383', '재화·서비스', 472, 19);
-    s += arr('M383,50 H526 V127', '㉠', 455, 72);
-    // 아래: A ↔ (나), (나) ↔ B
-    s += arr('M36,198 V310 H217', '㉡', 128, 330);
-    s += arr('M218,288 H74 V199', '㉢', 150, 278);
-    s += arr('M383,310 H564 V199', '노동·자본·토지', 472, 330);
-    s += arr('M526,198 V288 H384', '임금·이자·지대', 452, 278);
-    // 가운데: 정부
-    s += arr('M99,152 H252', '㉣', 176, 145) + arr('M254,176 H101', '공공재·공공 서비스', 176, 202);
-    s += arr('M501,152 H348', '㉣', 424, 145) + arr('M346,176 H499', '공공재·공공 서비스', 424, 202);
-    return `<div class="fig" style="margin:1mm 0"><svg viewBox="0 0 600 338" style="width:100%;height:auto;font-family:var(--sans, sans-serif)">${s}</svg></div>`;
+    const F = 23; // 이름표 글씨(단 너비 약 85mm에서 약 8.7pt)
+    const box = (x, y, w, h, t, fs) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#1f1d1b" stroke-width="1.6"/><text x="${x + w / 2}" y="${y + h / 2 + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700">${t}</text>`;
+    const arr = (d, lab, lx, ly) => `<path d="${d}" fill="none" stroke="#1f1d1b" stroke-width="1.6" marker-end="url(#ea)"/><text x="${lx}" y="${ly}" text-anchor="middle" font-size="${F}">${lab}</text>`;
+    let s = '<defs><marker id="ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f1d1b"/></marker></defs>';
+    s += box(4, 145, 88, 66, 'A', 30) + box(548, 145, 88, 66, 'B', 30);
+    s += box(235, 14, 170, 52, '(가)', 24) + box(235, 292, 170, 52, '(나)', 24) + box(280, 155, 80, 46, '정부', 22);
+    s += arr('M233,28 H22 V142', '재화·서비스', 128, 20);
+    s += arr('M62,143 V54 H232', '소비 지출', 150, 84);
+    s += arr('M618,143 V28 H408', '재화·서비스', 512, 20);
+    s += arr('M407,54 H578 V142', '㉠', 492, 84);
+    s += arr('M22,213 V332 H232', '㉡', 128, 356);
+    s += arr('M233,306 H62 V214', '㉢', 150, 288);
+    s += arr('M407,332 H618 V214', '노동·자본·토지', 512, 356);
+    s += arr('M578,213 V306 H408', '임금·이자·지대', 488, 288);
+    s += arr('M93,168 H277', '㉣', 186, 160) + arr('M279,190 H95', '공공 서비스', 186, 216);
+    s += arr('M547,168 H363', '㉣', 454, 160) + arr('M361,190 H545', '공공 서비스', 454, 216);
+    return `<div class="fig" style="margin:1mm 0"><svg viewBox="0 0 640 362" style="width:100%;height:auto;font-family:var(--sans, sans-serif)">${s}</svg></div>`;
+  })(),
+  // 23번: 흑백 인쇄용 막대그래프((가) 흰 막대, (나) 빗금 막대), 축 글씨 진하게
+  energy: (() => {
+    const L = 70, R = 590, T = 46, B = 250, max = 200;
+    const sy = (v) => B - ((B - T) * v) / max;
+    let s = '<defs><pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff"/><line x1="0" y1="0" x2="0" y2="8" stroke="#1f1d1b" stroke-width="3"/></pattern></defs>';
+    for (const v of [0, 50, 100, 150, 200]) s += `<line x1="${L}" y1="${sy(v)}" x2="${R}" y2="${sy(v)}" stroke="#bdb8b2" stroke-width="1"${v ? ' stroke-dasharray="4 4"' : ''}/><text x="${L - 10}" y="${sy(v) + 7}" text-anchor="end" font-size="20" fill="#1f1d1b">${v}</text>`;
+    s += `<line x1="${L}" y1="${T - 6}" x2="${L}" y2="${B}" stroke="#1f1d1b" stroke-width="1.5"/><line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#1f1d1b" stroke-width="1.5"/>`;
+    s += `<text x="${L - 50}" y="24" font-size="19" fill="#1f1d1b">(1990년 (가) = 100)</text>`;
+    const data = [['1990년', 100, 72], ['2005년', 112, 120], ['2020년', 104, 178]];
+    data.forEach(([c, a, b], k) => {
+      const cx = L + ((R - L) / 3) * (k + 0.5), w = 54;
+      s += `<rect x="${cx - w - 4}" y="${sy(a)}" width="${w}" height="${B - sy(a)}" fill="#fff" stroke="#1f1d1b" stroke-width="1.6"/><text x="${cx - w / 2 - 4}" y="${sy(a) - 8}" text-anchor="middle" font-size="20" font-weight="700">${a}</text>`;
+      s += `<rect x="${cx + 4}" y="${sy(b)}" width="${w}" height="${B - sy(b)}" fill="url(#hat)" stroke="#1f1d1b" stroke-width="1.6"/><text x="${cx + w / 2 + 4}" y="${sy(b) - 8}" text-anchor="middle" font-size="20" font-weight="700">${b}</text>`;
+      s += `<text x="${cx}" y="${B + 28}" text-anchor="middle" font-size="21">${c}</text>`;
+    });
+    s += `<rect x="400" y="8" width="22" height="18" fill="#fff" stroke="#1f1d1b" stroke-width="1.5"/><text x="430" y="24" font-size="20">(가)</text><rect x="490" y="8" width="22" height="18" fill="url(#hat)" stroke="#1f1d1b" stroke-width="1.5"/><text x="520" y="24" font-size="20">(나)</text>`;
+    return `<div class="fig" style="margin:1mm 0"><svg viewBox="0 0 600 290" style="width:100%;height:auto;font-family:var(--sans, sans-serif)">${s}</svg></div>`;
   })(),
 };
-const svgFill = (html) => html.replace(/<p class="p">@@SVG:(\w+)@@<\/p>/g, (m, k) => SVGS[k] || m);
+// 부등호(> <)가 명조 글꼴에서 꺾쇠처럼 보이지 않게 고딕으로(앞에 빈칸이 있는 것만 — <보기>는 그대로)
+const mathSym = (html) => html.replace(/(\s)(&gt;|&lt;)(?=[\s　])/g, '$1<span style="font-family:\'Pretendard Variable\',sans-serif;font-weight:700">$2</span>');
+const svgFill = (html) => mathSym(html.replace(/<p class="p">@@SVG:(\w+)@@<\/p>/g, (m, k) => SVGS[k] || m));
 
 function partPage(p) {
   const total = Math.round(p.qs.reduce((a, q) => a + q.points, 0));
@@ -122,7 +140,7 @@ function answersSection() {
   rows.push(`<div class="row row-ac"><div class="main"><div class="ans-check wb-quick"><div class="ans-list">${all.map((q) => `<span><b>${two(q._n)}</b> ${CIRCLED[q.answer - 1]}</span>`).join('')}</div></div></div></div>`);
   for (const p of live) {
     for (const q of p.qs) {
-      rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">${q.points}점 · 예상 오답률 ${q.wrong}% · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}</span></div><p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}<div class="aq-note"><b>근거</b> ${inl(q.basis)}</div></div></div></div>`);
+      rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">${q.points}점 · 예상 오답률 ${q.wrong}% · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}</span></div>${mathSym(`<p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}`)}<div class="aq-note"><b>근거</b> ${inl(q.basis)}</div></div></div></div>`);
     }
   }
   return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · 기말 직보 기출유사 (교사용: 근거·예상 오답률)</span></div></div>${rows.join('\n')}</section>`;
