@@ -64,7 +64,7 @@ function examPage() {
       <div class="wk-day-t"><span>${esc(SC.range)} · 문항 배점은 문제 끝에 표시(${total}점)</span><h2>기출유사 실전 시험지</h2></div>
       <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>점수 <i></i>/ ${total}</span></div>
     </div><div class="wk-sep"><b>선택형</b><i>${all.length}문항 · 5지 선다</i></div></div>`;
-  const qrows = all.map((q) => questionHtml(q, q._n, { unit: UNITS[q.unit], mock: true })).join('\n');
+  const qrows = all.map((q) => questionHtml({ ...q, points: q.points.toFixed(1) }, q._n, { unit: UNITS[q.unit], mock: true })).join('\n');
   return `<section class="flow" data-kind="day" data-tab="${TAB}" data-head-left="${headLeft}" data-head-right="${TITLE}">${top}${qrows}</section>`;
 }
 
@@ -77,7 +77,7 @@ function answersSection() {
   const tbl = (qs) => `<tr>${qs.map(cell).join('')}</tr>`;
   rows.push(`<div class="row"><div class="main"><div style="font:600 8.5pt var(--disp);margin:1mm 0 1mm">예상 오답률(학원 고1 중위권 기준) · 평균 약 ${avg}%</div><table style="width:100%;border-collapse:collapse;font-size:7.6pt">${tbl(all.slice(0, 13))}${tbl(all.slice(13))}</table></div></div>`);
   for (const q of all) {
-    const meta = `${q.points}점 · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)} · 예상 오답률 ${q.wrong}%`;
+    const meta = `${q.points.toFixed(1)}점 · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)} · 예상 오답률 ${q.wrong}%`;
     const basis = `<div class="aq-note"><b>출제 근거</b> ${inl(q.basis)}<br><b>계양고 기출 유형</b> ${inl(q.form)}</div>`;
     rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(q.level)}</span><span class="aq-meta">${meta}</span></div><p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}${basis}</div></div></div>`);
   }
