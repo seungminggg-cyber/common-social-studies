@@ -1,0 +1,219 @@
+<!doctype html>
+<!-- 작전고 통합사회2 기말 — 시험 전날 A4 한 장 정리 (2026-12-06)
+     근거: 작전고 학습지 1~21쪽(사진은 저장소 밖) + 백지테스트 직보 채팅에서 강사가 덧붙인 내용 + 기출유사 시험지(items.js) 함정.
+     문장은 모두 새로 씀. 학습지에 없는 개념은 넣지 않음. 만들기: 기출변형 폴더에서 node 주간지/content/jakjeon/final/onepage.mjs -->
+<html lang="ko"><head><meta charset="utf-8"><title>작전고 시험 전날 한 장 정리</title>
+<style>
+@font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-style: normal; font-display: block;
+  src: url('../../../../../textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --ink: #1f1d1b; --g: #6b6660; --line: #bdb8b2;
+  --c3: #295626; --c3s: #eef4ec; --c4: #844812; --c4s: #f8f0e7; --c5: #173562; --c5s: #ebf0f7; }
+html, body { background: #fff; }
+body { font-family: 'Pretendard Variable', sans-serif; color: var(--ink); font-size: 8pt; line-height: 1.32; letter-spacing: -0.15pt; }
+.page { width: 210mm; height: 297mm; padding: 7mm 7.5mm 6mm; display: flex; flex-direction: column; }
+header { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 1.4pt solid var(--ink); padding-bottom: 1.6mm; margin-bottom: 2mm; }
+header h1 { font-size: 14pt; font-weight: 800; letter-spacing: -0.4pt; }
+header h1 small { font-size: 9pt; font-weight: 600; color: var(--g); margin-left: 2mm; }
+header .r { font-size: 8pt; color: var(--g); text-align: right; line-height: 1.25; }
+header .r b { color: var(--ink); font-weight: 800; }
+.cols { flex: 1; column-count: 3; column-gap: 4mm; column-rule: 0.5pt solid var(--line); column-fill: auto; overflow: hidden; }
+h2 { break-after: avoid; font-size: 9pt; font-weight: 800; padding: 0.6mm 1.6mm; margin: 0 0 1mm; border-left: 2.2mm solid; }
+h2.u3 { background: var(--c3s); border-color: var(--c3); color: var(--c3); }
+h2.u4 { background: var(--c4s); border-color: var(--c4); color: var(--c4); }
+h2.u5 { background: var(--c5s); border-color: var(--c5); color: var(--c5); }
+h2.tr { background: #efedea; border-color: var(--ink); color: var(--ink); }
+h3 { break-after: avoid; font-size: 8.4pt; font-weight: 800; margin: 1.2mm 0 0.4mm; }
+h3 i { font-style: normal; font-weight: 600; color: var(--g); font-size: 8pt; }
+p, li { margin: 0 0 0.5mm; }
+ul { list-style: none; }
+ul li { padding-left: 2.4mm; text-indent: -2.4mm; }
+ul li::before { content: '· '; font-weight: 800; }
+b { font-weight: 800; }
+.st::before { content: '★'; font-size: 7pt; margin-right: 0.4mm; }
+table { width: 100%; border-collapse: collapse; margin: 0.4mm 0 1mm; break-inside: avoid; }
+th, td { border: 0.5pt solid var(--line); padding: 0.4mm 0.8mm; vertical-align: middle; text-align: left; }
+th { background: #f3f1ee; font-weight: 800; text-align: center; }
+td.c { text-align: center; }
+.sym { font-weight: 800; }
+.box { border: 0.7pt solid var(--ink); padding: 0.8mm 1.2mm; margin: 0.6mm 0 1mm; break-inside: avoid; }
+.trap { list-style: none; }
+.trap li { padding-left: 0; text-indent: 0; margin-bottom: 0.6mm; }
+.trap li::before { content: none; }
+.trap s { text-decoration: none; color: #4a4642; }
+.trap s::before { content: '✗ '; font-weight: 800; }
+.trap em { font-style: normal; font-weight: 800; }
+.flow { font-weight: 700; }
+.sec { break-inside: avoid-column; }
+.note { color: var(--g); font-size: 8pt; }
+</style></head>
+<body><div class="page">
+<header>
+  <h1>작전고 통합사회2 기말 — 시험 전날 한 장 정리<small>Ⅲ·Ⅳ·Ⅴ 전체 · 학교 학습지 기준</small></h1>
+  <div class="r"><b>MINT</b> | 승민T<br>★ = 학습지 필기·강조</div>
+</header>
+<div class="cols">
+
+<h2 class="u3">Ⅲ 시장경제와 지속가능발전</h2>
+<h3>자본주의의 전개 <i>(학습지 1쪽)</i></h3>
+<table>
+<tr><th style="width:17%">시기</th><th>배경</th><th>특징</th></tr>
+<tr><td class="c">상업</td><td>신항로 개척, 중상주의</td><td><b>유통</b>에서 이윤</td></tr>
+<tr><td class="c">산업</td><td>산업 혁명(증기 기관)</td><td><b>제조업</b> 이윤, 스미스 <b>자유방임</b></td></tr>
+<tr><td class="c">수정</td><td><b>시장 실패</b>, 1929 대공황</td><td>정부 개입↑, 케인스 <b>유효 수요</b>, 뉴딜(루스벨트)</td></tr>
+<tr><td class="c">신자유<br>주의</td><td><b>정부 실패</b>, 석유 파동</td><td>정부 개입↓, 시장 기능 회복</td></tr>
+</table>
+<p>스태그플레이션: 유가↑ → 생산비↑ → <b>물가↑</b> → 소비 위축 → 기업 수입↓ → 투자·<b>고용↓</b> → 침체</p>
+<p class="st">경제 체제 분류 기준 = <b>기본적인 경제 문제를 해결하는 방식</b>(소유 주체 ✗). 시장 경제–<b>자본주의</b>, 계획 경제–<b>사회주의</b>와 결합</p>
+
+<h3>합리적 선택 <i>(2·6~8쪽)</i></h3>
+<div class="box"><b>기회비용 = 명시적 비용 + 암묵적 비용</b><br>암묵적 비용 = 포기한 대안 중 가장 큰 <b>순편익(편익 − 명시적 비용)</b><br>편익 &gt; 기회비용인 대안 선택이 합리적</div>
+<ul>
+<li><b>매몰 비용</b>(이미 써서 회수 불가)은 선택할 때 <b>고려하지 않음</b></li>
+<li>편익에는 즐거움·성취감 같은 <b>비금전적</b> 만족도 포함</li>
+<li>희소성 = 욕구에 비해 <b>상대적</b> 부족(시대·장소마다 다름) ≠ 희귀성</li>
+</ul>
+
+<h3>시장 실패와 정부 <i>(2·3쪽)</i></h3>
+<ul>
+<li>독점·과점(<b>담합</b>) → 공정 거래법, <b>공정 거래 위원회</b></li>
+<li>공공재: <b>비경합성·비배제성</b> → 무임승차 → <b>과소</b> 생산 → 정부 공급</li>
+</ul>
+<table class="st-t">
+<tr><th>★외부 효과</th><th>비교</th><th>결과</th></tr>
+<tr><td>생산 · 긍정적</td><td>사적 비용 <span class="sym">&gt;</span> 사회적 비용</td><td class="c">과소</td></tr>
+<tr><td>생산 · 부정적</td><td>사적 비용 <span class="sym">&lt;</span> 사회적 비용</td><td class="c">과다</td></tr>
+<tr><td>소비 · 긍정적</td><td>사적 편익 <span class="sym">&lt;</span> 사회적 편익</td><td class="c">과소</td></tr>
+<tr><td>소비 · 부정적</td><td>사적 편익 <span class="sym">&gt;</span> 사회적 편익</td><td class="c">과다</td></tr>
+</table>
+<p>긍정적 → <b>보조금·세금 감면</b> / 부정적 → <b>세금·과징금</b>. 백신 접종 = 소비 측면 긍정적</p>
+
+<h3 class="st">국민 경제의 순환 <i>(3쪽)</i></h3>
+<ul>
+<li><b>가계</b>: 생산물 시장 <b>수요자</b>(소비 지출) · 생산 요소 시장 <b>공급자</b>(노동·자본·토지 → 임금·이자·지대)</li>
+<li><b>기업</b>: 생산물 시장 공급자(판매 수입) · 생산 요소 시장 수요자</li>
+<li>가계·기업 → 정부 <b>세금</b> / 정부 → <b>공공재·공공 서비스</b>. 실물과 화폐는 <b>반대 방향</b></li>
+</ul>
+<h3>시장 참여자 <i>(3쪽)</i></h3>
+<ul>
+<li>기업가 정신: <b>위험·불확실성</b>을 무릅쓴 혁신 / 사회적 책임: 소극적(법 지키며 이윤) · 적극적(환경·소비자·노동자 권익)</li>
+<li>노동 3권: <b>단결권</b>(단체 만듦) · <b>단체 교섭권</b>(협상·협약) · <b>단체 행동권</b>(파업 등 쟁의)</li>
+<li>윤리적 소비: 생산·유통 전 과정의 인권·동물·환경 배려</li>
+</ul>
+
+<h3>자산 관리와 금융 <i>(4쪽)</i></h3>
+<ul>
+<li>원칙: <b>안전성</b>(가치 보전) · <b>수익성</b> · <b>유동성</b>(현금화)</li>
+<li>예금: 안전성·유동성↑ / 주식: 지분, <b>배당</b>·시세 차익, 수익성↑ 안전성↓ / 채권: 정부·기업 등의 <b>차용 증서</b>, <b>이자</b></li>
+<li>펀드 = <b>간접 투자</b> · 예금자 보호 = <b>예금 보험 공사</b> · 포트폴리오 = 분산 투자(토빈)</li>
+<li>생애 주기: 청장년기 수입 &gt; 지출, 노년기 지출 &gt; 수입 → <b>장기적</b> 설계</li>
+</ul>
+<p class="st flow">재무 설계: 목표 설정 → 상태 분석 → 설계안 작성 → 실행 → 평가와 수정</p>
+<table>
+<tr><th>★필기</th><th>영향</th></tr>
+<tr><td>금리 상승</td><td>예금↑, 주식처럼 안전성 낮은 자산 투자 위축</td></tr>
+<tr><td>환율 하락</td><td>수출 기업 <b>불리</b>, 해외여행·수입 증가</td></tr>
+<tr><td>전쟁</td><td>수익성보다 <b>안전성</b>, 금융 상품보다 <b>실물 자산</b></td></tr>
+</table>
+
+<h3>국제 분업과 무역 <i>(5·9~12쪽)</i></h3>
+<ul>
+<li>절대 우위(<b>스미스</b>): 생산비가 절대적으로 낮은 상품 → 한 나라가 두 상품 모두 우위면 설명 ✗</li>
+<li>비교 우위(<b>리카도</b>): <b>기회비용</b>이 상대적으로 작은 상품 → 두 상품 모두 우위여도 설명 ○</li>
+</ul>
+<div class="box"><b>계산</b>: A 1단위 기회비용 = A 노동자 수 ÷ B 노동자 수<br>무역 전 = 두 상품 노동자 합 → 무역 후 = 특화 상품 × 2(1 : 1 교환) → 차이가 <b>○명 절감</b></div>
+<ul>
+<li>영향: 선택 폭↑·규모의 경제 / 불평등·자원 고갈·환경 파괴</li>
+<li>보호 무역: <b>관세</b>(수입품 가격↑ 소비↓) · <b>수량 제한</b>(비관세 장벽)</li>
+<li>공정 무역: 공정한 가격, 아동·강제 노동 금지, 환경 보호 / 우리나라 수입 1위 <b>원유</b></li>
+</ul>
+
+<h2 class="u4">Ⅳ 세계화와 평화</h2>
+<h3>세계화의 양상 <i>(13쪽)</i></h3>
+<ul>
+<li>지역화 전략: 지리적 표시제 · 장소 마케팅 · 지역 브랜드</li>
+<li>세계 도시: WTO 출범 뒤, <b>다국적 기업 본사</b>·금융 기관 밀집(뉴욕·런던·도쿄)</li>
+<li>다국적 기업: 기능을 나눠 배치(<b>공간적 분업</b>), 본사 핵심 기능까지 이전 = 초국적 기업</li>
+<li class="st">다국적 기업 매출액 &gt; 일부 국가 <b>국내 총생산</b></li>
+<li class="st">서비스업: <b>생산자</b>(회계·금융·법률·광고, 기업을 도움) / <b>소비자</b>(음식·숙박·소매)</li>
+</ul>
+<h3>세계화의 문제와 해결 <i>(14쪽)</i></h3>
+<ul>
+<li>문화 획일화·소멸 → 지역 문화 고유성 인정 / 빈부 격차 → <b>ODA</b>·기술 이전·공정 무역 / 특수 윤리는 인정하되 인간 존엄성 침해는 성찰</li>
+<li>유네스코 문화 다양성 선언: 제1조 <b>인류의 공동 유산</b>, 제3조 경제 성장만이 아닌 지적·정신적 삶의 수단</li>
+</ul>
+<table>
+<tr><th style="width:14%">★</th><th>싱어</th><th>롤스</th></tr>
+<tr><td class="c">근거</td><td>공리주의(고통↓)</td><td>질서 정연한 사회</td></tr>
+<tr><td class="c">대상</td><td>국적 무관 <b>고통받는 모든 사람</b></td><td><b>고난 사회</b>, 자립하면 <b>중단</b></td></tr>
+<tr><td class="c">공통</td><td colspan="2" class="c">원조는 <b>도덕적 의무</b>(자선 ✗)</td></tr>
+</table>
+<h3>평화와 행위 주체 <i>(15쪽)</i></h3>
+<ul>
+<li>소극적 평화 = 직접적 폭력 없음 / <b>적극적</b> 평화 = 구조적·문화적 폭력까지 없음(<b>갈퉁</b>)</li>
+<li class="st">칸트: 영구 평화 = 실행해야 할 <b>도덕적 명령</b>. 확정 조항 ① <b>공화정</b> ② 자유로운 국가들의 <b>연방</b>(세계 정부 ✗) ③ <b>보편적 우호</b>(방문권)</li>
+<li>국가: 영토·인구와 관계없이 독립적 <b>주권</b> / 정부 간 국제기구: <b>UN·WHO·OECD</b> / 국제 비정부 기구: <b>국경 없는 의사회·그린피스</b>·국제 사면 위원회 / 영향력 있는 개인(노벨상 수상자 등)</li>
+</ul>
+<h3>분단과 동아시아 역사 갈등 <i>(16쪽)</i></h3>
+<ul>
+<li>분단: 국제적 = 미·소 <b>냉전</b>(남 미국·북 소련) / 국내적 = <b>신탁 통치</b> 찬반·이념 갈등, <b>6·25</b>로 고착</li>
+<li class="st">독일: 1969 서독 <b>브란트 동방 정책</b> — 동독 교류·협력, 적극적 외교로 우호적 국제 환경</li>
+<li>동북공정: <b>2002</b>년부터 5년, 동북 3성(랴오닝·지린·<b>헤이룽장</b>), 고조선·부여·<b>고구려·발해</b> → 중국 지방사</li>
+<li>일본: 교과서 식민 지배 정당화, 위안부·강제 연행 표현, 독도, 야스쿠니 신사 참배</li>
+<li class="st">옛 문헌 속 독도: 1876 시마네현 문의 → 내무성 → <b>1877 태정관 지령</b> “울릉도 외 1도는 일본과 <b>관계없음</b>”</li>
+</ul>
+
+<h2 class="u5">Ⅴ 미래와 지속가능한 삶</h2>
+<h3>인구 <i>(17·18쪽)</i></h3>
+<ul>
+<li>밀집: 중위도·평야·해안·일자리 / 희박: 건조·한대·고산, 전쟁·내전</li>
+<li>대륙별 인구: <b>아시아 59.2%</b> &gt; 아프리카 17.9% &gt; 유럽 9.3%(2022) · 출산율 최고 <b>아프리카</b></li>
+<li>개도국: 출생률↑(<b>1차 산업</b>·피임 부족), 기대 수명 짧고 중위 연령 낮음 / 선진국: 가치관 변화·<b>여성 사회 진출</b>, 노년층↑</li>
+<li>이동: 유입 지역 = 노동력 확보·문화 갈등 / 유출 지역 = <b>송금</b>(외화 유입)·청장년 유출</li>
+<li>과잉: 기아·실업·도시 문제 → 부양력↑, <b>가족계획</b>, 중소 도시 육성</li>
+<li>저출생·고령화: <b>생산 가능 인구↓</b>, 소비·투자↓, <b>노인 복지 비용↑</b>(세대 갈등) → 보육·출산 지원, 노인 일자리·정년 연장</li>
+<li>한국: 합계 출산율 <b>0.78</b>명(2022, OECD 최하위), 2050년 노년층 비율 <b>39.4%</b> 예상(1위)</li>
+</ul>
+<h3>자원과 기후변화 <i>(19·20쪽)</i></h3>
+<ul>
+<li>특성: <b>가변성</b>(기술·경제 조건) · 유한성(고갈) · <b>편재성</b>(치우침)</li>
+<li>석탄 = <b>화력 발전·제철</b> / 석유 = <b>수송용</b>·화학 원료 / 천연가스 = 산업용 중심</li>
+<li>소비: <b>석유 &gt; 석탄 &gt; 천연가스</b>, 편재성은 <b>석유·천연가스</b>가 큼, 상위 5개국(중·미·인·러·일) 50% 이상</li>
+<li>OECD <b>비회원국</b> 소비가 2000년대에 회원국 추월 · 자원 민족주의</li>
+<li>국제: <b>IPCC</b>(UN 산하 정부 간 협의체) · <b>파리 협정</b>(195개 당사국 <b>모두</b> 구속력) · OECD(ODA)</li>
+<li>국가: 신·재생 에너지↑, 취약 계층 사회 보장 / 개인: <b>로컬푸드·공정 무역</b>, 대중교통, 후원</li>
+<li>신·재생 에너지는 <b>경제성이 낮음</b> · 수력 = 빙하 지형·산지, <b>유량</b> 풍부(중국 1위)</li>
+</ul>
+<h3 class="st">미래 사회와 세계시민 <i>(21쪽)</i></h3>
+<ul>
+<li>협력·갈등: 정치(분쟁 해결 ↔ <b>난민</b>), 경제(자유 무역 ↔ 무역 갈등·<b>빈부 격차</b>)</li>
+<li>과학기술: <b>공간적 제약</b> 극복 / 실업·개인 정보 유출·인공지능·유전 공학 윤리 대비</li>
+<li>나노 로봇: 아직 <b>연구 초기</b>, 암세포·표적 세포(의료)</li>
+<li>생태환경: 긍정 = <b>북극 항로</b>, 한랭지 농경 / 부정 = <b>사막화</b>, 생물종 다양성↓</li>
+<li><b>CCUS</b>: 포집 → 수송 → 저장 → 활용, 온실가스 줄이는 가장 <b>현실적</b> 방법</li>
+<li>세계시민: 보편적 가치, 개방·관용, 과학기술의 긍정적 활용, 공동체를 생각한 직업 선택</li>
+</ul>
+
+<h2 class="tr">자주 나오는 함정 (✗ 틀린 문장 → 바른 문장)</h2>
+<ol class="trap">
+<li>① <s>매몰 비용도 기회비용에 넣는다</s> → <em>이미 쓴 돈은 빼고 계산</em></li>
+<li>② <s>생산 측면 긍정적: 사적 비용 &lt; 사회적 비용</s> → <em>&gt;, 과소 생산</em></li>
+<li>③ <s>환율 하락 → 수출 유리</s> → <em>수출 불리, 해외여행·수입 유리</em></li>
+<li>④ <s>비교 우위 = 노동자 수가 적은 상품</s> → <em>기회비용이 작은 상품</em></li>
+<li>⑤ <s>경제 체제 분류 = 생산 수단 소유</s> → <em>경제 문제 해결 방식</em></li>
+<li>⑥ <s>롤스: 고통받는 모든 개인 원조</s> → <em>싱어. 롤스는 고난 사회, 자립하면 중단</em></li>
+<li>⑦ <s>칸트: 세계 정부</s> → <em>자유로운 국가들의 연방</em></li>
+<li>⑧ <s>국경 없는 의사회 = 정부 간 국제기구</s> → <em>국제 비정부 기구</em></li>
+<li>⑨ <s>태정관 지령 = 독도는 일본 땅</s> → <em>울릉도·독도는 일본과 관계없음</em></li>
+<li>⑩ <s>북극 항로 이용 증가 = 부정적 변화</s> → <em>긍정적 변화로 분류</em></li>
+</ol>
+<h3>자료 읽기 포인트</h3>
+<ul>
+<li><b>단위·기준</b>부터 보고, 늘어난 <b>폭</b>과 <b>비율</b>을 구별</li>
+<li>화석 에너지 소비: 2000년대에 앞지르는 쪽 = <b>OECD 비회원국</b></li>
+<li>출산율·유소년층↑, 기대 수명↓ = 개도국 / 노년층↑ = 선진국</li>
+</ul>
+
+</div>
+</div></body></html>
