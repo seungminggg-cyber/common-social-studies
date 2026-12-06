@@ -273,6 +273,17 @@ function scatter(b) {
 }
 
 // ── 원그래프 ──
+// 흑백 인쇄용 칠: slices[i].fill = '#색'(직접 색) · pattern = 'diag'|'dots'|'hline'|'cross'(흰 바탕 무늬)
+const PIE_PAT = {
+  diag: '<path d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2" stroke="#333" stroke-width="1.1"/>',
+  dots: '<circle cx="3" cy="3" r="1.15" fill="#333"/>',
+  hline: '<path d="M0,3 h6" stroke="#333" stroke-width="1"/>',
+  cross: '<path d="M0,0 l6,6 M6,0 l-6,6" stroke="#333" stroke-width=".8"/>',
+};
+const pieDefs = (pats) => (pats.length ? `<defs>${pats.map((k) => `<pattern id="pie-${k}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/>${PIE_PAT[k]}</pattern>`).join('')}</defs>` : '');
+const pieFill = (sl, n) => (sl.pattern ? ` fill="url(#pie-${sl.pattern})" stroke="#333" stroke-width=".6"` : sl.fill ? ` fill="${sl.fill}"` : '') + ` class="${sl.pattern || sl.fill ? '' : `fl s${n}`}`;
+// 무늬·밝은 칸 위 숫자: 검은 글씨 + 흰 테두리(무늬 위에서도 읽히게)
+const pieVal = (x, y, t, size) => `<text x="${r1(x)}" y="${r1(y)}" font-size="${size}" text-anchor="middle" font-weight="700" style="fill:#111;stroke:#fff;stroke-width:3px;paint-order:stroke" class="pv">${esc(t)}</text>`;
 function pie(b) {
   // 좁은 폭(w < 400)이면 원을 위에, 범례를 아래 두 줄로 놓는다 (그림 나란히 놓기용)
   // 조각 색 고정: slices[i].color = 1~8(여러 원그래프에서 같은 항목을 같은 색으로), legend: false = 범례 없음
@@ -282,9 +293,9 @@ function pie(b) {
     let s = '';
     items.forEach((it, i) => {
       const ly = 16 + i * rowH;
-      s += `<rect x="12" y="${r1(ly - 11)}" width="14" height="14" rx="2" class="fl s${it.color || i + 1}"/>` + text(32, ly, it.label, { size: 13, cls: 'lg' });
+      s += `<rect x="12" y="${r1(ly - 11)}" width="14" height="14" rx="2"${pieFill(it, it.color || i + 1)}"/>` + text(32, ly, it.label, { size: b.legendSize || 13, cls: 'lg' });
     });
-    return { W, H, s };
+    return { W, H, s: pieDefs([...new Set(items.map((x) => x.pattern).filter(Boolean))]) + s };
   }
   const narrow = b.w && b.w < 400, n = b.slices.length, showLegend = b.legend !== false;
   const W = b.w || 600, r = narrow ? Math.min(78, W / 2 - 30) : Math.min(110, (b.h || 260) / 2 - 16);
@@ -299,27 +310,30 @@ function pie(b) {
     const a1 = a0 + (sl.value / total) * Math.PI * 2, large = a1 - a0 > Math.PI ? 1 : 0;
     const p = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
     const [x0, y0] = p(a0, r), [x1, y1] = p(a1, r), [x2, y2] = p(a1, ri), [x3, y3] = p(a0, ri);
-    s += `<path d="M${r1(x0)},${r1(y0)}A${r},${r} 0 ${large} 1 ${r1(x1)},${r1(y1)}L${r1(x2)},${r1(y2)}${ri ? `A${ri},${ri} 0 ${large} 0 ${r1(x3)},${r1(y3)}` : ''}Z" class="fl s${ci(sl, i)} pie"/>`;
+    s += `<path d="M${r1(x0)},${r1(y0)}A${r},${r} 0 ${large} 1 ${r1(x1)},${r1(y1)}L${r1(x2)},${r1(y2)}${ri ? `A${ri},${ri} 0 ${large} 0 ${r1(x3)},${r1(y3)}` : ''}Z"${pieFill(sl, ci(sl, i))} pie"/>`;
     // 아주 작은 조각(5% 미만)은 글씨가 겹치지 않게 원 바깥에 쓴다
     const small = sl.value / total < 0.05;
     const [lx, ly] = p((a0 + a1) / 2, small ? r + 13 : (r + ri) / 2 + (ri ? 0 : r * 0.12));
-    s += text(lx, ly + 4, `${fmt(sl.value)}${b.unit ?? '%'}`, small
+    s += !small && (sl.pattern || sl.darkText) ? pieVal(lx, ly + 4, `${fmt(sl.value)}${b.unit ?? '%'}`, b.valSize || 12)
+      : sl.fill && !small ? text(lx, ly + 4, `${fmt(sl.value)}${b.unit ?? '%'}`, { size: b.valSize || 12, anchor: 'middle', cls: 'in', weight: 700 }) // 직접 색 칸: 흰 글씨(.in)
+      : text(lx, ly + 4, `${fmt(sl.value)}${b.unit ?? '%'}`, small
       ? { size: b.smallSize || 10, anchor: 'middle', cls: 'val', weight: 700 }
       : { size: b.valSize || 12, anchor: 'middle', cls: `in s${ci(sl, i)}`, weight: 700 });
     a0 = a1;
   });
+  s = pieDefs([...new Set(b.slices.map((x) => x.pattern).filter(Boolean))]) + s;
   if (b.center) s += text(cx, cy, b.center, { size: b.centerSize || 12, anchor: 'middle', cls: 'cat', weight: 700, baseline: 'middle' });
   if (!showLegend) return { W, H, s };
   if (narrow) {
     b.slices.forEach((sl, i) => {
       const lx = i % 2 ? W / 2 + 4 : 8, ly2 = 2 * r + 24 + pad + Math.floor(i / 2) * 21 + 12;
-      s += `<rect x="${r1(lx)}" y="${r1(ly2 - 10)}" width="12" height="12" rx="2" class="fl s${ci(sl, i)}"/>` + text(lx + 17, ly2, sl.label, { size: 11.5, cls: 'lg' });
+      s += `<rect x="${r1(lx)}" y="${r1(ly2 - 10)}" width="12" height="12" rx="2"${pieFill(sl, ci(sl, i))}"/>` + text(lx + 17, ly2, sl.label, { size: 11.5, cls: 'lg' });
     });
     return { W, H, s };
   }
   let ly = cy - (b.slices.length * 26) / 2 + 12;
   b.slices.forEach((sl, i) => {
-    s += `<rect x="330" y="${r1(ly - 11)}" width="14" height="14" rx="2" class="fl s${ci(sl, i)}"/>` + text(352, ly, sl.label, { size: 12.5, cls: 'lg' });
+    s += `<rect x="330" y="${r1(ly - 11)}" width="14" height="14" rx="2"${pieFill(sl, ci(sl, i))}"/>` + text(352, ly, sl.label, { size: 12.5, cls: 'lg' });
     ly += 26;
   });
   return { W, H, s };
