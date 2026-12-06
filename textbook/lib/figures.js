@@ -275,36 +275,51 @@ function scatter(b) {
 // ── 원그래프 ──
 function pie(b) {
   // 좁은 폭(w < 400)이면 원을 위에, 범례를 아래 두 줄로 놓는다 (그림 나란히 놓기용)
-  const narrow = b.w && b.w < 400, n = b.slices.length;
+  // 조각 색 고정: slices[i].color = 1~8(여러 원그래프에서 같은 항목을 같은 색으로), legend: false = 범례 없음
+  // legendOnly: [{ label, color }] = 원 없이 범례만 그린다(나란히 놓은 원그래프들의 공통 범례 칸)
+  if (b.legendOnly) {
+    const items = b.legendOnly, W = b.w || 240, rowH = 24, H = items.length * rowH + 16;
+    let s = '';
+    items.forEach((it, i) => {
+      const ly = 16 + i * rowH;
+      s += `<rect x="12" y="${r1(ly - 11)}" width="14" height="14" rx="2" class="fl s${it.color || i + 1}"/>` + text(32, ly, it.label, { size: 13, cls: 'lg' });
+    });
+    return { W, H, s };
+  }
+  const narrow = b.w && b.w < 400, n = b.slices.length, showLegend = b.legend !== false;
   const W = b.w || 600, r = narrow ? Math.min(78, W / 2 - 30) : Math.min(110, (b.h || 260) / 2 - 16);
-  const H = narrow ? 2 * r + 24 + Math.ceil(n / 2) * 21 + 6 : b.h || 260;
-  const cx = narrow ? W / 2 : 170, cy = narrow ? r + 12 : H / 2, ri = b.donut ? r * 0.55 : 0;
+  // 작은 조각(5% 미만)의 바깥 글씨가 원 위로 잘리지 않게, 그런 조각이 있는 좁은 그림은 위 여백을 8 더 준다
+  const pad = narrow && b.slices.some((x) => x.value / b.slices.reduce((t, y) => t + y.value, 0) < 0.05) ? 8 : 0;
+  const H = narrow ? 2 * r + 24 + pad + (showLegend ? Math.ceil(n / 2) * 21 + 6 : 0) : b.h || 260;
+  const cx = narrow ? W / 2 : 170, cy = narrow ? r + 12 + pad : H / 2, ri = b.donut ? r * 0.55 : 0;
   const total = b.slices.reduce((t, x) => t + x.value, 0);
+  const ci = (sl, i) => sl.color || i + 1;
   let a0 = -Math.PI / 2, s = '';
   b.slices.forEach((sl, i) => {
     const a1 = a0 + (sl.value / total) * Math.PI * 2, large = a1 - a0 > Math.PI ? 1 : 0;
     const p = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
     const [x0, y0] = p(a0, r), [x1, y1] = p(a1, r), [x2, y2] = p(a1, ri), [x3, y3] = p(a0, ri);
-    s += `<path d="M${r1(x0)},${r1(y0)}A${r},${r} 0 ${large} 1 ${r1(x1)},${r1(y1)}L${r1(x2)},${r1(y2)}${ri ? `A${ri},${ri} 0 ${large} 0 ${r1(x3)},${r1(y3)}` : ''}Z" class="fl s${i + 1} pie"/>`;
+    s += `<path d="M${r1(x0)},${r1(y0)}A${r},${r} 0 ${large} 1 ${r1(x1)},${r1(y1)}L${r1(x2)},${r1(y2)}${ri ? `A${ri},${ri} 0 ${large} 0 ${r1(x3)},${r1(y3)}` : ''}Z" class="fl s${ci(sl, i)} pie"/>`;
     // 아주 작은 조각(5% 미만)은 글씨가 겹치지 않게 원 바깥에 쓴다
     const small = sl.value / total < 0.05;
     const [lx, ly] = p((a0 + a1) / 2, small ? r + 13 : (r + ri) / 2 + (ri ? 0 : r * 0.12));
     s += text(lx, ly + 4, `${fmt(sl.value)}${b.unit ?? '%'}`, small
-      ? { size: 10, anchor: 'middle', cls: 'val', weight: 700 }
-      : { size: 12, anchor: 'middle', cls: `in s${i + 1}`, weight: 700 });
+      ? { size: b.smallSize || 10, anchor: 'middle', cls: 'val', weight: 700 }
+      : { size: b.valSize || 12, anchor: 'middle', cls: `in s${ci(sl, i)}`, weight: 700 });
     a0 = a1;
   });
-  if (b.center) s += text(cx, cy, b.center, { size: 12, anchor: 'middle', cls: 'cat', weight: 700, baseline: 'middle' });
+  if (b.center) s += text(cx, cy, b.center, { size: b.centerSize || 12, anchor: 'middle', cls: 'cat', weight: 700, baseline: 'middle' });
+  if (!showLegend) return { W, H, s };
   if (narrow) {
     b.slices.forEach((sl, i) => {
-      const lx = i % 2 ? W / 2 + 4 : 8, ly2 = 2 * r + 24 + Math.floor(i / 2) * 21 + 12;
-      s += `<rect x="${r1(lx)}" y="${r1(ly2 - 10)}" width="12" height="12" rx="2" class="fl s${i + 1}"/>` + text(lx + 17, ly2, sl.label, { size: 11.5, cls: 'lg' });
+      const lx = i % 2 ? W / 2 + 4 : 8, ly2 = 2 * r + 24 + pad + Math.floor(i / 2) * 21 + 12;
+      s += `<rect x="${r1(lx)}" y="${r1(ly2 - 10)}" width="12" height="12" rx="2" class="fl s${ci(sl, i)}"/>` + text(lx + 17, ly2, sl.label, { size: 11.5, cls: 'lg' });
     });
     return { W, H, s };
   }
   let ly = cy - (b.slices.length * 26) / 2 + 12;
   b.slices.forEach((sl, i) => {
-    s += `<rect x="330" y="${r1(ly - 11)}" width="14" height="14" rx="2" class="fl s${i + 1}"/>` + text(352, ly, sl.label, { size: 12.5, cls: 'lg' });
+    s += `<rect x="330" y="${r1(ly - 11)}" width="14" height="14" rx="2" class="fl s${ci(sl, i)}"/>` + text(352, ly, sl.label, { size: 12.5, cls: 'lg' });
     ly += 26;
   });
   return { W, H, s };
