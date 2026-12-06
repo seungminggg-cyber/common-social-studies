@@ -91,3 +91,16 @@ node 주간지/build.mjs jakjeon 1 [png]   # → 주간지/out/작전고-1주차
 | 작전고 | session_01QqEa9AKQCHAJRdgnMi2mt9 | claude/summary-jakjeon |
 | 계산여고 | session_01QqEa99NmKs5PH1354tcwGY | claude/summary-gyesan |
 | 서운고 | session_01QqEa988DvydXEhQobCeqWa | claude/summary-seoun |
+
+## 기말 직전 자료 (2026-12-05~06)
+- **학습지 연습문제 변형 세트**(Fable 출제, 검수 통과): 작전·계양 3-1·3-3, 계산여·서운 3-4 — 브랜치 `claude/variant-<학교>`, 파일 `content/<학교>/variant/`. 검수 기록 `claude/mock-review`의 `참고/변형세트_오답률검수.md`.
+- **기출유사 직보 시험지 1회**(25문항, 목표 오답률 약 30%) · **A4 시험 전날 한 장 정리** · **기출유사 2회**(문항 수·배점·난이도를 학교 실제 기출과 같게; 작전·계산여는 작년 1-2 기출 비교, 계양·서운은 올해 기출 틀 + 나머지 단원 학습지 연습문제 변형) — 브랜치 `claude/final-<학교>`, 파일 `content/<학교>/final/`.
+  | 학교 | 채팅 | 세션 id |
+  |---|---|---|
+  | 작전고 | 기출유사 직보 시험지 · 작전고 | session_01QqEa9CeKo69kvfk1Hxx4oM |
+  | 계양고 | 기출유사 직보 시험지 · 계양고 | session_01QqEa99CRjEbq2Funk3oGB9 |
+  | 계산여고 | 기출유사 직보 시험지 · 계산여고 | session_01QqEa9CB8BAaU5FvHcLM3fu |
+  | 서운고 | 기출유사 직보 시험지 · 서운고 | session_01QqEa99TY5A6BgdR5jDAeez |
+- 검수: '모의고사 검수' 채팅(session_01QqEa99UDzo8dpKo1RWurWn, `claude/mock-review`의 `기출변형/모의고사검수/README.md`).
+- **브랜치를 합칠 때 주의**: `claude/final-seoun`이 공통 그림 코드 `textbook/lib/figures.js`(pie, 도넛 옵션)를 고쳤다 — 기존 좁은 원그래프 위 여백이 8 늘어남. 합치면 개념서·문제집 원그래프 쪽을 다시 확인할 것.
+- 강사가 알아 둘 학습지 오류: 서운고 학습지 부양비 식 인쇄 오류, 계양고 학습지 100쪽 빈칸 필기 '(항공우주산업) 기술' → 바른 답 '지능 정보 기술'.
