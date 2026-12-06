@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- 서운고 통합사회2 기말 — 시험 전날 A4 한 장 정리 (2026-12-06)
+     근거: 서운고 학습지 55장(★ = 되풀이 강조·선생님 필기), 백지테스트 직보 채팅 강사 추가 내용, 기출분석.md.
+     학습지 문장은 옮기지 않고 새로 썼다. 만들기: node 기출변형/주간지/content/seoun/final/onepage.mjs -->
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>서운고 한 장 정리</title>
+<link rel="stylesheet" href="../../../../../textbook/node_modules/font-kopubworld/css.local/dotum.css">
+<style>
+@font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; src: url('../../../../../textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
+@page { size: A4; margin: 0; }
+:root { --ink: #1b1a18; --g: #6b6760; --line: #b9b4ac;
+  --c2: #7d3566; --c2p: #f6eef3; --c3: #3c7a37; --c3p: #eef5ec; --c4: #b5651d; --c4p: #faf1e8; --c5: #234e8a; --c5p: #edf2f8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body { font-family: 'KoPubWorld Dotum', 'Pretendard Variable', sans-serif; color: var(--ink); font-size: 8pt; line-height: 1.2; letter-spacing: -0.02em; word-break: keep-all; }
+.page { width: 210mm; height: 297mm; padding: 5mm 6mm 4.5mm; display: flex; flex-direction: column; overflow: hidden; }
+header { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 1.4pt solid var(--ink); padding-bottom: 1.2mm; margin-bottom: 1.6mm; }
+header h1 { font-family: 'Pretendard Variable'; font-weight: 800; font-size: 13.5pt; letter-spacing: -0.03em; }
+header h1 small { font-weight: 600; font-size: 8.5pt; color: var(--g); margin-left: 2mm; }
+header .r { font-size: 8pt; color: var(--g); text-align: right; }
+.cols { flex: 1; min-height: 0; column-count: 3; column-gap: 3.6mm; column-rule: 0.4pt solid var(--line); column-fill: auto; }
+.u { break-inside: auto; margin-bottom: 1.1mm; }
+.u > h2 { break-after: avoid; }
+table, .box, li { break-inside: avoid; }
+.u > h2 { font-family: 'Pretendard Variable'; font-weight: 800; font-size: 8.6pt; padding: 0.5mm 1.4mm; margin-bottom: 0.7mm; border-left: 2.2mm solid var(--c); background: var(--p); }
+.u > h2 small { font-weight: 600; font-size: 8pt; color: var(--g); }
+.c2 { --c: var(--c2); --p: var(--c2p); } .c3 { --c: var(--c3); --p: var(--c3p); } .c4 { --c: var(--c4); --p: var(--c4p); } .c5 { --c: var(--c5); --p: var(--c5p); }
+p, li { margin-bottom: 0.2mm; }
+ul { list-style: none; }
+li { padding-left: 2.2mm; text-indent: -2.2mm; }
+li::before { content: '·'; display: inline-block; width: 2.2mm; text-indent: 0; font-weight: 700; color: var(--c); }
+b { font-weight: 700; }
+.k { font-family: 'Pretendard Variable'; font-weight: 700; color: var(--c); }
+.star { color: var(--c); font-weight: 700; }
+table { width: 100%; border-collapse: collapse; margin: 0.3mm 0 0.6mm; font-size: 8pt; line-height: 1.15; }
+th, td { border: 0.4pt solid var(--line); padding: 0.2mm 0.6mm; vertical-align: top; }
+th { background: var(--p); font-family: 'Pretendard Variable'; font-weight: 700; text-align: center; }
+td.h { font-family: 'Pretendard Variable'; font-weight: 700; background: #faf9f7; white-space: nowrap; }
+.box { border: 0.6pt solid var(--c); padding: 0.6mm 1mm; margin: 0.4mm 0 0.8mm; }
+.arrow { font-family: 'Pretendard Variable'; font-weight: 700; }
+.trap { border-top: 1.2pt solid var(--ink); margin-top: 1mm; padding-top: 1mm; }
+.trap h2 { font-family: 'Pretendard Variable'; font-weight: 800; font-size: 8.6pt; margin-bottom: 0.6mm; }
+.trap ol { list-style: none; display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 3.6mm; row-gap: 0.4mm; counter-reset: t; }
+.trap li { padding-left: 0; text-indent: 0; counter-increment: t; }
+.trap li::before { content: counter(t); width: auto; margin-right: 1mm; font-family: 'Pretendard Variable'; font-weight: 800; color: var(--ink); }
+.x { text-decoration: line-through; color: var(--g); }
+.o { font-weight: 700; }
+.note { font-size: 8pt; color: var(--g); }
+</style>
+</head>
+<body><div class="page">
+<header>
+  <h1>서운고 통합사회2 기말 · 시험 전날 한 장 정리<small>학교 학습지 ★ 중심</small></h1>
+  <div class="r">Ⅱ-3 · Ⅲ-3·4 · Ⅳ-2·3 · Ⅴ 전체 (원자력 시험 X)<br>★ = 학습지에서 되풀이 강조·선생님 필기</div>
+</header>
+<div class="cols">
+
+<!-- ───────── Ⅱ-3 ───────── -->
+<section class="u c2"><h2>Ⅱ-3 사회·공간 불평등 <small>학습지 03 ★정리표</small></h2>
+<table>
+<tr><th>현상</th><th>원인</th><th>★ 해결책</th></tr>
+<tr><td class="h">양극화(중층↓)</td><td>부의 대물림, 비정규직↑</td><td>사회 복지 제도</td></tr>
+<tr><td class="h">공간 불평등</td><td>성장 거점 개발 → 수도권 집중</td><td>지역 격차 완화 정책</td></tr>
+<tr><td class="h">약자 차별</td><td>선입견·편견</td><td>적극적 평등 실현 조치</td></tr>
+</table>
+<table>
+<tr><th></th><th>사회 보험</th><th>공공 부조</th><th>사회 서비스</th></tr>
+<tr><td class="h">비용</td><td>본인+사업주+국가</td><td>국가·지자체 <b>전액</b>(차등)</td><td>국가·지자체+일부 본인</td></tr>
+<tr><td class="h">급여</td><td>금전</td><td>금전</td><td><b>비금전</b></td></tr>
+<tr><td class="h">적용</td><td><b>의무 가입</b></td><td>신청</td><td>신청</td></tr>
+<tr><td class="h">재분배</td><td>중간</td><td><b>가장 큼</b></td><td>가장 작음</td></tr>
+<tr><td class="h">예</td><td>국민연금·건강·고용·산재</td><td>기초 생활 보장·기초 연금</td><td>노인 돌봄·장애인 활동 지원</td></tr>
+</table>
+<ul>
+<li><span class="k">지역 격차 완화</span> ① 다양한 기능의 <b>지방 분산</b>(공공 기관 이전, 이전 기업 세금 혜택) ② <b>자립형</b> 지역 발전 기반(지역 브랜드·장소 마케팅)</li>
+<li><span class="k">적극적 평등</span> 여성 할당제, 장애인 의무 고용 → 지나치면 <b>역차별</b></li>
+</ul>
+</section>
+
+<!-- ───────── Ⅲ-3 ───────── -->
+<section class="u c3"><h2>Ⅲ-3 자산 관리와 금융 <small>학습지 5·6</small></h2>
+<ul>
+<li><span class="k">예금</span> 요구불(입출금 자유, 이자↓) · 저축성(정기 예금·적금) → <b>예금자 보호</b>, 안전성↑ 수익성↓</li>
+<li><span class="k">채권</span> 정부·기업 발행, 만기 원금+이자 / 만기 전 매매, <b>발행처 파산 시 손실</b></li>
+<li><span class="k">주식</span> 주주(지분), <b>배당 + 매매 차익</b>, 원금 손실 가능</li>
+<li><span class="k">펀드</span> <b>간접 투자</b>, 수수료, 원금 손실·예금자 보호 X · <span class="k">연금</span> 국민·퇴직·개인</li>
+<li><span class="k">세 원칙</span> 수익성·안전성·유동성(현금화) — 안전성↑ 수익성↓ → <b>분산 투자</b> / 곧 쓸 돈 = 유동성</li>
+<li><span class="k">설계 5단계</span> 재무 <b>목표</b> 설정 → 상태 파악 → 계획 수립 → 실행 → 검토·평가(돌발 지출 → 수정)</li>
+<li><span class="k">경기</span> 과열 → 기준 금리↑ → 주식 부정적 / 침체 → 금리↓ → 긍정적 · <span class="k">정치</span> 안정 → 수익성, 불안 → 안전성·유동성</li>
+</ul>
+<table>
+<tr><th>★ 사건</th><th>영향</th><th>금융 선택</th></tr>
+<tr><td class="h">1997 외환 위기</td><td>원화 가치↓(환율↑), 부도·실업</td><td>안전성·유동성, 외화 빚 환율 위험</td></tr>
+<tr><td class="h">2022 미국 금리↑</td><td>달러 강세, 대출 이자↑, 자산값↓</td><td>예금 금리·대출·환율 함께</td></tr>
+<tr><td class="h">2022 러-우 침공</td><td>유가·원자재↑, 불확실성</td><td>정치 불안 → 안전성</td></tr>
+<tr><td class="h">2020 코로나19</td><td>항공·관광↓ / 배달·온라인 교육↑</td><td>업종별 파악, 분산 투자</td></tr>
+<tr><td class="h">2015 파리 협정</td><td>재생 에너지 기회 / 전환 비용</td><td>기업의 기후 대응 역량</td></tr>
+</table>
+</section>
+
+<!-- ───────── Ⅲ-4 ───────── -->
+<section class="u c3"><h2>Ⅲ-4 국제 무역 <small>학습지 8</small></h2>
+<ul>
+<li><span class="k">발생 이유</span> ① 생산 조건 차이 → 생산비 차이 ② <b>소비자 선호</b> 다양(자동차 수출하며 수입) / 확대 배경: 교통·통신 발달, 무역 장벽 완화</li>
+<li><span class="k">국제적 분업</span> 설계·부품·조립 나눔 → <b>상호 의존</b>↑(부품 공장 멈추면 조립국도 차질)</li>
+<li><span class="k">절대 우위</span> 생산량(스미스) / <span class="k">비교 우위</span> <b>기회비용 작은 쪽</b>(리카도) — 두 상품 모두 절대 우위 가능, 비교 우위는 한 상품씩</li>
+</ul>
+<div class="box"><b>X 1개의 기회비용 = Y 최대 생산량 ÷ X 최대 생산량</b> (Y는 역수) · 교환 비율이 두 나라 기회비용 <b>사이</b>면 둘 다 이익 · 이익 = 직접 만들 때 포기량 − 내주는 양</div>
+</section>
+
+<!-- ───────── Ⅳ-2 ───────── -->
+<section class="u c4"><h2>Ⅳ-2 국제 사회와 평화 <small>학습지 1~4쪽</small></h2>
+<ul>
+<li><span class="k">소극적 평화</span> 직접적(물리적) 폭력 없음 ⊂ <span class="k">적극적 평화</span> 간접적 폭력까지 없음 ★</li>
+<li><span class="k">구조적 폭력</span> 빈곤·차별·독재·착취(사회 구조), <b>의도하지 않아도</b> 폭력 / <span class="k">문화적 폭력</span> 종교·언어·예술로 폭력 <b>정당화</b>(성별 고정 관념, 명예 살인)</li>
+<li><span class="k">칸트</span> 영원한 평화 = 도덕적 의무, 확정 조항: 공화정 · 자유로운 국가들의 <b>연방</b>(세계 정부 X) · 보편적 우호 / <span class="k">갈퉁</span> 세 폭력, 적극적 평화, <b>평화적 수단</b>만</li>
+<li><span class="k">메콩강</span> 자원(물), 상류 <b>중국</b> 댐(1990년대~, 2024.3. 12개) → 하류 가뭄·생태계 피해, 물로 압박 / <span class="k">포클랜드</span> 영토, <b>1833~ 영국</b> 실효 지배 ↔ 아르헨티나(말비나스, 대륙붕), <b>1982 아르헨티나</b> 기습 → 영국 승리</li>
+</ul>
+<table>
+<tr><th>★ 행위 주체</th><th>핵심</th></tr>
+<tr><td class="h">국가</td><td>가장 기본, 자국 이익, 힘의 논리 → 대화·타협·외교</td></tr>
+<tr><td class="h">정부 간 기구</td><td>회원 = 국가 / UN·WTO·WHO·IMF(1997 구제 금융)</td></tr>
+<tr><td class="h">국제 NGO</td><td>개인·민간단체, 보편 가치 / 국경 없는 의사회(중립)</td></tr>
+<tr><td class="h">개인·기업</td><td>영향력 있는 개인 = 여론·기금 / 다국적 기업 = ESG·민간 외교</td></tr>
+</table>
+</section>
+
+<!-- ───────── Ⅳ-3 ───────── -->
+<section class="u c4"><h2>Ⅳ-3 분단·동아시아 갈등 <small>학습지 1~6쪽</small></h2>
+<ul>
+<li><span class="k">국제적 배경</span> 미·소 <b>냉전</b>(열전 아님), 1945.12. 모스크바 3국 외무 장관 회의 → 신탁 통치, <b>지정학적</b> 요충지</li>
+<li><span class="k">국내적 배경</span> 신탁 통치 찬반(<b>좌익 찬성·우익 반대</b>), UN 결의 총선거를 소련·북한 거부 → 1948.5.10. 남한만 총선거, 1950 6·25 → 1953 정전 협정 → 분단 고착</li>
+<li><span class="k">분단 비용</span> 국방비 등 <b>소모적·지속</b> / <span class="k">통일 비용</span> 통합 과정, <b>투자적</b> · 통일: 평화, 인도주의, 동질성, 경제(자본·기술 + 자원·노동력)</li>
+<li><span class="k">남북 합의</span> 1972 7·4(자주·평화·민족 대단결) · 1991 UN 동시 가입·남북 기본 합의서 · 2000 6·15 · 2007 10·4 · 2018 4·27 판문점·평양·9·19</li>
+<li><span class="k">동북공정</span> 2002~5년, 동북 3성, 고조선·부여·고구려·발해 → 중국 지방사 / <span class="k">일본</span> 침략→‘진출’, 독립운동 탄압→‘치안 유지’, 독도 / 해결: 한중일 <b>공동 역사 교재</b>(2005·2012), 국제 연대</li>
+<li><span class="k">영토</span> 쿠릴(러↔일) · 센카쿠(일↔중) · 시사(중↔베) · 난사(여러 나라)</li>
+<li><span class="k">위상·노력</span> 안보리 비상임(정치) · OECD·ODA 확대(경제) · 한류(문화) / DAC 2010 정식 · ODA·<b>PKO = 국가적</b>, NGO = 개인·민간 · KOICA 외교부·무상</li>
+</ul>
+</section>
+
+<!-- ───────── Ⅴ-1 ───────── -->
+<section class="u c5"><h2>Ⅴ-1 세계의 인구 <small>학습지 1~10쪽 (2벌)</small></h2>
+<table>
+<tr><th>★ 변천 모형</th><th>우리나라</th></tr>
+<tr><td class="h">1 고위 정체 다산다사</td><td>조선 시대 이전</td></tr>
+<tr><td class="h">2 초기 팽창 다산감사</td><td>일제 강점기~1960년대 초</td></tr>
+<tr><td class="h">3 후기 팽창 감산소사</td><td>1960 중반~1980년대 <b>산아 제한</b></td></tr>
+<tr><td class="h">4 저위 정체 소산소사</td><td>1990년대~ (만혼·비혼)</td></tr>
+<tr><td class="h">5 감소</td><td>2020~ 자연적 감소(총인구 2020 정점)</td></tr>
+</table>
+<ul>
+<li><span class="k">분포</span> 자연적: 밀집 = 온화한 기후·<b>벼농사</b>(동·동남·남부 아시아)·하천·평야 / 희박 = 건조·한대(그린란드)·열대 우림(아마존)·험준한 산지 · 사회·경제적: 밀집 = 공업·산업 혁명(서유럽·미국 북동부)·일자리 → <b>오늘날 사회·경제적↑</b> · 안데스 고산 = 온화 → 밀집</li>
+<li><span class="k">지표</span> 노령화 지수 = 노년 ÷ 유소년 × 100 · 부양비 = (유소년+노년) ÷ 청장년 × 100 · 65세↑ <b>7% 고령화·14% 고령·20% 초고령</b> 사회 · 선진국 노령화 지수·중위 연령↑ / 개도국 유소년 부양비↑</li>
+<li><span class="k">이동 유형</span> 기간(일시적·영구적) · 동기(자발적·<b>강제적</b>-노예 무역) · 범위(국내·국제) · 원인(경제적-동남아→한·일 / 종교적-<b>메카 순례</b> / 정치적-시리아 난민 / 환경적-투발루)</li>
+<li><span class="k">흐름</span> 경제적: 개도국 → <b>선진국</b> / 정치적: 불안정 지역 → <b>주변국</b>(난민)</li>
+</ul>
+<table>
+<tr><th>★ 이주 영향</th><th>긍정</th><th>부정</th></tr>
+<tr><td class="h">유출 지역</td><td>송금 → 외화·지역 경제, <b>실업률↓</b></td><td>노동력 부족, 산업 둔화, 침체</td></tr>
+<tr><td class="h">유입 지역</td><td>노동력 확보, 문화적 다양성</td><td>문화 갈등, 이주자 거주지, 도시 문제</td></tr>
+</table>
+<ul>
+<li><span class="k">인구 문제</span> 저출생 → 출산 장려·양육 지원 / 고령화 → 정년 연장·연금·사회 보장 / 인구 과잉 → 산아 제한·식량 증산 / 도시 문제(이촌향도) → 지역 균형 발전 · 우리나라: 산아 제한 → 성비 균형 → 출산 장려</li>
+</ul>
+</section>
+
+<!-- ───────── Ⅴ-2 ───────── -->
+<section class="u c5"><h2>Ⅴ-2 자원·에너지·지속가능 <small>학습지 1~8쪽</small></h2>
+<ul>
+<li><span class="k">기술적 의미</span> 기술로 이용 가능(넓음) / <span class="k">경제적 의미</span> + 경제성(좁음) — 우리 석탄 1980년대 후반 폐광</li>
+<li><span class="k">유한성</span> 가채 연수(석유 53.5·천연가스 48.6·석탄 139.0년) · <span class="k">편재성</span> 페르시아만 석유 절반 → 국제 이동·<b>자원 민족주의</b>(OPEC 1960) · <span class="k">가변성</span> 희토류</li>
+</ul>
+<table>
+<tr><th></th><th>석탄</th><th>석유</th><th>천연가스</th></tr>
+<tr><td class="h">분포</td><td>고생대, 고르게</td><td>제3기층 배사, 편재</td><td>석유와 함께</td></tr>
+<tr><td class="h">특징</td><td>산업용, <b>상용화 최초</b></td><td>소비 최다, 수송용</td><td>LNG·파이프라인, 가정용</td></tr>
+<tr><td class="h">수출</td><td>인니·오스트레일리아·러</td><td>사우디·미국·러</td><td>미국·러·카타르</td></tr>
+<tr><td class="h">수입</td><td>중국·인도·일본</td><td>중국·미국·인도</td><td>중국·일본·미국</td></tr>
+</table>
+<ul>
+<li>이동량 석유 > 천연가스 > 석탄 · ★<b>이동 지도</b>: 페르시아만 화살표 많음 = 석유 / 러시아 파이프라인·카타르 LNG = 천연가스 / 오스트레일리아·인도네시아 → 동아시아·인도 = 석탄</li>
+<li><span class="k">신에너지</span> 화석 연료 변환(수소·연료 전지) / <span class="k">재생</span> 태양광·태양열·수력·풍력·지열 — 초기 비용↑ 효율↓ → <b>경제성↓</b>, 고갈 우려↓·친환경</li>
+<li><span class="k">입지</span> 수력: 유량·낙차(중국·브라질·캐나다) · 풍력: 바람 강한 산지·해안(중국·미국·독일) · 태양광: 일사량↑ 강수↓(중국·미국·일본) · 지열: <b>판의 경계</b>(인도네시아·필리핀·뉴질랜드)</li>
+<li><span class="k">기후 변화·지속가능 발전</span> 온실가스 → 이상 기후·해수면↑ / 협약 1992·교토 1997·파리 2015 / 노력: 국제적(IPCC·OECD·WHO) · 국가적(탄소 중립 포인트·신재생 의무화) · 개인적(윤리적 소비)</li>
+</ul>
+</section>
+
+<!-- ───────── Ⅴ-3 ───────── -->
+<section class="u c5"><h2>Ⅴ-3 미래와 세계시민 <small>학습지 없음 · 개념서</small></h2>
+<ul>
+<li>세계시민: 자아 정체성·공동의 책임·관용과 개방성·<b>참여와 연대</b>(청원·기부·공정 무역) / 예측: 델파이·시나리오</li>
+</ul>
+</section>
+</div>
+
+<!-- ───────── 함정 ───────── -->
+<section class="trap"><h2>시험에 잘 나오는 함정 — 틀린 문장(회색) → 바른 문장(굵게)</h2>
+<ol>
+<li><span class="x">사회 보험은 원하는 사람만 가입</span> → <span class="o">의무 가입</span>, 재분배 효과 가장 큰 것은 <span class="o">공공 부조</span></li>
+<li><span class="x">비교 우위 = 많이 만드는 나라</span> → <span class="o">기회비용이 작은 나라</span></li>
+<li><span class="x">칸트는 세계 정부</span> → <span class="o">자유로운 국가들의 연방</span>, 적극적 평화 ⊃ 소극적 평화</li>
+<li><span class="x">포클랜드: 1982 영국이 기습</span> → <span class="o">아르헨티나 기습</span>, 1833~ 영국 실효 지배</li>
+<li><span class="x">신탁 통치 좌익 반대·우익 찬성</span> → <span class="o">좌익 찬성·우익 반대</span></li>
+<li><span class="x">분단 비용은 투자적</span> → <span class="o">통일 비용이 투자적</span>, 분단 비용은 소모적·지속</li>
+<li><span class="x">3단계(1960 중반~80년대) 출산 장려</span> → <span class="o">산아 제한</span></li>
+<li><span class="x">벼농사 지역 밀집 = 사회·경제적 요인</span> → <span class="o">자연적 요인</span>(인구 부양력)</li>
+<li><span class="x">유출 지역은 실업률↑</span> → <span class="o">실업률↓</span>, 대신 노동력 부족</li>
+</ol>
+</section>
+</div></body></html>
