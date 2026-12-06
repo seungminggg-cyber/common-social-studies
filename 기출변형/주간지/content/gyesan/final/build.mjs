@@ -45,9 +45,9 @@ const CIRCLED = ['①', '②', '③', '④', '⑤'];
 const load = async (f) => (existsSync(f) ? (await import(pathToFileURL(f).href)).default.questions : []);
 const qsAll = [...(await load(join(ROOT, 'final-a.js'))), ...(await load(join(ROOT, 'final-b.js')))];
 // 예상 오답률(%) — 이 학원 고1 중위권 기준(출제자 추정, 검수 뒤 고침)
-// 출제자 추정과 정답을 가린 다시 풀기(Opus) 추정을 함께 보고 정함(2026-12-06)
-const WRONG = { 'gs-F-01': 12, 'gs-F-02': 35, 'gs-F-03': 25, 'gs-F-04': 15, 'gs-F-05': 20, 'gs-F-06': 10, 'gs-F-07': 25, 'gs-F-08': 40, 'gs-F-09': 45, 'gs-F-10': 30, 'gs-F-11': 50, 'gs-F-12': 35, 'gs-F-13': 15,
-  'gs-F-14': 20, 'gs-F-15': 35, 'gs-F-16': 40, 'gs-F-17': 30, 'gs-F-18': 20, 'gs-F-19': 30, 'gs-F-20': 10, 'gs-F-21': 35, 'gs-F-22': 40, 'gs-F-23': 20, 'gs-F-24': 15, 'gs-F-25': 30 };
+// 출제자 추정, 다시 풀기(Opus)·모의고사 검수 채팅 추정을 함께 보고 정함(2026-12-06, 검수 뒤 4·6·13·20·25 어렵게 고침)
+const WRONG = { 'gs-F-01': 12, 'gs-F-02': 35, 'gs-F-03': 25, 'gs-F-04': 25, 'gs-F-05': 20, 'gs-F-06': 25, 'gs-F-07': 25, 'gs-F-08': 40, 'gs-F-09': 45, 'gs-F-10': 30, 'gs-F-11': 50, 'gs-F-12': 35, 'gs-F-13': 25,
+  'gs-F-14': 20, 'gs-F-15': 35, 'gs-F-16': 40, 'gs-F-17': 30, 'gs-F-18': 20, 'gs-F-19': 30, 'gs-F-20': 20, 'gs-F-21': 35, 'gs-F-22': 40, 'gs-F-23': 20, 'gs-F-24': 15, 'gs-F-25': 40 };
 {
   const msg = [];
   if (qsAll.length !== 25) msg.push(`문항 ${qsAll.length}개(계획 25)`);
