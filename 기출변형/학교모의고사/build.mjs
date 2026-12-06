@@ -2,6 +2,7 @@
 //
 //   node 학교모의고사/build.mjs inguk 1 [png]   인천국제고 1회 → 학교모의고사/out/인천국제고-모의고사1-문제.pdf · -정답과해설.pdf
 //   학교 키: gyeyang 계양고 · jakjeon 작전고 · inguk 인천국제고 · seoun 서운고 · gyesan 계산여고
+//   node 학교모의고사/build.mjs seoun final [png]  서운고 직보 기출유사(문항: 주간지/content/seoun/final/seoun-final.js, 배점·근거·예상 오답률) → 서운고-직보기출유사-문제.pdf · -정답과해설.pdf(교사용)
 //
 // 구성(강사 결정 2026-11-21): 객관식 25문항(5지), 상 12 · 특상 13, 문항마다 4점(100점), 50분.
 // 설계표 순서 그대로(난이도별 묶음 아님), 표지 없음, 첫 쪽 위에 학교·회차·이름 한 줄. 정답과 해설은 별책.
@@ -23,7 +24,9 @@ const { chromium } = (() => { try { return require('playwright'); } catch { retu
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const target = args[0] || '';
-const round = /^\d+$/.test(args[1] || '') ? args[1] : '1';
+const round = /^\d+$/.test(args[1] || '') ? args[1] : args[1] === 'final' ? 'final' : '1';
+// final = 직보(직전 보강) 기출유사 시험지: 학교 시험처럼 문항마다 배점(points), 교사용 해설에 근거(basis)·예상 오답률(wrong)
+const FINAL = round === 'final';
 const wantPng = args.includes('png');
 const OUT = join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
@@ -47,21 +50,25 @@ const CIRCLED = ['①', '②', '③', '④', '⑤'];
 
 // ── 문항 모으기 ──
 const load = async (f) => (existsSync(f) ? (await import(pathToFileURL(f).href)).default.questions : []);
-let qsAll = await load(join(ROOT, 'content', `${target}-${round}.js`));
+let qsAll = FINAL ? await load(join(ROOT, '..', '주간지', 'content', target, 'final', `${target}-final.js`)) : await load(join(ROOT, 'content', `${target}-${round}.js`));
 if (!qsAll.length) qsAll = [...(await load(join(ROOT, 'content', `${target}-${round}-a.js`))), ...(await load(join(ROOT, 'content', `${target}-${round}-b.js`)))];
 if (!qsAll.length) throw new Error(`문항 파일이 없음: content/${target}-${round}.js`);
 {
   const msg = [];
   if (qsAll.length !== 25) msg.push(`문항 ${qsAll.length}개(계획 25)`);
   const hard = qsAll.filter((q) => q.hard).length;
-  if (hard !== 13) msg.push(`특상 ${hard}개(계획 13)`);
+  if (!FINAL && hard !== 13) msg.push(`특상 ${hard}개(계획 13)`);
+  if (FINAL) { const sum = qsAll.reduce((s, q) => s + (q.points || 0), 0); if (Math.abs(sum - 100) > 0.01) msg.push(`배점 합 ${sum.toFixed(1)}(계획 100)`); }
   const out = qsAll.filter((q) => !SC.units.includes(q.unit.slice(3))).map((q) => q.id);
   if (out.length) msg.push(`범위 밖 단원: ${out.join(', ')}`);
   for (let i = 2; i < qsAll.length; i++) if (qsAll[i].answer === qsAll[i - 1].answer && qsAll[i].answer === qsAll[i - 2].answer) msg.push(`정답 3번 연속: ${i - 1}~${i + 1}번`);
   if (msg.length) console.warn(`계획과 다름: ${msg.join(' / ')}`);
 }
 const lvName = (q) => (q.hard ? '특상' : q.level);
-const parts = [{ no: 1, title: `실전 모의고사 ${round}회`, qs: qsAll.map((q) => structuredClone(q)) }];
+const TITLE = FINAL ? '직전 보강 · 기출유사' : `실전 모의고사 ${round}회`;
+const ptsOf = (q) => (FINAL ? q.points : 4);
+const ptsTxt = (q) => (FINAL ? ptsOf(q).toFixed(1) : 4); // 학교 시험처럼 4.0점
+const parts = [{ no: 1, title: TITLE, qs: qsAll.map((q) => structuredClone(q)) }];
 const live = parts;
 let qn = 0;
 for (const p of live) for (const q of p.qs) q._n = ++qn;
@@ -73,7 +80,7 @@ await ensureTerrain(all);
 
 // ── HTML ──
 const TAB = '종합'; // 여러 대단원이 섞이므로 색은 먹색(아래 doc의 style)
-const headLeft = `<b>MINT</b> | 실전 모의고사 · ${esc(SC.name)}`;
+const headLeft = `<b>MINT</b> | ${FINAL ? '직보 기출유사' : '실전 모의고사'} · ${esc(SC.name)}`;
 // 문제 머리: 개념서 번호 없이 '중단원 번호 + 개념 이름'(주간지와 같은 방식, 긴 이름은 줄임)
 function ccName(q) {
   const unit = UNITS[q.unit];
@@ -85,29 +92,36 @@ function ccName(q) {
 }
 
 function partPage(p) {
-  const total = p.qs.length * 4;
-  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 실전 모의고사 ${esc(round)}회 · ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
+  const total = Math.round(p.qs.reduce((s, q) => s + ptsOf(q), 0) * 10) / 10;
+  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 ${FINAL ? '직보 기출유사' : `실전 모의고사 ${esc(round)}회`} · ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
   const top = `<div class="top" id="part-1">${idLine}<div class="wk-day">
-      <div class="wk-day-no"><span>MOCK</span><em>${esc(round)}회</em></div>
-      <div class="wk-day-t"><span>${esc(SC.range)} · 문항마다 4점(${total}점)</span><h2>${esc(p.title)}</h2></div>
+      <div class="wk-day-no"><span>${FINAL ? 'FINAL' : 'MOCK'}</span><em>${FINAL ? '직보' : `${esc(round)}회`}</em></div>
+      <div class="wk-day-t"><span>${esc(SC.range)} · ${FINAL ? `배점은 문항마다 표시(${total}점)` : `문항마다 4점(${total}점)`}</span><h2>${esc(p.title)}</h2></div>
       <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>점수 <i></i>/ ${total}</span></div>
     </div><div class="wk-sep"><b>객관식</b><i>${p.qs.length}문항 · 5지 선다</i></div></div>`;
-  const qrows = p.qs.map((q) => questionHtml({ ...q, points: 4 }, q._n, { unit: UNITS[q.unit], mock: true })).join('\n');
+  const qrows = p.qs.map((q) => questionHtml({ ...q, points: ptsTxt(q) }, q._n, { unit: UNITS[q.unit], mock: true })).join('\n');
   return `<section class="flow" data-kind="day" data-tab="${TAB}" data-head-left="${headLeft}" data-head-right="${esc(p.title)}">${top}${qrows}</section>`;
 }
 
 function answersSection() {
   const rows = [];
   rows.push(`<div class="row row-ac"><div class="main"><div class="ans-check wb-quick"><div class="ans-list">${all.map((q) => `<span><b>${two(q._n)}</b> ${CIRCLED[q.answer - 1]}</span>`).join('')}</div></div></div></div>`);
+  if (FINAL) {
+    const avg = Math.round(all.reduce((s, q) => s + q.wrong, 0) / all.length);
+    const items = all.map((q) => `<span><b>${two(q._n)}</b> ${q.wrong}% <small>(${ptsTxt(q)}점)</small></span>`).join('');
+    rows.push(`<div class="row row-ac"><div class="main"><div class="aq-h"><span class="aq-meta">예상 오답률(이 학원 고1 중위권 기준, 문항 구조로 어림한 값) · 평균 약 ${avg}%</span></div><div class="ans-check wb-quick"><div class="ans-list">${items}</div></div></div></div>`);
+  }
   for (const p of live) {
     for (const q of p.qs) {
-      rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">4점 · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}</span></div><p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}</div></div></div>`);
+      const meta = FINAL ? `${ptsTxt(q)}점 · 예상 오답률 ${q.wrong}% · 개념서 ${esc(UNITS[q.unit].no)} 단원` : `4점 · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}`;
+      const basis = FINAL && q.basis ? `<div class="aq-note"><b>근거</b> ${inl(q.basis)}</div>` : '';
+      rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">${meta}</span></div><p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}${basis}</div></div></div>`);
     }
   }
-  return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · 실전 모의고사 ${esc(round)}회</span></div></div>${rows.join('\n')}</section>`;
+  return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · ${FINAL ? '직보 기출유사(교사용)' : `실전 모의고사 ${esc(round)}회`}</span></div></div>${rows.join('\n')}</section>`;
 }
 
-const name = `${SC.name}-모의고사${round}`;
+const name = FINAL ? `${SC.name}-직보기출유사` : `${SC.name}-모의고사${round}`;
 const doc = (title, sections) => `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
@@ -165,7 +179,7 @@ async function render(file, html) {
       if (!tab) return;
       tab.classList.add('wk-dtab');
       tab.style.top = '40mm';
-      tab.innerHTML = `<span><small>MOCK</small><b>${r}</b></span>`;
+      tab.innerHTML = r === 'final' ? '<span><small>직보</small><b>F</b></span>' : `<span><small>MOCK</small><b>${r}</b></span>`;
     });
   }, round);
   await pg.pdf({ path: join(OUT, `${file}.pdf`), preferCSSPageSize: true, printBackground: true });
@@ -179,10 +193,10 @@ async function render(file, html) {
   console.log(`${file}: ${pages}쪽 → 학교모의고사/out/${file}.pdf`);
   await pg.close();
 }
-await render(`${name}-문제`, doc(`${SC.name} 실전 모의고사 ${round}회`, live.map(partPage)));
+await render(`${name}-문제`, doc(`${SC.name} ${TITLE}`, live.map(partPage)));
 await render(`${name}-정답과해설`, doc(`${name} 정답과 해설`, [answersSection()]));
 await browser.close();
 // 정답 번호 고르게: ①~⑤ 몇 번씩
 const dist = [1, 2, 3, 4, 5].map((n) => `${CIRCLED[n - 1]}${all.filter((q) => q.answer === n).length}`).join(' ');
-console.log(`객관식 ${qn}문항 (상 ${all.filter((q) => !q.hard).length} · 특상 ${all.filter((q) => q.hard).length}) · 정답 분포 ${dist}`);
+console.log(FINAL ? `객관식 ${qn}문항 · 배점 합 ${all.reduce((s, q) => s + ptsOf(q), 0).toFixed(1)} · 예상 오답률 평균 ${(all.reduce((s, q) => s + q.wrong, 0) / all.length).toFixed(1)}% · 정답 분포 ${dist}` : `객관식 ${qn}문항 (상 ${all.filter((q) => !q.hard).length} · 특상 ${all.filter((q) => q.hard).length}) · 정답 분포 ${dist}`);
 if (failed) process.exit(1);
