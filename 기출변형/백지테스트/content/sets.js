@@ -25,5 +25,9 @@ export default {
   zgy: { name: '직보', dir: '직보', schools: { 계양고: ['zgy1', 'zgy2', 'zgy3', 'zgy4', 'zgy5', 'zgy6', 'zgy7', 'zgy8', 'zgy9', 'zgy10', 'zgy10b', 'zgy11', 'zgy12', 'zgym1', 'zgy13', 'zgy13b', 'zgy14', 'zgy14b', 'zgy15'] } },
   // 시험 직보 '최종 핵심개념 백지'(강사 2026-12-07: 학교별 1시간 = 외우기+쓰기+채점, 공통 50 : 학교 특화 50, 약 100칸) — node build.mjs seth
   // hc1~hc3 = 네 학교 겹치는 범위(Ⅲ-3·4, Ⅳ-2·3, Ⅴ-2·3) 공통 쪽, h<학교>N = 학교 특화 쪽. teacher: 교사용 모범 답안도 만듦.
-  h: { name: '최종', dir: '최종', teacher: true, schools: { 계양고: ['hgy1', 'hgy2', 'hc1', 'hgy3', 'hc2', 'hc3'] } },
+  h: { name: '최종', dir: '최종', teacher: true, number: '최종', schools: {
+    계양고: ['hgy1', 'hgy2', 'hc1', 'hgy3', 'hc2', 'hc3'],
+    계산여고: ['hgs1', 'hgs2', 'hc1', 'hc2', 'hc3', 'hgs3'], // 범위 Ⅰ-3·Ⅱ-3·Ⅲ-3·4·Ⅳ-2·3·Ⅴ-2·3, hgs3 = Ⅲ~Ⅴ 계산여고 학습지 특화
+    작전고: ['hjj1', 'hc1', 'hjj2', 'hc2', 'hjj3', 'hc3'], // 범위 Ⅲ·Ⅳ·Ⅴ 전체
+  } },
 };

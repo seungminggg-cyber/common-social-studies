@@ -227,7 +227,9 @@ if (SET) {
   if (sets.schools) {
     // 학교마다 파일 하나: 답지 → 테스트 (평일 클리닉, 강사 2026-11-23)
     for (const [school, list] of Object.entries(sets.schools)) {
-      const us = await Promise.all(list.map(load));
+      let us = await Promise.all(list.map(load));
+      // number: 쪽 머리의 작은 번호를 학교 묶음 순서대로(공통 쪽을 여러 학교가 다른 순서로 씀, 2026-12-07)
+      if (sets.number) us = us.map((u, i) => ({ ...u, sub: `${sets.number} ${'①②③④⑤⑥⑦⑧⑨⑩'[i]}` }));
       await make(`${NAME}-${school}`, [...us.map((u) => page(u, 'memo')), ...us.map((u) => page(u, 'blank'))], dir);
       if (sets.teacher) await make(`${NAME}-${school}-교사용`, us.map((u) => page(u, 'teacher')), dir); // 교사용 모범 답안(최종 백지, 2026-12-07)
     }
