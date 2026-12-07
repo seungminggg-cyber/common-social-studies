@@ -1,7 +1,7 @@
 // 계산여고 통합사회2 기말 — 시험 전날 보는 A4 한 장 정리 (2026-12-06, 강사 요청)
 //
 //   node 기출변형/주간지/content/gyesan/final/onepage.mjs
-//   → final/out/계산여고-시험전날-한장정리.pdf · .png
+//   → final/out/계산여고-통사2-기말-한장요약.pdf · .png  (강사 2026-12-07: 제목 한 줄만, 본문은 그대로)
 //
 // 내용은 계산여고 학습지(Ⅰ-3, Ⅱ-3, Ⅲ-3·4 + 환율·무역 이론 활동지, Ⅳ-2·3, Ⅴ-2·3)에서 되풀이해 강조된 것,
 // 계산여고 학습지에만 있는 것, 백지테스트 직보에서 강사가 더하라고 한 것만 새 문장으로 줄여 씀(학습지 문장을 옮기지 않음).
@@ -134,7 +134,7 @@ function blockHtml(b) {
 const mapHtml = `<section class="blk" style="--c:#234e8a;--s:#e3e9f3"><h3><i>Ⅴ·Ⅳ</i>지도 읽기</h3><p class="r"><b class="k">화석 에너지 이동</b> 인도네시아·오스트레일리아에서 출발해 중·인·일·한으로 = <b>석탄</b> / 서남아시아에서 사방으로 = <b>석유</b> / 러시아 → 유럽 파이프라인, 카타르 → 동아시아 LNG선 = <b>천연가스</b></p><p class="r"><b class="k">분쟁 지도</b> 지중해 동쪽 끝 = 이스라엘-팔레스타인 · 아프리카 동부 = 에티오피아 · 인도 북부 = 카슈미르 · 남아메리카 남쪽 바다 = 포클랜드 · 남극 = 남극 조약</p></section>`;
 const trapHtml = `<section class="blk trap"><h3><i>!</i>자주 나온 함정 — 틀린 문장 → 바른 문장</h3><ol>${TRAPS.map(([x, o]) => `<li><span class="x">× ${inl(x)}</span> → <b>${inl(o)}</b></li>`).join('')}</ol></section>`;
 
-const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>계산여고 시험 전날 한 장 정리</title>
+const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>계산여고 통사2 기말 한 장 요약</title>
 <link rel="stylesheet" href="../../../../../../../textbook/node_modules/font-kopubworld/css.local/all.css">
 <style>
 @page { size: A4; margin: 0; }
@@ -169,7 +169,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
 .trap .x { color: #111; }
 footer { font-size: 8pt; color: #444; border-top: .5pt solid #999; padding-top: .8mm; margin-top: 1mm; }
 </style></head><body><div class="page">
-<header><h1>계산여고 통합사회2 기말 — 시험 전날 한 장 정리<small>학교 학습지 핵심만 · ★ = 학습지 강조</small></h1><div class="r">MINT · 승민T<br>Ⅰ-3 · Ⅱ-3 · Ⅲ-3·4 · Ⅳ-2·3 · Ⅴ-2·3</div></header>
+<header><h1>계산여고 통사2 기말 한 장 요약</h1></header>
 <div class="cols">${BLOCKS.map(blockHtml).join('')}${mapHtml}${trapHtml}</div>
 
 </div></body></html>`;
@@ -191,7 +191,7 @@ const over = await pg.evaluate(() => {
 });
 if (over.bad.length) console.warn('넘침(칸 밖):', over.bad.join(', '));
 console.log(`가장 작은 글씨 ${over.minPt}pt · 마지막 블록 아래 남은 높이 ${over.room}px(마지막 단 기준)`);
-await pg.pdf({ path: join(OUT, '계산여고-시험전날-한장정리.pdf'), preferCSSPageSize: true, printBackground: true });
-await pg.screenshot({ path: join(OUT, '계산여고-시험전날-한장정리.png'), fullPage: false });
+await pg.pdf({ path: join(OUT, '계산여고-통사2-기말-한장요약.pdf'), preferCSSPageSize: true, printBackground: true });
+await pg.screenshot({ path: join(OUT, '계산여고-통사2-기말-한장요약.png'), fullPage: false });
 await browser.close();
-console.log('→ final/out/계산여고-시험전날-한장정리.pdf · .png');
+console.log('→ final/out/계산여고-통사2-기말-한장요약.pdf · .png');
