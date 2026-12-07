@@ -113,7 +113,7 @@ body { font-family: 'Pretendard Variable', sans-serif; color: #1a1a1a; font-size
 .hd-no b { font-size: 22pt; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
 .hd-t { padding: 2mm 4.5mm; align-self: center; }
 .hd-t span { font-size: 7.8pt; opacity: .85; letter-spacing: .04em; }
-.hd-t h1 { font-size: 15pt; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.hd-t h1 { font-size: 15pt; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; word-break: keep-all; }
 .score { display: flex; align-items: center; gap: 2mm; padding: 0 4mm; font-size: 8pt; font-weight: 600; }
 .score i { display: inline-block; width: 22mm; height: 6.5mm; background: #fff; }
 .score i.s { width: 10mm; }
@@ -226,7 +226,9 @@ if (SET) {
   const all = [];
   if (sets.schools) {
     // 학교마다 파일 하나: 답지 → 테스트 (평일 클리닉, 강사 2026-11-23)
+    const one = args.find((a) => sets.schools[a]); // 학교 하나만: node build.mjs seth 계양고
     for (const [school, list] of Object.entries(sets.schools)) {
+      if (one && school !== one) continue;
       let us = await Promise.all(list.map(load));
       // number: 쪽 머리의 작은 번호를 학교 묶음 순서대로(공통 쪽을 여러 학교가 다른 순서로 씀, 2026-12-07)
       if (sets.number) us = us.map((u, i) => ({ ...u, sub: `${sets.number} ${'①②③④⑤⑥⑦⑧⑨⑩'[i]}` }));
