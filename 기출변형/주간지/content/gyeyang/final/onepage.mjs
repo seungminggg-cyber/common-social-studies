@@ -1,7 +1,7 @@
 // 계양고 2학기 기말 — 시험 전날 보는 A4 한 장 정리 (2026-12-06, 조정 채팅 전달 강사 요청)
 //
 //   node 기출변형/주간지/content/gyeyang/final/onepage.mjs
-//   → final/out/계양고-시험전날-한장정리.pdf · .png
+//   → final/out/계양고-통사2-기말-한장요약.pdf · .png
 //
 // 근거: 계양고 학습지(Ⅲ 74~92쪽, Ⅳ 101~111쪽, Ⅴ-2 96~99쪽, Ⅴ-3 100쪽, 재화의 구분 표)에서 되풀이해 강조된 것,
 // 계양고 학습지에만 있는 것, 백지테스트 직보 채팅에서 강사가 덧붙인 것. 학습지에 없는 개념은 넣지 않는다.
@@ -24,8 +24,7 @@ const C = { 3: '#1f6f78', 4: '#5b4a8b', 5: '#3d7a3a' };
 
 const body = `
 <div class="top">
-  <div class="ttl"><b>계양고 통합사회2 기말</b> 시험 전날 한 장 정리 <span>Ⅲ·Ⅳ 전체, Ⅴ-2·3 · 학교 학습지 중심</span></div>
-  <div class="ck">함정 문장은 오른쪽 아래 상자</div>
+  <div class="ttl"><b>계양고 통사2 기말 한 장 요약</b></div>
 </div>
 <div class="cols">
 
@@ -142,7 +141,7 @@ const body = `
 <li>✗ ESG의 G = <s>Green</s> → ○ <b>지배 구조</b></li></ol></div>
 </div>`;
 
-const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>계양고 시험 전날 한 장 정리</title>
+const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>계양고 통사2 기말 한 장 요약</title>
 <link rel="stylesheet" href="${up}textbook/node_modules/font-kopubworld/css.local/all.css">
 <style>
 @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; src: url('${up}textbook/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
@@ -193,7 +192,7 @@ const check = await pg.evaluate(() => {
 });
 if (check.over || check.lastRight > check.boxRight + 2) console.warn('넘침! 내용을 줄여야 함', check);
 else console.log('한 쪽 안에 들어감', check);
-await pg.pdf({ path: join(OUT, '계양고-시험전날-한장정리.pdf'), preferCSSPageSize: true, printBackground: true });
-await pg.screenshot({ path: join(OUT, '계양고-시험전날-한장정리.png'), fullPage: false });
+await pg.pdf({ path: join(OUT, '계양고-통사2-기말-한장요약.pdf'), preferCSSPageSize: true, printBackground: true });
+await pg.screenshot({ path: join(OUT, '계양고-통사2-기말-한장요약.png'), fullPage: false });
 await browser.close();
-console.log('→ final/out/계양고-시험전날-한장정리.pdf · .png');
+console.log('→ final/out/계양고-통사2-기말-한장요약.pdf · .png');
