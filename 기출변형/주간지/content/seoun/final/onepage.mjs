@@ -1,4 +1,4 @@
-// 서운고 시험 전날 A4 한 장 정리 → PDF·PNG (학교모의고사/out/, 저장소에 올리지 않음)
+// 서운고 통사2 기말 한 장 요약(시험 전날 A4 한 장) → PDF·PNG (학교모의고사/out/, 저장소에 올리지 않음)
 //   node 기출변형/주간지/content/seoun/final/onepage.mjs
 // 넘침 검사: 세 단을 넘어 네 번째 단이 생기거나 쪽 아래로 넘치면 경고한다(그러면 내용을 줄인다).
 import { createRequire } from 'node:module';
@@ -23,7 +23,7 @@ const chk = await pg.evaluate(() => {
 console.log(`단 넘침 ${chk.colsOver}px · 쪽 아래 여유 ${(-chk.pageOver).toFixed(1)}px · 가장 작은 글씨 ${(chk.minFont * 0.75).toFixed(2)}pt`);
 if (chk.colsOver > 1) console.warn('경고: 세 단에 다 들어가지 않음 — 내용을 줄이세요');
 if (chk.pageOver > 0) console.warn('경고: 쪽 아래로 넘침');
-await pg.pdf({ path: join(OUT, '서운고-시험전날-한장정리.pdf'), preferCSSPageSize: true, printBackground: true });
-await pg.screenshot({ path: join(OUT, '서운고-시험전날-한장정리.png'), clip: { x: 0, y: 0, width: 794, height: 1123 } });
-console.log('→ 학교모의고사/out/서운고-시험전날-한장정리.pdf · .png');
+await pg.pdf({ path: join(OUT, '서운고-통사2-기말-한장요약.pdf'), preferCSSPageSize: true, printBackground: true });
+await pg.screenshot({ path: join(OUT, '서운고-통사2-기말-한장요약.png'), clip: { x: 0, y: 0, width: 794, height: 1123 } });
+console.log('→ 학교모의고사/out/서운고-통사2-기말-한장요약.pdf · .png');
 await browser.close();
