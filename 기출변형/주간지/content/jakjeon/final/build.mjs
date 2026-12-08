@@ -23,9 +23,16 @@ const args = process.argv.slice(2);
 const target = 'jakjeon';
 const round = '직보';
 const wantPng = args.includes('png');
-// set=f2 → 기출 변형 2회차(items-f2.js, 24문항). 없으면 기출유사(items.js, 25문항)
+// set=f2 → 기출 변형 2회차(items-f2.js, 24문항), set=map → 분쟁 지도·동아시아 영토 분쟁 10문항(items-map.js, 배점 없음).
+// 없으면 기출유사(items.js, 25문항)
 const SET = (args.find((a) => a.startsWith('set=')) || 'set=f1').slice(4);
-const F2 = SET === 'f2';
+const SETS = {
+  f1: { file: 'items.js', n: 25, title: '기말 직보 · 기출유사 시험지', short: '기출유사', tab: '직보', name: '기말직보-기출유사', points: true, time: '50분' },
+  f2: { file: 'items-f2.js', n: 24, title: '기말 직보 · 기출 변형 2회', short: '기출 변형 2회', tab: '변형2', name: '기말직보-변형2회', points: true, time: '50분' },
+  map: { file: 'items-map.js', n: 10, title: '세계 분쟁 지도 · 동아시아 영토 분쟁', short: '분쟁 지도·영토 분쟁', tab: '분쟁', name: '분쟁지도-영토분쟁-10문항', points: false, time: '20분' },
+};
+const CF = SETS[SET];
+if (!CF) throw new Error(`set=${SET}을 모름 (${Object.keys(SETS).join(', ')})`);
 const OUT = join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
 
@@ -45,19 +52,19 @@ const two = (n) => String(n).padStart(2, '0');
 const CIRCLED = ['①', '②', '③', '④', '⑤'];
 
 // ── 문항 모으기 ──
-const qsAll = (await import(pathToFileURL(join(ROOT, F2 ? 'items-f2.js' : 'items.js')).href)).default.questions;
+const qsAll = (await import(pathToFileURL(join(ROOT, CF.file)).href)).default.questions;
 {
   const msg = [];
-  if (qsAll.length !== (F2 ? 24 : 25)) msg.push(`문항 ${qsAll.length}개(계획 ${F2 ? 24 : 25})`);
-  const total = Math.round(qsAll.reduce((a, q) => a + q.points, 0) * 10) / 10;
-  if (total !== 100) msg.push(`배점 합 ${total}점(계획 100)`);
+  if (qsAll.length !== CF.n) msg.push(`문항 ${qsAll.length}개(계획 ${CF.n})`);
+  const total = Math.round(qsAll.reduce((a, q) => a + (q.points || 0), 0) * 10) / 10;
+  if (CF.points && total !== 100) msg.push(`배점 합 ${total}점(계획 100)`);
   const out = qsAll.filter((q) => !SC.units.includes(q.unit.slice(3))).map((q) => q.id);
   if (out.length) msg.push(`범위 밖 단원: ${out.join(', ')}`);
   for (let i = 2; i < qsAll.length; i++) if (qsAll[i].answer === qsAll[i - 1].answer && qsAll[i].answer === qsAll[i - 2].answer) msg.push(`정답 3번 연속: ${i - 1}~${i + 1}번`);
   if (msg.length) console.warn(`계획과 다름: ${msg.join(' / ')}`);
 }
 const lvName = (q) => q.level;
-const TITLE = F2 ? '기말 직보 · 기출 변형 2회' : '기말 직보 · 기출유사 시험지';
+const TITLE = CF.title;
 const parts = [{ no: 1, title: TITLE, qs: qsAll.map((q) => structuredClone(q)) }];
 // 그림 블록(svgfig)은 자리표시 글로 바꿔 두었다가 HTML에서 그림으로 바꾼다
 for (const q of parts[0].qs) q.data = (q.data || []).map((d) => (d.t === 'svgfig' ? { t: 'p', text: `@@SVG:${d.key}@@` } : d));
@@ -151,12 +158,12 @@ const mathSym = (html) => html.replace(/(\s)(&gt;|&lt;)(?=[\s　])/g, '$1<span s
 const svgFill = (html) => mathSym(html.replace(/<p class="p">@@SVG:(\w+)@@<\/p>/g, (m, k) => SVGS[k] || m));
 
 function partPage(p) {
-  const total = Math.round(p.qs.reduce((a, q) => a + q.points, 0));
-  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 2학기 기말 대비 직보 · ${F2 ? '기출 변형 2회' : '기출유사'} ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
+  const total = Math.round(p.qs.reduce((a, q) => a + (q.points || 0), 0));
+  const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 2학기 기말 대비 직보 · ${CF.short} ${p.qs.length}문항 · ${CF.time}</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
   const top = `<div class="top" id="part-1">${idLine}<div class="wk-day">
-      <div class="wk-day-no"><span>FINAL</span><em>${F2 ? '변형2' : '직보'}</em></div>
-      <div class="wk-day-t"><span>${esc(SC.range)} · ${total}점 만점 · 배점은 문항 끝에</span><h2>${esc(p.title)}</h2></div>
-      <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>점수 <i></i>/ ${total}</span></div>
+      <div class="wk-day-no"><span>FINAL</span><em>${CF.tab}</em></div>
+      <div class="wk-day-t"><span>${CF.points ? `${esc(SC.range)} · ${total}점 만점 · 배점은 문항 끝에` : '학습지 지도 · 동아시아 영토 분쟁 내용만'}</span><h2>${esc(p.title)}</h2></div>
+      <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>${CF.points ? `점수 <i></i>/ ${total}` : `맞힌 수 <i></i>/ ${p.qs.length}`}</span></div>
     </div><div class="wk-sep"><b>객관식</b><i>${p.qs.length}문항 · 5지 선다</i></div></div>`;
   const qrows = p.qs.map((q) => svgFill(questionHtml(q, q._n, { unit: UNITS[q.unit], mock: true }))).join('\n');
   return `<section class="flow" data-kind="day" data-tab="${TAB}" data-head-left="${headLeft}" data-head-right="${esc(p.title)}">${top}${qrows}</section>`;
@@ -167,13 +174,13 @@ function answersSection() {
   rows.push(`<div class="row row-ac"><div class="main"><div class="ans-check wb-quick"><div class="ans-list">${all.map((q) => `<span><b>${two(q._n)}</b> ${CIRCLED[q.answer - 1]}</span>`).join('')}</div></div></div></div>`);
   for (const p of live) {
     for (const q of p.qs) {
-      rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">${q.points}점 · 예상 오답률 ${q.wrong}% · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}</span></div>${mathSym(`<p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}`)}<div class="aq-note"><b>근거</b> ${inl(q.basis)}</div></div></div></div>`);
+      rows.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(q._n)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="aq-lv lv-상">${esc(lvName(q))}</span><span class="aq-meta">${q.points ? `${q.points}점 · ` : ''}예상 오답률 ${q.wrong}% · ${esc(UNITS[q.unit].no)} ${esc(UNITS[q.unit].title)}</span></div>${mathSym(`<p>${inl(q.explain)}</p>${q.note ? `<div class="aq-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}`)}<div class="aq-note"><b>근거</b> ${inl(q.basis)}</div></div></div></div>`);
     }
   }
   return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · ${esc(TITLE)} (교사용: 근거·예상 오답률)</span></div></div>${rows.join('\n')}</section>`;
 }
 
-const name = F2 ? `${SC.name}-기말직보-변형2회` : `${SC.name}-기말직보-기출유사`;
+const name = `${SC.name}-${CF.name}`;
 const doc = (title, sections) => `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
@@ -232,7 +239,7 @@ async function render(file, html) {
       tab.style.top = '40mm';
       tab.innerHTML = `<span><small>FINAL</small><b>${r}</b></span>`;
     });
-  }, F2 ? '변형2' : round);
+  }, CF.tab);
   await pg.pdf({ path: join(OUT, `${file}.pdf`), preferCSSPageSize: true, printBackground: true });
   if (wantPng) {
     const dir = join(OUT, 'png', file);
