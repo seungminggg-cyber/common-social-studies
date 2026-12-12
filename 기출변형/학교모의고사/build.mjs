@@ -4,6 +4,7 @@
 //   학교 키: gyeyang 계양고 · jakjeon 작전고 · inguk 인천국제고 · seoun 서운고 · gyesan 계산여고
 //   node 학교모의고사/build.mjs seoun final [png]  서운고 직보 기출유사(문항: 주간지/content/seoun/final/seoun-final.js, 배점·근거·예상 오답률) → 서운고-직보기출유사-문제.pdf · -정답과해설.pdf(교사용)
 //   node 학교모의고사/build.mjs seoun final2 [png] 서운고 직보 기출유사 2회(문항: seoun-final2.js, 24문항 — 올해 기출 2학기 중간과 같은 배점 틀) → 서운고-직보기출유사2-…
+//   node 학교모의고사/build.mjs seoun final4 [png] 서운고 4회(학습지 문제를 거의 그대로 쓴 문항이 있어 주간지/content/seoun/private/seoun-final4.js — 저장소에 올리지 않음, PDF만 전달)
 //
 // 구성(강사 결정 2026-11-21): 객관식 25문항(5지), 상 12 · 특상 13, 문항마다 4점(100점), 50분.
 // 설계표 순서 그대로(난이도별 묶음 아님), 표지 없음, 첫 쪽 위에 학교·회차·이름 한 줄. 정답과 해설은 별책.
@@ -54,6 +55,8 @@ const CIRCLED = ['①', '②', '③', '④', '⑤'];
 // ── 문항 모으기 ──
 const load = async (f) => (existsSync(f) ? (await import(pathToFileURL(f).href)).default.questions : []);
 let qsAll = FINAL ? await load(join(ROOT, '..', '주간지', 'content', target, 'final', `${target}-${round}.js`)) : await load(join(ROOT, 'content', `${target}-${round}.js`));
+// 학습지 문제를 거의 그대로 쓴 회차(서운고 4회 등)는 저장소에 올리지 않는 private/ 폴더에 둔다(.gitignore)
+if (FINAL && !qsAll.length) qsAll = await load(join(ROOT, '..', '주간지', 'content', target, 'private', `${target}-${round}.js`));
 if (!qsAll.length) qsAll = [...(await load(join(ROOT, 'content', `${target}-${round}-a.js`))), ...(await load(join(ROOT, 'content', `${target}-${round}-b.js`)))];
 if (!qsAll.length) throw new Error(`문항 파일이 없음: content/${target}-${round}.js`);
 {
