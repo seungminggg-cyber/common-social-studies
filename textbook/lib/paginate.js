@@ -273,7 +273,9 @@
     if (!PROMPTS[kind]) return;
     const H = page.querySelector('.page-body').clientHeight;
     const room = Math.min(...slots.map(slotRoom));
-    if (room < H * (L.memoMin || 0.1)) return;
+    // 수능형 문제 끝 쪽은 조금 작은 빈 곳도 '오답 노트'로 채운다(LAYOUT.examMemoMin, 시안 M·N)
+    const min = kind === 'exam' && L.examMemoMin ? L.examMemoMin : (L.memoMin || 0.1);
+    if (room < H * min) return;
     const box = region.querySelector('.region-slots');
     const used = box.clientHeight - room;
     box.style.flex = 'none';

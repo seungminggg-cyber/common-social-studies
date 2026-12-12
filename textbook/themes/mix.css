@@ -92,3 +92,24 @@ body.theme-mx { font-family: var(--sans-i); }
 /* '이 책의 구성' 번호: 문제 번호와 같은 노란 그림자 배지(2026-12-12) */
 .theme-mx .gd-n { clip-path: none; border-radius: 2.2mm; width: 8.4mm; height: 7.8mm; background: var(--c1); font-family: var(--num-i); font-weight: 900; font-size: 9.5pt; box-shadow: .9mm .9mm 0 var(--yel); }
 .theme-mx .guide-list li { border-top: 1.4pt dotted #c9d3d8; }
+
+/* ── 수능형 문제 촘촘하게: 한 쪽에 4문항 안팎(강사 2026-12-12) ──
+   번호 칸을 좁혀 글 폭을 넓히고, 줄 간격·문항 사이 간격·'다시 보기' 칸을 줄인다. 글자 크기는 그대로. */
+.theme-mx .q.q2 { grid-template-columns: 8.8mm minmax(0, 1fr); column-gap: 1.8mm; }
+.theme-mx .q2-side { gap: 1.1mm; padding-top: .2mm; }
+.theme-mx .q2 .q-no { width: 8.4mm; height: 7.8mm; border-radius: 2.4mm; font-size: 11pt; box-shadow: .9mm .9mm 0 var(--yel); }
+.theme-mx .q2-lv { width: 8.8mm; }
+.theme-mx .q2-lv i { font-size: 7pt; }
+.theme-mx .q2-lv em { margin-top: .4mm; font-size: 6.4pt; }
+.theme-mx .q2-lv em::before { content: none; }
+.theme-mx .region-exam .slot > .row + .row { margin-top: 3.2mm; padding-top: 3.2mm; }
+.theme-mx .q2 .q-stem { line-height: 1.5; margin-bottom: 1.6mm; }
+.theme-mx .region-exam .q2 .choices li { line-height: 1.52; }
+.theme-mx .region-exam .q2 .q-data, .theme-mx .region-exam .q2 .bogi { line-height: 1.55; }
+.theme-mx .q2-foot { margin-top: 1.6mm; gap: 1mm; }
+.theme-mx .q2-cc, .theme-mx .q2-type { font-size: 6.9pt; padding-top: .15mm; padding-bottom: .15mm; }
+.theme-mx .q2-cc::before { font-size: 6.4pt; padding: 0 1.5mm; margin-right: 1.1mm; }
+/* 문제 속 그래프·지도는 90% 폭(높이도 90%), 표 글씨는 조금 작게(강사 2026-12-12, 개념 쪽 그림은 그대로) */
+.theme-mx .region-exam .q-data .fig-body { width: 90%; margin-left: auto; margin-right: auto; }
+.theme-mx .region-exam .q-data .tbl { font-size: 8pt; }
+.theme-mx .region-exam .q-data .tbl th, .theme-mx .region-exam .q-data .tbl td { padding-top: .7mm; padding-bottom: .7mm; line-height: 1.4; }
