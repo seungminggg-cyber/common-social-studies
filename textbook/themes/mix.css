@@ -1,0 +1,48 @@
+/* 혼합 시안 공통(시안 M·N, 2026-12-12)
+ *
+ * 강사: 문제 파트는 문제집형(L) + LINE Seed로 확정. 개념 파트는 판서형(J)이 과하지 않아 좋으니 둘을 섞어 보자.
+ *  - 바탕은 문제집형(L): 마스코트 '미니', 리본 개념 제목·동그란 도장, 색 탭 상자, 색색 한 장 정리
+ *  - 판서형(J)에서 가져온 것: 칠판 첫머리(단원 첫 쪽·한 장 정리 띠·자료 해석 연습 띠), 삐뚤한 형광펜·물결 밑줄, 펜 동그라미 번호
+ *  - 판서형의 손글씨 필기·포스트잇·테이프·폴라로이드는 강사가 고르지 않아 뺐다
+ *  - 본문 글꼴 LINE Seed(문제 글꼴과 같게, fonts-ext.css의 'LINE Seed TT')
+ * m.css(판서 느낌 많이)·n.css(문제집 느낌 많이)가 이 파일 위에 덮어쓴다. body 클래스: theme-l theme-mx theme-m|n qf-line
+ */
+@import url('l.css');
+
+:root {
+  --sans-i: 'I Punct', 'LINE Seed TT', 'LINE Seed Sans KR', 'Paperlogy', sans-serif;
+  --track: -.03em;
+  --chalk: #f5f1e4; --chalk-y: #ffe79a; --wood: #8a5a33; --pen: #2457c5;
+}
+.theme-mx { --hl: url('../assets/deco/hl-yellow.svg'); --hl-p: url('../assets/deco/hl-pink.svg');
+  --cir-r: url('../assets/deco/circle-red.svg'); --cir-b: url('../assets/deco/circle-blue.svg'); --cir-k: url('../assets/deco/circle-ink.svg');
+  --ul-r: url('../assets/deco/underline-red.svg'); --ul-b: url('../assets/deco/underline-blue.svg'); --board: url('../assets/deco/chalk.svg');
+  --hand: 'Nanum Pen Script', cursive; }
+body.theme-mx { font-family: var(--sans-i); }
+
+/* ── 단원 첫머리: 칠판 + 나무 받침 + 마스코트(문제집형의 마스코트·말풍선 그대로) ── */
+.theme-mx .opener.op-i, .theme-mx .page.even .opener.op-i { background: var(--board) center/100% 100% no-repeat; color: var(--chalk); border-radius: 1.6mm 1.6mm 0 0;
+  border-bottom: 3.4mm solid var(--wood); box-shadow: 0 1.6mm 0 -.6mm #6b4426; padding: 8mm 48mm 6.4mm 8mm; }
+.theme-mx .op-i .op-title { color: #fbf8ee; text-shadow: 0 0 .6px rgba(255,255,255,.6); }
+
+/* ── 한 장 정리 띠·자료 해석 연습 띠: 칠판 ── */
+.theme-mx .band.band-summary { background: var(--board) center/100% 100% no-repeat; clip-path: none; border-radius: 1.4mm 1.4mm 0 0; margin-right: 0;
+  border-bottom: 2.6mm solid var(--wood); padding: 3.4mm 6mm 3.2mm; }
+.theme-mx .band.band-summary .band-title { color: #fbf8ee; }
+.theme-mx .band.band-summary .band-unit { color: rgba(245,241,228,.88); }
+.theme-mx .band.band-summary .band-unit b { background: none; color: var(--chalk-y); border: 1.3px solid var(--chalk-y); }
+.theme-mx .sec { background: var(--board) center/100% 100% no-repeat; border-radius: 1.2mm; border-bottom: 2mm solid var(--wood); color: #fbf8ee; padding: 2mm 5mm; }
+
+/* ── 형광펜: 굵은 글씨에 손으로 그은 노란 형광펜, 밑줄은 빨간 물결 ── */
+.theme-mx .region-concept .main b, .theme-mx .note b, .theme-mx .sm-c li b { color: var(--ink); background: var(--hl) 0 90%/100% 54% no-repeat;
+  padding: 0 .3mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.theme-mx .region-concept .tbl b, .theme-mx .region-concept .kv b, .theme-mx .region-concept .row-tk .tk-head b { background: none; padding: 0; }
+.theme-mx mark { background: var(--hl-p) 0 90%/100% 56% no-repeat; }
+.theme-mx .region-concept u { text-decoration: none; background: var(--ul-r) 0 100%/100% .42em no-repeat; padding-bottom: .12em; }
+
+/* ── 펜 동그라미: 이 단원의 개념 번호(빨강), 핵심 질문 번호(파랑) ── */
+.theme-mx .cc-index li b { background: var(--cir-r) center/100% 100% no-repeat; color: var(--red); border-radius: 0; min-width: 7.4mm; height: 6.8mm; }
+.theme-mx .gq-n { background: var(--cir-b) center/100% 100% no-repeat; color: var(--pen); border-radius: 0; width: 6mm; height: 5.6mm; }
+
+/* 문제 속 표 제목은 큰 제목 글꼴 대신 문제 글꼴(LINE Seed)로 작게 */
+.theme-mx .q2 .tbl-title { font-family: var(--qf-body); font-size: 9.2pt; font-weight: 700; color: var(--ink); }

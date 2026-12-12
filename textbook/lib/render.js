@@ -41,12 +41,14 @@ function curlyQuotes(h) {
 // 지금 그리는 시안. 시안 I(시중 교재형)만 몇몇 블록의 짜임이 다르다(나머지 시안은 예전과 같은 HTML).
 let STYLE = '';
 // 시안 I(2026-11-30)와 디자인 후보 J·K·L(2026-12-12)은 같은 짜임(개념 제목 부제 나눔, 개념 목록 쪽 번호, 띠 제목 영어 이름표 등)을 쓴다
-const NEWS = ['i', 'j', 'k', 'l'];
+const NEWS = ['i', 'j', 'k', 'l', 'm', 'n'];
+// 문제집형 짜임(시안 L)을 쓰는 시안: L과 혼합 시안 M(판서 많이)·N(문제집 많이, 2026-12-12)
+const isL = () => ['l', 'm', 'n'].includes(STYLE);
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
 const OP_PHOTOS = new Set();
 // 디자인 후보 J·L의 문제 쪽(2026-12-12 강사: "문제 파트가 기존·AI 자료와 너무 비슷") — 문제 머리 줄 없이 새 짜임
-const isQ2 = () => STYLE === 'j' || STYLE === 'l';
+const isQ2 = () => STYLE === 'j' || isL();
 let SUBJ = ''; // 책 과목(시험지 머리에 씀)
 // 시안마다 따로 불러오는 글꼴(node_modules). 내려받는 글꼴(에스코어 드림·G마켓 산스·페이퍼로지)은 themes/fonts-ext.css
 const THEME_FONTS = {
@@ -54,6 +56,8 @@ const THEME_FONTS = {
   j: [],
   k: ['@fontsource/gothic-a1/400.css', '@fontsource/gothic-a1/500.css', '@fontsource/gothic-a1/700.css', '@fontsource/gothic-a1/800.css', '@fontsource/nanum-myeongjo/700.css', '@fontsource/nanum-myeongjo/800.css'],
   l: ['@fontsource/jua/400.css'],
+  m: ['@fontsource/jua/400.css'],
+  n: ['@fontsource/jua/400.css'],
 };
 // 문제 글꼴 후보(2026-12-12, 시안 L 문제 쪽만): build-book의 qf=이름 → body에 qf-이름, 글꼴 css 연결(themes/l.css 끝)
 //  maru = 마루 부리(네이버, OFL) / hcr = 함초롬바탕(한컴, 출판물 무료) / line = LINE Seed Sans KR(OFL)
@@ -64,6 +68,7 @@ const QF_FONTS = {
 };
 const themeFontLinks = (t) => (THEME_FONTS[t] || []).map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n');
 const themeBodyClass = (t) => ({ d: 'b theme-d', e: 'b theme-d theme-e', f: 'b theme-d theme-f', g: 'b theme-d theme-g', h: 'b theme-d theme-h' }[t]
+  || (['m', 'n'].includes(t) ? `b theme-d theme-h theme-i theme-l theme-mx theme-${t} qf-line` : '')
   || (NEWS.includes(t) ? `b theme-d theme-h theme-i${t === 'i' ? '' : ` theme-${t}`}` : t));
 // 수능 MINIMAP(수능판) 여부 — 책(book.edition / full.edition)이 'sn'이면 출제 빈도 기준 문구가 다르다
 let SN = false;
@@ -401,9 +406,9 @@ function checkRows(u) {
   const out = [];
   const nOx = u.check.ox.length, nAll = nOx + u.check.blank.length;
   const rng = (a, b) => (isQ2() ? `<b class="ins-rng">[${two(a)}~${two(b)}]</b> ` : '');
-  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${rng(1, nOx)}${STYLE === 'l' ? '다음 문장이 옳으면 O, 옳지 않으면 X에 표시하시오.' : isI() ? '다음 문장이 옳으면 O, 옳지 않으면 X를 쓰시오.' : '다음 문장이 맞으면 O, 틀리면 X에 표시하시오.'}</div></div></div>`);
+  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${rng(1, nOx)}${isL() ? '다음 문장이 옳으면 O, 옳지 않으면 X에 표시하시오.' : isI() ? '다음 문장이 옳으면 O, 옳지 않으면 X를 쓰시오.' : '다음 문장이 맞으면 O, 틀리면 X에 표시하시오.'}</div></div></div>`);
   u.check.ox.forEach(([q, a], i) => {
-    if (isI() && STYLE !== 'l') return out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-p"><b>${a}</b></span></div></div></div>`);
+    if (isI() && !isL()) return out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-p"><b>${a}</b></span></div></div></div>`);
     out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-a"><i class="${a === 'O' ? 'ok' : ''}">O</i><i class="${a === 'X' ? 'ok' : ''}">X</i></span></div></div></div>`);
   });
   out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${rng(nOx + 1, nAll)}다음 빈칸에 알맞은 말을 쓰시오.</div></div></div>`);
