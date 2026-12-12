@@ -30,7 +30,9 @@ const round = /^\d+$/.test(args[1] || '') ? args[1] : /^final\d*$/.test(args[1] 
 // final = 직보(직전 보강) 기출유사 시험지: 학교 시험처럼 문항마다 배점(points), 교사용 해설에 근거(basis)·예상 오답률(wrong)
 const FINAL = round.startsWith('final');
 const FNO = FINAL ? round.slice(5) : ''; // 기출유사 회차('' = 1회, '2' = 2회)
-const FTXT = `직보 기출유사${FNO ? ` ${FNO}회` : ''}`;
+// 3·4회는 강사 요청(2026-12-12)으로 제목을 '최종점검 기출유사 N회', 큰 글자는 'FINAL'만
+const LATE = FINAL && Number(FNO) >= 3;
+const FTXT = LATE ? `최종점검 기출유사 ${FNO}회` : `직보 기출유사${FNO ? ` ${FNO}회` : ''}`;
 const wantPng = args.includes('png');
 const OUT = join(ROOT, 'out');
 mkdirSync(OUT, { recursive: true });
@@ -72,7 +74,7 @@ if (!qsAll.length) throw new Error(`문항 파일이 없음: content/${target}-$
   if (msg.length) console.warn(`계획과 다름: ${msg.join(' / ')}`);
 }
 const lvName = (q) => (q.hard ? '특상' : q.level);
-const TITLE = FINAL ? `직전 보강 · 기출유사${FNO ? ` ${FNO}회` : ''}` : `실전 모의고사 ${round}회`;
+const TITLE = FINAL ? `${LATE ? '최종점검' : '직전 보강'} · 기출유사${FNO ? ` ${FNO}회` : ''}` : `실전 모의고사 ${round}회`;
 const ptsOf = (q) => (FINAL ? q.points : 4);
 const ptsTxt = (q) => (FINAL ? ptsOf(q).toFixed(1) : 4); // 학교 시험처럼 4.0점
 const parts = [{ no: 1, title: TITLE, qs: qsAll.map((q) => structuredClone(q)) }];
@@ -102,7 +104,7 @@ function partPage(p) {
   const total = Math.round(p.qs.reduce((s, q) => s + ptsOf(q), 0) * 10) / 10;
   const idLine = `<div style="display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5pt var(--disp);border-bottom:.8pt solid var(--ink);padding-bottom:1.6mm;margin-bottom:3mm"><span><b style="font-weight:800">${esc(SC.name)}</b> · 통합사회2 ${FINAL ? FTXT : `실전 모의고사 ${esc(round)}회`} · ${p.qs.length}문항 · 50분</span><span>이름 <i style="display:inline-block;width:40mm;border-bottom:.6pt solid var(--ink)"></i></span></div>`;
   const top = `<div class="top" id="part-1">${idLine}<div class="wk-day">
-      <div class="wk-day-no"><span>${FINAL ? 'FINAL' : 'MOCK'}</span><em>${FINAL ? (FNO ? `직보 ${FNO}` : '직보') : `${esc(round)}회`}</em></div>
+      <div class="wk-day-no">${LATE ? '<em>FINAL</em>' : `<span>${FINAL ? 'FINAL' : 'MOCK'}</span><em>${FINAL ? (FNO ? `직보 ${FNO}` : '직보') : `${esc(round)}회`}</em>`}</div>
       <div class="wk-day-t"><span>${esc(SC.range)} · ${FINAL ? `배점은 문항마다 표시(${total}점)` : `문항마다 4점(${total}점)`}</span><h2>${esc(p.title)}</h2></div>
       <div class="wk-day-log"><span>시작 <i></i>시 <i></i>분</span><span>끝 <i></i>시 <i></i>분</span><span>점수 <i></i>/ ${total}</span></div>
     </div><div class="wk-sep"><b>객관식</b><i>${p.qs.length}문항 · 5지 선다</i></div></div>`;
@@ -131,7 +133,7 @@ function answersSection() {
   return `<section class="flow" data-kind="answers" data-tab="답" data-head-left="${headLeft}" data-head-right="정답과 해설"><div class="top"><div class="band band-answers"><span class="band-title">정답과 해설</span><span class="band-sub">${esc(SC.name)} · ${FINAL ? `${FTXT}(교사용)` : `실전 모의고사 ${esc(round)}회`}</span></div></div>${rows.join('\n')}</section>`;
 }
 
-const name = FINAL ? `${SC.name}-직보기출유사${FNO}` : `${SC.name}-모의고사${round}`;
+const name = LATE ? `${SC.name}-최종점검기출유사${FNO}` : FINAL ? `${SC.name}-직보기출유사${FNO}` : `${SC.name}-모의고사${round}`;
 const doc = (title, sections) => `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
@@ -189,7 +191,7 @@ async function render(file, html) {
       if (!tab) return;
       tab.classList.add('wk-dtab');
       tab.style.top = '40mm';
-      tab.innerHTML = r.startsWith('final') ? `<span><small>직보</small><b>F${r.slice(5)}</b></span>` : `<span><small>MOCK</small><b>${r}</b></span>`;
+      tab.innerHTML = r.startsWith('final') ? (Number(r.slice(5)) >= 3 ? `<span><small>FINAL</small><b>${r.slice(5)}</b></span>` : `<span><small>직보</small><b>F${r.slice(5)}</b></span>`) : `<span><small>MOCK</small><b>${r}</b></span>`;
     });
   }, round);
   await pg.pdf({ path: join(OUT, `${file}.pdf`), preferCSSPageSize: true, printBackground: true });
