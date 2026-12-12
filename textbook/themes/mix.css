@@ -10,7 +10,9 @@
 @import url('l.css');
 
 :root {
-  --sans-i: 'I Punct', 'LINE Seed TT', 'LINE Seed Sans KR', 'Paperlogy', sans-serif;
+  /* I Punct(Pretendard 가변 글꼴의 문장 부호)는 빼고 LINE Seed가 문장 부호까지 찍는다. 한자(善 등)는 KoPub 돋움으로 */
+  --sans-i: 'LINE Seed TT', 'LINE Seed Sans KR', 'KoPubWorld Dotum', sans-serif;
+  --serif-i: 'KoPubWorld Batang', 'Noto Serif KR', serif; /* 원전 인용문: I Punct 빼기 */
   --track: -.03em;
   --chalk: #f5f1e4; --chalk-y: #ffe79a; --wood: #8a5a33; --pen: #2457c5;
 }
@@ -46,3 +48,38 @@ body.theme-mx { font-family: var(--sans-i); }
 
 /* 문제 속 표 제목은 큰 제목 글꼴 대신 문제 글꼴(LINE Seed)로 작게 */
 .theme-mx .q2 .tbl-title { font-family: var(--qf-body); font-size: 9.2pt; font-weight: 700; color: var(--ink); }
+
+/* 문제 글꼴(LINE Seed)도 I Punct 없이, 한자는 KoPub 돋움 */
+.theme-mx.qf-line { --qf-body: 'LINE Seed TT', 'LINE Seed Sans KR', 'KoPubWorld Dotum', sans-serif; }
+/* 그래프·지도 글씨도 본문과 같은 LINE Seed(지금까지는 Pretendard) */
+.theme-mx .fig-svg text { font-family: 'LINE Seed TT', 'LINE Seed Sans KR', 'KoPubWorld Dotum', sans-serif; }
+.theme-mx .fig-svg .msea { font-style: normal; } /* LINE Seed는 기울임꼴이 없어 PDF에 글자가 그림(Type 3)으로 들어간다 */
+/* 좁은 칸(개념 PLUS·날개 메모·수능 포인트)은 양쪽 맞춤 때문에 낱말 사이가 벌어져서 왼쪽 맞춤으로 */
+.theme-mx .side .note p, .theme-mx .side .note li, .theme-mx .side p, .theme-mx .goal-p p { text-align: left; }
+
+/* ── 오답 분석표: 수능형 문제가 끝나는 쪽의 빈 곳(paginate.js의 wrongTable, LAYOUT.wrongTable) ── */
+.theme-mx .region-memo.has-wt .wt { flex: 1; display: flex; flex-direction: column; border: 2px solid var(--t28); border-radius: 4mm; padding: 2.6mm 4mm 3.4mm; background: #fff; }
+.theme-mx .wt .memo-head { display: flex; align-items: center; gap: 2.4mm; margin-bottom: 2mm; }
+.theme-mx .wt .memo-tag { background: var(--coral); color: #fff; font-size: 10.5pt; padding: .4mm 3.4mm; }
+.theme-mx .wt-tbl { flex: 1; width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 8.4pt; line-height: 1.3; border: 1.4px solid var(--c1); border-radius: 2.4mm; overflow: hidden; }
+.theme-mx .wt-tbl th { background: var(--c1); color: #fff; font-weight: 700; font-size: 8pt; padding: 1.4mm 1mm; text-align: center; }
+.theme-mx .wt-tbl th + th { border-left: 1px solid rgba(255,255,255,.35); }
+.theme-mx .wt-tbl td { border-top: 1px solid var(--t28); padding: .8mm 1.6mm; vertical-align: middle; text-align: center; }
+.theme-mx .wt-tbl td + td { border-left: 1px dashed var(--t28); }
+.theme-mx .wt-tbl tbody tr:nth-child(even) td { background: var(--t06, #faf6f9); }
+.theme-mx .wt-no { font-family: var(--num-i); font-weight: 800; font-size: 9.6pt; color: var(--c1); }
+.theme-mx .wt-lv { font-weight: 700; color: var(--coral); }
+.theme-mx .wt-cc { text-align: left !important; font-weight: 700; color: var(--ink); }
+.theme-mx .wt-cc i { font-style: normal; font-family: var(--num-i); font-weight: 800; color: var(--coral); margin-left: .6mm; }
+.theme-mx .wt-ty { color: var(--gray); font-size: 7.8pt; }
+.theme-mx .wt-ox span { display: inline-grid; place-items: center; width: 4.6mm; height: 4.6mm; border: 1.2px solid var(--t28); border-radius: 50%; margin: 0 .7mm; font-family: var(--num-i); font-weight: 800; font-size: 7.4pt; color: var(--t28); }
+.theme-mx .wt-pg { white-space: nowrap; }
+/* 마지막 줄에 한두 글자만 남는 것('다.'만 남기 등)을 막는다 */
+.theme-mx p, .theme-mx li, .theme-mx .main, .theme-mx td { text-wrap: pretty; }
+.theme-mx .goal-p p { word-break: keep-all; }
+/* 사상가 카드 핵심 주장·헷갈리지 말자: 굵은 개념어가 줄을 안 바꿔서 양쪽 맞춤 때 낱말 사이가 크게 벌어졌다 → 왼쪽 맞춤, 낱말 단위 줄바꿈 */
+.theme-mx .tk-claims li, .theme-mx .tk-qnote { text-align: left; word-break: keep-all; }
+/* 원전 읽기 큰 따옴표: 주아의 따옴표는 작게 찍혀서 굵은 고딕으로 */
+.theme-mx .tk-q::before { font-family: 'Paperlogy', sans-serif; font-weight: 900; font-size: 30pt; top: .2mm; }
+/* 한 장 정리 카드: 쪽 높이에 맞춰 늘어난 칸이 비어 보이지 않게 글씨를 조금 크게, 줄 간격을 넓게 */
+.theme-mx .sm-grid .sm-c li { font-size: 9.2pt; line-height: 1.62; margin-bottom: .9mm; }

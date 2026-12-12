@@ -272,8 +272,38 @@
     box.style.height = `${Math.ceil(used)}px`;
     const memo = document.createElement('div');
     memo.className = 'region-memo';
-    memo.innerHTML = memoHtml('오답 노트', PROMPTS[kind][0]);
+    const wt = kind === 'exam' && L.wrongTable ? wrongTable(region, room) : '';
+    memo.innerHTML = wt || memoHtml('오답 노트', PROMPTS[kind][0]);
+    if (wt) memo.classList.add('has-wt');
     region.appendChild(memo);
+  }
+
+  // 수능형 문제가 끝나는 쪽의 빈 곳: 줄 칸 대신 '오답 분석표'(문항마다 난이도·다시 볼 개념·유형·채점·틀린 까닭)
+  // LAYOUT.wrongTable(시안 M·N)일 때만, 그 단원 문항이 모두 들어갈 만큼 공간이 있을 때만 쓴다(2026-12-12).
+  function wrongTable(region, room) {
+    const mine = [...region.querySelectorAll('.row-q[data-qid]')];
+    if (!mine.length) return '';
+    const unit = mine[mine.length - 1].dataset.qid.split('-')[0];
+    const seen = new Set();
+    const qs = [...document.querySelectorAll('.row-q[data-qid]')].filter((r) => {
+      const id = r.dataset.qid;
+      if (id.split('-')[0] !== unit || seen.has(id) || !r.querySelector('.q-no')) return false;
+      seen.add(id); return true;
+    });
+    const mm = 96 / 25.4;
+    if (!qs.length || room < (24 + qs.length * 7.2) * mm) return '';
+    const txt = (el) => (el ? el.textContent.trim() : '');
+    const rows = qs.map((r) => {
+      const cc = r.querySelector('.q2-cc');
+      const pg = cc && cc.querySelector('[data-pg]');
+      const ccName = cc ? [...cc.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() : '';
+      return `<tr><td class="wt-no">${txt(r.querySelector('.q-no'))}</td><td class="wt-lv">${txt(r.querySelector('.q2-lv em'))}</td>`
+        + `<td class="wt-cc">${ccName}${pg ? ` <span class="wt-pg"><i data-pg="${pg.dataset.pg}">00</i>쪽</span>` : ''}</td><td class="wt-ty">${txt(r.querySelector('.q2-type'))}</td>`
+        + `<td class="wt-ox"><span>O</span><span>X</span></td><td class="wt-why"></td><td class="wt-day"></td></tr>`;
+    }).join('');
+    return `<div class="wt"><div class="memo-head"><span class="memo-tag">오답 분석표</span></div>`
+      + `<table class="wt-tbl"><colgroup><col style="width:6.5%"><col style="width:7.5%"><col style="width:31%"><col style="width:12%"><col style="width:10.5%"><col><col style="width:9.5%"></colgroup>`
+      + `<thead><tr><th>번호</th><th>난이도</th><th>다시 볼 개념</th><th>유형</th><th>채점</th><th>틀린 까닭 · 헷갈린 선지</th><th>다시 푼 날</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   // 1단 영역의 남는 공간: 작으면 블록 사이를 고르게 벌리고, 크면 '정리 노트' 칸을 넣는다.

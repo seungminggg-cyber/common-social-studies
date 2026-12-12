@@ -44,6 +44,7 @@ let STYLE = '';
 const NEWS = ['i', 'j', 'k', 'l', 'm', 'n'];
 // 문제집형 짜임(시안 L)을 쓰는 시안: L과 혼합 시안 M(판서 많이)·N(문제집 많이, 2026-12-12)
 const isL = () => ['l', 'm', 'n'].includes(STYLE);
+let LAST_CC = ''; // 바로 앞 개념 머리의 제목(문제집형 계열에서 같은 제목의 표 제목을 뺄 때 쓴다)
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
 const OP_PHOTOS = new Set();
@@ -152,7 +153,8 @@ export function block(b) {
             .join('')}</div>`
         : '';
       const [tMain, tSub] = isI() ? splitTitle(b.title) : [b.title, ''];
-      const title = b.title ? `<div class="tbl-title">${inl(tMain)}${tSub ? `<span class="tt-sub">${inl(tSub)}</span>` : ''}</div>` : '';
+      // 문제집형 계열(l·m·n): 개념 머리와 제목이 똑같은 표는 표 제목을 빼서 같은 말이 두 번 나오지 않게 한다
+      const title = b.title && !(isL() && b.title === LAST_CC) ? `<div class="tbl-title">${inl(tMain)}${tSub ? `<span class="tt-sub">${inl(tSub)}</span>` : ''}</div>` : '';
       const foot = b.source || b.note
         ? `<div class="fig-foot">${b.note ? `<span class="fig-note">${inl(b.note)}</span>` : ''}${b.source ? `<span class="fig-src">${esc(b.source)}</span>` : ''}</div>` : '';
       return `<div class="tbl-wrap${stack ? ' stackable' : ''}">${title}${table}${stack}${foot}</div>`;
@@ -194,6 +196,7 @@ export function block(b) {
       const st = Math.max(1, Math.min(3, b.stars || 1));
       if (isI()) {
         const [main, sub] = splitTitle(b.title);
+        LAST_CC = b.title;
         return `<div class="cc st${st}"${b._id ? ` id="${b._id}"` : ''}><span class="cc-no"><small>개념</small>${esc(b.no)}</span>`
           + `<div class="cc-mid"><span class="cc-title">${inl(main)}</span>${sub ? `<span class="cc-sub">${inl(sub)}</span>` : ''}</div>${freqTag(st)}</div>`;
       }
@@ -310,7 +313,7 @@ function summaryHtml(u) {
     }).join('')}</div>`).join('');
   const traps = S.traps ? `<div class="sm-traps"><div class="sm-th">헷갈리지 말자</div><table><tbody>${S.traps
     .map(([a, b2]) => `<tr><th>${inl(a)}</th><td>${inl(b2)}</td></tr>`).join('')}</tbody></table></div>` : '';
-  const checks = S.checks ? `<div class="sm-checks"><div class="sm-kh">${isI() ? '시험 전 체크<span>말로 설명할 수 있으면 칸에 ✓</span>' : '시험 전 체크 — 말로 설명할 수 있으면 칸에 표시'}</div><ul>${S.checks
+  const checks = S.checks ? `<div class="sm-checks"><div class="sm-kh">${isI() ? '시험 전 체크<span>말로 설명할 수 있으면 칸에 <i class="ck-mark"></i></span>' : '시험 전 체크 — 말로 설명할 수 있으면 칸에 표시'}</div><ul>${S.checks
     .map((x) => `<li><i></i><span>${inl(x)}</span></li>`).join('')}</ul></div>` : '';
   // 시안 I: 한 줄 요약은 싣지 않는다(2026-12-01 강사)
   const core = isI() ? '' : `<div class="sm-core"><span>한 줄 요약</span>${inl(S.core)}</div>`;
