@@ -136,13 +136,17 @@
     for (;;) {
       const slot = pg.slots[pg.i];
       const wasEmpty = slot.children.length === 0;
+      const lastEl = slot.lastElementChild;
+      const room0 = slot.getBoundingClientRect().bottom - (lastEl ? lastEl.getBoundingClientRect().bottom : slot.getBoundingClientRect().top);
       g.forEach((r) => slot.appendChild(r));
       refreshStrip(pg);
       if (!overflow(pg)) return;
       if (tryTight()) return;
 
       // 카드가 한 쪽보다 크면 조각 경계에서 나눈다 (지금 단에 들어가는 조각부터 채운다)
-      if (canSplit && g.length > 1 && (wasEmpty || groupHeight(g) > fullHeight(pg))) {
+      // LAYOUT.cardSplitMin(시안 M·N): 카드를 통째로 넘기면 지금 단 아래가 이만큼(쪽 높이 비율) 넘게 비는 경우에도 나눈다(2026-12-12)
+      const bigHole = L.cardSplitMin && room0 > fullHeight(pg) * L.cardSplitMin;
+      if (canSplit && g.length > 1 && (wasEmpty || groupHeight(g) > fullHeight(pg) || bigHole)) {
         g.forEach((r) => r.remove());
         refreshStrip(pg);
         for (const sg of makeGroups(g, ['next'])) place(sg, sec, false);

@@ -113,3 +113,11 @@ body.theme-mx { font-family: var(--sans-i); }
 .theme-mx .region-exam .q-data .fig-body { width: 90%; margin-left: auto; margin-right: auto; }
 .theme-mx .region-exam .q-data .tbl { font-size: 8pt; }
 .theme-mx .region-exam .q-data .tbl th, .theme-mx .region-exam .q-data .tbl td { padding-top: .7mm; padding-bottom: .7mm; line-height: 1.4; }
+
+/* ── 개념 쪽 촘촘하게(강사 2026-12-12 "개념 파트도 쪽수 줄이기") ──
+   글자 크기는 그대로, 줄 간격 1.75 → 1.6, 블록 사이 3.5 → 2.6mm, 그림·지도 88%.
+   사상가 카드는 쪽 아래가 30% 넘게 비면 조각 경계에서 나눠 다음 쪽에 이어 싣는다(LAYOUT.cardSplitMin). */
+.theme-mx .region-concept .slot { line-height: 1.6; }
+.theme-mx .region-concept :is(p, li, td, th, .src-body, .tip-text, .tk-claims li, .ex-body, .item, .kv) { line-height: 1.6; }
+.theme-mx.mmbook .region-concept .slot > .row + .row { margin-top: 2.6mm; }
+.theme-mx .region-concept .fig-body { width: 88%; margin-left: auto; margin-right: auto; }
