@@ -52,6 +52,8 @@ if (only) {
   extra = null;
 }
 const wantPng = args.includes('png');
+// 문제 글꼴 후보(2026-12-12): qf=maru|hcr|line → 시안 L 문제 쪽 글꼴만 바꿔 본다
+const qf = (args.find((a) => a.startsWith('qf=')) || '').slice(3) || null;
 ensureTerrain(full); // 지형도 바탕 그림이 없으면 만든다
 const theme = ['b', 'd', 'i', 'j', 'k', 'l'].find((t) => args.includes(t)) || 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
 const picked = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
@@ -101,9 +103,9 @@ for (const job of jobs) {
   const part = job === 'answers' ? 'answers' : 'book';
   const mode = job === 'teacher' ? 'teacher' : job === 'answers' ? 'teacher' : 'student';
   // 별책은 대단원을 새 쪽에서 시작하지 않고 이어 붙인다 (자리가 넉넉할 때)
-  let html = renderFull(full, { mode, layout: part === 'answers' ? { ...layout, soft: ['answers'] } : layout, paginateJs, part, theme, mm: mmOpt, extra: part === 'book' ? extra : null });
+  let html = renderFull(full, { mode, layout: part === 'answers' ? { ...layout, soft: ['answers'] } : layout, paginateJs, part, theme, mm: mmOpt, extra: part === 'book' ? extra : null, qf });
   if (mmMode) html = html.replace(/@font-face \{ font-family: 'Pretendard Variable';[^}]*\}/, '').replace('</head>', `${mmHead}</head>`);
-  const base = only ? `sample-${theme}-${job}` : `${snMode ? 'snbook' : 'book'}-${job}`;
+  const base = only ? `sample-${theme}${qf ? `-${qf}` : ''}-${job}` : `${snMode ? 'snbook' : 'book'}-${job}`;
   const htmlPath = join(OUT, `${base}.html`);
   writeFileSync(htmlPath, html);
   const page = await ctx.newPage();
@@ -112,7 +114,7 @@ for (const job of jobs) {
   await page.waitForFunction(() => window.PAGINATED === true, null, { timeout: 300000 });
   const { pages, warn } = await page.evaluate(() => ({ pages: window.PAGES, warn: window.WARN }));
   if (warn.length) console.warn(`[${job}] 경고:\n  ` + warn.join('\n  '));
-  const pdf = join(OUT, only ? `${PRE_NAME}-${full.subject}-${only}-시안${theme.toUpperCase()}-${NAMES[job].replace('개념서-', '')}.pdf` : mmMode ? `${PRE_NAME}-${full.subject}-본문.pdf` : snMode ? `${PRE_NAME}-${full.subject}-${NAMES[job].replace('개념서-', '')}.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
+  const pdf = join(OUT, only ? `${PRE_NAME}-${full.subject}-${only}-시안${theme.toUpperCase()}${qf ? `-글꼴${qf}` : ''}-${NAMES[job].replace('개념서-', '')}.pdf` : mmMode ? `${PRE_NAME}-${full.subject}-본문.pdf` : snMode ? `${PRE_NAME}-${full.subject}-${NAMES[job].replace('개념서-', '')}.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
   if (mmMode && !only) { // 간지 표의 쪽 번호(중단원 u01…, 대단원 ch0…) → 도련 낱장 간지에 같은 번호를 쓴다
     const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[id]')].filter((el) => /^(u\d+|ch\d)$/.test(el.id)).map((el) => [el.id, +el.closest('.page')?.querySelector('.folio span')?.textContent || null])));
     writeFileSync(join(OUT, `${PRE_NAME}-${full.subject}-쪽.json`), JSON.stringify(pg, null, 1));

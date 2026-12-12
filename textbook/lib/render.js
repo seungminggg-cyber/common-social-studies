@@ -55,6 +55,13 @@ const THEME_FONTS = {
   k: ['@fontsource/gothic-a1/400.css', '@fontsource/gothic-a1/500.css', '@fontsource/gothic-a1/700.css', '@fontsource/gothic-a1/800.css', '@fontsource/nanum-myeongjo/700.css', '@fontsource/nanum-myeongjo/800.css'],
   l: ['@fontsource/jua/400.css'],
 };
+// 문제 글꼴 후보(2026-12-12, 시안 L 문제 쪽만): build-book의 qf=이름 → body에 qf-이름, 글꼴 css 연결(themes/l.css 끝)
+//  maru = 마루 부리(네이버, OFL) / hcr = 함초롬바탕(한컴, 출판물 무료) / line = LINE Seed Sans KR(OFL)
+const QF_FONTS = {
+  maru: ['@kfonts/maruburi/index.css'],
+  hcr: ['@noonnu/han-batang/index.css'],
+  line: [], // LINE Seed는 fonts-ext.css(TrueType으로 바꾼 것, tools/otf2ttf-ext.py)
+};
 const themeFontLinks = (t) => (THEME_FONTS[t] || []).map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n');
 const themeBodyClass = (t) => ({ d: 'b theme-d', e: 'b theme-d theme-e', f: 'b theme-d theme-f', g: 'b theme-d theme-g', h: 'b theme-d theme-h' }[t]
   || (NEWS.includes(t) ? `b theme-d theme-h theme-i${t === 'i' ? '' : ` theme-${t}`}` : t));
@@ -592,7 +599,7 @@ const SN_GUIDE = () => [
   ['수능형 문제', '◆ 표시는 예시문항과 출제 의도·형식이 같은 쌍둥이 문항이다. 문제마다 관련 개념과 유형, 난이도를 적었다. 해설은 별책.'],
 ];
 
-export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null, extra = null }) {
+export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null, extra = null, qf = null }) {
   STYLE = theme;
   SUBJ = full.subject || '';
   SN = full.edition === 'sn';
@@ -760,7 +767,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
 <link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-kr/600.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/nanum-pen-script/400.css">
 ${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
-${themeFontLinks(theme)}
+${themeFontLinks(theme)}${qf ? (QF_FONTS[qf] || []).map((f) => `\n<link rel="stylesheet" href="../node_modules/${f}">`).join('') : ''}
 <style>
 @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-style: normal; font-display: block;
   src: url('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
@@ -771,7 +778,7 @@ ${themeFontLinks(theme)}
 ${theme === 'd' || theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../themes/d-book.css">' : ''}
 ${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}${SN ? '\n<link rel="stylesheet" href="../themes/sn-book.css">' : ''}
 </head>
-<body class="theme-${themeBodyClass(theme)} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}">
+<body class="theme-${themeBodyClass(theme)} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}${qf ? ` qf-${qf}` : ''}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>

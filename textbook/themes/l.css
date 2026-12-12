@@ -309,3 +309,18 @@ body.theme-l { font-family: var(--sans-i); color: var(--ink); }
 .theme-l .ox-a i { display: grid; place-items: center; width: 6.6mm; height: 6.6mm; border-radius: 50%; border: 1.6px solid var(--t50); background: #fff; color: var(--c1); font-style: normal; font-family: var(--num-i); font-weight: 900; font-size: 8.4pt; }
 .theme-l.mode-teacher .ox-a i.ok { background: var(--coral); border-color: var(--coral); color: #fff; }
 .theme-l .fill { border-bottom: 2px solid var(--coral); border-radius: 0 0 1.5mm 1.5mm; background: var(--coral-l); }
+
+/* ── 문제 글꼴 후보(2026-12-12): build-book.mjs의 qf=이름 → body.qf-이름 ──
+ *  수능형 문제(발문·자료·보기·선지)와 개념 확인 문장의 글꼴만 바꾼다. 번호·이름표·칩은 그대로.
+ *  maru = 마루 부리(단정한 책 명조) / hcr = 함초롬바탕(실제 시험지 명조, 굵은 글씨 없음 → 발문도 보통 굵기) / line = LINE Seed(깔끔한 고딕) */
+.theme-l.qf-maru { --qf-body: 'I Punct', '마루 부리', serif; --qf-stem: var(--qf-body); --qf-stem-w: 700; }
+.theme-l.qf-hcr { --qf-body: 'I Punct', 'HANBatang', serif; --qf-stem: var(--qf-body); --qf-stem-w: 400; }
+.theme-l.qf-line { --qf-body: 'I Punct', 'LINE Seed TT', 'LINE Seed Sans KR', sans-serif; --qf-stem: var(--qf-body); --qf-stem-w: 700; }
+.theme-l[class*='qf-'] .q.q2 { --serif-i: var(--qf-body); --serif-h: var(--qf-body); font-family: var(--qf-body); }
+.theme-l[class*='qf-'] .q2 .q-stem { font-family: var(--qf-stem); font-weight: var(--qf-stem-w); }
+.theme-l[class*='qf-'] .ox-q, .theme-l[class*='qf-'] .fill-q { font-family: var(--qf-body); }
+/* 함초롬바탕: 실제 시험지처럼 발문은 보통 굵기, 글자가 조금 넓어 자간을 줄인다 */
+.theme-l.qf-hcr .q.q2 { letter-spacing: -.035em; }
+.theme-l.qf-hcr .q2 .q-stem { font-size: 9.8pt; letter-spacing: -.03em; }
+/* LINE Seed: 글자 폭이 넓어 자간을 조금 줄인다 */
+.theme-l.qf-line .q.q2, .theme-l.qf-line .ox-q, .theme-l.qf-line .fill-q { letter-spacing: -.03em; }

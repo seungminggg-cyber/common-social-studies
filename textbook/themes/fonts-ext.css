@@ -16,3 +16,6 @@
 @font-face { font-family: 'Paperlogy'; font-weight: 700; src: url('../fonts-ext/Paperlogy-7Bold.woff2') format('woff2'); }
 @font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('../fonts-ext/Paperlogy-8ExtraBold.woff2') format('woff2'); }
 @font-face { font-family: 'Paperlogy'; font-weight: 900; src: url('../fonts-ext/Paperlogy-9Black.woff2') format('woff2'); }
+/* 문제 글꼴 후보(2026-12-12): LINE Seed Sans KR(SIL OFL 1.1) — tools/otf2ttf-ext.py가 OTF를 TrueType으로 바꾼 것 */
+@font-face { font-family: 'LINE Seed TT'; font-weight: 400; src: url('../fonts-ext/LINESeedKR-Rg.ttf') format('truetype'); }
+@font-face { font-family: 'LINE Seed TT'; font-weight: 700; src: url('../fonts-ext/LINESeedKR-Bd.ttf') format('truetype'); }
