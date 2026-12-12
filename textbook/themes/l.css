@@ -1,0 +1,249 @@
+/* 시안 L · 시중 문제집형 (디자인 후보 3, 2026-12-12)
+ *
+ * 서점 문제집처럼 밝고 알록달록, 한눈에 들어오는 구성.
+ *  - 글꼴: 큰 제목 주아(둥근 굵은 글씨), 본문·작은 제목 페이퍼로지, 문제·원문은 KoPub 바탕
+ *  - 마스코트 '미니'(MINIMAP 지도 핀, assets/deco/mascot*.svg): 단원 첫머리, 이렇게 나온다, 띠 제목에 등장
+ *  - 개념 머리 = 단원 색 리본 + 둥근 띠, 출제 빈도 = 동그란 도장(최다 빈출 빨강, 빈출 파랑)
+ *  - 상자마다 색 탭(자료 탐구, 개념 PLUS, 기출 OX 퀴즈, 인물 카드), 표는 둥근 테두리 + 줄무늬
+ *  - 한 장 정리 = 색색 카드, 체크 칸은 둥근 색 칸
+ *  - 색: 단원 색 + 노랑·산호·하늘·민트(보조색)
+ */
+@import url('i.css');
+@import url('fonts-ext.css');
+
+:root {
+  --sans-i: 'I Punct', 'Paperlogy', 'KoPubWorld Dotum', sans-serif;
+  --num-i: 'Paperlogy', sans-serif;
+  --disp: 'Jua', 'Paperlogy', sans-serif;
+  --ink: #26282c; --ink-2: #4d5159; --gray: #858a93; --rule: #d7dae0; --rule-soft: #eceef2;
+  --yel: #ffc83d; --yel-l: #fff6d8; --coral: #ff6b4a; --coral-l: #ffece6; --sky: #3aa8f0; --sky-l: #e6f4fd; --mint: #22b892; --mint-l: #e2f7f0;
+  --red: #ee4b3b; --ans: #ee4b3b;
+  --fs: 9.2pt; --lh: 1.75; --track: -.02em;
+}
+.theme-l { --mascot: url('../assets/deco/mascot.svg'); --mascot-hi: url('../assets/deco/mascot-hi.svg'); }
+body.theme-l { font-family: var(--sans-i); color: var(--ink); }
+.theme-l b { font-weight: 700; }
+
+/* ── 쪽 머리·꼬리 ── */
+.theme-l .page-head, .theme-l .page.even .page-head { border-bottom: 2px dotted var(--t28); font-size: 7.2pt; color: var(--gray); }
+.theme-l .ph-left b { font-weight: 600; color: var(--ink-2); }
+.theme-l .ph-right { font-family: var(--disp); font-weight: 400; font-size: 9pt; background: var(--c1); color: #fff; padding: .6mm 3.4mm .6mm 1mm; border-radius: 99px; }
+.theme-l .ph-no { background: #fff; color: var(--c1); border-radius: 99px; font-family: var(--num-i); font-weight: 800; height: 4.4mm; margin-right: 1.6mm; }
+.theme-l .folio::before { font-family: var(--disp); font-weight: 400; letter-spacing: .06em; color: var(--c1); border-color: var(--t28); font-size: 8pt; }
+.theme-l .folio span { display: inline-grid; place-items: center; width: 8mm; height: 8mm; border-radius: 50%; background: var(--coral); color: #fff; font-family: var(--num-i); font-weight: 800; font-size: 9.5pt; }
+.theme-l .strip { border-top: 2px dotted var(--t28); }
+.theme-l .strip-label { background: var(--yel); color: var(--ink); border-radius: 99px; padding: .1mm 2.2mm; font-weight: 700; }
+.theme-l .sa i { color: var(--coral); font-family: var(--num-i); }
+.theme-l .edge-tab { border-radius: 2.5mm 0 0 2.5mm !important; font-family: var(--disp); font-weight: 400; font-size: 12pt; }
+.theme-l .page.even .edge-tab { border-radius: 0 2.5mm 2.5mm 0 !important; }
+
+/* ── 단원 첫머리: 둥근 색 배너 + 마스코트 ── */
+.theme-l .opener.op-i { margin: 0; padding: 7mm 48mm 7mm 8mm; background: var(--c1); color: #fff; border: 0; border-radius: 5mm; overflow: visible; position: relative; margin-top: 2mm; }
+.theme-l .page.even .opener.op-i { margin: 2mm 0 0; padding: 7mm 48mm 7mm 8mm; }
+.theme-l .opener.op-i::after { display: block; content: ''; position: absolute; right: 6mm; bottom: -5mm; left: auto; top: auto; width: 40mm; height: 40mm; background: var(--mascot-hi) center/contain no-repeat; border: 0; }
+.theme-l .opener.op-i::before { display: block; content: '이번 단원, 같이 정복해요!'; position: absolute; right: 38mm; top: -3.5mm; background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 99px; padding: .8mm 3.4mm; font-family: var(--disp); font-size: 10pt; }
+.theme-l .op-i .op-brand { display: none; }
+.theme-l .op-i .op-chapter { background: rgba(255,255,255,.2); color: #fff; padding: .8mm 3.4mm .8mm 1mm; border-radius: 99px; font-family: var(--disp); font-weight: 400; font-size: 10pt; margin: 0 0 3.4mm; }
+.theme-l .op-i .op-chapter span { background: #fff; color: var(--c1); border-radius: 50%; width: 6.4mm; height: 6.4mm; font-family: var(--disp); font-weight: 400; }
+.theme-l .op-i .op-row { align-items: center; gap: 4mm; padding: 0; }
+.theme-l .op-i .op-no { display: grid; place-items: center; width: 22mm; height: 22mm; border-radius: 50%; background: var(--yel); color: var(--ink); font-family: var(--num-i); font-weight: 900; font-size: 30pt; line-height: 1; }
+.theme-l .op-i .op-title { font-family: var(--disp); font-weight: 400; font-size: 25pt; letter-spacing: -.02em; color: #fff; line-height: 1.2; }
+
+.theme-l .goal { grid-template-columns: 1fr 1.3fr; gap: 5mm; margin: 8mm 0 6mm; }
+.theme-l .goal-box, .theme-l .goal-p { border-radius: 4mm; padding: 4.4mm 4.6mm 4mm; position: relative; }
+.theme-l .goal-q { background: var(--sky-l); }
+.theme-l .goal-p { background: var(--yel-l); }
+.theme-l .goal-label, .theme-l .goal-p .goal-label { position: absolute; top: -3mm; left: 4mm; margin: 0; padding: .5mm 3.2mm; border-radius: 99px; font-family: var(--disp); font-weight: 400; font-size: 10pt; color: #fff; background: var(--sky); }
+.theme-l .goal-p .goal-label { background: var(--coral); }
+.theme-l .gq-n { background: var(--sky); color: #fff; font-family: var(--num-i); font-weight: 800; }
+.theme-l .goal-q li > span:last-child { font-weight: 600; }
+
+/* 이 단원의 개념: 색 번호 + 도장 */
+.theme-l .cc-index { border: 2px solid var(--t28); border-radius: 4mm; padding: 2.4mm 4.4mm 2mm; }
+.theme-l .cc-index-h { border-bottom: 2px dotted var(--t28); }
+.theme-l .cc-index-h span { font-family: var(--disp); font-weight: 400; font-size: 12.5pt; color: var(--c1); }
+.theme-l .cc-index li { border-bottom: 1px dotted var(--rule); }
+.theme-l .cc-index li:last-child { border-bottom: 0; }
+.theme-l .cc-index li b { display: inline-grid; place-items: center; min-width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--c1); color: #fff; font-family: var(--num-i); font-weight: 800; font-size: 8.4pt; }
+.theme-l .ci-t { font-weight: 600; }
+.theme-l .ci-pg { font-family: var(--num-i); font-weight: 800; color: var(--c1); }
+.theme-l :is(.cc-tag, .ci-tag) i { display: none; }
+.theme-l .ci-tag { border-radius: 99px; padding: .3mm 2.4mm; font-weight: 700; }
+.theme-l .ci-tag em { margin: 0; }
+.theme-l .ci-tag.st3 { background: var(--red); color: #fff; } .theme-l .ci-tag.st2 { background: var(--sky); color: #fff; } .theme-l .ci-tag.st1 { background: var(--rule-soft); color: var(--gray); }
+
+/* ── 개념 머리: 리본 + 둥근 띠 + 동그란 도장 ── */
+.theme-l .slot > .row-concept { margin-top: 9mm; }
+.theme-l .cc { background: var(--t10); border-bottom: 0; border-radius: 3mm 10mm 10mm 3mm; align-items: center; position: relative; overflow: visible; }
+.theme-l .cc-no { border-radius: 3mm 0 0 3mm; background: var(--c1); min-width: 17mm; padding: 2mm 3mm 2mm 2.4mm; font-family: var(--num-i); font-weight: 900; font-size: 18pt;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 2.6mm) 50%, 100% 100%, 0 100%); padding-right: 5mm; }
+.theme-l .cc-no small { font-family: var(--disp); font-weight: 400; font-size: 8pt; letter-spacing: 0; }
+.theme-l .cc-mid { padding: 2.4mm 22mm 2.4mm 3.4mm; }
+.theme-l .cc-title { font-family: var(--disp); font-weight: 400; font-size: 16.5pt; letter-spacing: -.02em; color: var(--ink); }
+.theme-l .cc-sub { font-family: var(--sans-i); font-weight: 700; font-size: 9.4pt; color: var(--c1-dark); }
+.theme-l .cc > .cc-tag, .theme-l .cc > .cc-tag.st3 { position: absolute; right: 2mm; top: 50%; margin: -9mm 0 0; display: grid; place-items: center; width: 18mm; height: 18mm; padding: 0; border-radius: 50%;
+  background: #fff; border: 2px solid currentColor; box-shadow: inset 0 0 0 1.6px #fff, inset 0 0 0 2.6px currentColor; transform: rotate(-12deg); text-align: center; }
+.theme-l .cc > .cc-tag em { margin: 0; font-family: var(--disp); font-weight: 400; font-size: 10pt; line-height: 1.05; width: 12mm; word-break: keep-all; }
+.theme-l .cc > .cc-tag.st3 { color: var(--red); background: #fff; } .theme-l .cc > .cc-tag.st2 { color: var(--sky); } .theme-l .cc > .cc-tag.st1 { color: var(--gray); width: 16mm; height: 16mm; margin-top: -8mm; }
+
+/* ── 본문 ── */
+.theme-l .item { font-family: var(--disp); font-weight: 400; font-size: 12pt; color: var(--c1-dark); }
+.theme-l .item::before { border-radius: 99px; background: var(--yel); width: 1.6mm; }
+.theme-l .ul li { padding-left: 5mm; }
+.theme-l .ul li::before { content: '✓'; display: grid; place-items: center; width: 3.4mm; height: 3.4mm; top: .32em; left: 0; border-radius: 50%; background: var(--c1); color: #fff; font-size: 6.2pt; font-weight: 800; line-height: 1; }
+.theme-l .region-concept .main b, .theme-l .note b { color: var(--c1-dark); background: linear-gradient(transparent 64%, #ffe589 64%); }
+.theme-l .region-concept .tbl b { background: none; }
+.theme-l mark { background: linear-gradient(transparent 55%, var(--coral-l) 55%); }
+.theme-l .blank { border-bottom: 1.4px solid var(--coral); }
+.theme-l .blank .bn { color: var(--coral); font-weight: 800; }
+
+/* 날개: 개념 PLUS */
+.theme-l .note { background: #fff; border: 1.6px dashed var(--t50); border-radius: 3mm; padding: 4.6mm 2.8mm 2.8mm; margin-top: 1mm; }
+.theme-l .note-tag { top: -2.6mm; left: 2.6mm; background: var(--coral); color: #fff; border-radius: 99px; padding: .2mm 2.6mm; font-family: var(--disp); font-weight: 400; font-size: 8.4pt; }
+.theme-l .note-tag { font-size: 0; }
+.theme-l .note-tag::after { content: '개념 PLUS'; font-size: 8.4pt; }
+.theme-l .note-title { font-family: var(--sans-i); font-weight: 800; color: var(--c1-dark); }
+.theme-l .side-ph img { border-radius: 3mm; border: 1.2mm solid #fff; box-shadow: 0 1.5px 5px rgba(0,0,0,.18); }
+.theme-l .side-ph figcaption { font-weight: 600; }
+
+/* 용어(kv)·표: 둥근 테두리 + 줄무늬 */
+.theme-l .kv { border: 2px solid var(--t28); border-radius: 3mm; overflow: hidden; border-collapse: separate; border-spacing: 0; }
+.theme-l .kv th { background: var(--t06); }
+.theme-l .kv th span { display: inline-block; background: var(--c1) !important; color: #fff; border-radius: 99px; padding: .3mm 2.4mm; font-size: 8.2pt; }
+.theme-l .kv tr + tr > * { border-top: 1px dotted var(--t28); }
+.theme-l .tbl-title { font-family: var(--disp); font-weight: 400; font-size: 11.5pt; color: var(--c1-dark); }
+.theme-l .tbl-title::before { width: 3mm; height: 3mm; border-radius: 50%; background: var(--coral); }
+.theme-l .tt-sub { font-family: var(--sans-i); font-weight: 600; }
+.theme-l .main > .tbl-wrap > .tbl { border: 2px solid var(--c1); border-radius: 3mm; overflow: hidden; border-collapse: separate; border-spacing: 0; }
+.theme-l .main > .tbl-wrap > .tbl thead th { background: var(--c1); color: #fff; font-weight: 700; }
+.theme-l .main > .tbl-wrap > .tbl tbody tr:nth-child(even) > * { background: var(--t06) !important; }
+.theme-l .main > .tbl-wrap > .tbl tbody th { background: var(--yel-l) !important; color: var(--c1-dark); }
+.theme-l .main > .tbl-wrap > .tbl tbody tr > * { border-bottom: 1px solid var(--t16); }
+.theme-l .main > .tbl-wrap > .tbl tbody tr:last-child > * { border-bottom: 0; }
+
+/* 비교: 색 머리 카드 두 장 + VS 배지 */
+.theme-l .cmp-title { font-family: var(--disp); font-weight: 400; font-size: 11.5pt; color: var(--c1-dark); }
+.theme-l .cmp-title span::before { width: 3mm; height: 3mm; border-radius: 50%; background: var(--coral); }
+.theme-l .cmp-col, .theme-l .cmp-col + .cmp-vs + .cmp-col { border: 2px solid var(--c1); border-radius: 3mm; overflow: hidden; }
+.theme-l .cmp-col + .cmp-vs + .cmp-col { border-color: var(--coral); }
+.theme-l .cmp-h { background: var(--c1); color: #fff; font-family: var(--disp); font-weight: 400; font-size: 10.5pt; }
+.theme-l .cmp-col + .cmp-vs + .cmp-col .cmp-h { background: var(--coral); }
+.theme-l .cmp-vs span { width: 10mm; height: 10mm; border-radius: 50%; background: var(--yel); color: var(--ink); border: 2px solid #fff; font-family: var(--disp); font-weight: 400; font-size: 9.5pt; margin: 0 -2.4mm; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+
+/* 자료 탐구: 폴더 탭 카드 */
+.theme-l .source { border: 2px solid var(--c1); border-radius: 0 3.4mm 3.4mm 3.4mm; margin-top: 7mm; overflow: visible; position: relative; }
+.theme-l .src-tab { position: absolute; top: -6.2mm; left: -2px; padding: 0; gap: 0; }
+.theme-l .src-label { background: var(--c1); color: #fff; border-radius: 2.6mm 2.6mm 0 0; padding: .8mm 3.4mm; font-family: var(--disp); font-weight: 400; font-size: 9.4pt; font-size: 0; }
+.theme-l .src-label::after { content: '자료 탐구'; font-size: 9.4pt; }
+.theme-l .src-title { position: absolute; left: calc(100% + 2.6mm); top: .6mm; white-space: nowrap; font-family: var(--disp); font-weight: 400; font-size: 11pt; color: var(--c1-dark); padding: 0; }
+.theme-l .src-body { padding-top: 3.4mm; }
+.theme-l .src-interp { background: var(--yel-l); border-top: 0; border-radius: 0 0 3mm 3mm; }
+.theme-l .interp-label { background: var(--coral); color: #fff; border-radius: 99px; padding: 0 2.4mm; font-family: var(--disp); font-weight: 400; }
+.theme-l .interp-label::before { content: none; }
+
+/* 이렇게 나온다: 기출 OX 퀴즈 + 마스코트 */
+.theme-l .pat { background: var(--sky-l); border-radius: 4mm; padding: 2.6mm 4mm 1.6mm 4mm; position: relative; }
+.theme-l .pat-h { padding-left: 11mm; min-height: 8mm; font-family: var(--disp); font-weight: 400; font-size: 12pt; color: var(--ink); }
+.theme-l .pat-h::before { content: ''; position: absolute; left: 3.4mm; top: 1.4mm; width: 9mm; height: 11mm; background: var(--mascot) center/contain no-repeat; padding: 0; border-radius: 0; }
+.theme-l .pat-h::after { content: '기출 OX 퀴즈'; font-family: var(--sans-i); font-size: 7.4pt; font-weight: 700; color: #fff; background: var(--sky); border-radius: 99px; padding: .2mm 2.2mm; }
+.theme-l .pat li, .theme-l .pat li + li { border-top: 1.5px dotted #b9dcf3; }
+.theme-l .pat-a i { width: 6mm; height: 6mm; border: 0; background: var(--mint) !important; color: #fff; font-family: var(--num-i); font-weight: 900; font-size: 9pt; }
+.theme-l .pat-a i.x { background: var(--red) !important; color: #fff; }
+.theme-l .pat-why { color: var(--ink-2); font-weight: 600; }
+.theme-l .pat-why::before { content: '→ '; color: var(--red); }
+
+/* ── 사상가 카드: 인물 카드 ── */
+.theme-l .row-tk .main, .theme-l .row-tk.tk-first .main, .theme-l .row-tk.tk-last .main, .theme-l .row-tk.tk-first.tk-last .main { border: 2px solid var(--c1); }
+.theme-l .row-tk.tk-first .main { border-radius: 4mm 4mm 0 0; overflow: hidden; }
+.theme-l .row-tk.tk-last .main { border-radius: 0 0 4mm 4mm; }
+.theme-l .row-tk.tk-first.tk-last .main { border-radius: 4mm; }
+.theme-l .tk-head { background: var(--c1); color: #fff; border-top: 0; padding: 3.4mm 28mm 3.4mm 5mm; }
+.theme-l .tk-name { font-family: var(--disp); font-weight: 400; font-size: 19pt; color: #fff; }
+.theme-l .tk-era { color: rgba(255,255,255,.85); font-weight: 600; }
+.theme-l .tk-keys { gap: 1.2mm 1.4mm; margin-top: 2mm; }
+.theme-l .tk-key { background: rgba(255,255,255,.2); color: #fff; border-radius: 99px; padding: .2mm 2.4mm; font-weight: 600; font-size: 7.6pt; }
+.theme-l .tk-key::before, .theme-l .tk-key + .tk-key::before { content: '#'; color: var(--yel); margin-right: .4mm; }
+.theme-l .tk-photo { width: 19mm; height: 19mm; border-radius: 50% !important; border: 1.2mm solid #fff; outline: 0; right: 5mm; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.theme-l .tk-head::after { border-radius: 50%; }
+.theme-l .tk-label { background: var(--t16); color: var(--c1-dark); border-radius: 99px; padding: .3mm 3mm; font-family: var(--disp); font-weight: 400; font-size: 9.4pt; }
+.theme-l .tk-n { background: var(--coral); }
+.theme-l .tk-terms > div { background: var(--yel-l); border-radius: 2mm; }
+.theme-l .tk-q { background: var(--yel-l); border-radius: 3mm; padding: 2.6mm 4mm 2.4mm 9mm; }
+.theme-l .tk-q::before { color: var(--coral); font-family: var(--disp); font-weight: 400; }
+.theme-l .tk-qnote .tk-ql { background: var(--coral); border-radius: 99px; padding: 0 2mm; font-family: var(--disp); font-weight: 400; }
+.theme-l .tk-a span { border: 0; background: var(--mint) !important; color: #fff; font-weight: 900; }
+.theme-l .tk-a .x { background: var(--red) !important; }
+.theme-l .tk-oxt tr + tr td { border-top: 1.5px dotted var(--rule); }
+.theme-l .tk-vs { background: var(--yel-l); border-radius: 3mm; padding: 2.4mm 3.4mm; }
+.theme-l .tk-vs > b:first-child { background: var(--red); border-radius: 99px; padding: .2mm 2.6mm; font-family: var(--disp); font-weight: 400; font-size: 8.6pt; }
+.theme-l .tk-cont { background: var(--c1); color: #fff; border-top: 0; border-radius: 4mm 4mm 0 0; font-family: var(--disp); font-weight: 400; }
+
+/* ── 수능 자료 해석 연습·띠 제목 ── */
+.theme-l .sec { background: var(--c1); color: #fff; border-radius: 99px; padding: 1.6mm 5mm; font-family: var(--disp); font-weight: 400; font-size: 14pt; }
+.theme-l .sec::before, .theme-l .sec::after { display: none; }
+.theme-l .example { border: 2px dashed var(--c1); border-radius: 4mm; }
+.theme-l .ex-tab { background: none; border-bottom: 2px dotted var(--t28); }
+.theme-l .ex-label { background: var(--coral); color: #fff; border-radius: 99px; padding: .2mm 2.6mm; font-family: var(--disp); font-weight: 400; }
+.theme-l .ex-title { color: var(--c1-dark); font-weight: 800; }
+.theme-l .ex-n { border-radius: 99px; background: var(--sky); padding: 0 2.2mm; }
+.theme-l .ex-steps li:nth-child(2) .ex-n { background: var(--mint); } .theme-l .ex-steps li:nth-child(3) .ex-n { background: var(--coral); } .theme-l .ex-steps li:nth-child(4) .ex-n { background: var(--yel); color: var(--ink); }
+
+.theme-l :is(.band, .band-check, .band-summary) { background: var(--c1); color: #fff; border: 0; border-radius: 4mm 0 0 4mm; padding: 3mm 6mm 3mm 6mm; margin-right: 8mm; align-items: center; position: relative;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 5mm) 50%, 100% 100%, 0 100%); }
+.theme-l .band::after { display: none; }
+.theme-l .band-title { font-family: var(--disp); font-weight: 400; font-size: 20pt; flex-direction: row; align-items: center; gap: 2.4mm; }
+.theme-l .band-en { order: 2; margin: 0; background: var(--yel); color: var(--ink); border-radius: 99px; padding: .4mm 2.4mm; font-family: var(--num-i); font-weight: 800; font-size: 7.4pt; letter-spacing: .1em; }
+.theme-l .band-sub { color: rgba(255,255,255,.9); font-weight: 700; margin-bottom: 0; }
+.theme-l .band-unit { color: rgba(255,255,255,.9); margin: 0 6mm 0 0; }
+.theme-l .band-unit b { background: #fff; color: var(--c1); border-radius: 99px; }
+
+/* ── 한 장 정리: 색색 카드 ── */
+.theme-l .sm-grid { gap: 3.4mm 4.6mm; }
+.theme-l .sm-grid .sm-c, .theme-l .sm-c.st3 { border: 2px solid var(--c1); border-radius: 3.4mm; overflow: hidden; --cc: var(--c1); }
+.theme-l .sm-grid .sm-c:nth-child(5n+2) { border-color: var(--sky); --cc: var(--sky); }
+.theme-l .sm-grid .sm-c:nth-child(5n+3) { border-color: var(--mint); --cc: var(--mint); }
+.theme-l .sm-grid .sm-c:nth-child(5n+4) { border-color: var(--coral); --cc: var(--coral); }
+.theme-l .sm-grid .sm-c:nth-child(5n) { border-color: #e7a800; --cc: #e7a800; }
+.theme-l .sm-grid .sm-ch { background: var(--cc); color: #fff; border: 0; }
+.theme-l .sm-ch b { color: var(--cc); background: #fff; border-radius: 50%; width: 6.4mm; height: 6.4mm; display: inline-grid; place-items: center; font-size: 8.6pt; font-weight: 900; }
+.theme-l .sm-ch > span:not(.cc-tag), .theme-l .sm-c.st3 .sm-ch > span:not(.cc-tag) { color: #fff; font-family: var(--disp); font-weight: 400; font-size: 11pt; }
+.theme-l .sm-ch .cc-tag { background: #fff; color: var(--cc); border-radius: 99px; padding: .2mm 2.2mm; }
+.theme-l .sm-ch .cc-tag.st3 { color: var(--red); }
+.theme-l .sm-c li::before { background: var(--cc); }
+.theme-l .sm-c li b { color: var(--ink); background: linear-gradient(transparent 64%, #ffe589 64%); }
+.theme-l .sm-traps { border: 2px solid var(--red); border-radius: 3.4mm; padding: 0 3.4mm 1mm; position: relative; margin-top: 7mm; }
+.theme-l .sm-th { position: absolute; top: -3.4mm; left: 3.4mm; background: var(--red); color: #fff; border-radius: 99px; padding: .4mm 3.2mm; font-family: var(--disp); font-weight: 400; font-size: 10pt; }
+.theme-l .sm-traps table { margin-top: 3mm; }
+.theme-l .sm-traps th { color: var(--c1-dark); }
+.theme-l .sm-traps tr + tr > * { border-top: 1.5px dotted #f6c2bc; }
+.theme-l .sm-checks { border-top: 0; background: var(--mint-l); border-radius: 3.4mm; padding: 1mm 4mm 2mm; }
+.theme-l .sm-kh { font-family: var(--disp); font-weight: 400; font-size: 11pt; color: var(--mint); }
+.theme-l .sm-checks li i { border: 2px solid var(--mint); border-radius: 1.2mm; background: #fff; }
+
+/* ── 개념 확인·수능형 문제 ── */
+.theme-l .ins { font-family: var(--disp); font-weight: 400; font-size: 11pt; color: var(--c1-dark); }
+.theme-l .ins::before { border-radius: 50%; background: var(--coral); width: 2.6mm; height: 2.6mm; }
+.theme-l .ox, .theme-l .fillq { border-bottom: 1.5px dotted var(--rule); }
+.theme-l .ck-no { display: inline-grid; place-items: center; width: 6.6mm; height: 6.6mm; border-radius: 50%; background: var(--t16); color: var(--c1-dark); font-size: 8pt; font-weight: 900; }
+.theme-l .ox-p b { font-weight: 900; }
+.theme-l .region-exam .slot + .slot, .theme-l .region-answers .slot + .slot { border-left: 2px dotted var(--t28); }
+.theme-l .q-head { border-bottom: 0; }
+.theme-l .q-no { display: inline-grid; place-items: center; min-width: 9mm; height: 8mm; border-radius: 2.4mm; background: var(--c1); color: #fff; font-family: var(--num-i); font-weight: 900; font-size: 11.5pt; }
+.theme-l .q-lv { border: 0; border-radius: 99px; padding: .2mm 2.4mm; color: #fff; font-family: var(--sans-i); font-weight: 700; }
+.theme-l .q-lv.lv-상 { background: var(--red); color: #fff; } .theme-l .q-lv.lv-중 { background: var(--sky); color: #fff; } .theme-l .q-lv.lv-하 { background: var(--mint); color: #fff; }
+.theme-l .q-cc { color: var(--c1-dark); }
+.theme-l .q-twin { display: inline-block; background: var(--yel-l); color: #a86d00; border-radius: 99px; padding: .2mm 2.6mm; font-weight: 700; }
+
+/* ── 정리 노트 ── */
+.theme-l .memo { border: 2px dashed var(--t28); border-radius: 4mm; padding: 2.4mm 4mm 3mm; }
+.theme-l .memo-tag { background: var(--yel); color: var(--ink); border-radius: 99px; padding: .2mm 2.8mm; font-family: var(--disp); font-weight: 400; }
+.theme-l .memo-lines { -webkit-mask: none; mask: none; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(7.6mm - 1.5px), var(--t16) calc(7.6mm - 1.5px), var(--t16) 7.6mm); }
+.theme-l .ans-unit { font-family: var(--disp); font-weight: 400; color: var(--c1-dark); }
+
+/* 1차 손질 */
+.theme-l .opener.op-i::before { left: auto; bottom: auto; width: auto; height: auto; right: 40mm; top: -4mm; }
+.theme-l .cc-index li .ci-tag em { color: inherit; font-size: 7.2pt; min-width: 0; }
+.theme-l .tk-a .x, .theme-l .pat-a i.x { color: #fff; }
+.theme-l .sm-traps { overflow: visible; }
+.theme-l .sm-ch .cc-tag em { color: inherit; }
+.theme-l .tk-qnote .tk-ql { font-size: 8pt; padding: .2mm 2.2mm; }

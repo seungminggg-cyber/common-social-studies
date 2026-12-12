@@ -43,9 +43,17 @@ if (snMode) { // 문항 순서(order.json) → 쌍둥이·사상가 카드에 �
   extra = snExtras(full, snPrepare(full));
 }
 const PRE_NAME = snMode ? '수능MINIMAP' : 'MINIMAP'; // 완성본·결과 파일 이름 앞머리
+// 디자인 견본용(2026-12-12): only=04 → 그 중단원 하나만, 앞뒤 쪽(표지·차례·간지·출처) 없이
+const only = (args.find((a) => a.startsWith('only=')) || '').slice(5);
+if (only) {
+  full.chapters = full.chapters.filter((ch) => ch.units.some((u) => u.no === only)).map((ch) => ({ ...ch, units: ch.units.filter((u) => u.no === only) }));
+  if (!full.chapters.length) { console.error(`중단원 ${only}이 없습니다`); process.exit(1); }
+  full.sampleOnly = true;
+  extra = null;
+}
 const wantPng = args.includes('png');
 ensureTerrain(full); // 지형도 바탕 그림이 없으면 만든다
-const theme = args.includes('b') ? 'b' : args.includes('d') ? 'd' : args.includes('i') ? 'i' : 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
+const theme = ['b', 'd', 'i', 'j', 'k', 'l'].find((t) => args.includes(t)) || 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
 const picked = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
 const mmMode = args.includes('mm');
 const jobs = mmMode ? ['student'] : picked.length ? picked : ['student', 'teacher', 'answers'];
@@ -79,7 +87,7 @@ if (mmMode) {
 // 시안 B 배치 (개념 1단, 개념 확인 1단, 수능형 문제·정답 2단)
 // 개념 확인은 늘 새 쪽에서 시작(개념 부분과 나눔), 정리 노트·오답 노트 옆 안내 문구는 뺀다(2026-11 강사 피드백)
 // MINIMAP 완성본(mm)은 쪽수를 줄이려고 개념 확인을 두 단으로(새 쪽에서 시작하는 것은 같음, 2026-11-07 강사)
-const layout = { concept: 1, summary: 1, check: mmMode ? 2 : 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], ...(mmMode ? { softRegion: ['exam'] } : {}), memoPrompt: false, keepTerms: true, ...(theme === 'h' || theme === 'i' ? { memoMin: 0.4, spreadMax: 9 } : {}) };
+const layout = { concept: 1, summary: 1, check: mmMode ? 2 : 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], ...(mmMode ? { softRegion: ['exam'] } : {}), memoPrompt: false, keepTerms: true, ...(['h', 'i', 'j', 'k', 'l'].includes(theme) ? { memoMin: 0.4, spreadMax: 9 } : {}) };
 const NAMES = { student: '개념서-학생용', teacher: '개념서-교사용', answers: '정답과해설' };
 const paginateJs = readFileSync(join(ROOT, 'lib/paginate.js'), 'utf8');
 
@@ -95,7 +103,7 @@ for (const job of jobs) {
   // 별책은 대단원을 새 쪽에서 시작하지 않고 이어 붙인다 (자리가 넉넉할 때)
   let html = renderFull(full, { mode, layout: part === 'answers' ? { ...layout, soft: ['answers'] } : layout, paginateJs, part, theme, mm: mmOpt, extra: part === 'book' ? extra : null });
   if (mmMode) html = html.replace(/@font-face \{ font-family: 'Pretendard Variable';[^}]*\}/, '').replace('</head>', `${mmHead}</head>`);
-  const base = `${snMode ? 'snbook' : 'book'}-${job}`;
+  const base = only ? `sample-${theme}-${job}` : `${snMode ? 'snbook' : 'book'}-${job}`;
   const htmlPath = join(OUT, `${base}.html`);
   writeFileSync(htmlPath, html);
   const page = await ctx.newPage();
@@ -104,8 +112,8 @@ for (const job of jobs) {
   await page.waitForFunction(() => window.PAGINATED === true, null, { timeout: 300000 });
   const { pages, warn } = await page.evaluate(() => ({ pages: window.PAGES, warn: window.WARN }));
   if (warn.length) console.warn(`[${job}] 경고:\n  ` + warn.join('\n  '));
-  const pdf = join(OUT, mmMode ? `${PRE_NAME}-${full.subject}-본문.pdf` : snMode ? `${PRE_NAME}-${full.subject}-${NAMES[job].replace('개념서-', '')}.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
-  if (mmMode) { // 간지 표의 쪽 번호(중단원 u01…, 대단원 ch0…) → 도련 낱장 간지에 같은 번호를 쓴다
+  const pdf = join(OUT, only ? `${PRE_NAME}-${full.subject}-${only}-시안${theme.toUpperCase()}-${NAMES[job].replace('개념서-', '')}.pdf` : mmMode ? `${PRE_NAME}-${full.subject}-본문.pdf` : snMode ? `${PRE_NAME}-${full.subject}-${NAMES[job].replace('개념서-', '')}.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
+  if (mmMode && !only) { // 간지 표의 쪽 번호(중단원 u01…, 대단원 ch0…) → 도련 낱장 간지에 같은 번호를 쓴다
     const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[id]')].filter((el) => /^(u\d+|ch\d)$/.test(el.id)).map((el) => [el.id, +el.closest('.page')?.querySelector('.folio span')?.textContent || null])));
     writeFileSync(join(OUT, `${PRE_NAME}-${full.subject}-쪽.json`), JSON.stringify(pg, null, 1));
   }
@@ -120,7 +128,7 @@ for (const job of jobs) {
   await page.close();
 }
 // 수능판 완성본: 표지 견본(앞표지와 같은 그림 + '수능' 이름표) — 최종 표지는 강사가 고른 뒤 기출변형/cover에서 만든다
-if (mmMode && snMode) {
+if (mmMode && snMode && !only) {
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${mmHead}<style>@page { size: 210mm 297mm; margin: 0; } body { margin: 0; }
     .sheet { position: relative; width: 210mm; height: 297mm; overflow: hidden; }</style></head><body><div class="sheet">${mmOpt.title()}</div></body></html>`;
   const htmlPath = join(OUT, 'snbook-cover.html');

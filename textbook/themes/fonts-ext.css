@@ -1,0 +1,18 @@
+/* 내려받는 글꼴(tools/get-fonts.sh → textbook/fonts-ext/, 저장소에 올리지 않음) — 디자인 후보 J·L에서 씀
+ *  에스코어 드림: 상업 이용·인쇄 가능(판매 금지) / G마켓 산스: 상업 이용·인쇄 가능(판매 금지) / 페이퍼로지: SIL OFL 1.1 */
+@font-face { font-family: 'SCDream'; font-weight: 300; src: url('../fonts-ext/S-CoreDream-3Light.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 400; src: url('../fonts-ext/S-CoreDream-4Regular.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 500; src: url('../fonts-ext/S-CoreDream-5Medium.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 600; src: url('../fonts-ext/S-CoreDream-6Bold.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 700; src: url('../fonts-ext/S-CoreDream-7ExtraBold.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 800; src: url('../fonts-ext/S-CoreDream-8Heavy.woff') format('woff'); }
+@font-face { font-family: 'GmarketSans'; font-weight: 300; src: url('../fonts-ext/GmarketSansLight.woff') format('woff'); }
+@font-face { font-family: 'GmarketSans'; font-weight: 500; src: url('../fonts-ext/GmarketSansMedium.woff') format('woff'); }
+@font-face { font-family: 'GmarketSans'; font-weight: 700; src: url('../fonts-ext/GmarketSansBold.woff') format('woff'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 300; src: url('../fonts-ext/Paperlogy-3Light.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('../fonts-ext/Paperlogy-4Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 500; src: url('../fonts-ext/Paperlogy-5Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('../fonts-ext/Paperlogy-6SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 700; src: url('../fonts-ext/Paperlogy-7Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('../fonts-ext/Paperlogy-8ExtraBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 900; src: url('../fonts-ext/Paperlogy-9Black.woff2') format('woff2'); }

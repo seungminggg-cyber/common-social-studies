@@ -40,7 +40,21 @@ function curlyQuotes(h) {
 
 // 지금 그리는 시안. 시안 I(시중 교재형)만 몇몇 블록의 짜임이 다르다(나머지 시안은 예전과 같은 HTML).
 let STYLE = '';
-const isI = () => STYLE === 'i';
+// 시안 I(2026-11-30)와 디자인 후보 J·K·L(2026-12-12)은 같은 짜임(개념 제목 부제 나눔, 개념 목록 쪽 번호, 띠 제목 영어 이름표 등)을 쓴다
+const NEWS = ['i', 'j', 'k', 'l'];
+const isI = () => NEWS.includes(STYLE);
+// 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
+const OP_PHOTOS = new Set();
+// 시안마다 따로 불러오는 글꼴(node_modules). 내려받는 글꼴(에스코어 드림·G마켓 산스·페이퍼로지)은 themes/fonts-ext.css
+const THEME_FONTS = {
+  i: ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/barlow-semi-condensed/500.css', '@fontsource/barlow-semi-condensed/600.css', '@fontsource/barlow-semi-condensed/700.css'],
+  j: [],
+  k: ['@fontsource/gothic-a1/400.css', '@fontsource/gothic-a1/500.css', '@fontsource/gothic-a1/700.css', '@fontsource/gothic-a1/800.css', '@fontsource/nanum-myeongjo/700.css', '@fontsource/nanum-myeongjo/800.css'],
+  l: ['@fontsource/jua/400.css'],
+};
+const themeFontLinks = (t) => (THEME_FONTS[t] || []).map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n');
+const themeBodyClass = (t) => ({ d: 'b theme-d', e: 'b theme-d theme-e', f: 'b theme-d theme-f', g: 'b theme-d theme-g', h: 'b theme-d theme-h' }[t]
+  || (NEWS.includes(t) ? `b theme-d theme-h theme-i${t === 'i' ? '' : ` theme-${t}`}` : t));
 // 수능 MINIMAP(수능판) 여부 — 책(book.edition / full.edition)이 'sn'이면 출제 빈도 기준 문구가 다르다
 let SN = false;
 const FREQ_BASIS = () => (SN ? '2028 수능 예시문항 39개·학평 기준' : '최근 기출 9회 기준');
@@ -203,7 +217,7 @@ export function block(b) {
 function note(side) {
   if (!side) return '<aside class="side empty"></aside>';
   // 날개 사진: side.photo (+ caption). 설명 글이 없으면 사진만 날개에 놓는다
-  const ph = side.photo && hasPhoto(side.photo)
+  const ph = side.photo && hasPhoto(side.photo) && !(STYLE === 'k' && OP_PHOTOS.has(side.photo))
     ? `<figure class="side-ph"><img src="${photoUrl(side.photo)}" alt=""><figcaption>${inl(side.caption || credits()[side.photo]?.caption || '')}<span class="side-cr">사진: ${esc(shortCredit(side.photo))}</span></figcaption></figure>` : '';
   if (!side.title && !side.text && !side.items) return ph ? `<aside class="side">${ph}</aside>` : '<aside class="side empty"></aside>';
   const body = side.items
@@ -301,9 +315,21 @@ function row(b) {
 }
 
 // ── 단원 첫머리 (큰 번호 + 제목 + 핵심 질문 + 수능 포인트) ──
+// 단원 첫머리 사진 후보: 중단원 안의 첫 사진(날개 사진 또는 사진 블록)
+function unitPhoto(u) {
+  for (const b of u.concept || []) {
+    if (b.side?.photo && hasPhoto(b.side.photo)) return { id: b.side.photo, caption: b.side.caption };
+    const it = b.t === 'photo' && b.items?.find((x) => hasPhoto(x.src));
+    if (it) return { id: it.src, caption: it.caption };
+  }
+  return null;
+}
 function opener(book, u) {
+  const up = STYLE === 'k' ? unitPhoto(u) : null;
+  if (up) OP_PHOTOS.add(up.id);
+  const opPhoto = up ? `<figure class="op-photo"><img src="${photoUrl(up.id)}" alt=""><figcaption>▲ ${inl(up.caption || credits()[up.id]?.caption || '')}<span>사진: ${esc(shortCredit(up.id))}</span></figcaption></figure>` : '';
   if (isI()) return `<div class="top" id="u${esc(u.no)}">
-    <div class="opener op-i">
+    <div class="opener op-i">${opPhoto}
       <div class="op-brand">MINIMAP<span>${esc(book.subject || '')}</span></div>
       <div class="op-chapter"><span>${esc(book.chapter.no)}</span>${esc(book.chapter.title)}</div>
       <div class="op-row"><div class="op-no">${esc(u.no)}</div><h1 class="op-title">${esc(u.title)}</h1></div>
@@ -481,9 +507,8 @@ export function renderBook(book, { theme, themeName, mode, layout, paginateJs })
 <link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-kr/600.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/nanum-pen-script/400.css">
 ${['e', 'f', 'g'].includes(theme) ? '<link rel="stylesheet" href="../node_modules/@fontsource-variable/hahmlet/index.css">' : ''}
-${theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
-${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/barlow-semi-condensed/500.css', '@fontsource/barlow-semi-condensed/600.css', '@fontsource/barlow-semi-condensed/700.css']
-  .map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n') : ''}
+${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
+${themeFontLinks(theme)}
 <style>
 @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-style: normal; font-display: block;
   src: url('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
@@ -491,7 +516,7 @@ ${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/b
 <link rel="stylesheet" href="../themes/base.css">
 <link rel="stylesheet" href="../themes/${theme}.css">
 </head>
-<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'e' ? 'b theme-d theme-e' : theme === 'f' ? 'b theme-d theme-f' : theme === 'g' ? 'b theme-d theme-g' : theme === 'h' ? 'b theme-d theme-h' : theme === 'i' ? 'b theme-d theme-h theme-i' : theme} mode-${mode} tb${SN ? ' ed-sn' : ''}">
+<body class="theme-${themeBodyClass(theme)} mode-${mode} tb${SN ? ' ed-sn' : ''}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>
@@ -548,7 +573,8 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
     });
   } else {
     // 표지. MINIMAP 완성본은 앞표지를 따로 인쇄하므로 같은 그림의 속표지를 넣지 않는다(2026-11-07 강사: 같은 앞표지가 두 번)
-    if (mm) { if (mm.withTitle) add('mmtitle', '', `<div class="top">${mm.title()}</div>`); } // 기본은 속표지 없음(mm.withTitle: 수능판 표지 견본 확인용)
+    const S0 = full.sampleOnly; // 디자인 견본: 중단원 본문만
+    if (S0) { /* 앞쪽 없음 */ } else if (mm) { if (mm.withTitle) add('mmtitle', '', `<div class="top">${mm.title()}</div>`); } // 기본은 속표지 없음(mm.withTitle: 수능판 표지 견본 확인용)
     else add('cover', '', `<div class="top"><div class="cover">
       <div class="cv-brand">승민T 통합사회</div>
       <div class="cv-title">개념서</div>
@@ -558,7 +584,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
     </div></div>`);
     // 표지 뒤: 이 책의 주인 (+ 특강 진도표가 있으면 함께)
     const sc = mm ? null : full.schedule; // MINIMAP 완성본은 특강 진도표 없이 '이 책의 주인'만(2026-11-07 강사)
-    if (sc) add('owner', '', `<div class="top"><div class="owner owner-plan">
+    if (S0) { /* 견본 */ } else if (sc) add('owner', '', `<div class="top"><div class="owner owner-plan">
       <div class="ow-box ow-compact"><div class="ow-title">이 책의 주인</div><div class="ow-grid">
         <div class="ow-line"><span>학교</span><i></i></div><div class="ow-line"><span>학년 · 반</span><i></i></div>
         <div class="ow-line"><span>이름</span><i></i></div><div class="ow-line"><span>연락처</span><i></i></div></div>
@@ -600,7 +626,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       ['정리 노트', '남는 칸에 핵심어를 다시 쓰거나 틀린 문제를 적는다. 시험 직전에 다시 볼 한 줄 정리를 직접 만든다.'],
     ];
     if (SN) GUIDE.splice(0, GUIDE.length, ...SN_GUIDE(mm));
-    add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
+    if (!S0) add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
       <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
       ${mm // MINIMAP 완성본: 공부 순서 줄 없이 12개 항목만(2026-11-07 강사)
         ? ''
@@ -610,7 +636,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
     // 차례
     const tocUnits = (ch) => unitsOf(ch).map((u) => `<li class="toc-u"><span class="toc-no">${esc(u.no)}</span><span class="toc-t">${esc(u.title)}</span>
         <span class="toc-sub">${u.summary ? `한 장 정리 <i data-pg="s${esc(u.no)}"></i> · ` : ''}개념 확인 <i data-pg="c${esc(u.no)}"></i> · 수능형 문제 <i data-pg="e${esc(u.no)}"></i></span><span class="toc-dots"></span><span class="toc-pg" data-pg="u${esc(u.no)}"></span></li>`).join('');
-    add('toc', '', `<div class="top"><div class="toc"><div class="toc-head"><span class="toc-title">차례</span><span class="toc-en">CONTENTS</span></div>
+    if (!S0) add('toc', '', `<div class="top"><div class="toc"><div class="toc-head"><span class="toc-title">차례</span><span class="toc-en">CONTENTS</span></div>
       <ul class="toc-list"><li class="toc-guide"><span class="toc-t">이 책의 구성</span><span class="toc-dots"></span><span class="toc-pg" data-pg="guide"></span></li>${tocExtra(extra?.front)}
       ${chapters.map((ch, i) => `<li class="toc-ch"><span class="toc-chno">${esc(ch.chapter.no)}</span><span class="toc-t">${esc(ch.chapter.title)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="ch${i}"></span></li>${tocUnits(ch)}`).join('')}
       ${tocExtra(extra?.back)}</ul><div class="toc-foot">별책 · 정답과 해설</div></div></div>`);
@@ -621,7 +647,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       const headLeft = `${esc(subject)} <b>${esc(ch.chapter.no)}. ${esc(ch.chapter.title)}</b>`;
       // 간지 (오른쪽 쪽). MINIMAP 완성본이면 MINIMAP 간지
       // MINIMAP: 두 쪽 펼침 간지(왼쪽 쪽은 짝수 쪽에서 시작 → 펼쳤을 때 마주 보게)
-      if (mm?.chapterLeft) {
+      if (S0) { /* 견본: 간지 없음 */ } else if (mm?.chapterLeft) {
         add('mmdiv', `data-even="1" data-tab="${esc(ch.chapter.no)}"`, `<div class="top" id="ch${ci}">${mm.chapterLeft(ch, ci, d)}</div>`);
         add('mmdiv', `data-tab="${esc(ch.chapter.no)}"`, `<div class="top">${mm.chapterRight(ch, ci, d)}</div>`);
       }
@@ -636,7 +662,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         ${d.keys ? `<div class="dv-keys"><div class="dv-kt">대단원 핵심 개념</div><ul>${d.keys.map((k) => `<li>${inl(k)}</li>`).join('')}</ul></div>` : ''}
       </div></div>`);
       // 간지 뒷면: 학습 계획표 (MINIMAP 완성본은 쪽수를 줄이려고 뺀다, 2026-11-07 강사)
-      if (!mm) {
+      if (!mm && !S0) {
       const rows = unitsOf(ch).map((u) => {
         const nc = (u.check?.ox?.length || 0) + (u.check?.blank?.length || 0);
         return `<tr><td class="pl-u"><b>${esc(u.no)}</b> ${esc(u.title)}</td><td class="pl-pg" data-pg="u${esc(u.no)}"></td><td>월 &nbsp;&nbsp; 일</td><td>월 &nbsp;&nbsp; 일</td><td>&nbsp;&nbsp;&nbsp; / ${nc}</td><td>&nbsp;&nbsp;&nbsp; / ${u.exam?.length || 0}</td></tr>`;
@@ -665,9 +691,9 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
     // MINIMAP 완성본은 예전 뒤표지 쪽을 뺀다(2026-11-07 강사: 따로 인쇄하는 뒷표지가 있음). 진도표 마지막 주의 쪽 범위는
     // 끝 표시(id="back")를 '사진·자료 출처' 첫머리에 달아 Ⅴ단원 마지막 쪽까지로 계산한다.
     const crHtml = cr ? cr.replace(/^<section[^>]*>|<\/section>$/g, '') : '';
-    if (cr) add('credits', `data-tab="출처" data-head-left="${esc(subject)}" data-head-right="사진·자료 출처"`, mm ? crHtml.replace('<div class="top">', '<div class="top" id="back">') : crHtml);
+    if (cr && !S0) add('credits', `data-tab="출처" data-head-left="${esc(subject)}" data-head-right="사진·자료 출처"`, mm ? crHtml.replace('<div class="top">', '<div class="top" id="back">') : crHtml);
     // 뒤표지 (양면 인쇄에서 늘 왼쪽 쪽 = 마지막 쪽)
-    if (!mm) add('backcover', `data-even="1"`, `<div class="top" id="back"><div class="cover cover-back">
+    if (!mm && !S0) add('backcover', `data-even="1"`, `<div class="top" id="back"><div class="cover cover-back">
       <div class="cv-brand">승민T 통합사회</div>
       <div class="bk-title">${esc(subject)} 개념서</div>
       <ul class="bk-points">
@@ -689,9 +715,8 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
 <link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-kr/400.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-kr/600.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/nanum-pen-script/400.css">
-${theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
-${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/barlow-semi-condensed/500.css', '@fontsource/barlow-semi-condensed/600.css', '@fontsource/barlow-semi-condensed/700.css']
-  .map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n') : ''}
+${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../node_modules/font-kopubworld/css.local/all.css">' : ''}
+${themeFontLinks(theme)}
 <style>
 @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-style: normal; font-display: block;
   src: url('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
@@ -699,10 +724,10 @@ ${theme === 'i' ? ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/b
 <link rel="stylesheet" href="../themes/base.css">
 <link rel="stylesheet" href="../themes/${theme}.css">
 <link rel="stylesheet" href="../themes/book.css">
-${theme === 'd' || theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../themes/d-book.css">' : ''}
-${theme === 'h' || theme === 'i' ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}${SN ? '\n<link rel="stylesheet" href="../themes/sn-book.css">' : ''}
+${theme === 'd' || theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../themes/d-book.css">' : ''}
+${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}${SN ? '\n<link rel="stylesheet" href="../themes/sn-book.css">' : ''}
 </head>
-<body class="theme-${theme === 'd' ? 'b theme-d' : theme === 'h' ? 'b theme-d theme-h' : theme === 'i' ? 'b theme-d theme-h theme-i' : theme} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}">
+<body class="theme-${themeBodyClass(theme)} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>

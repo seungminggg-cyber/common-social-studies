@@ -379,6 +379,9 @@
     '400 10pt "KoPubWorld Dotum"', '700 10pt "KoPubWorld Dotum"', '400 10pt "KoPubWorld Batang"', '700 10pt "KoPubWorld Batang"', // 시안 H
     '400 10pt "Noto Sans KR Variable"', '700 10pt "Noto Sans KR Variable"', '900 10pt "Noto Sans KR Variable"', // 시안 I
     '600 10pt "Barlow Semi Condensed"', '700 10pt "Barlow Semi Condensed"',
+    // 디자인 후보 J·K·L(2026-12-12)
+    '400 10pt "SCDream"', '700 10pt "SCDream"', '700 10pt "GmarketSans"', '400 10pt "Paperlogy"', '800 10pt "Paperlogy"',
+    '400 10pt "Gothic A1"', '700 10pt "Gothic A1"', '800 10pt "Nanum Myeongjo"', '400 10pt "Jua"',
   ];
   Promise.all(fonts.map((f) => document.fonts.load(f, text).catch(() => null)))
     .then(() => document.fonts.ready)
