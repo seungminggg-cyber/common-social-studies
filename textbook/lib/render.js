@@ -45,6 +45,9 @@ const NEWS = ['i', 'j', 'k', 'l'];
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
 const OP_PHOTOS = new Set();
+// 디자인 후보 J·L의 문제 쪽(2026-12-12 강사: "문제 파트가 기존·AI 자료와 너무 비슷") — 문제 머리 줄 없이 새 짜임
+const isQ2 = () => STYLE === 'j' || STYLE === 'l';
+let SUBJ = ''; // 책 과목(시험지 머리에 씀)
 // 시안마다 따로 불러오는 글꼴(node_modules). 내려받는 글꼴(에스코어 드림·G마켓 산스·페이퍼로지)은 themes/fonts-ext.css
 const THEME_FONTS = {
   i: ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/barlow-semi-condensed/500.css', '@fontsource/barlow-semi-condensed/600.css', '@fontsource/barlow-semi-condensed/700.css'],
@@ -372,6 +375,15 @@ function bandTop(kind, title, u) {
   const id = u && (kind === 'check' || kind === 'exam' || kind === 'summary') ? ` id="${kind[0]}${esc(u.no)}"` : '';
   const lv = (x) => (u?.exam || []).filter((q) => q.level === x).length;
   const sub = kind === 'exam' && u?.exam?.length ? `<span class="band-sub">${u.exam.length}문항 · 상 ${lv('상')} · 중 ${lv('중')} · 하 ${lv('하')}</span>` : '';
+  if (isQ2() && u && (kind === 'exam' || kind === 'check')) {
+    const nQ = kind === 'exam' ? u.exam.length : (u.check?.ox?.length || 0) + (u.check?.blank?.length || 0);
+    const detail = kind === 'exam' ? `상 ${lv('상')} · 중 ${lv('중')} · 하 ${lv('하')}` : `O/X ${u.check?.ox?.length || 0} · 빈칸 ${u.check?.blank?.length || 0}`;
+    return `<div class="top"${id}><div class="band band-${kind} xp">
+      <div class="xp-top"><span class="xp-src">2028 수능 대비 · MINIMAP ${esc(SUBJ)}</span><span class="xp-unit"><b>${esc(u.no)}</b>${esc(u.title)}</span></div>
+      <div class="xp-mid"><span class="xp-title">${esc(title)}</span><span class="xp-sub">${nQ}문항 · ${detail}</span></div>
+      <div class="xp-fill"><span class="xp-name">이름<i></i></span><span class="xp-date">푼 날<i class="s"></i>월<i class="s"></i>일</span><span class="xp-score">맞힌 개수<i class="s"></i>/ ${nQ}</span></div>
+    </div></div>`;
+  }
   const en = isI() ? (title === '사진·자료 출처' ? 'CREDITS' : { summary: 'SUMMARY', check: 'CHECK UP', exam: 'EXERCISE', answers: 'ANSWERS' }[kind]) : '';
   return `<div class="top"${id}><div class="band band-${kind}"><span class="band-title">${en ? `<small class="band-en">${en}</small>` : ''}${esc(title)}</span>${sub}${
     u ? `<span class="band-unit"><b>${esc(u.no)}</b> ${esc(u.title)}</span>` : ''}</div></div>`;
@@ -380,12 +392,14 @@ function bandTop(kind, title, u) {
 // ── 개념 확인 (OX · 빈칸) ──
 function checkRows(u) {
   const out = [];
-  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${isI() ? '다음 문장이 옳으면 O, 옳지 않으면 X를 쓰시오.' : '다음 문장이 맞으면 O, 틀리면 X에 표시하시오.'}</div></div></div>`);
+  const nOx = u.check.ox.length, nAll = nOx + u.check.blank.length;
+  const rng = (a, b) => (isQ2() ? `<b class="ins-rng">[${two(a)}~${two(b)}]</b> ` : '');
+  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${rng(1, nOx)}${STYLE === 'l' ? '다음 문장이 옳으면 O, 옳지 않으면 X에 표시하시오.' : isI() ? '다음 문장이 옳으면 O, 옳지 않으면 X를 쓰시오.' : '다음 문장이 맞으면 O, 틀리면 X에 표시하시오.'}</div></div></div>`);
   u.check.ox.forEach(([q, a], i) => {
-    if (isI()) return out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-p"><b>${a}</b></span></div></div></div>`);
+    if (isI() && STYLE !== 'l') return out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-p"><b>${a}</b></span></div></div></div>`);
     out.push(`<div class="row row-ox"><div class="main"><div class="ox"><span class="ck-no">${two(i + 1)}</span><span class="ox-q">${inl(q)}</span><span class="ox-a"><i class="${a === 'O' ? 'ok' : ''}">O</i><i class="${a === 'X' ? 'ok' : ''}">X</i></span></div></div></div>`);
   });
-  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">다음 빈칸에 알맞은 말을 쓰시오.</div></div></div>`);
+  out.push(`<div class="row row-ins" data-keep="next"><div class="main"><div class="ins">${rng(nOx + 1, nAll)}다음 빈칸에 알맞은 말을 쓰시오.</div></div></div>`);
   const n0 = u.check.ox.length;
   u.check.blank.forEach(([q, a], i) => {
     const html = esc(q).replace('(    )', `<span class="fill" data-ans="${esc(a)}"><span>${esc(a)}</span></span>`);
@@ -395,7 +409,35 @@ function checkRows(u) {
 }
 
 // ── 수능형 문제 ──
+// 시안 J·L: 번호를 왼쪽에 걸고(시험지처럼) 문제 머리 줄을 없앤 짜임. 난이도는 번호 아래, 쌍둥이 표시는 발문 위,
+// 관련 개념·유형은 문제 끝에 '개념 NN 제목 (쪽)'으로(쪽 번호는 쪽 나누기 뒤 채움)
+function question2(q, n, u) {
+  const len = Math.max(...q.choices.map((c) => [...String(c)].length));
+  const cols = len <= 5 ? 'c5' : len <= 9 ? 'short' : len <= 15 ? 'c2' : '';
+  const data = (q.data || []).map((d) => block(d)).join('');
+  const bogi = q.bogi
+    ? `<div class="bogi"><div class="bogi-t"><span>보기</span></div><ul>${q.bogi.map((x, i) => `<li><b>${GANADA[i]}.</b> <span>${inl(x)}</span></li>`).join('')}</ul></div>` : '';
+  const choices = `<ol class="choices ${cols}">${q.choices
+    .map((c, i) => `<li class="${q.answer === i + 1 ? 'ok' : ''}"><span class="cn">${CIRCLED[i]}</span><span>${inl(c)}</span></li>`).join('')}</ol>`;
+  const lvN = { 하: 1, 중: 2, 상: 3 }[q.level] || 2;
+  const cc = q.concept && u ? u.concept.find((b) => b.t === 'concept' && b.no === q.concept) : null;
+  const ccT = cc ? splitTitle(String(cc.title))[0] : '';
+  const twin = q.twin ? String(q.twin).replace(/\s*쌍둥이\s*$/, '') : '';
+  const foot = q.concept || q.type
+    ? `<div class="q2-foot">${q.concept ? `<span class="q2-cc">개념 ${esc(q.concept)}${ccT ? ` ${inl(ccT)}` : ''}${cc && u ? `<i class="q2-pg" data-pg="k${esc(u.no)}-${esc(q.concept)}">00</i>` : ''}</span>` : ''}${q.type ? `<span class="q2-type">${esc(q.type)}</span>` : ''}</div>` : '';
+  return `<div class="row row-q"${q._i != null && u ? ` data-qid="${esc(u.no)}-${q._i}"` : ''}${q._tid ? ` id="${esc(q._tid)}"` : ''}><div class="main"><div class="q q2 lv${lvN}">
+    <div class="q2-side"><span class="q-no">${STYLE === 'j' ? `${n}.` : two(n)}</span><span class="q2-lv lv-${esc(q.level)}">${[1, 2, 3].map((k) => `<i class="${k <= lvN ? 'on' : ''}"></i>`).join('')}<em>${esc(q.level)}</em></span></div>
+    <div class="q2-body">${twin ? `<div class="q2-twin"><b>쌍둥이</b><span>${esc(twin)}</span></div>` : ''}
+      <div class="q-stem">${inl(q.stem)}</div>
+      ${data ? `<div class="q-data">${data}</div>` : ''}
+      ${bogi}${choices}${foot}
+      ${SN ? '' : `<div class="q-explain"><b>정답 ${CIRCLED[q.answer - 1]}</b> ${inl(q.explain)}</div>`}
+    </div>
+  </div></div></div>`;
+}
+
 function question(q, n, u) {
+  if (isQ2()) return question2(q, n, u);
   const short = q.choices.every((c) => c.length <= 9);
   const data = (q.data || []).map((d) => (d.t === 'table' ? block(d) : block(d))).join('');
   const bogi = q.bogi
@@ -466,6 +508,7 @@ function creditsSection(root, attrs) {
 
 export function renderBook(book, { theme, themeName, mode, layout, paginateJs }) {
   STYLE = theme;
+  SUBJ = book.subject || '';
   SN = book.edition === 'sn';
   const headLeft = `${esc(book.subject)} <b>${esc(book.chapter.no)}. ${esc(book.chapter.title)}</b>`;
   const sections = [];
@@ -551,6 +594,7 @@ const SN_GUIDE = () => [
 
 export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null, extra = null }) {
   STYLE = theme;
+  SUBJ = full.subject || '';
   SN = full.edition === 'sn';
   const { subject, chapters } = full;
   const sections = [];

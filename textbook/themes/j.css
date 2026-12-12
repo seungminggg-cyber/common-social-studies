@@ -272,3 +272,74 @@ body.theme-j { font-family: var(--sans-i); color: var(--ink); }
 .theme-j .tk-cont { font-family: var(--hand); font-size: 15pt; font-weight: 400; color: var(--red); padding: 2mm 5mm 0; }
 .theme-j .tk-cont span { color: var(--pen); }
 .theme-j .cc-index li .ci-tag em, .theme-j .sm-ch .cc-tag em { font-size: inherit; font-weight: 400; color: inherit; min-width: 0; }
+
+/* ══ 문제 쪽 2차(2026-12-12 강사: "문제 파트가 기존·AI 자료와 너무 비슷") ══
+ * 선생님이 나눠 준 학교 시험지 + 빨간 펜 첨삭.
+ *  - 쪽 위: 시험지 머리(과목·단원, 띄어 쓴 큰 제목, 이름·푼 날·맞힌 개수 칸) — 칠판 띠 대신
+ *  - 문제: 번호를 왼쪽에 거는 시험지 짜임("1."), 문제 머리 줄 없음. 바탕체, 가운데 세로 먹선
+ *  - 선생님 펜: 난이도는 번호 아래 빨간 동그라미, 쌍둥이는 발문 위 빨간 손글씨, 관련 개념은 문제 끝 파란 손글씨(쪽 번호)
+ */
+.theme-j .band.xp { display: block; background: none; color: var(--ink); border: 0; border-top: 2.6pt solid var(--ink); border-bottom: 1px solid var(--ink); padding: 0; margin-bottom: 6mm; position: relative; }
+.theme-j .band.xp::after { display: block; content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--ink); }
+.theme-j .xp-top { display: flex; justify-content: space-between; align-items: baseline; padding: 1.4mm 1mm 1.2mm; border-bottom: .6pt solid var(--ink); font-family: var(--serif-i); font-size: 8pt; color: var(--ink-2); }
+.theme-j .xp-unit { font-family: var(--serif-i); font-weight: 700; color: var(--ink); }
+.theme-j .xp-unit b { font-family: var(--head-j); color: var(--red); margin-right: 1.4mm; }
+.theme-j .xp-mid { position: relative; text-align: center; padding: 3.4mm 0 2.6mm; border-bottom: .6pt solid var(--ink); }
+.theme-j .xp-title { display: block; font-family: var(--serif-i); font-weight: 700; font-size: 21pt; letter-spacing: .5em; text-indent: .5em; color: var(--ink); line-height: 1.2; }
+.theme-j .xp-sub { display: block; font-family: var(--serif-i); font-size: 8pt; color: var(--ink-2); margin-top: .8mm; letter-spacing: .02em; }
+.theme-j .xp-mid::after { content: '틀린 문제는 개념 쪽으로 돌아가서 다시!'; position: absolute; right: 2mm; top: 2.6mm; width: 30mm; font-family: var(--hand); font-size: 13pt; line-height: 1.05; color: var(--red); transform: rotate(-5deg); text-align: left; }
+.theme-j .band-check .xp-mid::after { content: '모르는 문장은 별표 치고 다시 읽기!'; }
+.theme-j .xp-fill { display: grid; grid-template-columns: 1.4fr 1fr 1fr; }
+.theme-j .xp-fill > span { display: flex; align-items: center; gap: 1.4mm; padding: 1.6mm 3mm; font-family: var(--serif-i); font-size: 8.4pt; font-weight: 700; }
+.theme-j .xp-fill > span + span { border-left: .6pt solid var(--ink); }
+.theme-j .xp-fill i { flex: 1; height: 4.4mm; }
+.theme-j .xp-fill i.s { flex: none; width: 8mm; }
+
+.theme-j .region-exam .slot + .slot, .theme-j .region-answers .slot + .slot { border-left: .8pt solid var(--ink); }
+.theme-j .region-exam .slot > .row + .row { margin-top: 7mm; }
+.theme-j .q.q2 { display: grid; grid-template-columns: 7.6mm minmax(0, 1fr); column-gap: .6mm; font-family: var(--serif-i); }
+.theme-j .q2-side { display: flex; flex-direction: column; align-items: flex-start; gap: 1.6mm; }
+.theme-j .q2 .q-no { display: block; width: auto; height: auto; background: none; color: var(--ink); font-family: var(--serif-i); font-weight: 700; font-size: 10.2pt; line-height: 1.7; padding: 0; }
+.theme-j .q2-lv i { display: none; }
+.theme-j .q2-lv { display: grid; place-items: center; width: 6.6mm; height: 6.2mm; margin-left: -.6mm; font-family: var(--hand); font-size: 14pt; line-height: 1; }
+.theme-j .q2-lv em { font-style: normal; }
+.theme-j .q2-lv.lv-상 { color: var(--red); background: var(--cir-r) center/100% 100% no-repeat; }
+.theme-j .q2-lv.lv-중 { color: var(--pen); background: var(--cir-b) center/100% 100% no-repeat; }
+.theme-j .q2-lv.lv-하 { color: #8d8582; }
+.theme-j .q2-twin { display: flex; gap: 1.4mm; align-items: baseline; margin: -.4mm 0 .4mm; font-family: var(--hand); font-size: 13.5pt; line-height: 1.1; color: var(--red); }
+.theme-j .q2-twin span { order: 1; } .theme-j .q2-twin b { order: 2; font-weight: 400; background: var(--hl-p) 0 90%/100% 60% no-repeat; padding: 0 .6mm; }
+.theme-j .q2-twin::before { content: '↘'; order: 0; }
+.theme-j .q2 .q-stem { font-weight: 400; }
+.theme-j .q2-foot { display: flex; flex-wrap: wrap; gap: 0 2.4mm; margin-top: 1.6mm; font-family: var(--hand); font-size: 13pt; line-height: 1.15; color: var(--pen); }
+.theme-j .q2-foot::before { content: '→'; color: var(--red); }
+.theme-j .q2-pg:not(:empty)::before { content: ' ('; } .theme-j .q2-pg:not(:empty)::after { content: '쪽)'; }
+.theme-j .q2-pg { font-style: normal; }
+.theme-j .q2-type::before { content: '· '; }
+.theme-j .choices.c5 { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: 2mm; }
+.theme-j .choices.c2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3mm; }
+.theme-j .q-data, .theme-j .bogi { border: .7pt solid var(--ink); }
+
+/* 개념 확인: 쪽지 시험 */
+.theme-j .ins { font-family: var(--serif-i); font-weight: 700; font-size: 9.4pt; }
+.theme-j .ins::before { display: none; }
+.theme-j .ins-rng { font-family: var(--serif-i); }
+.theme-j .ox, .theme-j .fillq { border-bottom: 0; padding: 1.5mm 0; font-family: var(--serif-i); }
+.theme-j .ck-no { font-family: var(--serif-i); font-weight: 700; color: var(--ink); font-size: 9.4pt; }
+.theme-j .ck-no::after { content: '.'; }
+.theme-j .ox-p { font-family: var(--serif-i); }
+.theme-j .fill { border-bottom: .8pt solid var(--ink); }
+/* 시험지 머리 줄이기 */
+.theme-j .xp-mid { padding: 2.2mm 0 1.8mm; }
+.theme-j .xp-title { font-size: 18pt; }
+.theme-j .xp-fill > span { padding: 1.1mm 3mm; }
+.theme-j .band.xp { margin-bottom: 5mm; }
+.theme-j .choices li { white-space: normal; }
+.theme-j .choices.c5 li, .theme-j .choices.short li { white-space: nowrap; }
+.theme-j .q.q2 { line-height: 1.66; }
+.theme-j .q2 .q-no { line-height: 1.66; }
+.theme-j .q-data { padding: 2mm 3mm; }
+.theme-j .side-ph img { height: 30mm; }
+/* 첫 쪽 넘침: 개념 목록 손글씨 이름표 줄 높이 */
+.theme-j .cc-index li { padding: .5mm 0 .4mm; line-height: 1.5; }
+.theme-j .cc-index li .ci-tag { line-height: 1; }
+.theme-j .q2 .q-data .fig { width: 88% !important; margin-left: auto; margin-right: auto; }
