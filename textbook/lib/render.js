@@ -394,7 +394,7 @@ function bandTop(kind, title, u) {
     const nQ = kind === 'exam' ? u.exam.length : (u.check?.ox?.length || 0) + (u.check?.blank?.length || 0);
     const detail = kind === 'exam' ? `상 ${lv('상')} · 중 ${lv('중')} · 하 ${lv('하')}` : `O/X ${u.check?.ox?.length || 0} · 빈칸 ${u.check?.blank?.length || 0}`;
     return `<div class="top"${id}><div class="band band-${kind} xp">
-      <div class="xp-top"><span class="xp-src">2028 수능 대비 · MINIMAP ${esc(SUBJ)}</span><span class="xp-unit"><b>${esc(u.no)}</b>${esc(u.title)}</span></div>
+      <div class="xp-top"><span class="xp-src">${SN ? '2028 수능 대비 · ' : ''}MINIMAP ${esc(SUBJ)}</span><span class="xp-unit"><b>${esc(u.no)}</b>${esc(u.title)}</span></div>
       <div class="xp-mid"><span class="xp-title">${esc(title)}</span><span class="xp-sub">${nQ}문항 · ${detail}</span></div>
       <div class="xp-fill"><span class="xp-name">이름<i></i></span><span class="xp-date">푼 날<i class="s"></i>월<i class="s"></i>일</span><span class="xp-score">맞힌 개수<i class="s"></i>/ ${nQ}</span></div>
     </div></div>`;
@@ -440,7 +440,9 @@ function question2(q, n, u) {
   const twin = q.twin ? String(q.twin).replace(/\s*쌍둥이\s*$/, '') : '';
   const foot = q.concept || q.type
     ? `<div class="q2-foot">${q.concept ? `<span class="q2-cc">개념 ${esc(q.concept)}${ccT ? ` ${inl(ccT)}` : ''}${cc && u ? `<i class="q2-pg" data-pg="k${esc(u.no)}-${esc(q.concept)}">00</i>` : ''}</span>` : ''}${q.type ? `<span class="q2-type">${esc(q.type)}</span>` : ''}</div>` : '';
-  return `<div class="row row-q"${q._i != null && u ? ` data-qid="${esc(u.no)}-${q._i}"` : ''}${q._tid ? ` id="${esc(q._tid)}"` : ''}><div class="main"><div class="q q2 lv${lvN}">
+  // 문항 표시(data-qid): 수능판은 원래 번호(_i), 내신판은 책 속 번호(n) — 쪽 나누기에서 단원 끝 '오답 분석표'를 만들 때 쓴다
+  const qid = q._i != null ? q._i : `n${n}`;
+  return `<div class="row row-q"${u ? ` data-qid="${esc(u.no)}-${qid}"` : ''}${q._tid ? ` id="${esc(q._tid)}"` : ''}><div class="main"><div class="q q2 lv${lvN}">
     <div class="q2-side"><span class="q-no">${STYLE === 'j' ? `${n}.` : two(n)}</span><span class="q2-lv lv-${esc(q.level)}">${[1, 2, 3].map((k) => `<i class="${k <= lvN ? 'on' : ''}"></i>`).join('')}<em>${esc(q.level)}</em></span></div>
     <div class="q2-body">${twin ? `<div class="q2-twin"><b>쌍둥이</b><span>${esc(twin)}</span></div>` : ''}
       <div class="q-stem">${inl(q.stem)}</div>

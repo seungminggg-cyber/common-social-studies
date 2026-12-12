@@ -149,6 +149,14 @@
         return;
       }
       if (wasEmpty && !pg.region.dataset.soft) {
+        // 시안 M·N(LAYOUT.noClip): 단원 첫 쪽처럼 위에 첫머리가 있어 단이 짧을 뿐이고 묶음이 쪽 전체 높이에는 들어가면,
+        // 잘린 채 두지 않고 다음 쪽으로 넘긴다(2026-12-12)
+        if (L.noClip && slot.clientHeight < fullHeight(pg) * 0.85 && groupHeight(g) < fullHeight(pg) * 0.95) {
+          g.forEach((r) => r.remove());
+          refreshStrip(pg);
+          advance(sec);
+          continue;
+        }
         WARN.push(`${sec.dataset.kind} ${pageNo}쪽: 블록이 한 단보다 큽니다 (${g[0].className})`);
         return;
       }
