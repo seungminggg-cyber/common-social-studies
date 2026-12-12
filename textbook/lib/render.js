@@ -686,6 +686,13 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       ['수능형 문제', '문제마다 관련 개념 번호와 문제 유형, 난이도를 적었다. 틀리면 그 개념으로 돌아가 다시 읽는다. 해설은 별책.'],
       ['정리 노트', '남는 칸에 핵심어를 다시 쓰거나 틀린 문제를 적는다. 시험 직전에 다시 볼 한 줄 정리를 직접 만든다.'],
     ];
+    // 시안 M·N(문제집형): 출제 빈도 도장, 개념 PLUS, 문제 끝 '다시 보기', 단원 끝 오답 분석표에 맞춰 설명을 바꾼다(2026-12-12)
+    if (isL() && !SN) {
+      GUIDE[2][1] = '중단원을 개념 01, 02 …로 나눴다. 개념 제목 옆 도장은 최근 기출 9회에서 그 개념이 나온 정도: 기본 개념, 빈출, 최다 빈출.';
+      GUIDE[4][0] = '날개 · 개념 PLUS';
+      GUIDE[10][1] = '번호 아래 별이 난이도(하·중·상). 문제 끝 "다시 보기"에 관련 개념과 쪽 번호, 유형을 적었다. 틀리면 그 쪽으로 돌아간다. 해설은 별책.';
+      GUIDE[11] = ['정리 노트 · 오답 분석표', '남는 칸에 핵심어를 다시 쓴다. 단원 끝 오답 분석표에는 틀린 문제의 까닭과 다시 푼 날을 적는다.'];
+    }
     if (SN) GUIDE.splice(0, GUIDE.length, ...SN_GUIDE(mm));
     if (!S0) add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
       <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>

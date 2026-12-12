@@ -88,3 +88,7 @@ body.theme-mx { font-family: var(--sans-i); }
 
 /* 책 끝 '사진·자료 출처' 쪽 엄지 색인: 두 글자라 좁은 탭 밖으로 나가지 않게 세로로 쓴다(2026-12-12) */
 .theme-mx .page[data-ch="출처"] .edge-tab span { writing-mode: vertical-rl; letter-spacing: .5mm; font-size: 10.5pt; }
+
+/* '이 책의 구성' 번호: 문제 번호와 같은 노란 그림자 배지(2026-12-12) */
+.theme-mx .gd-n { clip-path: none; border-radius: 2.2mm; width: 8.4mm; height: 7.8mm; background: var(--c1); font-family: var(--num-i); font-weight: 900; font-size: 9.5pt; box-shadow: .9mm .9mm 0 var(--yel); }
+.theme-mx .guide-list li { border-top: 1.4pt dotted #c9d3d8; }

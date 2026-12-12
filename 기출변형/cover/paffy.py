@@ -36,7 +36,9 @@ def fonts_left(path):
 
 def main():
     os.makedirs(os.path.join(OUT, 'paffy'), exist_ok=True)
-    for n in ('1', '2'):
+    # python3 cover/paffy.py t1 → 통합사회1만 (t2 → 통합사회2만), 없으면 둘 다
+    only = [a[1] for a in sys.argv[1:] if a in ('t1', 't2')]
+    for n in only or ('1', '2'):
         sub = f'통합사회{n}'
         covers = sorted(glob.glob(os.path.join(OUT, 'cover', f'MINIMAP-{sub}-펼침표지-*mm.pdf')), key=os.path.getmtime)
         body = os.path.join(TB, f'MINIMAP-{sub}-본문.pdf')
