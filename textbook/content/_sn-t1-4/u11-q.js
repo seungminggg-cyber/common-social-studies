@@ -204,6 +204,3 @@ export default {
     },
   ],
 };
-// TEMP-ORDER (배치 시험용 — 곧 지움)
-import u11q from './u11-q.js';
-u11q.exam = [4, 2, 0, 1, 3, 5].map((i) => u11q.exam[i]);
