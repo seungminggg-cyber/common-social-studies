@@ -274,6 +274,16 @@ if (args.includes('mintbold')) {
   }
   await emit('MINT-표지견본3', doc(sheets, { css: BOLD_CSS }), { png: false });
 }
+// 4차(민트 잎 포인트): node cover/build-cover.mjs mintleaf → out/cover/MINT-표지견본4.pdf
+if (args.includes('mintleaf')) {
+  const { MINT_LEAF, BOLD_CSS } = await import('./mint-bold.js');
+  const sheets = [];
+  for (const [k, v] of Object.entries(MINT_LEAF)) for (const cls of ['수능반', '내신반']) {
+    sheets.push(v.face(cls));
+    await emit(`MINT-${k}-${cls}-앞표지`, doc([v.face(cls)], { css: BOLD_CSS }));
+  }
+  await emit('MINT-표지견본4', doc(sheets, { css: BOLD_CSS }), { png: false });
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };

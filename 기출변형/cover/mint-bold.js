@@ -25,8 +25,8 @@ export const BOLD_CSS = [
 ].join('\n');
 
 const PAL = {
-  수능반: { deep: '#1F4A40', deep2: '#2E6656', cream: '#F4ECDD', sun: '#E3A24C', tag: '수능반' },
-  내신반: { deep: '#8A3A28', deep2: '#A9543B', cream: '#F6ECE0', sun: '#E9B65A', tag: '내신반' },
+  수능반: { deep: '#1F4A40', deep2: '#2E6656', cream: '#F4ECDD', sun: '#E3A24C', mint: '#8FD3B6', vein: '#5FAE8E', stem: '#6FBF9F', tag: '수능반' },
+  내신반: { deep: '#8A3A28', deep2: '#A9543B', cream: '#F6ECE0', sun: '#E9B65A', mint: '#7CC9A6', vein: '#4F9E7E', stem: '#5DAF8D', tag: '내신반' },
 };
 const TITLE = '통합사회 실전 문제집';
 const BRAND = '승민T 통합사회';
@@ -41,10 +41,34 @@ const grain = (id) => `<rect x="${-B}" y="${-B}" width="${W + 2 * B}" height="${
 // 반 이름: 가는 테두리 이름표(장식 없이)
 const tag = (p, x, y, color) => `<div class="abs" style="left:${mm(x)};top:${mm(y)};font-family:'MPaper';font-weight:700;font-size:11pt;letter-spacing:.28em;color:${color};border:.35mm solid ${color};border-radius:99px;padding:1.5mm 2.6mm 1.3mm 3.8mm;line-height:1">${esc(p.tag)}</div>`;
 
+// 민트 가지(평면, 한 가지 색 + 옅은 잎맥): 곧은 줄기에 마주나기 잎 3쌍 + 끝 잎 한 쌍. 잎 가장자리는 잔 톱니.
+//   x, y = 줄기 아래 끝, len = 줄기 길이(mm), rot = 기울기(도), c = 잎 색, v = 잎맥 색, st = 줄기 색
+function mintLeaf(L, Wd, c, v) {
+  const n = 40, R = [], Lf = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, y = -t * L;
+    let w = Wd * Math.sin(Math.PI * Math.pow(t, 0.72)) * (1 - 0.18 * t);
+    if (i % 3 === 1 && t > 0.12 && t < 0.9) w += Wd * 0.028; // 잔 톱니
+    R.push([w, y]); Lf.push([-w, y]);
+  }
+  const d = `M ${[...R, ...Lf.reverse()].map(([a, b]) => `${f(a)} ${f(b)}`).join(' L ')} Z`;
+  let veins = `M0 0 L0 ${f(-L * 0.92)}`;
+  for (let k = 1; k <= 4; k++) { const t = k / 5.2, y = -t * L, w = Wd * Math.sin(Math.PI * Math.pow(t, 0.72)) * 0.72; veins += ` M0 ${f(y)} Q${f(w * 0.5)} ${f(y - L * 0.05)} ${f(w)} ${f(y - L * 0.13)} M0 ${f(y)} Q${f(-w * 0.5)} ${f(y - L * 0.05)} ${f(-w)} ${f(y - L * 0.13)}`; }
+  return `<path d="${d}" fill="${c}"/><path d="${veins}" fill="none" stroke="${v}" stroke-width="${f(Math.max(0.25, Wd * 0.045))}" stroke-linecap="round" opacity=".75"/>`;
+}
+function mintSprig(x, y, len, rot, c, v, st) {
+  const nodes = [[0.3, 1, 58], [0.58, 0.82, 52], [0.82, 0.62, 44]]; // [줄기 위치, 잎 크기, 벌어진 각]
+  const L0 = len * 0.42, W0 = L0 * 0.36;
+  let g = `<path d="M0 0 L0 ${f(-len)}" stroke="${st}" stroke-width="${f(len * 0.022)}" stroke-linecap="round"/>`;
+  for (const [t, k, a] of nodes) for (const sgn of [1, -1]) g += `<g transform="translate(0 ${f(-len * t)}) rotate(${sgn * a})">${mintLeaf(L0 * k, W0 * k, c, v)}</g>`;
+  for (const sgn of [1, -1]) g += `<g transform="translate(0 ${f(-len)}) rotate(${sgn * 18})">${mintLeaf(L0 * 0.42, W0 * 0.42, c, v)}</g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${rot})">${g}</g>`;
+}
+
 // ───────── B1 해 뜨는 MINT ─────────
-function b1(cls) {
+function b1(cls, o = {}) {
   const p = PAL[cls];
-  const svg = svgFull(`${bgRect(p.deep)}<circle cx="150" cy="134" r="64" fill="${p.sun}"/><circle cx="150" cy="134" r="64" fill="none" stroke="${p.cream}" stroke-width=".35" opacity=".35"/>${grain('g1')}`, grainDef('g1', true));
+  const svg = svgFull(`${bgRect(p.deep)}<circle cx="150" cy="134" r="64" fill="${p.sun}"/><circle cx="150" cy="134" r="64" fill="none" stroke="${p.cream}" stroke-width=".35" opacity=".35"/>${o.mint ? mintSprig(160, 150, 112, -14, p.mint, p.vein, p.stem) : ''}${grain('g1')}`, grainDef('g1', true));
   return sheet(p.deep, `${svg}
     ${tag(p, 16, 16, p.cream)}
     ${T(esc(BRAND), { right: 16, y: 17.6, size: 9.5, color: p.cream, weight: 500, ls: 0.06 })}
@@ -55,11 +79,11 @@ function b1(cls) {
 }
 
 // ───────── B2 아치 ─────────
-function b2(cls) {
+function b2(cls, o = {}) {
   const p = PAL[cls];
   const ax = 30, aw = 150, ay = 34, ah = 200, r = aw / 2;
   const arch = `M${ax} ${ay + ah} V${ay + r} A${r} ${r} 0 0 1 ${ax + aw} ${ay + r} V${ay + ah} Z`;
-  const svg = svgFull(`${bgRect(p.cream)}<path d="${arch}" fill="${p.deep}"/><circle cx="105" cy="${ay + r + 4}" r="17" fill="${p.sun}"/>
+  const svg = svgFull(`${bgRect(p.cream)}<path d="${arch}" fill="${p.deep}"/><circle cx="105" cy="${ay + r + (o.mint ? -4 : 4)}" r="${o.mint ? 21 : 17}" fill="${p.sun}"/>${o.mint ? mintSprig(105, ay + r + 21, 60, 0, p.mint, p.vein, p.stem) : ''}
     <line x1="${ax + 20}" y1="${ay + ah - 30}" x2="${ax + aw - 20}" y2="${ay + ah - 30}" stroke="${p.cream}" stroke-width=".3" opacity=".5"/>${grain('g2')}`, grainDef('g2', false));
   return sheet(p.cream, `${svg}
     ${T('MINT', { x: 0, w: W, align: 'center', y: 128, size: 104, color: p.cream, font: 'MMaru', weight: 700, ls: 0.02, lh: 1 })}
@@ -70,7 +94,7 @@ function b2(cls) {
 }
 
 // ───────── B3 차곡차곡: 30장의 띠(통합사회1 14 + 통합사회2 16)가 계단처럼 쌓임 ─────────
-function b3(cls) {
+function b3(cls, o = {}) {
   const p = PAL[cls];
   const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   let bars = '';
@@ -81,7 +105,7 @@ function b3(cls) {
     const col = i < 14 ? mix(p.sun, p.deep2, i / 26) : mix(p.deep2, p.deep, (i - 14) / 15);
     bars += `<rect x="${f(x0)}" y="${f(y)}" width="${f(W + B - x0)}" height="${h}" rx="${h / 2}" fill="${col}"/>`;
   }
-  const svg = svgFull(`${bgRect(p.cream)}${bars}${grain('g3')}`, grainDef('g3', false));
+  const svg = svgFull(`${bgRect(p.cream)}${bars}${o.mint ? mintSprig(121, 92, 74, -38, p.mint, p.vein, p.stem) : ''}${grain('g3')}`, grainDef('g3', false));
   return sheet(p.cream, `${svg}
     ${tag(p, 16, 16, p.deep)}
     ${T('MINT', { x: 12, y: 176, size: 150, color: p.deep, font: 'MGmarket', weight: 700, ls: -0.02, lh: 1 })}
@@ -91,3 +115,5 @@ function b3(cls) {
 }
 
 export const MINT_BOLD = { B1: { name: '해 뜨는 MINT', face: b1 }, B2: { name: '아치', face: b2 }, B3: { name: '차곡차곡', face: b3 } };
+// 4차(2026-12-13 강사: "MINT가 민트(식물)이니 어느 정도 포인트로") — 3차 세 안에 민트 가지를 더함
+export const MINT_LEAF = { L1: { name: '해와 민트', face: (c) => b1(c, { mint: true }) }, L2: { name: '아치와 민트', face: (c) => b2(c, { mint: true }) }, L3: { name: '차곡차곡 자라는 민트', face: (c) => b3(c, { mint: true }) } };
