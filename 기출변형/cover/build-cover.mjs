@@ -339,6 +339,12 @@ if (args.includes('mmapnight2')) {
   const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']];
   for (const [k, d] of Object.entries(MMAP_NIGHT2)) for (const [v, o, tag] of sets) await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_NIGHT2_CSS }));
 }
+// MINT 표지 밤하늘 견본(2026-12-13 강사: MINIMAP은 '유성우'가 가장 좋다, MINT도 비슷한 느낌으로 4안): node cover/build-cover.mjs mintnight [quick]
+if (args.includes('mintnight')) {
+  const { MINT_NIGHT, MINT_NIGHT_CSS } = await import('./mint-night.js');
+  const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
+  for (const [k, d] of Object.entries(MINT_NIGHT)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_NIGHT_CSS }));
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };

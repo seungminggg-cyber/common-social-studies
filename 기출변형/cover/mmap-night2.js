@@ -127,3 +127,16 @@ function g4(v, o = {}) {
 }
 
 export const MMAP_NIGHT2 = { G1: { name: '나침반과 밤바다', face: g1 }, G2: { name: '천구의', face: g2 }, G3: { name: '유성우', face: g3 }, G4: { name: '24방위 별자리판', face: g4 } };
+
+// MINT 밤하늘 견본(mint-night.js)에서 다시 쓰는 것들
+export { sea, starGlobe };
+export function meteors(n, { x0 = 26, w = 180, y0 = 96, h = 104, lmin = 14, lmax = 44 } = {}) {
+  let met = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + rnd() * w, y = y0 + rnd() * h, l = lmin + rnd() * (lmax - lmin), a = (215 * Math.PI) / 180;
+    const x2 = x + l * Math.cos(a), y2 = y - l * Math.sin(a);
+    met += `<line x1="${f(x2)}" y1="${f(y2)}" x2="${f(x)}" y2="${f(y)}" stroke="url(#met)" stroke-width="${f(0.25 + rnd() * 0.35)}" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(0.5 + rnd() * 0.5)}" fill="#fff"/><circle cx="${f(x)}" cy="${f(y)}" r="2.2" fill="#fff" opacity=".18" filter="url(#soft)"/>`;
+  }
+  return met;
+}
+export const METEOR_DEF = '<linearGradient id="met" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#FFF6DC" stop-opacity=".95"/></linearGradient>';
