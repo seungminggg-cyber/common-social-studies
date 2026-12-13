@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TB = join(HERE, '..', '..', 'textbook');
 const require = createRequire(join(TB, 'package.json'));
-const { geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, geoGraticule } = require('d3-geo');
+const { geoAzimuthalEqualArea, geoEquirectangular, geoPath, geoArea, geoGraticule } = require('d3-geo');
 const { feature, mesh } = require('topojson-client');
 const { chromium } = (() => { try { return require('playwright'); } catch { return require('/opt/node-tools/node_modules/playwright'); } })();
 const wantPng = process.argv.includes('png');
@@ -125,13 +125,13 @@ const SHEETS = [
 // 쪽마다 실을 지도(SHEETS의 key) — 옆으로 긴 두 지도는 한 쪽에
 const PAGES = [['east', 'af'], ['se'], ['sw'], ['eu'], ['am']];
 
-// ── 위치 지도(강사 2026-12-13): 지도 한쪽 끝에 작은 세계 지도, 이 지도가 보여 주는 곳을 빨간 네모로 ──
-const LW = 132, LH = 70; // 위치 지도 크기(단위) ≈ 36mm × 19mm
-const locProj = geoNaturalEarth1().fitExtent([[3, 3], [LW - 3, LH - 3]], { type: 'Sphere' });
+// ── 위치 지도(강사 2026-12-13): 지도 한쪽 끝에 작은 평면 세계 지도(남극 뺌), 이 지도가 보여 주는 곳을 빨간 네모로 ──
+const LW = 140, LH = 56; // 위치 지도 크기(단위) ≈ 38mm × 15mm
+const locProj = geoEquirectangular().fitExtent([[2, 2], [LW - 2, LH - 2]], { type: 'MultiPoint', coordinates: [[-180, -58], [180, 84]] }).clipExtent([[1, 1], [LW - 1, LH - 1]]);
 const locPath = geoPath(locProj).digits(1);
 const LAND = locPath({ type: 'FeatureCollection', features: fc.features });
 function locator(boxes) {
-  // 경위도 네모의 테두리를 잘게 나눠 투영(자연 지구 도법에서는 경선이 휘므로)
+  // 경위도 네모의 테두리(평면 지도라 곧은 네모)
   const ring = ([w, s, e, n]) => {
     const p = [];
     for (let k = 0; k <= 20; k++) p.push([w + ((e - w) * k) / 20, n]);
@@ -141,7 +141,7 @@ function locator(boxes) {
     return `M${p.map((q) => locProj(q).map(r1).join(',')).join('L')}Z`;
   };
   return `<rect width="${LW}" height="${LH}" fill="#fff" stroke="#6b7785" stroke-width="1"/>`
-    + `<path d="${locPath({ type: 'Sphere' })}" fill="#e4f0f8" stroke="#9fb6c8" stroke-width=".5"/>`
+    + `<rect x="1" y="1" width="${LW - 2}" height="${LH - 2}" fill="#e4f0f8"/>`
     + `<path d="${LAND}" fill="#c4bdb1"/>`
     + boxes.map((b) => `<path d="${ring(b)}" fill="rgba(201,42,42,.18)" stroke="#c92a2a" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
 }
