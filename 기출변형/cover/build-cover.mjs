@@ -284,6 +284,17 @@ if (args.includes('mintleaf')) {
   }
   await emit('MINT-표지견본4', doc(sheets, { css: BOLD_CSS }), { png: false });
 }
+// MINIMAP 표지 새 견본(2026-12-13 강사: 네온 말고 따뜻하면서 임팩트): node cover/build-cover.mjs mmapwarm → out/cover/MINIMAP-표지견본-따뜻한.pdf
+//   안마다 통합사회1 · 통합사회2 · 통합사회1 수능판 세 장
+if (args.includes('mmapwarm')) {
+  const { MMAP_WARM, MMAP_WARM_CSS } = await import('./mmap-warm.js');
+  const sheets = [];
+  for (const [k, d] of Object.entries(MMAP_WARM)) for (const [v, o, tag] of [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']]) {
+    sheets.push(d.face(v, o));
+    await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_WARM_CSS }));
+  }
+  await emit('MINIMAP-표지견본-따뜻한', doc(sheets, { css: MMAP_WARM_CSS }), { png: false });
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
