@@ -17,9 +17,14 @@
 /* 개념 카드: 개념서 쪽 번호를 카드 아래 오른쪽에 */
 .mint .mt-core .sm-c { position: relative; display: flex; flex-direction: column; }
 .mint .mt-core .sm-c ul { flex: 1; }
-.mint .mt-pg { align-self: flex-end; margin: 0 2.6mm 1.8mm 0; font-size: 7.6pt; font-weight: 700; color: var(--cc, var(--c1)); }
-.mint .mt-pg::before { content: '▸ '; }
+/* 개념서 쪽은 카드 제목 줄 오른쪽 끝에(따로 한 줄을 쓰면 카드 4줄마다 8mm씩 늘어 한 쪽을 넘쳤다) */
+.mint .mt-core .sm-ch .mt-pg { flex: none; margin-left: 1.6mm; font-style: normal; font-size: 7.6pt; font-weight: 700; opacity: .92; }
+.mint .mt-core .sm-ch .mt-pg::before { content: '▸ 개념서 '; font-weight: 500; }
 .mint .mt-core .sm-traps { margin-top: 5mm; }
+/* 한 쪽에 다 들어가게: 카드 글줄을 조금 촘촘하게(글자 크기는 개념서 한 장 정리와 거의 같게) */
+.mint .mt-core .sm-grid .sm-c li { font-size: 8.9pt; line-height: 1.5; margin-bottom: .4mm; }
+.mint .page.tight .mt-core .sm-grid .sm-c li { font-size: 8.5pt; line-height: 1.42; margin-bottom: .2mm; }
+.mint .page.tight .mt-core-h { margin-top: 4.5mm; }
 
 /* 문제 끝 '다시 보기': 개념서 쪽 */
 .mint .q2-pg:not(:empty)::after { content: '쪽'; }
@@ -35,3 +40,11 @@
 .mint .folio::before { content: 'MINT'; }
 .mint.mint-sn .folio::before { content: 'MINT 수능반'; }
 .mint.mint-ns .folio::before { content: 'MINT 내신반'; }
+
+/* MINT 첫머리는 개념서보다 낮게: 핵심 개념 한 쪽에 개념 카드 8장 + 헷갈리는 짝이 다 들어가게(2026-12-13) */
+.mint .opener.op-i.mt-op { padding-top: 5.4mm; padding-bottom: 4.2mm; }
+.mint .mt-op .op-chapter { margin-bottom: 2.4mm; }
+.mint .mt-op .op-row { padding-bottom: 1.2mm; }
+.mint .mt-op .op-no { transform: scale(.8); transform-origin: left center; margin-right: -4mm; }
+.mint .mt-op .mt-op-meta { margin-top: 2.2mm; }
+.mint .mt-core-h { margin-top: 5mm; }

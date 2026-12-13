@@ -30,8 +30,8 @@ function corePage(cls, u, info, pages) {
     const cc = mm[c.no] || {};
     const st = Math.max(1, Math.min(3, cc.stars || 1));
     const pg = pgOf(c.no);
-    return `<div class="sm-c st${st}"><div class="sm-ch"><b>${esc(c.no)}</b><span>${inl(c.title || short(cc.title))}</span>${freqTag(st)}</div><ul>${c.lines
-      .map((l) => `<li>${inl(l)}</li>`).join('')}</ul>${pg ? `<div class="mt-pg">개념서 ${pg}쪽</div>` : ''}</div>`;
+    return `<div class="sm-c st${st}"><div class="sm-ch"><b>${esc(c.no)}</b><span>${inl(c.title || short(cc.title))}</span>${freqTag(st)}${pg ? `<i class="mt-pg">${pg}쪽</i>` : ''}</div><ul>${c.lines
+      .map((l) => `<li>${inl(l)}</li>`).join('')}</ul></div>`;
   }).join('');
   const traps = u.core.traps?.length ? `<div class="sm-traps"><div class="sm-th">헷갈리는 짝</div><table><tbody>${u.core.traps
     .map(([a, b]) => `<tr><th>${inl(a)}</th><td>${inl(b)}</td></tr>`).join('')}</tbody></table></div>` : '';
