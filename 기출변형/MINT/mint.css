@@ -49,3 +49,8 @@
 .mint .mt-op .mt-op-meta { margin-top: 2.2mm; }
 .mint .mt-core-h { margin-top: 5mm; }
 .mint .page.tight .mt-core .sm-grid { row-gap: 2mm; }
+
+/* 문제 속 표: 출제자가 정한 칸 너비(widths)를 그대로 — 자동 배치에서는 '아니요' 같은 짧은 칸이 넓어져 질문 칸이 4~5줄로 길어졌다 */
+.mint .q-data .tbl:has(colgroup) { table-layout: fixed; width: 100%; }
+.mint .q-data .tbl:has(colgroup) th, .mint .q-data .tbl:has(colgroup) td { word-break: keep-all; }
+.mint .q-data .tbl:has(colgroup) td.al-center { white-space: nowrap; padding-left: .6mm; padding-right: .6mm; }
