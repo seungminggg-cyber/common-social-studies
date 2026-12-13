@@ -130,6 +130,8 @@ if (args.includes('order')) {
     if (!seq) { console.warn(`${key}: 정답 번호가 연달아 같지 않은 순서를 못 찾아 단 순서 그대로 둡니다`); seq = cols.flat(); }
     ORDER[key] = seq.map((x) => x.q.id);
     console.log(`${key} 순서: 단 ${cols.length}개 [${cols.map((s) => s.length).join(' ')}] 정답 ${seq.map((x) => '①②③④⑤'[x.q.answer - 1]).join('')}`);
+    // 문항 높이(한 단 높이 대비). 한 단에 두 문항이 들어가려면 48% 안쪽이어야 한다(출제지시 6절)
+    console.log(`  문항 높이(단 대비 %): ${qs.map((x) => `${x.q.id.slice(-2)} ${Math.round((x.h / m.H) * 100)}`).join(' · ')}`);
   }
   writeFileSync(ORDER_FILE, JSON.stringify(ORDER, null, 1) + '\n');
 }
