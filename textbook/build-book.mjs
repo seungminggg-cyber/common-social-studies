@@ -38,9 +38,12 @@ const args = process.argv.slice(2);
 const snMode = args.includes('sn');
 const { default: full } = await import(`./content/_book/${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.js`);
 let extra = null;
-if (snMode) { // 문항 순서(order.json) → 쌍둥이·사상가 카드에 쪽 찾기 id → 앞뒤 쪽
+// 수능판: 문항 순서(order.json) → 쌍둥이·사상가 카드에 쪽 찾기 id → 앞뒤 쪽
+//   (시안 M·N은 아래에서 문항 순서를 한 번 더 바꾸므로, 바꾼 뒤 snExtra()로 앞뒤 쪽을 다시 만든다)
+const snExtra = () => (snMode && !full.sampleOnly ? snExtras(full, snPrepare(full)) : null);
+if (snMode) {
   full.chapters.forEach((ch, i) => applySnOrder(ch, full.chapterIds[i], ROOT));
-  extra = snExtras(full, snPrepare(full));
+  extra = snExtra();
 }
 const PRE_NAME = snMode ? '수능MINIMAP' : 'MINIMAP'; // 완성본·결과 파일 이름 앞머리
 // 디자인 견본용(2026-12-12): only=04 → 그 중단원 하나만, 앞뒤 쪽(표지·차례·간지·출처) 없이
@@ -58,7 +61,8 @@ ensureTerrain(full); // 지형도 바탕 그림이 없으면 만든다
 const theme = ['b', 'd', 'i', 'j', 'k', 'l', 'm', 'n'].find((t) => args.includes(t)) || 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
 const picked = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
 const mmMode = args.includes('mm');
-const jobs = mmMode ? ['student'] : picked.length ? picked : ['student', 'teacher', 'answers'];
+// 완성본(mm)은 학생용 하나. teacher를 주면 같은 쪽 배치의 교사용 본문도 만든다(수능판 2026-12-13: 빈칸·정답 선지가 빨간 글씨, 쪽 번호는 학생용과 같음)
+const jobs = mmMode ? ['student', ...(picked.includes('teacher') ? ['teacher'] : [])] : picked.length ? picked : ['student', 'teacher', 'answers'];
 
 // MINIMAP 완성본(2026-11-07): 표지·간지 디자인은 기출변형/cover/(시리즈 표지 폴더)에 있다
 let mmOpt = null, mmHead = '';
@@ -99,12 +103,14 @@ const ctx = await browser.newContext({ viewport: { width: 900, height: 1200 }, d
 let failed = false;
 const pageCounts = {};
 
-// ── 내신판 시안 M·N: 수능형 문제 싣는 순서(강사 2026-12-12 "한 쪽에 4문제 정도") ──
+// ── 시안 M·N: 수능형 문제 싣는 순서(강사 2026-12-12 "한 쪽에 4문제 정도") ──
 //   중단원 안에서 실제 높이를 재서 단마다 꼭 맞게 채우는 순서를 content/_book/order-<시안>-<t1|t2>.json에 둔다.
 //   만들기: node build-book.mjs mm t1 n order (문항을 고치거나 디자인을 바꾸면 다시). 번호는 싣는 순서대로 새로 매겨지고,
 //   정답과 해설(answers)도 같은 파일을 읽어 같은 순서가 된다. 시안 H 등 다른 시안은 원래 순서 그대로.
-const ordOn = !snMode && ['m', 'n'].includes(theme);
-const ordFile = join(ROOT, 'content/_book', `order-${theme}-${args.includes('t2') ? 't2' : 't1'}.json`);
+//   수능판(2026-12-13): order-<시안>-sn-<t1|t2>.json(node build-book.mjs mm sn t1 n order). 바탕 순서는 각 책의 order.json(시안 H용)이고,
+//   쌍둥이 문항이 중단원 맨 앞에 오는 규칙은 그대로 지킨다(쌍둥이가 남아 있는 동안 다른 문항을 앞에 끼우지 않음).
+const ordOn = ['m', 'n'].includes(theme);
+const ordFile = join(ROOT, 'content/_book', `order-${theme}-${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.json`);
 const examUnits = () => full.chapters.flatMap((ch) => ch.units).filter((u) => u.exam?.length);
 function applyBookOrder(ord) {
   for (const u of examUnits()) {
@@ -146,11 +152,14 @@ if (ordOn) {
     //    단 안에서는 원래 번호 순. 그래서 개념 순서가 크게 흐트러지지 않는다.
     const order = {};
     for (const u of examUnits()) {
-      const qs = u.exam.map((q) => ({ k: q._i, h: m.h[`${u.no}-${q._i}`] ?? 80 }));
+      // k: 원래 번호(_i, 순서 파일에 적는 값), r: 바탕 순서에서의 자리(앞 문항 = 작은 값), tw: 쌍둥이 문항
+      const qs = u.exam.map((q, r) => ({ k: q._i, r, tw: !!q.twin, h: m.h[`${u.no}-${q._i}`] ?? 80 }));
       const f = m.first[u.no] || { cap: m.H, region: m.H };
       const caps = [f.cap, f.region]; // 첫 쪽 두 단, 그다음은 m.H
       let left = [...qs]; const out = []; let c = 0;
       const used = (set) => set.reduce((a, q) => a + q.h, 0) + m.gap * (set.length - 1);
+      // 쌍둥이 먼저: 쌍둥이가 아닌 문항은 남은 쌍둥이를 모두 같은 단에 함께 실을 때만 넣을 수 있다
+      const twOK = (set) => !set.some((q) => !q.tw) || left.filter((q) => q.tw).every((q) => set.includes(q));
       while (left.length) {
         const cap = c < caps.length ? caps[c] : m.H; c++;
         const SAFE = 8; // px(약 2mm): 잰 높이와 실제 쪽 나누기의 작은 차이로 문항이 다음 단으로 밀리지 않게
@@ -162,19 +171,20 @@ if (ordOn) {
           for (let mask = 0; mask < 1 << left.length; mask++) {
             const A = left.filter((_, i) => mask & (1 << i)), B = left.filter((_, i) => !(mask & (1 << i)));
             if (!A.length || !A.includes(left[0])) continue; // 가장 앞 문항은 왼쪽 단에
+            if (B.some((q) => q.tw) && A.some((q) => !q.tw)) continue; // 쌍둥이 먼저
             const ua = used(A), ub = B.length ? used(B) : 0;
             if (ua > cap - SAFE || ub > cap2 - SAFE) continue;
-            const room = Math.min(cap - ua, cap2 - ub), ks = A.reduce((a, q) => a + q.k, 0);
+            const room = Math.min(cap - ua, cap2 - ub), ks = A.reduce((a, q) => a + q.r, 0);
             if (!bestSplit || room > bestSplit.room + 4 || (Math.abs(room - bestSplit.room) <= 4 && ks < bestSplit.ks)) bestSplit = { A, B, room, ks };
           }
           if (bestSplit) {
-            out.push(...[...bestSplit.A].sort((a, b) => a.k - b.k), ...[...bestSplit.B].sort((a, b) => a.k - b.k));
+            out.push(...[...bestSplit.A].sort((a, b) => a.r - b.r), ...[...bestSplit.B].sort((a, b) => a.r - b.r));
             left = []; break;
           }
         }
         let best = null;
         const q0 = left[0], rest = left.slice(1);
-        const tryset = (set) => { const t = used(set); if (t <= cap - SAFE && (!best || t > best.t + 0.5 || (Math.abs(t - best.t) <= 0.5 && set.reduce((a, q) => a + q.k, 0) < best.s))) best = { set, t, s: set.reduce((a, q) => a + q.k, 0) }; };
+        const tryset = (set) => { if (!twOK(set)) return; const t = used(set); if (t <= cap - SAFE && (!best || t > best.t + 0.5 || (Math.abs(t - best.t) <= 0.5 && set.reduce((a, q) => a + q.r, 0) < best.s))) best = { set, t, s: set.reduce((a, q) => a + q.r, 0) }; };
         const combos = (arr, k, start = 0, acc = []) => { if (acc.length) tryset([q0, ...acc]); if (acc.length === k) return; for (let i = start; i < arr.length; i++) combos(arr, k, i + 1, [...acc, arr[i]]); };
         if (q0.h <= cap - SAFE) combos(rest, 3);
         if (!best) { // 가장 앞 문항이 이 단에 안 들어감: 들어가는 다른 문항으로 채우거나(첫 단), 한 단보다 크면 혼자
@@ -182,7 +192,7 @@ if (ordOn) {
           if (best) { const b = best.set[0]; const others = left.filter((x) => x !== b); best = null; const sub = (k, start = 0, acc = []) => { tryset([b, ...acc]); if (acc.length === k) return; for (let i = start; i < others.length; i++) sub(k, i + 1, [...acc, others[i]]); }; sub(2); }
           else if (cap >= m.H - 1) best = { set: [q0] }; else continue; // 첫 쪽 짧은 단은 비우고 다음 단으로
         }
-        const set = [...best.set].sort((a, b) => a.k - b.k);
+        const set = [...best.set].sort((a, b) => a.r - b.r);
         out.push(...set); left = left.filter((q) => !set.includes(q));
       }
       order[u.no] = out.map((q) => q.k);
@@ -191,6 +201,7 @@ if (ordOn) {
     console.log(`문항 순서를 새로 만들었습니다 → ${ordFile}`);
     applyBookOrder(order);
   }
+  if (snMode) extra = snExtra(); // 바뀐 순서로 쌍둥이 번호·쪽 찾기를 다시
 }
 
 for (const job of jobs) {
@@ -208,7 +219,7 @@ for (const job of jobs) {
   await page.waitForFunction(() => window.PAGINATED === true, null, { timeout: 300000 });
   const { pages, warn } = await page.evaluate(() => ({ pages: window.PAGES, warn: window.WARN }));
   if (warn.length) console.warn(`[${job}] 경고:\n  ` + warn.join('\n  '));
-  const pdf = join(OUT, only ? `${PRE_NAME}-${full.subject}-${only}-시안${theme.toUpperCase()}${qf ? `-글꼴${qf}` : ''}-${NAMES[job].replace('개념서-', '')}.pdf` : mmMode ? `${PRE_NAME}-${full.subject}-본문.pdf` : snMode ? `${PRE_NAME}-${full.subject}-${NAMES[job].replace('개념서-', '')}.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
+  const pdf = join(OUT, only ? `${PRE_NAME}-${full.subject}-${only}-시안${theme.toUpperCase()}${qf ? `-글꼴${qf}` : ''}-${NAMES[job].replace('개념서-', '')}.pdf` : mmMode ? `${PRE_NAME}-${full.subject}-본문${job === 'teacher' ? '-교사용' : ''}.pdf` : snMode ? `${PRE_NAME}-${full.subject}-${NAMES[job].replace('개념서-', '')}.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
   if (mmMode && !only) { // 간지 표의 쪽 번호(중단원 u01…, 대단원 ch0…) → 도련 낱장 간지에 같은 번호를 쓴다
     const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[id]')].filter((el) => /^(u\d+|ch\d)$/.test(el.id)).map((el) => [el.id, +el.closest('.page')?.querySelector('.folio span')?.textContent || null])));
     writeFileSync(join(OUT, `${PRE_NAME}-${full.subject}-쪽.json`), JSON.stringify(pg, null, 1));

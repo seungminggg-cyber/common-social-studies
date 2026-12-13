@@ -32,7 +32,7 @@ function placeWord(inner, { lo, hi, w, top, yTop = 0, cx = W / 2 }) {
   return { g: `<g transform="translate(${f(cx - w / 2 - lo * s)} ${f(top - yTop * s)}) scale(${+s.toFixed(5)})">${inner}</g>`, s, bottom: top + (100 - yTop) * s };
 }
 const brand = (color) => T(esc(MMAP.brand), { y: 13, size: 10, weight: 700, color, ls: 0.02 });
-const exam = (color) => T(esc(MMAP.exam), { right: M, y: 279, size: 8.6, color });
+const exam = (color, o = {}) => T(esc(o.sn ? MMAP.snExam : MMAP.exam), { right: M, y: 279, size: 8.6, color });
 const kindLine = (v, color, y, o = {}) => T(esc(v.kind), { x: 0, w: W, align: 'center', y, size: 22, weight: 700, color, ls: -0.01, ...o });
 const SEOUL = [126.98, 37.57];
 const KOR = () => ({ type: 'FeatureCollection', features: world('50m').kor });
@@ -79,8 +79,15 @@ export function neonGlobe(c, { cx, cy, R, id = '' }) {
   return { defs, svg, A };
 }
 const neonWord = () => { const lay = layout('MINIMAP', { s: 8, d: 9, wf: 1 }, 18); const [lo, hi] = neonExtent(lay, 9); return { lay, lo, hi }; };
+// o.sn: 수능 MINIMAP(수능판) — 같은 그림의 왼쪽 위(예전 '승민T 통합사회' 자리)에 작은 네온 '수능' 이름표 하나만 더하고(2026-12 기본안),
+//   아래 작은 글씨는 '수능 대비 · 2022 개정 교육과정'
+const SANS = "var(--mm-sans, 'KoPub Dotum')"; // 본문 속표지에서는 책 글꼴(--mm-sans), 표지에서는 KoPub 돋움
+export const snTag = (v) => {
+  const c = C1[v.n];
+  return `<div class="abs" style="left:16mm;top:12.4mm;font-family:${SANS};font-size:10.5pt;font-weight:700;letter-spacing:.2em;line-height:1;color:#fff;padding:1.3mm 1.9mm 1.1mm 2.6mm;border:.35mm solid ${c.neon};box-shadow:0 0 1.4mm ${c.neon}, inset 0 0 1mm ${c.neon};text-shadow:0 0 1.1mm ${c.neon}">수능</div>`;
+};
 // 앞표지 안쪽(재단선 상자 안). 본문 첫 쪽 속표지도 이 그림을 그대로 쓴다(id로 그림 이름 구분)
-export function m1Inner(v, id = '') {
+export function m1Inner(v, id = '', o = {}) {
   const c = C1[v.n];
   const G = neonGlobe(c, { cx: 105, cy: 104, R: 80, id });
   const { lay, lo, hi } = neonWord();
@@ -88,9 +95,10 @@ export function m1Inner(v, id = '') {
   // 왼쪽 위 '승민T 통합사회'는 뺀다(2026-11-07 강사). 출판사 이름은 책등 아래에 있다. 책 이름 줄은 로고와 13mm 띄움(강사)
   return `${full(bgRect(c.bg) + G.svg + L.g, G.defs + neonFilter(`${id}nb`, 4))}
     ${kindLine(v, c.fg, L.bottom + 13)}
-    ${exam(c.sub)}`;
+    ${exam(c.sub, o)}${o.sn ? snTag(v) : ''}`;
 }
-const m1 = (v) => sheet(C1[v.n].bg, m1Inner(v));
+const m1 = (v, o = {}) => sheet(C1[v.n].bg, m1Inner(v, '', o));
+export const m1Front = m1; // 앞표지 한 장(수능판: m1Front(v, { sn: true }))
 // 뒷표지(강사 2026-11-07 1번 '네온 지구' 고름): MINIMAX 뒷표지와 같은 짜임 — 문구 없이 작은 지구본 + 작은 네온 MINIMAP을 한 덩어리로 쪽 가운데
 // id: 한 문서에 앞·뒷표지를 함께 그릴 때(펼침 표지) 그림 이름이 겹치지 않게 붙이는 앞글자
 export function m1BackInner(v, { R = 31, logoW = 64, gap = 16, cy = H / 2 } = {}, id = '') {
@@ -136,11 +144,11 @@ export function m1Spine(v, S, id = 's', style = 'top') {
 }
 // 펼침 표지 한 장(뒷표지 + 책등 + 앞표지). 재단선 기준 폭 = 210 + S + 210, 도련 3mm는 doc()이 둘레에 붙인다.
 // 뒷·앞표지 그림의 안쪽 도련(3mm)은 책등 밑에 깔리고, 책등 칸이 그 위를 덮는다.
-export function m1Spread(v, S, style = 'top') {
+export function m1Spread(v, S, style = 'top', o = {}) {
   const c = C1[v.n];
   return `<section class="sheet" style="background:${c.bg}"><div class="t" style="overflow:visible">
     <div class="abs" style="left:0;top:0;width:${W}mm;height:${H}mm">${m1BackInner(v, {}, 'b')}</div>
-    <div class="abs" style="left:${mm(W + S)};top:0;width:${W}mm;height:${H}mm">${m1Inner(v, 'f')}</div>
+    <div class="abs" style="left:${mm(W + S)};top:0;width:${W}mm;height:${H}mm">${m1Inner(v, 'f', o)}</div>
     <div class="abs" style="left:${mm(W)};top:-${B}mm;width:${mm(S)};height:${H + 2 * B}mm;background:${c.bg};overflow:hidden">${m1Spine(v, S, 's', style)}</div>
   </div></section>`;
 }

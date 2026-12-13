@@ -394,7 +394,7 @@ function bandTop(kind, title, u) {
     const nQ = kind === 'exam' ? u.exam.length : (u.check?.ox?.length || 0) + (u.check?.blank?.length || 0);
     const detail = kind === 'exam' ? `상 ${lv('상')} · 중 ${lv('중')} · 하 ${lv('하')}` : `O/X ${u.check?.ox?.length || 0} · 빈칸 ${u.check?.blank?.length || 0}`;
     return `<div class="top"${id}><div class="band band-${kind} xp">
-      <div class="xp-top"><span class="xp-src">${SN ? '2028 수능 대비 · ' : ''}MINIMAP ${esc(SUBJ)}</span><span class="xp-unit"><b>${esc(u.no)}</b>${esc(u.title)}</span></div>
+      <div class="xp-top"><span class="xp-src">${SN ? '수능 대비 · ' : ''}MINIMAP ${esc(SUBJ)}</span><span class="xp-unit"><b>${esc(u.no)}</b>${esc(u.title)}</span></div>
       <div class="xp-mid"><span class="xp-title">${esc(title)}</span><span class="xp-sub">${nQ}문항 · ${detail}</span></div>
       <div class="xp-fill"><span class="xp-name">이름<i></i></span><span class="xp-date">푼 날<i class="s"></i>월<i class="s"></i>일</span><span class="xp-score">맞힌 개수<i class="s"></i>/ ${nQ}</span></div>
     </div></div>`;
@@ -709,7 +709,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       ${chapters.map((ch, i) => `<li class="toc-ch"><span class="toc-chno">${esc(ch.chapter.no)}</span><span class="toc-t">${esc(ch.chapter.title)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="ch${i}"></span></li>${tocUnits(ch)}`).join('')}
       ${tocExtra(extra?.back)}</ul><div class="toc-foot">별책 · 정답과 해설</div></div></div>`);
     // 수능판 앞쪽(예시문항 한눈에): 차례 뒤, 첫 대단원 앞
-    for (const x of extra?.front || []) add(x.kind, `data-head-left="${esc(subject)} <b>${esc(x.head)}</b>" data-head-right="2028 수능 대비"`, x.html);
+    for (const x of extra?.front || []) add(x.kind, `data-head-left="${esc(subject)} <b>${esc(x.head)}</b>" data-head-right="수능 대비"`, x.html);
     chapters.forEach((ch, ci) => {
       const d = full.dividers?.[ch.chapter.no] || {};
       const headLeft = `${esc(subject)} <b>${esc(ch.chapter.no)}. ${esc(ch.chapter.title)}</b>`;

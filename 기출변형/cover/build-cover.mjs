@@ -19,7 +19,7 @@ import { V7, face7 } from './v7.js';
 import { mmFront, mmBack, MM_CONCEPTS, MM_CSS, LOGO_FONTS } from './mm.js';
 import { mmVol } from './mm-data.js';
 import { MMX, mmxFace, x5BackMini, setX5Palette } from './mmx.js';
-import { MMAPS, mmapFace, m1Back, m1Spread } from './mmap.js';
+import { MMAPS, mmapFace, m1Back, m1Front, m1Spread } from './mmap.js';
 import { MAXIS, maxiFront, maxiBack, maxiTitlePage, maxiRoundPage, maxiAnswerFront, K as MXK } from './maxi.js';
 import { MMAP } from './mm-data.js';
 import { mmSubjectPage, mmChapterPage, mmTitlePage } from './mm-div.js';
@@ -238,6 +238,25 @@ if (args.includes('mmappaffy')) {
     const S = spineOf(pages);
     console.log(`${v.subject}: 본문 ${n}쪽 → ${pages}쪽 기준, 책등 ${S}mm, 표지 ${213 * 2 + S} × 303mm`);
     await emit(`MINIMAP-${v.subject}-펼침표지-${S}mm`, doc([m1Spread(v, S, 'linemid')], { w: 420 + S }).replace('<body>', `<body data-spine="${S}">`), { scale: 1 });
+  }
+}
+// 수능 MINIMAP(수능판, 2026-12-13): node cover/build-cover.mjs mmapsn
+//   → out/cover/수능MINIMAP-<과목>-앞표지·뒷표지·펼침표지-<책등>mm. 앞표지는 내신판과 같은 그림 + 왼쪽 위 '수능' 이름표 + '수능 대비' 글씨.
+//   쪽수는 textbook/out/수능MINIMAP-<과목>-본문.pdf에서 센다(먼저 textbook에서 node build-book.mjs mm sn t1 n, mm sn t2 n).
+//   다음: python3 cover/paffy.py sn → out/paffy/수능MINIMAP …, python3 cover/assemble.py sn1(sn2) → out/수능MINIMAP-<과목>-완성본/
+if (args.includes('mmapsn')) {
+  const THICK = 0.11;
+  const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
+  for (const v of MMAP.vols) {
+    await emit(`수능MINIMAP-${v.subject}-앞표지`, doc([m1Front(v, { sn: true })]));
+    await emit(`수능MINIMAP-${v.subject}-뒷표지`, doc([m1Back(v)]));
+    const pdf = join(ROOT, `../../textbook/out/수능MINIMAP-${v.subject}-본문.pdf`);
+    if (!existsSync(pdf)) { console.error(`본문 PDF가 없습니다: ${pdf}`); continue; }
+    const n = +execFileSync('pdfinfo', [pdf], { encoding: 'utf8' }).match(/Pages:\s+(\d+)/)[1];
+    const pages = n % 2 ? n + 1 : n;
+    const S = spineOf(pages);
+    console.log(`수능 ${v.subject}: 본문 ${n}쪽 → ${pages}쪽 기준, 책등 ${S}mm, 표지 ${213 * 2 + S} × 303mm`);
+    await emit(`수능MINIMAP-${v.subject}-펼침표지-${S}mm`, doc([m1Spread(v, S, 'linemid', { sn: true })], { w: 420 + S }).replace('<body>', `<body data-spine="${S}">`), { scale: 1 });
   }
 }
 // 두 쪽 펼침 간지 시안(2026-11-07 강사): node cover/build-cover.mjs mmapdivspread → out/cover/MINIMAP-<과목>-펼침간지-시안.pdf

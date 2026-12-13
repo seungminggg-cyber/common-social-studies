@@ -19,3 +19,7 @@
 /* 문제 글꼴 후보(2026-12-12): LINE Seed Sans KR(SIL OFL 1.1) — tools/otf2ttf-ext.py가 OTF를 TrueType으로 바꾼 것 */
 @font-face { font-family: 'LINE Seed TT'; font-weight: 400; src: url('../fonts-ext/LINESeedKR-Rg.ttf') format('truetype'); }
 @font-face { font-family: 'LINE Seed TT'; font-weight: 700; src: url('../fonts-ext/LINESeedKR-Bd.ttf') format('truetype'); }
+/* LINE Seed에 없는 기호(≈ U+2248, ✕ U+2715 — 수능판 해설·자료, 2026-12-13): 같은 이름의 글꼴 묶음에 DejaVu Sans의 그 글자만 더한다.
+   (없으면 크롬이 아무 글꼴로 바꿔 ✕는 Unifont 비트맵 글자로 찍힘) */
+@font-face { font-family: 'LINE Seed TT'; font-weight: 400; src: local('DejaVu Sans'), local('DejaVuSans'); unicode-range: U+2248, U+2715; }
+@font-face { font-family: 'LINE Seed TT'; font-weight: 700; src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold'); unicode-range: U+2248, U+2715; }
