@@ -8,7 +8,7 @@
 //                                  → out/MINIMAP-통합사회1-본문.pdf + MINIMAP-통합사회1-쪽.json(간지 표의 쪽 번호, 도련 낱장 간지용)
 //   node build-book.mjs sn t1|t2 [student|teacher|answers] [png]
 //                                  수능 MINIMAP(수능판, content/_book/sn-t1.js·sn-t2.js) → out/수능MINIMAP-통합사회2-학생용.pdf …
-//                                  앞쪽 '2028 수능 예시문항 한눈에', 뒤쪽 '사상가 한눈에'·'자료 읽기 기술 모음'(lib/sn-book.js),
+//                                  뒤쪽 '사상가 한눈에'·'자료 읽기 기술 모음'(lib/sn-book.js),
 //                                  문항 배치는 각 대단원 책의 order.json 그대로(lib/sn-order.js)
 //   node build-book.mjs mm sn t2   수능 MINIMAP 완성본 본문 → out/수능MINIMAP-통합사회2-본문.pdf + -쪽.json
 //                                  + 표지 견본(앞표지와 같은 그림에 '수능' 이름표) out/수능MINIMAP-통합사회2-표지견본.pdf·png

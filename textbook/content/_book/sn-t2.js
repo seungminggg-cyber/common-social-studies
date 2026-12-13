@@ -1,6 +1,6 @@
 // 수능 MINIMAP 통합사회2 통합본 (수능판 Ⅰ~Ⅴ 대단원을 한 권으로) — `node build-book.mjs sn t2` 가 읽는다.
 // 내신판(t2.js)과 같은 짜임에 수능판만의 앞뒤 쪽을 더한다(lib/sn-book.js가 그린다).
-//   앞쪽: 2028 수능 예시문항 한눈에(이 권의 25문항, sn-39.js) / 뒤쪽: 사상가 한눈에(thinkers), 자료 읽기 기술 모음(sn-skills.js)
+//   앞쪽: 없음(예시문항 한눈에는 2026-12-13 강사 요청으로 뺌) / 뒤쪽: 사상가 한눈에(thinkers), 자료 읽기 기술 모음(sn-skills.js)
 // 10주 특강 진도표(schedule)는 넣지 않는다(내신판 완성본에서도 뺐다).
 // 문항 배치 순서는 각 대단원 책의 order.json을 그대로 따른다(chapterIds로 찾는다).
 import t21 from '../sn-t2-1.js';

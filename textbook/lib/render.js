@@ -593,16 +593,16 @@ ${themeFontLinks(theme)}
 //   주면 옛 표지 대신 속표지(mmtitle), 옛 간지 대신 MINIMAP 간지(mmdiv)를 넣는다. 나머지 쪽은 그대로.
 // 차례에 넣을 수능판 앞뒤 쪽 줄
 const tocExtra = (xs) => (xs || []).map((x) => `<li class="toc-guide toc-snx"><span class="toc-t">${esc(x.toc)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="${esc(x.id)}"></span></li>`).join('');
-// 수능판 '이 책의 구성' (12개 항목, 내신판과 같은 칸 수)
+// 수능판 '이 책의 구성' (12개 항목, 내신판과 같은 칸 수 — 2026-12-13 '예시문항 한눈에'를 빼고 '사상가 한눈에'를 따로 둠)
 const SN_GUIDE = () => [
   ['간지', '대단원을 시작하기 전에 중단원 목록, 대단원 핵심 개념, 그 대단원의 예시문항이 묻는 것을 확인한다.'],
-  ['예시문항 한눈에', '차례 다음 쪽에 2028 수능 예시문항 가운데 이 권에 걸린 문항을 모았다. 문항마다 묻는 것과 이 책의 쌍둥이 문항 위치를 적었다.'],
   ['단원 첫머리', '핵심 질문, 수능 포인트, 이 단원에서 배울 개념과 출제 빈도를 먼저 보고 시작한다.'],
   ['개념 번호와 출제 빈도', '중단원을 개념 01, 02 …로 나눴다. 최다 빈출 = 예시문항 39개에 직접 나온 개념, 빈출 = 학력평가에만 나온 개념, 기본 개념 = 다른 문항의 바탕이 되는 개념.'],
   ['개념 정리 · 빈칸', '교육과정 성취기준과 예시문항 분석으로 수능에 꼭 필요한 내용만 골랐다. <b class="nw">굵은 글씨</b>는 핵심어. 번호 빈칸의 정답은 그 쪽 맨 아래 띠에 있다.'],
   ['날개 · 개념 더하기', '본문 옆 날개에 용어 뜻, 헷갈리는 개념, 사진을 두었다. 본문을 읽고 날개로 한 번 더 확인한다.'],
   ['이렇게 나온다', '개념이 끝날 때마다 수능 선지 모양의 문장을 O/X로 판단한다. 틀린 문장에는 이유를 적어 두었다.'],
-  ['사상가 카드', '핵심 주장 → 원전 읽기 → 선지로 확인하기 → 헷갈리지 말자. 책 끝 \'사상가 한눈에\'에서 이 권의 사상가를 한 표로 다시 본다.'],
+  ['사상가 카드', '핵심 주장 → 원전 읽기 → 선지로 확인하기 → 헷갈리지 말자. 카드 하나에 한 사상가를 담았다.'],
+  ['사상가 한눈에', '책 끝에 이 권의 사상가를 한 표로 모았다. 핵심 주장 한 줄과 헷갈리는 짝을 함께 보며 시험 전에 정리한다.'],
   ['그래프 · 지도 · 자료 읽기', '수능 자료와 같은 모양으로 그렸다. 해석 연습에서 쓰는 규칙은 책 끝 \'자료 읽기 기술 모음\'에 짧은 예와 함께 모았다.'],
   ['한 장 정리', '중단원 끝 한 쪽에 개념별 핵심, 헷갈리지 말자, 시험 전 체크를 모았다. 시험 직전에 이 쪽만 다시 본다.'],
   ['개념 확인', 'O/X와 빈칸 채우기로 개념을 점검한다. 틀린 문항은 그 개념으로 돌아가 다시 읽는다.'],
@@ -708,7 +708,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       <ul class="toc-list"><li class="toc-guide"><span class="toc-t">이 책의 구성</span><span class="toc-dots"></span><span class="toc-pg" data-pg="guide"></span></li>${tocExtra(extra?.front)}
       ${chapters.map((ch, i) => `<li class="toc-ch"><span class="toc-chno">${esc(ch.chapter.no)}</span><span class="toc-t">${esc(ch.chapter.title)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="ch${i}"></span></li>${tocUnits(ch)}`).join('')}
       ${tocExtra(extra?.back)}</ul><div class="toc-foot">별책 · 정답과 해설</div></div></div>`);
-    // 수능판 앞쪽(예시문항 한눈에): 차례 뒤, 첫 대단원 앞
+    // 수능판 앞쪽(지금은 없음 — 예시문항 한눈에는 2026-12-13 뺌): 차례 뒤, 첫 대단원 앞
     for (const x of extra?.front || []) add(x.kind, `data-head-left="${esc(subject)} <b>${esc(x.head)}</b>" data-head-right="수능 대비"`, x.html);
     chapters.forEach((ch, ci) => {
       const d = full.dividers?.[ch.chapter.no] || {};
