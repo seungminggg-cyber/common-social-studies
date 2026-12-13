@@ -409,6 +409,9 @@ def example(b):
         d = {'t': 'table', 'head': None, 'widths': [12, 88], 'rows': d['rows']}
     elif d['t'] == 'p':  # 글 자료: 한 칸짜리 표로
         d = {'t': 'table', 'head': None, 'widths': [100], 'rows': [[d['text']]]}
+    elif d['t'] in ('ul', 'ol'):  # 목록 자료: 항목마다 한 줄씩 한 칸짜리 표로 (수능판)
+        mark = (lambda i: CIRCLED[i] + ' ') if d['t'] == 'ol' else (lambda i: '• ')
+        d = {'t': 'table', 'head': None, 'widths': [100], 'rows': [[mark(i) + x] for i, x in enumerate(d['items'])]}
     head = d.get('head')
     ncol = len(head) if head else len(d['rows'][0])
     has_stem = bool(b.get('stem'))
@@ -719,6 +722,11 @@ def data_box(items):
             for i, (who, text) in enumerate(d['rows']):
                 p = first if i == 0 else t.cell(0, 0).add_paragraph('', para_pr_id_ref=pp(spacing=165, before=0.6))
                 run(p, f'{who}  ', size=9, color=NAVY, bold=True)
+                rich(p, text, size=9)
+        elif d['t'] in ('ul', 'ol'):  # 목록 자료(수능판): 항목마다 한 문단
+            for i, text in enumerate(d['items']):
+                p = first if i == 0 else t.cell(0, 0).add_paragraph('', para_pr_id_ref=pp(spacing=165, before=0.8))
+                run(p, (CIRCLED[i] if d['t'] == 'ol' else '•') + ' ', size=9, color=NAVY, bold=True)
                 rich(p, text, size=9)
         else:
             rich(first, d['text'], size=9, font=SERIF if d.get('serif') else FONT)
