@@ -38,5 +38,7 @@ land = LD * (1 - tl) + LL * tl
 ts = np.clip(0.75 * (1 - d) + 0.25 * (sea_s - 0.5), 0, 1)[..., None]
 sea = SD * (1 - ts) + SS * ts
 img = np.where(mask[..., None], land, sea)
-Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(out, optimize=True)
+im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+im.save(out, optimize=True)
+im.save(out[:-4] + '.jpg', quality=90)  # 표지 PDF에 넣을 가벼운 판
 print('relief', out, img.shape)

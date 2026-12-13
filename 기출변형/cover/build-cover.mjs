@@ -315,6 +315,17 @@ if (args.includes('mmaprefined')) {
   }
   await emit('MINIMAP-표지견본-세련된', doc(sheets, { css: MMAP_REFINED_CSS }), { png: false });
 }
+// MINIMAP 표지 판타지·감성 견본(2026-12-13 강사: 참고 표지처럼 판타지 + 감성 + 세련): node cover/build-cover.mjs mmapfantasy [quick]
+if (args.includes('mmapfantasy')) {
+  const { MMAP_FANTASY, MMAP_FANTASY_CSS } = await import('./mmap-fantasy.js');
+  const sheets = [];
+  const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']];
+  for (const [k, d] of Object.entries(MMAP_FANTASY)) for (const [v, o, tag] of sets) {
+    sheets.push(d.face(v, o));
+    await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_FANTASY_CSS }));
+  }
+  if (!args.includes('quick')) await emit('MINIMAP-표지견본-판타지', doc(sheets, { css: MMAP_FANTASY_CSS }), { png: false });
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
