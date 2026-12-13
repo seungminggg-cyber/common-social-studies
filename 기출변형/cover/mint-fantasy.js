@@ -42,7 +42,7 @@ function leaf(id, x, y, L, Wd, deg, c, { glow = 0, veinCol = '#F4FFF9', op = 1 }
   let veins = `M${f(loc([0, 0])[0])} ${f(loc([0, 0])[1])} L${f(loc([0, -L * 0.94])[0])} ${f(loc([0, -L * 0.94])[1])}`;
   for (let j = 1; j <= 5; j++) { const t = j / 6.2, yy = -t * L, w = Wd * Math.sin(Math.PI * Math.pow(t, 0.72)) * 0.74; for (const s of [1, -1]) { const p0 = loc([0, yy]), p1 = loc([s * w * 0.5, yy - L * 0.05]), p2 = loc([s * w, yy - L * 0.14]); veins += ` M${f(p0[0])} ${f(p0[1])} Q${f(p1[0])} ${f(p1[1])} ${f(p2[0])} ${f(p2[1])}`; } }
   const g0 = loc([-Wd * 0.5, -L * 0.2]), g1 = loc([Wd * 0.6, -L * 0.85]);
-  const defs = `<linearGradient id="${id}" x1="${f(g0[0])}" y1="${f(g0[1])}" x2="${f(g1[0])}" y2="${f(g1[1])}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c.leafB}"/><stop offset=".55" stop-color="${c.leafA}"/><stop offset="1" stop-color="#E9FFF5"/></linearGradient>`;
+  const defs = `<linearGradient id="${id}" x1="${f(g0[0])}" y1="${f(g0[1])}" x2="${f(g1[0])}" y2="${f(g1[1])}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c.leafB}"/><stop offset=".55" stop-color="${c.leafA}"/><stop offset="1" stop-color="${c.leafHi || '#E9FFF5'}"/></linearGradient>`;
   const svg = `<g opacity="${op}">${glow ? `<path d="${pathD(pts)}" fill="${c.leafA}" opacity="${glow}" filter="url(#soft2)"/>` : ''}<path d="${pathD(pts)}" fill="url(#${id})"/><path d="${veins}" fill="none" stroke="${veinCol}" stroke-width="${f(Math.max(0.22, Wd * 0.012))}" opacity=".75" stroke-linecap="round"/><path d="${pathD(pts)}" fill="none" stroke="#FFFFFF" stroke-width=".25" opacity=".5"/></g>`;
   return { defs, svg, pts, tip: loc([0, -L]) };
 }
@@ -177,3 +177,6 @@ function h4(cls) {
 }
 
 export const MINT_FANTASY = { H1: { name: '유리 온실', face: h1 }, H2: { name: '빛의 숲', face: h2 }, H3: { name: '물 위의 민트', face: h3 }, H4: { name: '민트 크리스털', face: h4 } };
+
+// 3차 견본(mint-fantasy2.js)에서 다시 쓰는 것들
+export { PAL as MPAL, leaf, sprigFilled, motes, titleMint, leafOutline, pathD, rot, add, grain as MGRAIN };

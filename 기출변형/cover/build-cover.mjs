@@ -351,6 +351,12 @@ if (args.includes('mintfantasy')) {
   const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
   for (const [k, d] of Object.entries(MINT_FANTASY)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_FANTASY_CSS }));
 }
+// MINT 표지 판타지 견본 3(2026-12-13 강사: 1·4번 괜찮지만 임팩트 부족, 더): node cover/build-cover.mjs mintfantasy2 [quick]
+if (args.includes('mintfantasy2')) {
+  const { MINT_FANTASY2, MINT_FANTASY2_CSS } = await import('./mint-fantasy2.js');
+  const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
+  for (const [k, d] of Object.entries(MINT_FANTASY2)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_FANTASY2_CSS }));
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
