@@ -355,7 +355,8 @@ if (args.includes('mintfantasy')) {
 if (args.includes('mintfantasy2')) {
   const { MINT_FANTASY2, MINT_FANTASY2_CSS } = await import('./mint-fantasy2.js');
   const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
-  for (const [k, d] of Object.entries(MINT_FANTASY2)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_FANTASY2_CSS }));
+  const pick = args.filter((x) => /^I\d$/.test(x)); // 예: mintfantasy2 I1 → 고른 안만
+  for (const [k, d] of Object.entries(MINT_FANTASY2)) if (!pick.length || pick.includes(k)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_FANTASY2_CSS }));
 }
 if (args.includes('mmapsn')) {
   const THICK = 0.11;

@@ -11,12 +11,12 @@ export { MMAP_FANTASY_CSS as MINT_FANTASY_CSS } from './mmap-fantasy.js';
 
 const W = 210;
 const PAL = {
-  수능반: { tag: '수능반', tagBg: '#C8102E', exam: '수능 대비', kind: '수능형 실전 문제집',
+  수능반: { tag: '수능반', tagBg: '#C8102E', exam: '수능 대비', kind: '방학특강 주간지',
     skyTop: '#BCE8D6', skyMid: '#EEFAF3', skyLow: '#FFF3DD', sun: '#FFF0C8', shade: '#A9D8C4',
     leafA: '#7FE0B5', leafB: '#1F9B74', leafC: '#0E6B52', ink: '#0B4A3C',
     forest1: '#0C3A31', forest2: '#185E4E', forest3: '#2E8670', fog: '#BFEBDD',
     water1: '#9BE3D2', water2: '#2FA393', water3: '#0D5F5A' },
-  내신반: { tag: '내신반', tagBg: '#2FA88A', exam: '내신 대비', kind: '내신 실전 문제집',
+  내신반: { tag: '내신반', tagBg: '#2FA88A', exam: '내신 대비', kind: '방학특강 주간지',
     skyTop: '#C9E3F6', skyMid: '#F1F7FC', skyLow: '#FFE8DA', sun: '#FFE4CC', shade: '#B9CFE6',
     leafA: '#8EEAD0', leafB: '#26A98F', leafC: '#13705F', ink: '#143F63',
     forest1: '#13304D', forest2: '#1F5470', forest3: '#2F7E8E', fog: '#C6E2EE',
@@ -70,7 +70,7 @@ function titleMint(c, { dark = false, y = 214 } = {}) {
     <div class="abs" style="left:16mm;top:${y}mm">
       <div style="display:flex;gap:1.4mm">${box(c.tag, c.tagBg, '#fff', 12)}${box('통합사회1·2', dark ? '#FFFFFF' : c.ink, dark ? c.ink : '#fff', 12)}</div>
       <div style="margin-top:1.5mm;font-family:'MPaper';font-weight:900;font-size:96pt;line-height:.9;letter-spacing:-.02em;color:${ink};text-shadow:${glow}">MINT</div>
-      <div style="margin-top:2.6mm;font-family:'MPaper';font-weight:700;font-size:17pt;color:${sub};letter-spacing:-.01em;text-shadow:${glow}">${c.kind}<span style="font-weight:400;font-size:12.5pt;margin-left:2.4mm;opacity:.9">한 단원, 열 문제</span></div>
+      <div style="margin-top:2.6mm;font-family:'MPaper';font-weight:700;font-size:17pt;color:${sub};letter-spacing:-.01em;text-shadow:${glow}">${c.kind}<span style="font-weight:400;font-size:12.5pt;margin-left:2.4mm;opacity:.9">방학에도, 꾸준하게</span></div>
     </div>
     <div class="abs" style="right:16mm;top:281mm;font-family:'MPaper';font-weight:600;font-size:10pt;color:${ink};letter-spacing:.06em;text-shadow:${glow}"><span style="font-weight:400;font-size:8.6pt;margin-right:2mm;opacity:.8">저자</span>승민T</div>`;
 }

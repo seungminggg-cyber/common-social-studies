@@ -27,6 +27,8 @@ const cls = args.find((a) => a === '수능반' || a === '내신반');
 if (!cls) { console.error('예: node 기출변형/MINT/build.mjs 수능반 t1-03 [student|teacher|answers] [png]'); process.exit(1); }
 const pick = args.filter((a) => /^t[12](-\d\d)?$/.test(a));
 const wantPng = args.includes('png');
+// 내지 겉모습(표지에 맞춘 시안, 2026-12-13): skin=dark(어두운 첫머리) | skin=light(밝은 첫머리). 없으면 지금 모양(시안 N)
+const skin = (args.find((a) => a.startsWith('skin=')) || '').slice(5);
 const jobs = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
 if (!jobs.length) jobs.push('student', 'teacher', 'answers');
 
@@ -138,8 +140,8 @@ if (args.includes('order')) {
 units.forEach(applyOrder);
 for (const job of jobs) {
   const part = job === 'answers' ? 'answers' : 'book';
-  const html = renderMint({ cls, subject, units, mode: job === 'student' ? 'student' : 'teacher', part, layout: part === 'answers' ? { ...layout, soft: ['answers'] } : layout, paginateJs, TB, MINT, fontHead });
-  const base = `MINT-${cls}-${name}-${NAMES[job]}`;
+  const html = renderMint({ cls, subject, units, mode: job === 'student' ? 'student' : 'teacher', part, layout: part === 'answers' ? { ...layout, soft: ['answers'] } : layout, paginateJs, TB, MINT, fontHead, skin });
+  const base = `MINT-${cls}-${name}-${NAMES[job]}${skin ? `-${skin}` : ''}`;
   const htmlPath = join(OUT, `${base}.html`);
   writeFileSync(htmlPath, html);
   const page = await ctx.newPage();

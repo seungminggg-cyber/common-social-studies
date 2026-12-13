@@ -81,7 +81,7 @@ function answerRows(u) {
 }
 
 // units: [{ unit, title, book, core, exam, info, pages }] (같은 반·같은 과목), mode: student|teacher, part: book|answers
-export function renderMint({ cls, subject, units, mode = 'student', part = 'book', layout, paginateJs, TB, MINT, fontHead = '' }) {
+export function renderMint({ cls, subject, units, mode = 'student', part = 'book', layout, paginateJs, TB, MINT, fontHead = '', skin = '' }) {
   setRenderContext({ theme: THEME, subject, sn: true }); // sn: 문제 아래 해설을 싣지 않음(해설은 정답과 해설에, 교사용은 정답 선지만 빨간 글씨)
   const C = CLASS[cls];
   const sections = [];
@@ -111,9 +111,10 @@ export function renderMint({ cls, subject, units, mode = 'student', part = 'book
 ${fonts}
 ${css}
 <link rel="stylesheet" href="${pathToFileURL(join(MINT, 'mint.css')).href}">
+${skin ? `<link rel="stylesheet" href="${pathToFileURL(join(MINT, 'skin-crystal.css')).href}">` : ''}
 ${fontHead}
 </head>
-<body class="theme-${themeBodyClass(THEME)} mode-${mode} full-book part-${part} tb mmbook mint mint-${C.key}">
+<body class="theme-${themeBodyClass(THEME)} mode-${mode} full-book part-${part} tb mmbook mint mint-${C.key}${skin ? ` skin skin-${skin}` : ''}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>
