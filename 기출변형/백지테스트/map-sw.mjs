@@ -5,7 +5,8 @@
 //   - 나라: 그 채팅의 서운고판 58개국 중 서운고 학습지(사진 55장)에 나오는 나라만 + 이라크·아프가니스탄·소말리아 = 51개국
 //     (뺀 나라: 스리랑카·예멘·아제르바이잔·투르크메니스탄·카자흐스탄·덴마크·이탈리아·이집트·케냐·칠레)
 //   - 형식: 노란색 나라마다 지도 위에 빈칸(네모). 작은 나라는 빈칸을 바다 쪽으로 빼고 선으로 잇는다. 정답판은 빈칸에 빨간 글씨.
-//   - 빈칸이 들어갈 자리가 모자라 동남아시아·서남아시아는 따로 한 장씩(모두 6장).
+//   - 빈칸이 들어갈 자리가 모자라 동남아시아·서남아시아는 따로 한 장씩(지도 6장).
+//   - 옆으로 긴 동아시아·남아시아와 아프리카는 한 쪽에 두 지도(강사 2026-12-13) → 모두 5쪽.
 // 지도 자료: textbook/data/geo/countries-kor-50m.json (Natural Earth, 우리나라 정부 시각 국경)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -51,7 +52,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'se', no: '②', title: '동남아시아', box: [91, -11, 131, 25], center: [110, 7],
+    key: 'se', no: '③', title: '동남아시아', box: [91, -11, 131, 25], center: [110, 7],
     list: [
       ['MMR', '미얀마', [96.1, 21.3]],
       ['LAO', '라오스', [102.4, 20.4], [101.9, 23.6]],
@@ -66,7 +67,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'sw', no: '③', title: '서남아시아', box: [25, 12, 63, 43], center: [44, 28],
+    key: 'sw', no: '④', title: '서남아시아', box: [25, 12, 63, 43], center: [44, 28],
     list: [
       ['TUR', '튀르키예', [34.5, 39.1]],
       ['SYR', '시리아', [38.6, 35.1]],
@@ -82,7 +83,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'eu', no: '④', title: '유럽', box: [-12, 35, 50, 71], center: [18, 53],
+    key: 'eu', no: '⑤', title: '유럽', box: [-12, 35, 50, 71], center: [18, 53],
     list: [
       ['GBR', '영국', [-1.6, 52.7]],
       ['NLD', '네덜란드', [5.7, 52.3], [4.6, 56.9]],
@@ -95,7 +96,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'af', no: '⑤', title: '아프리카', box: [-18, -3, 56, 28], center: [19, 12],
+    key: 'af', no: '②', title: '아프리카', box: [-18, -3, 56, 28], center: [19, 12],
     list: [
       ['NER', '니제르', [9.4, 17.0]],
       ['NGA', '나이지리아', [8.1, 9.6]],
@@ -120,6 +121,9 @@ const SHEETS = [
     },
   },
 ];
+
+// 쪽마다 실을 지도(SHEETS의 key) — 옆으로 긴 두 지도는 한 쪽에
+const PAGES = [['east', 'af'], ['se'], ['sw'], ['eu'], ['am']];
 
 // ── 지도 한 장 그리기 ──
 const W0 = 680; // 지도 너비(단위) = 쪽에서 186mm
@@ -177,19 +181,27 @@ function drawMap(m, list, answer, inset) {
   return { svg, W, H };
 }
 
-function page(sh, answer) {
+function mapBlock(sh, answer, maxH) {
   let inset = null;
   if (sh.extra) { const d = drawMap({ ...sh.extra, key: sh.key + 'x' }, sh.extra.list, answer); inset = { svg: d.svg, W: d.W, H: d.H, title: sh.extra.title }; }
   const mm = drawMap(sh, sh.list, answer, inset);
-  const n = sh.list.length + (sh.extra ? sh.extra.list.length : 0);
-  // 지도는 쪽 너비(186mm)에 맞추되, 너무 길면 높이(246mm)에 맞춤
-  const wMm = Math.min(186, (246 * mm.W) / mm.H);
+  // 지도는 쪽 너비(186mm)에 맞추되, 너무 길면 주어진 높이에 맞춤
+  const wMm = Math.min(186, (maxH * mm.W) / mm.H);
+  return { html: `<div class="m" style="width:${wMm.toFixed(1)}mm">${mm.svg}</div>`, n: sh.list.length + (sh.extra ? sh.extra.list.length : 0) };
+}
+
+function page(keys, answer) {
+  const shs = keys.map((k) => SHEETS.find((sh) => sh.key === k));
+  const two = shs.length > 1;
+  const blocks = shs.map((sh) => mapBlock(sh, answer, two ? 112 : 246));
+  const n = blocks.reduce((a, b) => a + b.n, 0);
+  const body = shs.map((sh, i) => (two ? `<div class="sub"><span class="no">${sh.no}</span> ${esc(sh.title)}</div>` : '') + blocks[i].html).join('');
   return `<section class="page">
-  <header><div class="t"><span class="no">${sh.no}</span> ${esc(sh.title)}${answer ? ' <span class="key">정답</span>' : ''}</div>
+  <header><div class="t">${shs.map((sh) => `<span class="no">${sh.no}</span> ${esc(sh.title)}`).join(' · ')}${answer ? ' <span class="key">정답</span>' : ''}</div>
     <div class="ver">통합사회2 백지도 · 서운고 최종 직보</div></header>
   <div class="line2"><p class="q">노란색 나라의 이름을 지도의 빈칸에 쓰시오.</p>
     <div class="who">이름<i></i>맞힌 칸<i class="sc"></i>/ ${n}</div></div>
-  <div class="m" style="width:${wMm.toFixed(1)}mm">${mm.svg}</div>
+  ${body}
   <footer>지도: Natural Earth(우리나라 정부 시각 국경) · 승민T 통합사회</footer>
 </section>`;
 }
@@ -211,13 +223,14 @@ header{display:flex;justify-content:space-between;align-items:flex-end;border-bo
 .who i{display:inline-block;width:22mm;border-bottom:1px solid #555;height:5mm}.who i.sc{width:10mm}
 .q{margin:0;font-size:10.5pt}
 .m{margin:0 auto}.m svg{display:block;width:100%;height:auto}
+.sub{font-size:12pt;font-weight:700;color:#1d3557;margin-top:1mm}
 footer{font-size:7.5pt;color:#999;text-align:right;margin-top:auto}
 `;
 
 const OUT = join(HERE, 'out', '전범위'); mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 for (const answer of [false, true]) {
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>${SHEETS.map((sh) => page(sh, answer)).join('')}</body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>${PAGES.map((ks) => page(ks, answer)).join('')}</body></html>`;
   const name = `백지도-서운고-${answer ? '정답' : '학생용'}`;
   writeFileSync(join(OUT, name + '.html'), html);
   const pg = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 2 });
