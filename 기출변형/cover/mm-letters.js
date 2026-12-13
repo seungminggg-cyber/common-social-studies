@@ -1,5 +1,5 @@
 // MINIMAX 레터링 — 글꼴이 아니라 도형으로 직접 그린 로고 글자 (강사 요청 2026-11-07)
-// 글자 높이 100. M·I·N·A·X(MINIMAX)·P(MINIMAP)·V(로마 숫자).
+// 글자 높이 100. M·I·N·A·X(MINIMAX)·P(MINIMAP)·V(로마 숫자)·T(MINT).
 //   s: 세로획 굵기, d: 사선획 가로 두께, wf: 글자 너비 배율, cut: 세로획 오른쪽 위 모서리 자름(상징)
 // 그리는 방식
 //   fill  — 면으로 채운 글자(굵기·너비·기울기로 성격을 바꿈)
@@ -54,6 +54,15 @@ function glyph(ch, { s = 18, d = 21, wf = 1, cut = 0 }) {
   if (ch === 'X') {
     const w = 84 * wf;
     return { w, polys: [[[0, 0], [d, 0], [w, H], [w - d, H]], [[w - d, 0], [w, 0], [d, H], [0, H]]], lines: [[[d / 2, 0], [w - d / 2, H]], [[w - d / 2, 0], [d / 2, H]]] };
+  }
+  if (ch === 'T') {
+    // MINT의 T(2026-12-13): 가로대 + 가운데 세로획. 가로대 오른쪽 끝은 자름(상징)
+    const w = 78 * wf, h = Math.max(4, s * 0.86), x0 = (w - s) / 2, k = cut ? h * 0.6 : 0;
+    return {
+      w,
+      polys: [[[0, 0], [w - k, 0], [w, k], [w, h], [0, h]], [[x0, h], [x0 + s, h], [x0 + s, H], [x0, H]]],
+      lines: [[[0, 0], [w, 0]], [[w / 2, 0], [w / 2, H]]],
+    };
   }
   throw new Error('글자 없음: ' + ch);
 }

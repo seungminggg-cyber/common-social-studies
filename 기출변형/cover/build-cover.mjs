@@ -244,6 +244,16 @@ if (args.includes('mmappaffy')) {
 //   → out/cover/수능MINIMAP-<과목>-앞표지·뒷표지·펼침표지-<책등>mm. 앞표지는 내신판과 같은 그림 + 왼쪽 위 '수능' 이름표 + '수능 대비' 글씨.
 //   쪽수는 textbook/out/수능MINIMAP-<과목>-본문.pdf에서 센다(먼저 textbook에서 node build-book.mjs mm sn t1 n, mm sn t2 n).
 //   다음: python3 cover/paffy.py sn → out/paffy/수능MINIMAP …, python3 cover/assemble.py sn1(sn2) → out/수능MINIMAP-<과목>-완성본/
+// MINT 문제집 표지 견본(2026-12-13): node cover/build-cover.mjs mint → out/cover/MINT-표지견본.pdf(안마다 수능반·내신반)
+if (args.includes('mint')) {
+  const { MINT_COVERS } = await import('./mint.js');
+  const sheets = [];
+  for (const [k, v] of Object.entries(MINT_COVERS)) for (const cls of ['수능반', '내신반']) {
+    sheets.push(v.face(cls));
+    await emit(`MINT-${k}-${cls}-앞표지`, doc([v.face(cls)]));
+  }
+  await emit('MINT-표지견본', doc(sheets), { png: false });
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
