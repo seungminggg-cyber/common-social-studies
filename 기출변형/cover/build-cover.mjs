@@ -264,6 +264,16 @@ if (args.includes('mintwarm')) {
   }
   await emit('MINT-표지견본2', doc(sheets, { css: WARM_CSS }), { png: false });
 }
+// MINT 표지 3차 견본(2026-12-13 강사: 유치하지 않게, 글자 적게, 따뜻하면서 임팩트): node cover/build-cover.mjs mintbold → out/cover/MINT-표지견본3.pdf
+if (args.includes('mintbold')) {
+  const { MINT_BOLD, BOLD_CSS } = await import('./mint-bold.js');
+  const sheets = [];
+  for (const [k, v] of Object.entries(MINT_BOLD)) for (const cls of ['수능반', '내신반']) {
+    sheets.push(v.face(cls));
+    await emit(`MINT-${k}-${cls}-앞표지`, doc([v.face(cls)], { css: BOLD_CSS }));
+  }
+  await emit('MINT-표지견본3', doc(sheets, { css: BOLD_CSS }), { png: false });
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
