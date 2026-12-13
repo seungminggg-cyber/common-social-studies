@@ -29,6 +29,17 @@
 - `tools/check.mjs <반> [t1-03]` — 형식·난이도 수·정답 분포·개념 번호·명사형 검사.
 - `lib/units.mjs` — 반마다 짝 개념서의 단원·개념 번호 읽기.
 
+## 작업 채팅 (강사 2026-12-13: "작업 채팅도 나누었으면")
+| 반 | 채팅 | 작업 브랜치 | 검수 채팅 |
+|---|---|---|---|
+| 수능반 | MINT 출제 · 수능반 (session_01QqEa9C4xqv7qfkr9Ew8xmR) | `claude/mint-workbook` | 교재 검수 · MINT 수능반 (session_01QqEa9AzDK9jonX3x6mgCrt) |
+| 내신반 | MINT 출제 · 내신반 (새 채팅) | `claude/mint-naesin` | 교재 검수 · MINT 내신반 (session_01QqEa9A2qnogcWu7Bcvodog) |
+- 반 폴더(`수능반/`, `내신반/`)는 그 반 채팅만 고친다.
+- **공통 파일**(`build.mjs`, `lib/`, `mint.css`, `tools/`, `출제지시.md`, `data/`, `README.md`의 공통 부분, `기출변형/cover/mint.js`, `textbook/lib/`)은 작게 고치고, 커밋 메시지 앞에 '공통:'을 붙이고, 다른 반 채팅에 send_message로 알린다.
+- 서로의 브랜치를 자주 합친다: `git fetch origin <다른 브랜치> && git merge --no-edit FETCH_HEAD`.
+- 표지는 두 반이 한 시리즈라 수능반 채팅이 강사에게 견본을 보이고, 고른 안을 내신반 채팅에 알린다.
+- 도우미(서브에이전트)는 두 채팅을 합쳐 동시에 7개 안팎(채팅마다 3~4개).
+
 ## 품질 절차 (수능 MINIMAP 방식)
 출제(도우미) → 정답 가리고 풀기(문제 그림·정답 없는 글자본만) → 난이도 검토(예상 오답률·정답 유일성·사실·범위) → 고치기 → '꼭 고칠 것'이 나온 문항만 2차 풀기.
 
