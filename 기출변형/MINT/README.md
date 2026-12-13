@@ -32,8 +32,8 @@
 ## 작업 채팅 (강사 2026-12-13: "작업 채팅도 나누었으면")
 | 반 | 채팅 | 작업 브랜치 | 검수 채팅 |
 |---|---|---|---|
-| 수능반 | MINT 출제 · 수능반 (session_01QqEa9C4xqv7qfkr9Ew8xmR) | `claude/mint-workbook` | 교재 검수 · MINT 수능반 (session_01QqEa9AzDK9jonX3x6mgCrt) |
-| 내신반 | MINT 출제 · 내신반 (새 채팅) | `claude/mint-naesin` | 교재 검수 · MINT 내신반 (session_01QqEa9A2qnogcWu7Bcvodog) |
+| 수능반 | MINT 출제 · 수능반 (session_01QqEa9C4xqv7qfkr9Ew8xmR, 처음 두 반을 함께 시작한 채팅) | `claude/mint-workbook` | 교재 검수 · MINT 수능반 (session_01QqEa9AzDK9jonX3x6mgCrt) |
+| 내신반 | MINT 출제 · 내신반 (session_01QqEa9Aavr7VKm7mgcqkr16) | `claude/mint-naesin` | 교재 검수 · MINT 내신반 (session_01QqEa9A2qnogcWu7Bcvodog) |
 - 반 폴더(`수능반/`, `내신반/`)는 그 반 채팅만 고친다.
 - **공통 파일**(`build.mjs`, `lib/`, `mint.css`, `tools/`, `출제지시.md`, `data/`, `README.md`의 공통 부분, `기출변형/cover/mint.js`, `textbook/lib/`)은 작게 고치고, 커밋 메시지 앞에 '공통:'을 붙이고, 다른 반 채팅에 send_message로 알린다.
 - 서로의 브랜치를 자주 합친다: `git fetch origin <다른 브랜치> && git merge --no-edit FETCH_HEAD`.
