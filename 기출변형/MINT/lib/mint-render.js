@@ -81,6 +81,8 @@ function answerRows(u) {
 }
 
 // units: [{ unit, title, book, core, exam, info, pages }] (같은 반·같은 과목), mode: student|teacher, part: book|answers
+// 내지 겉모습 시안(2026-12-13): dark·light = 크리스털(표지 장식을 내지에), lec·wb = 시중 교재형(괘선·네모 번호, 장식 뺌)
+const SKIN_CSS = { dark: 'skin-crystal.css', light: 'skin-crystal.css', lec: 'skin-book.css', wb: 'skin-book.css' };
 export function renderMint({ cls, subject, units, mode = 'student', part = 'book', layout, paginateJs, TB, MINT, fontHead = '', skin = '' }) {
   setRenderContext({ theme: THEME, subject, sn: true }); // sn: 문제 아래 해설을 싣지 않음(해설은 정답과 해설에, 교사용은 정답 선지만 빨간 글씨)
   const C = CLASS[cls];
@@ -111,10 +113,10 @@ export function renderMint({ cls, subject, units, mode = 'student', part = 'book
 ${fonts}
 ${css}
 <link rel="stylesheet" href="${pathToFileURL(join(MINT, 'mint.css')).href}">
-${skin ? `<link rel="stylesheet" href="${pathToFileURL(join(MINT, 'skin-crystal.css')).href}">` : ''}
+${skin ? `<link rel="stylesheet" href="${pathToFileURL(join(MINT, SKIN_CSS[skin] || 'skin-crystal.css')).href}">` : ''}
 ${fontHead}
 </head>
-<body class="theme-${themeBodyClass(THEME)} mode-${mode} full-book part-${part} tb mmbook mint mint-${C.key}${skin ? ` skin skin-${skin}` : ''}">
+<body class="theme-${themeBodyClass(THEME)} mode-${mode} full-book part-${part} tb mmbook mint mint-${C.key}${skin ? ` skin skin-${skin}${SKIN_CSS[skin] === 'skin-book.css' ? ' skin-book' : ''}` : ''}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>

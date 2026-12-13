@@ -27,7 +27,7 @@ const cls = args.find((a) => a === '수능반' || a === '내신반');
 if (!cls) { console.error('예: node 기출변형/MINT/build.mjs 수능반 t1-03 [student|teacher|answers] [png]'); process.exit(1); }
 const pick = args.filter((a) => /^t[12](-\d\d)?$/.test(a));
 const wantPng = args.includes('png');
-// 내지 겉모습(표지에 맞춘 시안, 2026-12-13): skin=dark(어두운 첫머리) | skin=light(밝은 첫머리). 없으면 지금 모양(시안 N)
+// 내지 겉모습 시안(2026-12-13): skin=dark|light(크리스털) · skin=lec(강사 교재형)|wb(시중 문제집형). 없으면 지금 모양(시안 N)
 const skin = (args.find((a) => a.startsWith('skin=')) || '').slice(5);
 const jobs = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
 if (!jobs.length) jobs.push('student', 'teacher', 'answers');
