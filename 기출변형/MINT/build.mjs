@@ -96,7 +96,7 @@ if (args.includes('order')) {
     return { h, gap, H, first };
   });
   await page.close();
-  const SAFE = 8;
+  const SAFE = 8; if (process.env.ORDER_DEBUG) console.log(JSON.stringify(m));
   for (const u of units) {
     const key = `${u.book}-${u.unit}`;
     const qs = u.exam.map((q, r) => ({ q, r, h: m.h[q.id] ?? 200 }));

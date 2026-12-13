@@ -60,6 +60,8 @@ function questions(u, info, pages) {
   const pu = { no: u.unit, concept: info.unit.concept };
   return u.exam.map((q, i) => {
     const qq = { ...q, concept: q.concept ? String(q.concept).padStart(2, '0') : null, _i: null, twin: null };
+    // 발문의 '<보기>'가 줄 끝에서 '<' / '보기>'로 갈라지지 않게 글자 사이에 줄바꿈 금지 문자(U+2060)
+    if (qq.stem) qq.stem = qq.stem.replace(/<보기>/g, '<\u2060보\u2060기\u2060>');
     let h = renderQuestion(qq, i + 1, pu);
     h = h.replace(/<i class="q2-pg" data-pg="k(\d+)-(\d+)">00<\/i>/, (m, a, b) => {
       const p = pages[`k${a}-${b}`];
