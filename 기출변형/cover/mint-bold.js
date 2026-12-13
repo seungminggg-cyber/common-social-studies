@@ -83,7 +83,7 @@ function b2(cls, o = {}) {
   const p = PAL[cls];
   const ax = 30, aw = 150, ay = 34, ah = 200, r = aw / 2;
   const arch = `M${ax} ${ay + ah} V${ay + r} A${r} ${r} 0 0 1 ${ax + aw} ${ay + r} V${ay + ah} Z`;
-  const svg = svgFull(`${bgRect(p.cream)}<path d="${arch}" fill="${p.deep}"/><circle cx="105" cy="${ay + r + (o.mint ? -4 : 4)}" r="${o.mint ? 21 : 17}" fill="${p.sun}"/>${o.mint ? mintSprig(105, ay + r + 21, 60, 0, p.mint, p.vein, p.stem) : ''}
+  const svg = svgFull(`${bgRect(p.cream)}<path d="${arch}" fill="${p.deep}"/><circle cx="105" cy="${ay + r + (o.mint ? -4 : 4)}" r="${o.mint ? 21 : 17}" fill="${p.sun}"/>${o.mint ? mintSprig(105, ay + r + 15, 56, 0, p.mint, p.vein, p.stem) : ''}
     <line x1="${ax + 20}" y1="${ay + ah - 30}" x2="${ax + aw - 20}" y2="${ay + ah - 30}" stroke="${p.cream}" stroke-width=".3" opacity=".5"/>${grain('g2')}`, grainDef('g2', false));
   return sheet(p.cream, `${svg}
     ${T('MINT', { x: 0, w: W, align: 'center', y: 128, size: 104, color: p.cream, font: 'MMaru', weight: 700, ls: 0.02, lh: 1 })}
