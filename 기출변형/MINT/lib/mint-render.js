@@ -65,6 +65,8 @@ function questions(u, info, pages) {
       const p = pages[`k${a}-${b}`];
       return p ? `<i class="q2-pg">개념서 ${p}</i>` : '';
     });
+    // 발문 속 '<보기>'가 줄 끝에서 갈라지지 않게(문제집 wb-render의 keepBogi와 같음) — 두 반 채팅이 한 방식으로 맞춤(2026-12-13)
+    h = h.replace(/<div class="q-stem">([\s\S]*?)<\/div>/, (m, t) => `<div class="q-stem">${t.replace(/(&lt;보기&gt;|〈보기〉)/g, '<span style="white-space:nowrap">$1</span>')}</div>`);
     return h.replace(/data-qid="[^"]*"/, `data-qid="${esc(q.id)}"`);
   }).join('\n');
 }
