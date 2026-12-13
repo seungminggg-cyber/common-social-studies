@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TB = join(HERE, '..', '..', 'textbook');
 const require = createRequire(join(TB, 'package.json'));
-const { geoAzimuthalEqualArea, geoPath, geoArea, geoGraticule } = require('d3-geo');
+const { geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, geoGraticule } = require('d3-geo');
 const { feature, mesh } = require('topojson-client');
 const { chromium } = (() => { try { return require('playwright'); } catch { return require('/opt/node-tools/node_modules/playwright'); } })();
 const wantPng = process.argv.includes('png');
@@ -38,7 +38,7 @@ const isos = new Set(fc.features.map((f) => f.properties.iso));
 // ── 나라: [ISO3, 이름, 나라 점(경도·위도), 빈칸 가운데(없으면 나라 점 위)] ──
 const SHEETS = [
   {
-    key: 'east', no: '①', title: '동아시아·남아시아', box: [58, 5, 148, 50], center: [103, 29],
+    key: 'east', no: '①', title: '동아시아·남아시아', box: [58, 5, 148, 50], center: [103, 29], loc: 'br',
     list: [
       ['CHN', '중국', [103, 34]],
       ['KOR', '한국', [127.9, 36.4], [125.6, 30.6]],
@@ -52,7 +52,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'se', no: '③', title: '동남아시아', box: [91, -11, 131, 25], center: [110, 7],
+    key: 'se', no: '③', title: '동남아시아', box: [91, -11, 131, 25], center: [110, 7], loc: 'bl',
     list: [
       ['MMR', '미얀마', [96.1, 21.3]],
       ['LAO', '라오스', [102.4, 20.4], [101.9, 23.6]],
@@ -67,7 +67,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'sw', no: '④', title: '서남아시아', box: [25, 12, 63, 43], center: [44, 28],
+    key: 'sw', no: '④', title: '서남아시아', box: [25, 12, 63, 43], center: [44, 28], loc: 'bl',
     list: [
       ['TUR', '튀르키예', [34.5, 39.1]],
       ['SYR', '시리아', [38.6, 35.1]],
@@ -83,7 +83,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'eu', no: '⑤', title: '유럽', box: [-12, 35, 50, 71], center: [18, 53],
+    key: 'eu', no: '⑤', title: '유럽', box: [-12, 35, 50, 71], center: [18, 53], loc: 'tl',
     list: [
       ['GBR', '영국', [-1.6, 52.7]],
       ['NLD', '네덜란드', [5.7, 52.3], [4.6, 56.9]],
@@ -96,7 +96,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'af', no: '②', title: '아프리카', box: [-18, -3, 56, 28], center: [19, 12],
+    key: 'af', no: '②', title: '아프리카', box: [-18, -3, 56, 28], center: [19, 12], loc: 'bl',
     list: [
       ['NER', '니제르', [9.4, 17.0]],
       ['NGA', '나이지리아', [8.1, 9.6]],
@@ -106,7 +106,7 @@ const SHEETS = [
     ],
   },
   {
-    key: 'am', no: '⑥', title: '아메리카·오세아니아', box: [-150, -56, -32, 72], center: [-88, 12],
+    key: 'am', no: '⑥', title: '아메리카·오세아니아', box: [-150, -56, -32, 72], center: [-88, 12], loc: 'tr',
     list: [
       ['CAN', '캐나다', [-104, 57]],
       ['USA', '미국', [-98.5, 39.2]],
@@ -124,6 +124,27 @@ const SHEETS = [
 
 // 쪽마다 실을 지도(SHEETS의 key) — 옆으로 긴 두 지도는 한 쪽에
 const PAGES = [['east', 'af'], ['se'], ['sw'], ['eu'], ['am']];
+
+// ── 위치 지도(강사 2026-12-13): 지도 한쪽 끝에 작은 세계 지도, 이 지도가 보여 주는 곳을 빨간 네모로 ──
+const LW = 132, LH = 70; // 위치 지도 크기(단위) ≈ 36mm × 19mm
+const locProj = geoNaturalEarth1().fitExtent([[3, 3], [LW - 3, LH - 3]], { type: 'Sphere' });
+const locPath = geoPath(locProj).digits(1);
+const LAND = locPath({ type: 'FeatureCollection', features: fc.features });
+function locator(boxes) {
+  // 경위도 네모의 테두리를 잘게 나눠 투영(자연 지구 도법에서는 경선이 휘므로)
+  const ring = ([w, s, e, n]) => {
+    const p = [];
+    for (let k = 0; k <= 20; k++) p.push([w + ((e - w) * k) / 20, n]);
+    for (let k = 0; k <= 20; k++) p.push([e, n - ((n - s) * k) / 20]);
+    for (let k = 0; k <= 20; k++) p.push([e - ((e - w) * k) / 20, s]);
+    for (let k = 0; k <= 20; k++) p.push([w, s + ((n - s) * k) / 20]);
+    return `M${p.map((q) => locProj(q).map(r1).join(',')).join('L')}Z`;
+  };
+  return `<rect width="${LW}" height="${LH}" fill="#fff" stroke="#6b7785" stroke-width="1"/>`
+    + `<path d="${locPath({ type: 'Sphere' })}" fill="#e4f0f8" stroke="#9fb6c8" stroke-width=".5"/>`
+    + `<path d="${LAND}" fill="#c4bdb1"/>`
+    + boxes.map((b) => `<path d="${ring(b)}" fill="rgba(201,42,42,.18)" stroke="#c92a2a" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
+}
 
 // ── 지도 한 장 그리기 ──
 const W0 = 680; // 지도 너비(단위) = 쪽에서 186mm
@@ -176,6 +197,11 @@ function drawMap(m, list, answer, inset) {
     svg += `<rect x="1" y="${iy - 16}" width="${inset.W + 1}" height="${inset.H + 16}" fill="#fff" stroke="#6b7785" stroke-width="1"/>`;
     svg += `<text x="6" y="${iy - 4}" font-size="11" font-weight="700" fill="#1d3557">${inset.title}</text>`;
     svg += `<svg x="1" y="${iy}" width="${inset.W}" height="${inset.H}" viewBox="0 0 ${inset.W} ${inset.H}">${inset.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg>`;
+  }
+  if (m.loc) { // 위치 지도
+    const lx = m.loc[1] === 'l' ? 1 : W - LW - 1, ly = m.loc[0] === 't' ? 1 : H - LH - 1;
+    const bs = [m.box, ...(m.extra ? [m.extra.box] : [])];
+    svg += `<g transform="translate(${lx},${ly})">${locator(bs)}</g>`;
   }
   svg += `</g><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" fill="none" stroke="#6b7785" stroke-width="1"/></svg>`;
   return { svg, W, H };
