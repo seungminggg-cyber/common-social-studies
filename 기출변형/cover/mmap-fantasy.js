@@ -215,3 +215,7 @@ function d3n(v, o = {}) {
 }
 
 export const MMAP_FANTASY = { D1: { name: '하늘섬 한반도', face: d1 }, D2: { name: '지도의 문', face: d2 }, D3: { name: '별자리 지도', face: d3n } };
+
+// 밤하늘 견본(mmap-night.js)에서 다시 쓰는 것들
+export const setSeed = (s) => { SEED = s; };
+export { FILTERS, washes, sparkle, titleBlock, PAL as FPAL, peninsula, rnd, svgFull, sheet, R0, RW, RH, f, glowGrad };
