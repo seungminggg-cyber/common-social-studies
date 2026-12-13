@@ -305,6 +305,16 @@ if (args.includes('mmapflash')) {
   }
   await emit('MINIMAP-표지견본-화려한', doc(sheets, { css: MMAP_FLASH_CSS }), { png: false });
 }
+// MINIMAP 표지 세련된 견본(2026-12-13 강사: 화려한 안은 싼티, 세련·점잖·임팩트): node cover/build-cover.mjs mmaprefined
+if (args.includes('mmaprefined')) {
+  const { MMAP_REFINED, MMAP_REFINED_CSS } = await import('./mmap-refined.js');
+  const sheets = [];
+  for (const [k, d] of Object.entries(MMAP_REFINED)) for (const [v, o, tag] of [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']]) {
+    sheets.push(d.face(v, o));
+    await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_REFINED_CSS }));
+  }
+  await emit('MINIMAP-표지견본-세련된', doc(sheets, { css: MMAP_REFINED_CSS }), { png: false });
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
