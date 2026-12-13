@@ -25,4 +25,6 @@ export default {
   zsw: { name: '직보', dir: '직보', schools: { 서운고: ['zsw1', 'zsw2', 'zsw20', 'zsw3', 'zsw14', 'zsw4', 'zsw5', 'zsw18', 'zsw6', 'zsw19', 'zsw7', 'zsw8', 'zsw9', 'zsw16', 'zsw15', 'zsw17', 'zsw10', 'zsw11', 'zsw21', 'zsw12', 'zsw22', 'zsw13'] } },
   // 서운고 시험 전 백지(강사 2026-12-12): Ⅴ단원 집중, 총 1시간(15분 × 4쪽), 서운고 학습지 내용만 — node build.mjs setsv
   sv: { name: '시험전', dir: '시험전', schools: { 서운고: ['zsv1', 'zsv2', 'zsv3', 'zsv4', 'zsv5', 'zsv6'] } },
+  // 서운고 최종 직보 전범위 백지(강사 2026-12-13): 15분 × 3쪽 + 백지도 5장(map-sw.mjs) = 약 1시간 — node build.mjs setsf → 합치기.py
+  sf: { name: '전범위', dir: '전범위', schools: { 서운고: ['zsf1', 'zsf2', 'zsf3'] } },
 };
