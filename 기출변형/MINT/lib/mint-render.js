@@ -65,6 +65,8 @@ function questions(u, info, pages) {
       const p = pages[`k${a}-${b}`];
       return p ? `<i class="q2-pg">개념서 ${p}</i>` : '';
     });
+    // 발문 속 '<보기>'가 줄 끝에서 갈라지지 않게(문제집 wb-render의 keepBogi와 같음)
+    h = h.replace(/<div class="q-stem">([\s\S]*?)<\/div>/, (m, t) => `<div class="q-stem">${t.replace(/(&lt;보기&gt;|〈보기〉)/g, '<span style="white-space:nowrap">$1</span>')}</div>`);
     return h.replace(/data-qid="[^"]*"/, `data-qid="${esc(q.id)}"`);
   }).join('\n');
 }
@@ -95,7 +97,8 @@ export function renderMint({ cls, subject, units, mode = 'student', part = 'book
       continue;
     }
     const core = corePage(cls, u, u.info, u.pages);
-    add('summary', attrs, `${core.top}${core.rows}`);
+    // 여러 단원을 한 권으로 묶을 때: 단원은 늘 왼쪽(짝수) 쪽에서 시작 → 핵심 개념 쪽과 첫 문제 쪽이 마주 본다
+    add('summary', `${attrs}${units.length > 1 ? ' data-even="1"' : ''}`, `${core.top}${core.rows}`);
     add('exam', attrs, `${examTop(cls, u, subject)}${questions(u, u.info, u.pages)}`);
   }
   const f = (p) => pathToFileURL(join(TB, p)).href;
