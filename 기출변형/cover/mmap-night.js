@@ -148,3 +148,6 @@ function e4(v, o = {}) {
 }
 
 export const MMAP_NIGHT = { E1: { name: '별자리 지구', face: e1 }, E2: { name: '은하수 한반도', face: e2 }, E3: { name: '지구의 새벽', face: e3 }, E4: { name: '별빛 나침반', face: e4 } };
+
+// 2차 견본(mmap-night2.js)에서 다시 쓰는 것들
+export { nightSky, starCoast, isKr, visible, krGlow, grainRect, GOLD, GOLD2, STAR };

@@ -333,6 +333,12 @@ if (args.includes('mmapnight')) {
   const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']];
   for (const [k, d] of Object.entries(MMAP_NIGHT)) for (const [v, o, tag] of sets) await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_NIGHT_CSS }));
 }
+// MINIMAP 표지 밤하늘 2차 견본(2026-12-13 강사: 별자리 지구·별빛 나침반이 좋다, 비슷하게 더): node cover/build-cover.mjs mmapnight2 [quick]
+if (args.includes('mmapnight2')) {
+  const { MMAP_NIGHT2, MMAP_NIGHT2_CSS } = await import('./mmap-night2.js');
+  const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']];
+  for (const [k, d] of Object.entries(MMAP_NIGHT2)) for (const [v, o, tag] of sets) await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_NIGHT2_CSS }));
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
