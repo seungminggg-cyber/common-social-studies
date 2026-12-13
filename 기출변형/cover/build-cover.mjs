@@ -345,6 +345,12 @@ if (args.includes('mintnight')) {
   const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
   for (const [k, d] of Object.entries(MINT_NIGHT)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_NIGHT_CSS }));
 }
+// MINT 표지 판타지 견본 2(2026-12-13 강사: 밤하늘 MINT는 MINIMAP과 너무 비슷, 판타지는 살리고 완전히 다른 스타일로): node cover/build-cover.mjs mintfantasy [quick]
+if (args.includes('mintfantasy')) {
+  const { MINT_FANTASY, MINT_FANTASY_CSS } = await import('./mint-fantasy.js');
+  const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
+  for (const [k, d] of Object.entries(MINT_FANTASY)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_FANTASY_CSS }));
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
