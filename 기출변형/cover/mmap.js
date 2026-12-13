@@ -116,7 +116,8 @@ export const m1Back = (v, o = {}) => sheet(C1[v.n].bg, m1BackInner(v, o));
 // style — 'linemid': 'line'과 같고 로고·책 이름 크기는 'line'과 'big'의 중간(강사 고름) / 'top': 로고·책 이름은 위, 출판사 이름은 아래(첫 견본) / 'center': 맨 위 작은 지구본, 가운데 로고·책 이름, 맨 아래 출판사
 //         'big': 'center'에서 로고를 크게 / 'line': 'center' 사이를 표지의 비행선처럼 가는 네온 선으로 이음
 // 접히는 선에서 2mm 안쪽만 쓰도록 글자 높이를 책등 폭에 맞춘다.
-export function m1Spine(v, S, id = 's', style = 'top') {
+// o.sn: 수능 MINIMAP — 로고 앞에 앞표지와 같은 작은 네온 '수능' 이름표(2026-12-13 강사)
+export function m1Spine(v, S, id = 's', style = 'top', o = {}) {
   const c = C1[v.n];
   const { lay, lo, hi } = neonWord();
   const big = style === 'big', mid = style === 'linemid'; // linemid: 'line'에 글자·로고를 'line'과 'big'의 중간 크기로(2026-11-07 강사)
@@ -139,7 +140,8 @@ export function m1Spine(v, S, id = 's', style = 'top') {
   const fill = '<span style="flex:1"></span>';
   // 네온 선: 번짐 없이 가는 한 줄(강사 2026-11-07)
   const line = () => `<span style="flex:1;height:.3mm;background:${c.neon}"></span>`;
-  if (style === 'line' || mid) return box(`${globe}${line('90deg')}${logo}${title}${line('270deg')}${brand}`, mid ? 6.5 : 6);
+  const snChip = o.sn ? `<span style="flex:none;font-family:'KoPub Dotum';font-weight:700;font-size:${f(titlePt * 0.8)}pt;letter-spacing:.18em;line-height:1;color:#fff;padding:.9mm 1.1mm .75mm 1.6mm;border:.3mm solid ${c.neon};box-shadow:0 0 1mm ${c.neon}, inset 0 0 .7mm ${c.neon};text-shadow:0 0 .8mm ${c.neon}">수능</span>` : '';
+  if (style === 'line' || mid) return box(`${globe}${line('90deg')}${snChip}${logo}${title}${line('270deg')}${brand}`, mid ? 6.5 : 6);
   return box(`${globe}${fill}${logo}${title}${fill}${brand}`, big ? 7 : 6);
 }
 // 펼침 표지 한 장(뒷표지 + 책등 + 앞표지). 재단선 기준 폭 = 210 + S + 210, 도련 3mm는 doc()이 둘레에 붙인다.
@@ -149,7 +151,7 @@ export function m1Spread(v, S, style = 'top', o = {}) {
   return `<section class="sheet" style="background:${c.bg}"><div class="t" style="overflow:visible">
     <div class="abs" style="left:0;top:0;width:${W}mm;height:${H}mm">${m1BackInner(v, {}, 'b')}</div>
     <div class="abs" style="left:${mm(W + S)};top:0;width:${W}mm;height:${H}mm">${m1Inner(v, 'f', o)}</div>
-    <div class="abs" style="left:${mm(W)};top:-${B}mm;width:${mm(S)};height:${H + 2 * B}mm;background:${c.bg};overflow:hidden">${m1Spine(v, S, 's', style)}</div>
+    <div class="abs" style="left:${mm(W)};top:-${B}mm;width:${mm(S)};height:${H + 2 * B}mm;background:${c.bg};overflow:hidden">${m1Spine(v, S, 's', style, o)}</div>
   </div></section>`;
 }
 
