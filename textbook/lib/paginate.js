@@ -136,19 +136,31 @@
     for (;;) {
       const slot = pg.slots[pg.i];
       const wasEmpty = slot.children.length === 0;
+      const lastEl = slot.lastElementChild;
+      const room0 = slot.getBoundingClientRect().bottom - (lastEl ? lastEl.getBoundingClientRect().bottom : slot.getBoundingClientRect().top);
       g.forEach((r) => slot.appendChild(r));
       refreshStrip(pg);
       if (!overflow(pg)) return;
       if (tryTight()) return;
 
       // 카드가 한 쪽보다 크면 조각 경계에서 나눈다 (지금 단에 들어가는 조각부터 채운다)
-      if (canSplit && g.length > 1 && (wasEmpty || groupHeight(g) > fullHeight(pg))) {
+      // LAYOUT.cardSplitMin(시안 M·N): 카드를 통째로 넘기면 지금 단 아래가 이만큼(쪽 높이 비율) 넘게 비는 경우에도 나눈다(2026-12-12)
+      const bigHole = L.cardSplitMin && room0 > fullHeight(pg) * L.cardSplitMin;
+      if (canSplit && g.length > 1 && (wasEmpty || groupHeight(g) > fullHeight(pg) || bigHole)) {
         g.forEach((r) => r.remove());
         refreshStrip(pg);
         for (const sg of makeGroups(g, ['next'])) place(sg, sec, false);
         return;
       }
       if (wasEmpty && !pg.region.dataset.soft) {
+        // 시안 M·N(LAYOUT.noClip): 단원 첫 쪽처럼 위에 첫머리가 있어 단이 짧을 뿐이고 묶음이 쪽 전체 높이에는 들어가면,
+        // 잘린 채 두지 않고 다음 쪽으로 넘긴다(2026-12-12)
+        if (L.noClip && slot.clientHeight < fullHeight(pg) * 0.85 && groupHeight(g) < fullHeight(pg) * 0.95) {
+          g.forEach((r) => r.remove());
+          refreshStrip(pg);
+          advance(sec);
+          continue;
+        }
         WARN.push(`${sec.dataset.kind} ${pageNo}쪽: 블록이 한 단보다 큽니다 (${g[0].className})`);
         return;
       }
@@ -265,15 +277,47 @@
     if (!PROMPTS[kind]) return;
     const H = page.querySelector('.page-body').clientHeight;
     const room = Math.min(...slots.map(slotRoom));
-    if (room < H * (L.memoMin || 0.1)) return;
+    // 수능형 문제 끝 쪽은 조금 작은 빈 곳도 '오답 노트'로 채운다(LAYOUT.examMemoMin, 시안 M·N)
+    const min = kind === 'exam' && L.examMemoMin ? L.examMemoMin : (L.memoMin || 0.1);
+    if (room < H * min) return;
     const box = region.querySelector('.region-slots');
     const used = box.clientHeight - room;
     box.style.flex = 'none';
     box.style.height = `${Math.ceil(used)}px`;
     const memo = document.createElement('div');
     memo.className = 'region-memo';
-    memo.innerHTML = memoHtml('오답 노트', PROMPTS[kind][0]);
+    const wt = kind === 'exam' && L.wrongTable ? wrongTable(region, room) : '';
+    memo.innerHTML = wt || memoHtml('오답 노트', PROMPTS[kind][0]);
+    if (wt) memo.classList.add('has-wt');
     region.appendChild(memo);
+  }
+
+  // 수능형 문제가 끝나는 쪽의 빈 곳: 줄 칸 대신 '오답 분석표'(문항마다 난이도·다시 볼 개념·유형·채점·틀린 까닭)
+  // LAYOUT.wrongTable(시안 M·N)일 때만, 그 단원 문항이 모두 들어갈 만큼 공간이 있을 때만 쓴다(2026-12-12).
+  function wrongTable(region, room) {
+    const mine = [...region.querySelectorAll('.row-q[data-qid]')];
+    if (!mine.length) return '';
+    const unit = mine[mine.length - 1].dataset.qid.split('-')[0];
+    const seen = new Set();
+    const qs = [...document.querySelectorAll('.row-q[data-qid]')].filter((r) => {
+      const id = r.dataset.qid;
+      if (id.split('-')[0] !== unit || seen.has(id) || !r.querySelector('.q-no')) return false;
+      seen.add(id); return true;
+    });
+    const mm = 96 / 25.4;
+    if (!qs.length || room < (24 + qs.length * 7.2) * mm) return '';
+    const txt = (el) => (el ? el.textContent.trim() : '');
+    const rows = qs.map((r) => {
+      const cc = r.querySelector('.q2-cc');
+      const pg = cc && cc.querySelector('[data-pg]');
+      const ccName = cc ? [...cc.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() : '';
+      return `<tr><td class="wt-no">${txt(r.querySelector('.q-no'))}</td><td class="wt-lv">${txt(r.querySelector('.q2-lv em'))}</td>`
+        + `<td class="wt-cc">${ccName}${pg ? ` <span class="wt-pg"><i data-pg="${pg.dataset.pg}">00</i>쪽</span>` : ''}</td><td class="wt-ty">${txt(r.querySelector('.q2-type'))}</td>`
+        + `<td class="wt-ox"><span>O</span><span>X</span></td><td class="wt-why"></td><td class="wt-day"></td></tr>`;
+    }).join('');
+    return `<div class="wt"><div class="memo-head"><span class="memo-tag">오답 분석표</span></div>`
+      + `<table class="wt-tbl"><colgroup><col style="width:6.5%"><col style="width:7.5%"><col style="width:31%"><col style="width:12%"><col style="width:10.5%"><col><col style="width:9.5%"></colgroup>`
+      + `<thead><tr><th>번호</th><th>난이도</th><th>다시 볼 개념</th><th>유형</th><th>채점</th><th>틀린 까닭 · 헷갈린 선지</th><th>다시 푼 날</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   // 1단 영역의 남는 공간: 작으면 블록 사이를 고르게 벌리고, 크면 '정리 노트' 칸을 넣는다.
@@ -379,6 +423,11 @@
     '400 10pt "KoPubWorld Dotum"', '700 10pt "KoPubWorld Dotum"', '400 10pt "KoPubWorld Batang"', '700 10pt "KoPubWorld Batang"', // 시안 H
     '400 10pt "Noto Sans KR Variable"', '700 10pt "Noto Sans KR Variable"', '900 10pt "Noto Sans KR Variable"', // 시안 I
     '600 10pt "Barlow Semi Condensed"', '700 10pt "Barlow Semi Condensed"',
+    // 디자인 후보 J·K·L(2026-12-12)
+    '400 10pt "SCDream"', '700 10pt "SCDream"', '700 10pt "GmarketSans"', '400 10pt "Paperlogy"', '800 10pt "Paperlogy"',
+    '400 10pt "Gothic A1"', '700 10pt "Gothic A1"', '800 10pt "Nanum Myeongjo"', '400 10pt "Jua"',
+    // 문제 글꼴 후보(qf=, 2026-12-12)
+    '400 10pt "마루 부리"', '700 10pt "마루 부리"', '400 10pt "HANBatang"', '400 10pt "LINE Seed TT"', '700 10pt "LINE Seed TT"', '400 10pt "Gmarket Disp"', // 혼합 시안 M
   ];
   Promise.all(fonts.map((f) => document.fonts.load(f, text).catch(() => null)))
     .then(() => document.fonts.ready)

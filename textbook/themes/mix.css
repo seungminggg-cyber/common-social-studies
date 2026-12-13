@@ -1,0 +1,123 @@
+/* 혼합 시안 공통(시안 M·N, 2026-12-12)
+ *
+ * 강사: 문제 파트는 문제집형(L) + LINE Seed로 확정. 개념 파트는 판서형(J)이 과하지 않아 좋으니 둘을 섞어 보자.
+ *  - 바탕은 문제집형(L): 마스코트 '미니', 리본 개념 제목·동그란 도장, 색 탭 상자, 색색 한 장 정리
+ *  - 판서형(J)에서 가져온 것: 칠판 첫머리(단원 첫 쪽·한 장 정리 띠·자료 해석 연습 띠), 삐뚤한 형광펜·물결 밑줄, 펜 동그라미 번호
+ *  - 판서형의 손글씨 필기·포스트잇·테이프·폴라로이드는 강사가 고르지 않아 뺐다
+ *  - 본문 글꼴 LINE Seed(문제 글꼴과 같게, fonts-ext.css의 'LINE Seed TT')
+ * m.css(판서 느낌 많이)·n.css(문제집 느낌 많이)가 이 파일 위에 덮어쓴다. body 클래스: theme-l theme-mx theme-m|n qf-line
+ */
+@import url('l.css');
+
+:root {
+  /* I Punct(Pretendard 가변 글꼴의 문장 부호)는 빼고 LINE Seed가 문장 부호까지 찍는다. 한자(善 등)는 KoPub 돋움으로 */
+  --sans-i: 'LINE Seed TT', 'LINE Seed Sans KR', 'KoPubWorld Dotum', sans-serif;
+  --serif-i: 'KoPubWorld Batang', 'Noto Serif KR', serif; /* 원전 인용문: I Punct 빼기 */
+  --track: -.03em;
+  --chalk: #f5f1e4; --chalk-y: #ffe79a; --wood: #8a5a33; --pen: #2457c5;
+}
+.theme-mx { --hl: url('../assets/deco/hl-yellow.svg'); --hl-p: url('../assets/deco/hl-pink.svg');
+  --cir-r: url('../assets/deco/circle-red.svg'); --cir-b: url('../assets/deco/circle-blue.svg'); --cir-k: url('../assets/deco/circle-ink.svg');
+  --ul-r: url('../assets/deco/underline-red.svg'); --ul-b: url('../assets/deco/underline-blue.svg'); --board: url('../assets/deco/chalk.svg');
+  --hand: 'Nanum Pen Script', cursive; }
+body.theme-mx { font-family: var(--sans-i); }
+
+/* ── 단원 첫머리: 칠판 + 나무 받침 + 마스코트(문제집형의 마스코트·말풍선 그대로) ── */
+.theme-mx .opener.op-i, .theme-mx .page.even .opener.op-i { background: var(--board) center/100% 100% no-repeat; color: var(--chalk); border-radius: 1.6mm 1.6mm 0 0;
+  border-bottom: 3.4mm solid var(--wood); box-shadow: 0 1.6mm 0 -.6mm #6b4426; padding: 8mm 48mm 6.4mm 8mm; }
+.theme-mx .op-i .op-title { color: #fbf8ee; text-shadow: 0 0 .6px rgba(255,255,255,.6); }
+
+/* ── 한 장 정리 띠·자료 해석 연습 띠: 칠판 ── */
+.theme-mx .band.band-summary { background: var(--board) center/100% 100% no-repeat; clip-path: none; border-radius: 1.4mm 1.4mm 0 0; margin-right: 0;
+  border-bottom: 2.6mm solid var(--wood); padding: 3.4mm 6mm 3.2mm; }
+.theme-mx .band.band-summary .band-title { color: #fbf8ee; }
+.theme-mx .band.band-summary .band-unit { color: rgba(245,241,228,.88); }
+.theme-mx .band.band-summary .band-unit b { background: none; color: var(--chalk-y); border: 1.3px solid var(--chalk-y); }
+.theme-mx .sec { background: var(--board) center/100% 100% no-repeat; border-radius: 1.2mm; border-bottom: 2mm solid var(--wood); color: #fbf8ee; padding: 2mm 5mm; }
+
+/* ── 형광펜: 굵은 글씨에 손으로 그은 노란 형광펜, 밑줄은 빨간 물결 ── */
+.theme-mx .region-concept .main b, .theme-mx .note b, .theme-mx .sm-c li b { color: var(--ink); background: var(--hl) 0 90%/100% 54% no-repeat;
+  padding: 0 .3mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.theme-mx .region-concept .tbl b, .theme-mx .region-concept .kv b, .theme-mx .region-concept .row-tk .tk-head b { background: none; padding: 0; }
+.theme-mx mark { background: var(--hl-p) 0 90%/100% 56% no-repeat; }
+.theme-mx .region-concept u { text-decoration: none; background: var(--ul-r) 0 100%/100% .42em no-repeat; padding-bottom: .12em; }
+
+/* ── 펜 동그라미: 이 단원의 개념 번호(빨강), 핵심 질문 번호(파랑) ── */
+.theme-mx .cc-index li b { background: var(--cir-r) center/100% 100% no-repeat; color: var(--red); border-radius: 0; min-width: 7.4mm; height: 6.8mm; }
+.theme-mx .gq-n { background: var(--cir-b) center/100% 100% no-repeat; color: var(--pen); border-radius: 0; width: 6mm; height: 5.6mm; }
+
+/* 문제 속 표 제목은 큰 제목 글꼴 대신 문제 글꼴(LINE Seed)로 작게 */
+.theme-mx .q2 .tbl-title { font-family: var(--qf-body); font-size: 9.2pt; font-weight: 700; color: var(--ink); }
+
+/* 문제 글꼴(LINE Seed)도 I Punct 없이, 한자는 KoPub 돋움 */
+.theme-mx.qf-line { --qf-body: 'LINE Seed TT', 'LINE Seed Sans KR', 'KoPubWorld Dotum', sans-serif; }
+/* 그래프·지도 글씨도 본문과 같은 LINE Seed(지금까지는 Pretendard) */
+.theme-mx .fig-svg text { font-family: 'LINE Seed TT', 'LINE Seed Sans KR', 'KoPubWorld Dotum', sans-serif; }
+.theme-mx .fig-svg .msea { font-style: normal; } /* LINE Seed는 기울임꼴이 없어 PDF에 글자가 그림(Type 3)으로 들어간다 */
+/* 좁은 칸(개념 PLUS·날개 메모·수능 포인트)은 양쪽 맞춤 때문에 낱말 사이가 벌어져서 왼쪽 맞춤으로 */
+.theme-mx .side .note p, .theme-mx .side .note li, .theme-mx .side p, .theme-mx .goal-p p { text-align: left; }
+
+/* ── 오답 분석표: 수능형 문제가 끝나는 쪽의 빈 곳(paginate.js의 wrongTable, LAYOUT.wrongTable) ── */
+.theme-mx .region-memo.has-wt .wt { flex: 1; display: flex; flex-direction: column; border: 2px solid var(--t28); border-radius: 4mm; padding: 2.6mm 4mm 3.4mm; background: #fff; }
+.theme-mx .wt .memo-head { display: flex; align-items: center; gap: 2.4mm; margin-bottom: 2mm; }
+.theme-mx .wt .memo-tag { background: var(--coral); color: #fff; font-size: 10.5pt; padding: .4mm 3.4mm; }
+.theme-mx .wt-tbl { flex: 1; width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 8.4pt; line-height: 1.3; border: 1.4px solid var(--c1); border-radius: 2.4mm; overflow: hidden; }
+.theme-mx .wt-tbl th { background: var(--c1); color: #fff; font-weight: 700; font-size: 8pt; padding: 1.4mm 1mm; text-align: center; }
+.theme-mx .wt-tbl th + th { border-left: 1px solid rgba(255,255,255,.35); }
+.theme-mx .wt-tbl td { border-top: 1px solid var(--t28); padding: .8mm 1.6mm; vertical-align: middle; text-align: center; }
+.theme-mx .wt-tbl td + td { border-left: 1px dashed var(--t28); }
+.theme-mx .wt-tbl tbody tr:nth-child(even) td { background: var(--t06, #faf6f9); }
+.theme-mx .wt-no { font-family: var(--num-i); font-weight: 800; font-size: 9.6pt; color: var(--c1); }
+.theme-mx .wt-lv { font-weight: 700; color: var(--coral); }
+.theme-mx .wt-cc { text-align: left !important; font-weight: 700; color: var(--ink); }
+.theme-mx .wt-cc i { font-style: normal; font-family: var(--num-i); font-weight: 800; color: var(--coral); margin-left: .6mm; }
+.theme-mx .wt-ty { color: var(--gray); font-size: 7.8pt; }
+.theme-mx .wt-ox span { display: inline-grid; place-items: center; width: 4.6mm; height: 4.6mm; border: 1.2px solid var(--t28); border-radius: 50%; margin: 0 .7mm; font-family: var(--num-i); font-weight: 800; font-size: 7.4pt; color: var(--t28); }
+.theme-mx .wt-pg { white-space: nowrap; }
+/* 마지막 줄에 한두 글자만 남는 것('다.'만 남기 등)을 막는다 */
+.theme-mx p, .theme-mx li, .theme-mx .main, .theme-mx td { text-wrap: pretty; }
+.theme-mx .goal-p p { word-break: keep-all; }
+/* 사상가 카드 핵심 주장·헷갈리지 말자: 굵은 개념어가 줄을 안 바꿔서 양쪽 맞춤 때 낱말 사이가 크게 벌어졌다 → 왼쪽 맞춤, 낱말 단위 줄바꿈 */
+.theme-mx .tk-claims li, .theme-mx .tk-qnote { text-align: left; word-break: keep-all; }
+/* 원전 읽기 큰 따옴표: 주아의 따옴표는 작게 찍혀서 굵은 고딕으로 */
+.theme-mx .tk-q::before { font-family: 'Paperlogy', sans-serif; font-weight: 900; font-size: 30pt; top: .2mm; }
+/* 한 장 정리 카드: 쪽 높이에 맞춰 늘어난 칸이 비어 보이지 않게 글씨를 조금 크게, 줄 간격을 넓게 */
+.theme-mx .sm-grid .sm-c li { font-size: 9.2pt; line-height: 1.62; margin-bottom: .9mm; }
+/* 개념이 많아 한 장 정리가 넘치는 단원: 쪽 나누기가 .tight를 붙이면 카드 글씨를 원래 크기로 줄인다 */
+.theme-mx .page.tight .sm-grid .sm-c li { font-size: 8.5pt; line-height: 1.48; margin-bottom: .3mm; }
+
+/* 책 끝 '사진·자료 출처' 쪽 엄지 색인: 두 글자라 좁은 탭 밖으로 나가지 않게 세로로 쓴다(2026-12-12) */
+.theme-mx .page[data-ch="출처"] .edge-tab span { writing-mode: vertical-rl; letter-spacing: .5mm; font-size: 10.5pt; }
+
+/* '이 책의 구성' 번호: 문제 번호와 같은 노란 그림자 배지(2026-12-12) */
+.theme-mx .gd-n { clip-path: none; border-radius: 2.2mm; width: 8.4mm; height: 7.8mm; background: var(--c1); font-family: var(--num-i); font-weight: 900; font-size: 9.5pt; box-shadow: .9mm .9mm 0 var(--yel); }
+.theme-mx .guide-list li { border-top: 1.4pt dotted #c9d3d8; }
+
+/* ── 수능형 문제 촘촘하게: 한 쪽에 4문항 안팎(강사 2026-12-12) ──
+   번호 칸을 좁혀 글 폭을 넓히고, 줄 간격·문항 사이 간격·'다시 보기' 칸을 줄인다. 글자 크기는 그대로. */
+.theme-mx .q.q2 { grid-template-columns: 8.8mm minmax(0, 1fr); column-gap: 1.8mm; }
+.theme-mx .q2-side { gap: 1.1mm; padding-top: .2mm; }
+.theme-mx .q2 .q-no { width: 8.4mm; height: 7.8mm; border-radius: 2.4mm; font-size: 11pt; box-shadow: .9mm .9mm 0 var(--yel); }
+.theme-mx .q2-lv { width: 8.8mm; }
+.theme-mx .q2-lv i { font-size: 7pt; }
+.theme-mx .q2-lv em { margin-top: .4mm; font-size: 6.4pt; }
+.theme-mx .q2-lv em::before { content: none; }
+.theme-mx .region-exam .slot > .row + .row { margin-top: 3.2mm; padding-top: 3.2mm; }
+.theme-mx .q2 .q-stem { line-height: 1.5; margin-bottom: 1.6mm; }
+.theme-mx .region-exam .q2 .choices li { line-height: 1.52; }
+.theme-mx .region-exam .q2 .q-data, .theme-mx .region-exam .q2 .bogi { line-height: 1.55; }
+.theme-mx .q2-foot { margin-top: 1.6mm; gap: 1mm; }
+.theme-mx .q2-cc, .theme-mx .q2-type { font-size: 6.9pt; padding-top: .15mm; padding-bottom: .15mm; }
+.theme-mx .q2-cc::before { font-size: 6.4pt; padding: 0 1.5mm; margin-right: 1.1mm; }
+/* 문제 속 그래프·지도는 90% 폭(높이도 90%), 표 글씨는 조금 작게(강사 2026-12-12, 개념 쪽 그림은 그대로) */
+.theme-mx .region-exam .q-data .fig-body { width: 90%; margin-left: auto; margin-right: auto; }
+.theme-mx .region-exam .q-data .tbl { font-size: 8pt; }
+.theme-mx .region-exam .q-data .tbl th, .theme-mx .region-exam .q-data .tbl td { padding-top: .7mm; padding-bottom: .7mm; line-height: 1.4; }
+
+/* ── 개념 쪽 촘촘하게(강사 2026-12-12 "개념 파트도 쪽수 줄이기") ──
+   글자 크기는 그대로, 줄 간격 1.75 → 1.6, 블록 사이 3.5 → 2.6mm, 그림·지도 88%.
+   사상가 카드는 쪽 아래가 30% 넘게 비면 조각 경계에서 나눠 다음 쪽에 이어 싣는다(LAYOUT.cardSplitMin). */
+.theme-mx .region-concept .slot { line-height: 1.6; }
+.theme-mx .region-concept :is(p, li, td, th, .src-body, .tip-text, .tk-claims li, .ex-body, .item, .kv) { line-height: 1.6; }
+.theme-mx.mmbook .region-concept .slot > .row + .row { margin-top: 2.6mm; }
+.theme-mx .region-concept .fig-body { width: 88%; margin-left: auto; margin-right: auto; }

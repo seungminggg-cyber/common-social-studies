@@ -1,6 +1,7 @@
 """Paffy 견본 주문용 파일 만들기 (2026-11-07) — 기출변형 폴더에서 실행
 
     python3 cover/paffy.py        (먼저 textbook: node build-book.mjs mm, mm t2 / 기출변형: node cover/build-cover.mjs mmappaffy)
+    python3 cover/paffy.py sn     수능 MINIMAP(먼저 textbook: node build-book.mjs mm sn t1 n, mm sn t2 n / 기출변형: build-cover.mjs mmapsn)
 
 Paffy 자동 검수: 페이지 크기 같음, 글자 윤곽선(아웃라인) 처리, 주석 없음, (권장) CMYK.
 1. 표지: 펼침 표지(뒷표지+책등+앞표지)의 쪽 크기를 정확히 (213+책등+213) × 303mm로 맞추고 재단 상자(도련 3mm 안쪽)를 넣는다.
@@ -36,10 +37,13 @@ def fonts_left(path):
 
 def main():
     os.makedirs(os.path.join(OUT, 'paffy'), exist_ok=True)
-    for n in ('1', '2'):
+    # python3 cover/paffy.py t1 → 통합사회1만 (t2 → 통합사회2만), 없으면 둘 다
+    only = [a[1] for a in sys.argv[1:] if a in ('t1', 't2')]
+    pre = '수능MINIMAP' if 'sn' in sys.argv[1:] else 'MINIMAP'
+    for n in only or ('1', '2'):
         sub = f'통합사회{n}'
-        covers = sorted(glob.glob(os.path.join(OUT, 'cover', f'MINIMAP-{sub}-펼침표지-*mm.pdf')), key=os.path.getmtime)
-        body = os.path.join(TB, f'MINIMAP-{sub}-본문.pdf')
+        covers = sorted(glob.glob(os.path.join(OUT, 'cover', f'{pre}-{sub}-펼침표지-*mm.pdf')), key=os.path.getmtime)
+        body = os.path.join(TB, f'{pre}-{sub}-본문.pdf')
         if not covers or not os.path.exists(body):
             print(f'{sub}: 표지 또는 본문이 없습니다'); continue
         cover = covers[-1]
@@ -56,7 +60,7 @@ def main():
                 w.add_page(p)
             c1 = os.path.join(tmp, 'cover.pdf')
             with open(c1, 'wb') as fh: w.write(fh)
-            cdst = os.path.join(OUT, 'paffy', f'MINIMAP {sub} 표지(펼침, 책등 {S:g}mm).pdf')
+            cdst = os.path.join(OUT, 'paffy', f'{pre} {sub} 표지(펼침, 책등 {S:g}mm).pdf')
             outline(c1, cdst)
             # 2) 내지: 홀수면 빈 쪽 하나 (python3 cover/paffy.py cover 이면 표지만 다시 만든다)
             bdst = None
@@ -74,7 +78,7 @@ def main():
                     w.add_blank_page(width=210 * PT, height=297 * PT)
                 b1 = os.path.join(tmp, 'body.pdf')
                 with open(b1, 'wb') as fh: w.write(fh)
-                bdst = os.path.join(OUT, 'paffy', f'MINIMAP {sub} 내지({len(w.pages)}쪽).pdf')
+                bdst = os.path.join(OUT, 'paffy', f'{pre} {sub} 내지({len(w.pages)}쪽).pdf')
                 outline(b1, bdst)
         for f in [x for x in (cdst, bdst) if x]:
             rr = PdfReader(f)

@@ -5,6 +5,8 @@
     python3 cover/assemble.py x1      합본 MINIMAX 기출분석 통합사회1(x2 = 통합사회2). 먼저 build.mjs vol t1, build-cover.mjs mmvol t1
     python3 cover/assemble.py t1      MINIMAP 개념서 통합사회1(t2 = 통합사회2). 먼저 textbook에서 build-book.mjs mm [t2],
                                       그다음 build-cover.mjs mmapfinal
+    python3 cover/assemble.py sn1     수능 MINIMAP 통합사회1(sn2 = 통합사회2). 먼저 textbook에서 build-book.mjs mm sn t1 n,
+                                      그다음 build-cover.mjs mmapsn (간지는 본문에 들어 있어 따로 만들지 않음)
 
 1. 표지·속표지·간지(도련 3mm) PDF의 쪽 크기를 정확히 216×303mm로 맞추고,
    인쇄소 프로그램이 읽는 재단 상자(TrimBox, 210×297mm)와 도련 상자(BleedBox)를 넣는다.
@@ -60,6 +62,11 @@ def main(no):
         tag = f'MINIMAP-{sub}'
         body = os.path.join(HERE, '..', '..', 'textbook', 'out', f'{tag}-본문.pdf')
         ndiv = '10쪽'  # 두 쪽 펼침 간지 × 5
+    elif no in ('sn1', 'sn2'):  # 수능 MINIMAP (2026-12-13)
+        sub = f'통합사회{no[2]}'
+        tag = f'수능MINIMAP-{sub}'
+        body = os.path.join(HERE, '..', '..', 'textbook', 'out', f'{tag}-본문.pdf')
+        ndiv = None
     elif no in ('x1', 'x2'):  # 합본 MINIMAX 기출분석 통합사회1·2 (2026-11-07)
         tag = f"MINIMAX-통합사회{no[1]}"
         body = os.path.join(OUT, 'vol', f'{tag}-본문.pdf')
@@ -76,6 +83,8 @@ def main(no):
         f'2_뒷표지(도련 3mm).pdf': os.path.join(cover, f'{tag}-뒷표지.pdf'),
         (f'4_대단원 간지(도련 3mm, {ndiv}).pdf' if no in ('t1', 't2') else f'4_속표지·간지(도련 3mm, {ndiv}).pdf'): os.path.join(cover, f'{tag}-속표지간지-도련.pdf'),
     }
+    if ndiv is None:  # 수능판: 도련 낱장 간지 없음
+        files = {k: v for k, v in files.items() if not k.startswith('4_')}
     for name, src in files.items():
         fix_boxes(src, os.path.join(dst, name))
     shutil.copyfile(body, os.path.join(dst, '3_본문(A4, 속표지·간지 포함).pdf'))

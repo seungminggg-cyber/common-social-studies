@@ -1,0 +1,10 @@
+/* 시안 N · 혼합(문제집 느낌 많이), 2026-12-12
+ * mix.css(문제집형 바탕 + 칠판·형광펜·펜 동그라미) 그대로에 가깝다.
+ *  - 제목은 문제집형 그대로 주아, 개념 머리는 색 띠 리본, 색 면·색 카드 그대로
+ *  - 판서형은 칠판 첫머리·한 장 정리 칠판 띠, 굵은 글씨 형광펜, 단원 개념 목록·핵심 질문 번호의 펜 동그라미만
+ */
+@import url('mix.css');
+
+/* 첫머리: 칠판 위에 문제집형의 노란 동그라미 번호 */
+.theme-n .op-i .op-chapter { background: rgba(255,255,255,.14); }
+.theme-n .op-i .op-chapter span { background: var(--chalk-y); color: var(--ink); }

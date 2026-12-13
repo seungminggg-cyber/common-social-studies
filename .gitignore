@@ -5,3 +5,6 @@ dist
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# 디자인 후보 글꼴(tools/get-fonts.sh로 받음, 저장소에 올리지 않음)
+textbook/fonts-ext/

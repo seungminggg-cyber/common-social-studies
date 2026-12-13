@@ -1,0 +1,25 @@
+/* 내려받는 글꼴(tools/get-fonts.sh → textbook/fonts-ext/, 저장소에 올리지 않음) — 디자인 후보 J·L에서 씀
+ *  에스코어 드림: 상업 이용·인쇄 가능(판매 금지) / G마켓 산스: 상업 이용·인쇄 가능(판매 금지) / 페이퍼로지: SIL OFL 1.1 */
+@font-face { font-family: 'SCDream'; font-weight: 300; src: url('../fonts-ext/S-CoreDream-3Light.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 400; src: url('../fonts-ext/S-CoreDream-4Regular.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 500; src: url('../fonts-ext/S-CoreDream-5Medium.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 600; src: url('../fonts-ext/S-CoreDream-6Bold.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 700; src: url('../fonts-ext/S-CoreDream-7ExtraBold.woff') format('woff'); }
+@font-face { font-family: 'SCDream'; font-weight: 800; src: url('../fonts-ext/S-CoreDream-8Heavy.woff') format('woff'); }
+@font-face { font-family: 'GmarketSans'; font-weight: 300; src: url('../fonts-ext/GmarketSansLight.woff') format('woff'); }
+@font-face { font-family: 'GmarketSans'; font-weight: 500; src: url('../fonts-ext/GmarketSansMedium.woff') format('woff'); }
+@font-face { font-family: 'GmarketSans'; font-weight: 700; src: url('../fonts-ext/GmarketSansBold.woff') format('woff'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 300; src: url('../fonts-ext/Paperlogy-3Light.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 400; src: url('../fonts-ext/Paperlogy-4Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 500; src: url('../fonts-ext/Paperlogy-5Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; src: url('../fonts-ext/Paperlogy-6SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 700; src: url('../fonts-ext/Paperlogy-7Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; src: url('../fonts-ext/Paperlogy-8ExtraBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 900; src: url('../fonts-ext/Paperlogy-9Black.woff2') format('woff2'); }
+/* 문제 글꼴 후보(2026-12-12): LINE Seed Sans KR(SIL OFL 1.1) — tools/otf2ttf-ext.py가 OTF를 TrueType으로 바꾼 것 */
+@font-face { font-family: 'LINE Seed TT'; font-weight: 400; src: url('../fonts-ext/LINESeedKR-Rg.ttf') format('truetype'); }
+@font-face { font-family: 'LINE Seed TT'; font-weight: 700; src: url('../fonts-ext/LINESeedKR-Bd.ttf') format('truetype'); }
+/* LINE Seed에 없는 기호(≈ U+2248, ✕ U+2715 — 수능판 해설·자료, 2026-12-13): 같은 이름의 글꼴 묶음에 DejaVu Sans의 그 글자만 더한다.
+   (없으면 크롬이 아무 글꼴로 바꿔 ✕는 Unifont 비트맵 글자로 찍힘) */
+@font-face { font-family: 'LINE Seed TT'; font-weight: 400; src: local('DejaVu Sans'), local('DejaVuSans'); unicode-range: U+2248, U+2715; }
+@font-face { font-family: 'LINE Seed TT'; font-weight: 700; src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold'); unicode-range: U+2248, U+2715; }

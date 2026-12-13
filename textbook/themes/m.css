@@ -1,0 +1,66 @@
+/* 시안 M · 혼합(판서 느낌 많이), 2026-12-12
+ * mix.css(문제집형 바탕 + 칠판·형광펜·펜 동그라미) 위에 판서형 쪽으로 더 기울인다.
+ *  - 제목·번호 글꼴 G마켓 산스(판서형), 주아는 쓰지 않음 → 문제 파트의 띠 제목·이름표도 G마켓 산스
+ *  - 칠판 숫자(분필 글씨), 개념 머리는 흰 바탕 + 형광펜 제목 + 파란 물결 밑줄(리본 번호·도장은 그대로)
+ *  - 펜 동그라미를 더 많이: 표 제목·비교 제목 표시, 사상가 핵심 주장 번호, 쪽 번호
+ *  - 색 면을 줄이고(흰 바탕 + 색 테두리·탭) 점선 대신 파선
+ */
+@import url('mix.css');
+
+/* 주아 대신 G마켓 산스 굵게: 원래 CSS가 font-weight 400으로 부르는 곳도 굵게 나오도록 별도 이름으로 묶는다 */
+@font-face { font-family: 'Gmarket Disp'; font-weight: 400; src: url('../fonts-ext/GmarketSansBold.woff') format('woff'); }
+@font-face { font-family: 'Gmarket Disp'; font-weight: 700; src: url('../fonts-ext/GmarketSansBold.woff') format('woff'); }
+:root { --disp: 'Gmarket Disp', 'LINE Seed TT', sans-serif; --num-i: 'GmarketSans', 'LINE Seed TT', sans-serif; }
+
+/* 쪽 번호: 펜 동그라미 */
+.theme-m .folio span { background: var(--cir-k) center/100% 100% no-repeat; color: var(--ink); width: 9mm; height: 8.2mm; border-radius: 0; }
+.theme-m .ph-right { background: none; color: var(--c1-dark); padding: 0; }
+.theme-m .ph-no { background: var(--cir-r) center/100% 100% no-repeat; color: var(--red); border-radius: 0; min-width: 7.5mm; height: 6.4mm; }
+
+/* 첫머리: 분필 숫자 + 노란 분필 대단원 이름 */
+.theme-m .op-i .op-chapter { background: none; color: var(--chalk-y); padding: 0; font-family: var(--hand); font-size: 16pt; font-weight: 400; margin: 0 0 1mm; }
+.theme-m .op-i .op-chapter span { background: none; color: var(--chalk-y); border: 1.3px solid var(--chalk-y); width: 7mm; height: 6.6mm; transform: rotate(-6deg); font-family: var(--num-i); font-size: 8.6pt; }
+.theme-m .op-i .op-no { width: auto; height: auto; background: none; color: var(--chalk-y); font-family: var(--hand); font-weight: 400; font-size: 78pt; line-height: .8; }
+.theme-m .op-i .op-title { font-size: 24pt; letter-spacing: -.03em; }
+
+/* 핵심 질문·수능 포인트: 흰 바탕 + 색 테두리 */
+.theme-m .goal-q { background: #fff; border: 1.6px solid var(--sky); }
+.theme-m .goal-p { background: #fff; border: 1.6px solid var(--coral); }
+
+/* 이 단원의 개념 */
+.theme-m .cc-index { border: 1.6px solid var(--ink-2); border-radius: 2mm; }
+.theme-m .cc-index-h { border-bottom: 0; background: var(--ul-b) 0 100%/100% 2.4mm no-repeat; padding-bottom: 2mm; }
+.theme-m .cc-index li { border-bottom: 1px dashed #d5d9e0; }
+
+/* 개념 머리: 리본 번호 + 흰 바탕 + 형광펜 제목 + 파란 물결 밑줄 + 도장 */
+.theme-m .cc { background: none; border-radius: 0; padding-bottom: 2.2mm; }
+.theme-m .cc::after { content: ''; position: absolute; left: 0; right: 22mm; bottom: -.6mm; height: 2.4mm; background: var(--ul-b) 0 0/100% 100% no-repeat; opacity: .6; }
+.theme-m .cc-no { border-radius: 2mm 0 0 2mm; }
+.theme-m .cc-title { font-size: 15.5pt; padding: 0 1.2mm; background: var(--hl) 0 82%/100% 56% no-repeat; }
+.theme-m .cc-sub { color: var(--pen); }
+
+/* 본문 작은 제목·목록 */
+.theme-m .item { color: var(--ink); font-size: 11pt; }
+.theme-m .item::before { background: var(--red); width: 1mm; border-radius: 0; }
+.theme-m .tbl-title::before, .theme-m .cmp-title span::before { width: 3.2mm; height: 3.2mm; border-radius: 0; background: var(--cir-r) center/100% 100% no-repeat; }
+
+/* 색 탭 상자는 그대로, 바탕만 희게 */
+.theme-m .pat { background: #fff; border: 1.6px solid var(--sky); }
+.theme-m .pat li, .theme-m .pat li + li { border-top: 1px dashed #b9dcf3; }
+.theme-m .src-interp { background: #fff; border-top: 1px dashed var(--t28); }
+.theme-m .tk-q, .theme-m .tk-terms > div, .theme-m .tk-vs { background: #fff; border: 1.2px dashed var(--t50); }
+.theme-m .tk-n { background: var(--cir-b) center/100% 100% no-repeat; color: var(--pen); border-radius: 0; }
+.theme-m .tk-a span { background: var(--cir-b) center/100% 100% no-repeat !important; color: var(--pen); border-radius: 0; }
+.theme-m .tk-a .x { background: none !important; color: var(--red); }
+.theme-m .pat-a i { background: var(--cir-b) center/100% 100% no-repeat !important; color: var(--pen); border-radius: 0; width: 7mm; height: 6.6mm; }
+.theme-m .pat-a i.x { background: none !important; color: var(--red); font-size: 12pt; }
+
+/* 한 장 정리: 색색 카드는 그대로, 번호만 펜 동그라미 */
+.theme-m .sm-ch b { background: #fff var(--cir-r) center/100% 100% no-repeat; color: var(--red); }
+.theme-m .sm-checks { background: #fff; border: 1.6px solid var(--mint); }
+
+/* 정리 노트 */
+.theme-m .memo { border-style: solid; border-width: 1.4px; border-color: var(--rule); border-radius: 2mm; }
+
+/* 첫 쪽이 넘치지 않게 첫머리 위아래 여백을 조금 줄인다(분필 숫자가 커서) */
+.theme-m .opener.op-i, .theme-m .page.even .opener.op-i { padding-top: 6.6mm; padding-bottom: 5.2mm; }
