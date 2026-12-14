@@ -82,13 +82,16 @@ if (mmMode) {
     // 표지와 같은 그림을 쓰는 속표지는 글꼴 이름 'KoPub Dotum'을 쓴다
     .concat([['Dotum', 300, 'Light'], ['Dotum', 500, 'Medium'], ['Dotum', 700, 'Bold'], ['Batang', 300, 'Light'], ['Batang', 500, 'Medium'], ['Batang', 700, 'Bold']].map(([fam, w, n]) => `@font-face{font-family:'KoPub ${fam}';font-weight:${w};src:url('file://${TTF}/KoPubWorld-${fam}-${n}.ttf');}`))
     .join('\n');
-  mmHead = `<style>${faces}\n${MMAP_DIV_CSS}</style>`;
+  // 시안 R(2026-12-14): 간지도 새 표지(유성우)와 같은 밤하늘판 — 표지 글꼴(마루 부리·Paperlogy)을 같이 싣는다
+  const night = theme === 'r' ? await import(pathToFileURL(join(COVER, 'mmap-div-night.js')).href) : null;
+  const nightCss = night ? (await import(pathToFileURL(join(COVER, 'mmap-fantasy.js')).href)).MMAP_FANTASY_CSS : '';
+  mmHead = `<style>${faces}\n${nightCss}\n${MMAP_DIV_CSS}</style>`;
   // 대단원 간지는 두 쪽 펼침(2026-11-07 강사): 왼쪽 쪽 = 네온 번호 + 지구본, 오른쪽 쪽 = 대단원 이름·중단원 표·핵심 개념
   mmOpt = {
     title: () => mmapTitlePage(v, { sn: snMode }),
     withTitle: snMode && args.includes('title'), // 수능판 표지 견본을 본문 첫 쪽에도 넣어 볼 때만
-    chapterLeft: (ch, ci) => mmapChapterLeft(v, chapterInfo(ch, ci), { uid: `c${ci}` }),
-    chapterRight: (ch, ci, d) => mmapChapterRight(v, chapterInfo(ch, ci), { keys: d.keys || [], uid: `c${ci}` }),
+    chapterLeft: (ch, ci) => (night ? night.mmapChapterLeftNight : mmapChapterLeft)(v, chapterInfo(ch, ci), { uid: `c${ci}` }),
+    chapterRight: (ch, ci, d) => (night ? night.mmapChapterRightNight : mmapChapterRight)(v, chapterInfo(ch, ci), { keys: d.keys || [], uid: `c${ci}` }),
   };
 }
 
@@ -113,7 +116,9 @@ const pageCounts = {};
 //   쌍둥이 문항이 중단원 맨 앞에 오는 규칙은 그대로 지킨다(쌍둥이가 남아 있는 동안 다른 문항을 앞에 끼우지 않음).
 const ordOn = ['m', 'n', 'o', 'p', 'q', 'r'].includes(theme);
 // 시안 O(밤하늘)·P·Q는 시안 N과 짜임이 같아 N의 순서 파일을 같이 쓴다(P·Q는 문제 글꼴이 달라 높이가 조금 다르다 — 고르면 order로 다시)
-const ordFile = join(ROOT, 'content/_book', `order-${['o', 'p', 'q', 'r'].includes(theme) ? 'n' : theme}-${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.json`);
+// 시안 R(2026-12-14 강사 확정)은 문제 글꼴이 시험지 모양이라 높이가 달라 따로 순서 파일을 둔다(없으면 N의 것을 씀)
+const ordName = (t) => join(ROOT, 'content/_book', `order-${t}-${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.json`);
+const ordFile = theme === 'r' && (args.includes('order') || existsSync(ordName('r'))) ? ordName('r') : ordName(['o', 'p', 'q', 'r'].includes(theme) ? 'n' : theme);
 const examUnits = () => full.chapters.flatMap((ch) => ch.units).filter((u) => u.exam?.length);
 function applyBookOrder(ord) {
   for (const u of examUnits()) {
