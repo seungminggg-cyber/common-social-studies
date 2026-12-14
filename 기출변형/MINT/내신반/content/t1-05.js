@@ -135,7 +135,7 @@ export default {
       data: [
         {
           t: 'table',
-          head: ['지역', '최한월(℃)', '최난월(℃)', '연 강수량(mm)'],
+          head: ['지역', '최한월(℃)', '최난월(℃)', '연 강수(mm)'],
           widths: [19, 25, 25, 31],
           align: ['center', 'center', 'center', 'center'],
           rows: [
@@ -335,7 +335,7 @@ export default {
         {
           t: 'table',
           head: ['구분', '시기', '상황'],
-          widths: [17, 21, 62],
+          widths: [17, 24, 59],
           align: ['center', 'center', null],
           rows: [
             ['(가)', '8월, 남해안', '먼 바다에서 생긴 저기압이 북상해 강풍과 큰비, 바닷물 넘침'],
