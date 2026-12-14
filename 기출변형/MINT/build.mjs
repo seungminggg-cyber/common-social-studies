@@ -103,7 +103,8 @@ if (args.includes('order') || MEASURE) {
     return { h, gap, H, first };
   });
   await page.close();
-  const SAFE = 8; if (process.env.ORDER_DEBUG) console.log(JSON.stringify(m));
+  // 여유 24px: 시험지 글자(2026-12-14) 뒤로 8px이면 짝지은 두 문항이 실제 쪽 나누기에서 갈라져 쪽이 늘었음
+  const SAFE = +(process.env.ORDER_SAFE || 24); if (process.env.ORDER_DEBUG) console.log(JSON.stringify(m));
   for (const u of units) {
     const key = `${u.book}-${u.unit}`;
     const qs = u.exam.map((q, r) => ({ q, r, h: m.h[q.id] ?? 200 }));
