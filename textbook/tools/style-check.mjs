@@ -108,10 +108,18 @@ for (const [p, s, m] of cur) {
   const b = badEnds(s);
   if (b.length) { left++; console.log(`· '~다' 남음 (${b.join(', ')}): ${p}\n    ${s.slice(0, 110)}`); }
 }
+// ④ 마침표: '~함·~됨·~있음' 같은 문장 끝인데 마침표가 없으면(글 끝 기준) 알림 — 단어로 끝난 짧은 칸은 해당 없음
+let dot = 0;
+const END = /(함|됨|있음|없음|않음|많음|적음|같음|다름|큼|봄|줌|듦|짐|냄|씀|옴|감|임|했음|었음|았음)(\([^)]*\))?(\*\*)?$/;
+for (const [p, s, m] of cur) {
+  if (m !== 'conv') continue;
+  const t = s.trim();
+  if (t.length > 12 && END.test(t)) { dot++; console.log(`· 마침표 없음: ${p}\n    …${t.slice(-60)}`); }
+}
 let tt = 0;
 for (const [p, s, m] of cur) {
   if (m !== 'title') continue;
   if (/→|\?|？| vs |VS|!/.test(s)) { tt++; console.log(`· 제목 손볼 것: ${p}\n    ${s}`); }
 }
-console.log(`\n${book}${unit ? ' ' + unit : ''}: 그대로 둘 곳 바뀜 ${err} · '~다' 남은 글 ${left} · 제목 ${tt}`);
+console.log(`\n${book}${unit ? ' ' + unit : ''}: 그대로 둘 곳 바뀜 ${err} · '~다' 남은 글 ${left} · 마침표 없음 ${dot} · 제목 ${tt}`);
 process.exit(err ? 1 : 0);
