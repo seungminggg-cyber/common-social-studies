@@ -140,3 +140,20 @@ body.subj-2.theme-r { --night1: #160F33; --night2: #33205E; }   /* 통합사회2
 /* 그림 속 글씨도 책 본문 글꼴로(지도·그래프가 쪽과 따로 놀지 않게) */
 .theme-r .fig-svg text, .theme-r .fig-body, .theme-r [class^="dg-"], .theme-r [class*=" dg-"] { font-family: 'R Sans', 'KoPubWorld Dotum', sans-serif; }
 .theme-r .fig-svg .msea, .theme-r .fig-svg text { font-style: normal; }
+
+/* 지도 색(2026-12-14 2차): 시중 교재처럼 옅은 파스텔 면 + 흰 국경선. 범례 네모도 같은 색 */
+.theme-r .fig-svg .hl.k1, .theme-r .fig-svg .fl.k1 { fill: #e8a598; fill-opacity: 1; }
+.theme-r .fig-svg .hl.k2, .theme-r .fig-svg .fl.k2 { fill: #eec98a; fill-opacity: 1; }
+.theme-r .fig-svg .hl.k3, .theme-r .fig-svg .fl.k3 { fill: #b2d3a4; fill-opacity: 1; }
+.theme-r .fig-svg .hl.k4, .theme-r .fig-svg .fl.k4 { fill: #a7c4e2; fill-opacity: 1; }
+.theme-r .fig-svg .hl.k5, .theme-r .fig-svg .fl.k5 { fill: #c9bbe6; fill-opacity: 1; }
+.theme-r .fig-svg .hl.k6, .theme-r .fig-svg .fl.k6 { fill: #c4c8cf; fill-opacity: 1; }
+.theme-r .fig-svg .hl.k7, .theme-r .fig-svg .fl.k7 { fill: #9fd0cb; fill-opacity: 1; }
+.theme-r .fig-svg .hl.k8, .theme-r .fig-svg .fl.k8 { fill: #e9b6c9; fill-opacity: 1; }
+.theme-r .fig-svg path.hl.tl { fill-opacity: .5; }
+/* 지도 글씨: 지역 이름은 굵고 진하게, 흰 테두리는 얇게(시중 교재처럼) */
+.theme-r .fig-svg text.mapl:not(.msea):not(.mriver):not(.mterr):not(.mregion) { font-weight: 700; fill: #262d35; stroke-width: 2.6px; }
+.theme-r .fig-svg text.mapl.soft:not(.msea), .theme-r .fig-svg text.mapl.pinl.cityl { font-weight: 500; }
+.theme-r .fig-svg text.msea { fill: #5b7f9f; font-style: normal; font-weight: 700; }
+/* 단원 첫머리(번호·제목만) 아래 간격 */
+.theme-r .opener.op-i { margin-bottom: 5mm; }

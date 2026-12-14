@@ -23,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { renderFull } from './lib/render.js';
 import { ensureTerrain } from './lib/terrain.js';
+import { setFlatWorld } from './lib/maps.js';
 import { applySnOrder } from './lib/sn-order.js';
 import { snPrepare, snExtras } from './lib/sn-book.js';
 
@@ -57,6 +58,7 @@ if (only) {
 const wantPng = args.includes('png');
 // 문제 글꼴 후보(2026-12-12): qf=maru|hcr|line → 시안 L 문제 쪽 글꼴만 바꿔 본다
 const qf = (args.find((a) => a.startsWith('qf=')) || '').slice(3) || null;
+setFlatWorld(['r'].some((t) => args.includes(t))); // 시안 R: 네모 틀 세계 지도(지형도 바탕도 그 모양으로)
 ensureTerrain(full); // 지형도 바탕 그림이 없으면 만든다
 const theme = ['b', 'd', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r'].find((t) => args.includes(t)) || 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
 const picked = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));

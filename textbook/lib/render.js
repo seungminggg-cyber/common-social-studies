@@ -4,6 +4,7 @@
 // 색·배치·글꼴은 themes/*.css가 정하고, 쪽 나누기는 lib/paginate.js가 브라우저에서 합니다.
 
 import { figure, FIGURE_TYPES } from './figures.js';
+import { setFlatWorld } from './maps.js';
 import { calmFigure } from './calm.js';
 // 시안 R: 지도·그래프 색을 책 색에 맞춰 차분하게(lib/calm.js)
 const fig = (b, inl) => (STYLE === 'r' && b.t !== 'photo' ? calmFigure(figure(b, inl)) : figure(b, inl));
@@ -374,7 +375,7 @@ function opener(book, u) {
       <div class="goal-box goal-q"><div class="goal-label">핵심 질문</div><ul>${u.questions
         .map((q, i) => `<li><span class="gq-n">${i + 1}</span><span>${inl(q)}</span></li>`).join('')}</ul></div>
       <div class="goal-box goal-p"><div class="goal-label">수능 포인트</div><p>${inl(u.point)}</p></div>
-    </div>`}${conceptIndex(u)}
+    </div>`}${isR() ? '' : conceptIndex(u)}
   </div>`;
   return `<div class="top" id="u${esc(u.no)}">
     <div class="opener">
@@ -551,7 +552,7 @@ function creditsSection(root, attrs) {
 }
 
 export function renderBook(book, { theme, themeName, mode, layout, paginateJs }) {
-  STYLE = theme;
+  STYLE = theme; setFlatWorld(theme === 'r');
   SUBJ = book.subject || '';
   SN = book.edition === 'sn';
   const headLeft = `${esc(book.subject)} <b>${esc(book.chapter.no)}. ${esc(book.chapter.title)}</b>`;
@@ -637,7 +638,7 @@ const SN_GUIDE = () => [
 ];
 
 export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null, extra = null, qf = null }) {
-  STYLE = theme;
+  STYLE = theme; setFlatWorld(theme === 'r');
   SUBJ = full.subject || '';
   SN = full.edition === 'sn';
   const { subject, chapters } = full;
@@ -832,5 +833,5 @@ ${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../theme
 
 // ── 문제집 MINT(기출변형/MINT, 2026-12-13)가 개념서의 문제 짜임(시안 N)을 그대로 쓰도록 내보낸다 ──
 // 개념서 빌드에는 영향이 없다(부르지 않으면 아무것도 바뀌지 않음).
-export function setRenderContext({ theme, subject = '', sn = false }) { STYLE = theme; SUBJ = subject; SN = sn; }
+export function setRenderContext({ theme, subject = '', sn = false }) { STYLE = theme; SUBJ = subject; SN = sn; setFlatWorld(theme === 'r'); }
 export { question as renderQuestion, CIRCLED, themeBodyClass };
