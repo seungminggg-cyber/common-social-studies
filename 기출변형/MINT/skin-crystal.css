@@ -191,3 +191,7 @@
 .mint.skin .ph-right { border-radius: 0; padding: .6mm 2.6mm .6mm 1mm; }
 .mint.skin .ph-no { border-radius: 0; }
 .mint.skin .edge-tab, .mint.skin .page.even .edge-tab, .mint.skin .page.odd .edge-tab { border-radius: 0 !important; }
+/* 수능반도 9pt(자료 8.8pt) — 9.2pt로는 지도·그래프 단원(05·08)이 5~6쪽으로 늘어남 */
+.mint.skin.mint-sn .q2 .q-stem, .mint.skin.mint-sn .q2 .bogi, .mint.skin.mint-sn .q2 .choices, .mint.skin.mint-sn .q2 .bogi-t span { font-size: 9pt; }
+.mint.skin.mint-sn .q2 .q-data { font-size: 8.8pt; }
+.mint.skin { --ex-lh: 1.45; } /* 줄 간격 145%(시험지 148%보다 조금 좁게 — 단원 4쪽 유지) */
