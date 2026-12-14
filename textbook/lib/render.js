@@ -41,9 +41,11 @@ function curlyQuotes(h) {
 // 지금 그리는 시안. 시안 I(시중 교재형)만 몇몇 블록의 짜임이 다르다(나머지 시안은 예전과 같은 HTML).
 let STYLE = '';
 // 시안 I(2026-11-30)와 디자인 후보 J·K·L(2026-12-12)은 같은 짜임(개념 제목 부제 나눔, 개념 목록 쪽 번호, 띠 제목 영어 이름표 등)을 쓴다
-const NEWS = ['i', 'j', 'k', 'l', 'm', 'n', 'o'];
+const NEWS = ['i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q'];
 // 문제집형 짜임(시안 L)을 쓰는 시안: L과 혼합 시안 M(판서 많이)·N(문제집 많이, 2026-12-12), 밤하늘 시안 O(N의 짜임 그대로, 2026-12-14)
-const isL = () => ['l', 'm', 'n', 'o'].includes(STYLE);
+const isL = () => ['l', 'm', 'n', 'o', 'p', 'q'].includes(STYLE);
+// 시안 P(깔끔형)·Q(디자인형), 2026-12-14 강사가 보낸 기준 교재 두 권 느낌. 문제 파트는 실제 수능 시험지 글꼴(함초롬바탕) — themes/pq.css
+const isPQ = () => ['p', 'q'].includes(STYLE);
 let LAST_CC = ''; // 바로 앞 개념 머리의 제목(문제집형 계열에서 같은 제목의 표 제목을 뺄 때 쓴다)
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
@@ -62,6 +64,9 @@ const THEME_FONTS = {
   m: ['@fontsource/jua/400.css'],
   n: ['@fontsource/jua/400.css'],
   o: [], // 마루 부리는 themes/o.css가 직접 불러온다('O Disp')
+  // 시험지 글꼴: 함초롬바탕(본문, 한컴 — 수능의 한양신명조 계열), 나눔명조 ExtraBold(굵은 글씨 = 견명조 느낌), 검은고딕(시험지 머리 = HY헤드라인 느낌)
+  p: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
+  q: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
 };
 // 문제 글꼴 후보(2026-12-12, 시안 L 문제 쪽만): build-book의 qf=이름 → body에 qf-이름, 글꼴 css 연결(themes/l.css 끝)
 //  maru = 마루 부리(네이버, OFL) / hcr = 함초롬바탕(한컴, 출판물 무료) / line = LINE Seed Sans KR(OFL)
@@ -74,6 +79,7 @@ const themeFontLinks = (t) => (THEME_FONTS[t] || []).map((f) => `<link rel="styl
 const themeBodyClass = (t) => ({ d: 'b theme-d', e: 'b theme-d theme-e', f: 'b theme-d theme-f', g: 'b theme-d theme-g', h: 'b theme-d theme-h' }[t]
   || (['m', 'n'].includes(t) ? `b theme-d theme-h theme-i theme-l theme-mx theme-${t} qf-line` : '')
   || (t === 'o' ? 'b theme-d theme-h theme-i theme-l theme-mx theme-n theme-o qf-line' : '')
+  || (['p', 'q'].includes(t) ? `b theme-d theme-h theme-i theme-l theme-mx theme-n theme-pq theme-${t} qf-exam` : '')
   || (NEWS.includes(t) ? `b theme-d theme-h theme-i${t === 'i' ? '' : ` theme-${t}`}` : t));
 // 수능 MINIMAP(수능판) 여부 — 책(book.edition / full.edition)이 'sn'이면 출제 빈도 기준 문구가 다르다
 let SN = false;
@@ -354,7 +360,7 @@ function opener(book, u) {
     <div class="opener op-i">${opPhoto}
       <div class="op-brand">MINIMAP<span>${esc(book.subject || '')}</span></div>
       <div class="op-chapter"><span>${esc(book.chapter.no)}</span>${esc(book.chapter.title)}</div>
-      <div class="op-row"><div class="op-no">${esc(u.no)}</div><h1 class="op-title">${esc(u.title)}</h1></div>
+      <div class="op-row"><div class="op-no">${esc(u.no)}</div><h1 class="op-title">${esc(u.title)}</h1></div>${STYLE === 'q' ? opRelated(u) : ''}
     </div>
     <div class="goal">
       <div class="goal-box goal-q"><div class="goal-label">핵심 질문</div><ul>${u.questions
@@ -376,6 +382,13 @@ function opener(book, u) {
       <div class="goal-box goal-p"><div class="goal-label">수능 포인트</div><p>${inl(u.point)}</p></div>
     </div>${conceptIndex(u)}
   </div>`;
+}
+
+// 시안 Q 단원 첫머리 오른쪽: 이 단원 수능형 문제의 쌍둥이 원문(2028 수능 예시문항) 목록
+function opRelated(u) {
+  const tw = [...new Set((u.exam || []).map((q) => (q.twin ? String(q.twin).replace(/\s*쌍둥이\s*$/, '') : '')).filter(Boolean))];
+  if (!tw.length) return '';
+  return `<div class="op-rel"><div class="op-rel-h">관련 수능 예시문항</div><ul>${tw.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
 }
 
 // 단원 첫 쪽: 이 단원에서 배울 개념과 출제 빈도
@@ -442,13 +455,15 @@ function question2(q, n, u) {
   const cc = q.concept && u ? u.concept.find((b) => b.t === 'concept' && b.no === q.concept) : null;
   const ccT = cc ? splitTitle(String(cc.title))[0] : '';
   const twin = q.twin ? String(q.twin).replace(/\s*쌍둥이\s*$/, '') : '';
-  const foot = q.concept || q.type
-    ? `<div class="q2-foot">${q.concept ? `<span class="q2-cc">개념 ${esc(q.concept)}${ccT ? ` ${inl(ccT)}` : ''}${cc && u ? `<i class="q2-pg" data-pg="k${esc(u.no)}-${esc(q.concept)}">00</i>` : ''}</span>` : ''}${q.type ? `<span class="q2-type">${esc(q.type)}</span>` : ''}</div>` : '';
+  // 시안 P·Q: 문제는 시험지처럼 번호와 글만 두고, 난이도는 문제 끝 줄(관련 개념·유형 앞)에 글자로
+  const lvFoot = isPQ() ? `<span class="q2-lvt">난이도 <b>${esc(q.level)}</b></span>` : '';
+  const foot = q.concept || q.type || lvFoot
+    ? `<div class="q2-foot">${lvFoot}${q.concept ? `<span class="q2-cc">개념 ${esc(q.concept)}${ccT ? ` ${inl(ccT)}` : ''}${cc && u ? `<i class="q2-pg" data-pg="k${esc(u.no)}-${esc(q.concept)}">00</i>` : ''}</span>` : ''}${q.type ? `<span class="q2-type">${esc(q.type)}</span>` : ''}</div>` : '';
   // 문항 표시(data-qid): 수능판은 원래 번호(_i), 내신판은 책 속 번호(n) — 쪽 나누기에서 단원 끝 '오답 분석표'를 만들 때 쓴다
   const qid = q._i != null ? q._i : `n${n}`;
   return `<div class="row row-q"${u ? ` data-qid="${esc(u.no)}-${qid}"` : ''}${q._tid ? ` id="${esc(q._tid)}"` : ''}><div class="main"><div class="q q2 lv${lvN}">
-    <div class="q2-side"><span class="q-no">${STYLE === 'j' ? `${n}.` : two(n)}</span><span class="q2-lv lv-${esc(q.level)}">${[1, 2, 3].map((k) => `<i class="${k <= lvN ? 'on' : ''}"></i>`).join('')}<em>${esc(q.level)}</em></span></div>
-    <div class="q2-body">${twin ? `<div class="q2-twin"><b>쌍둥이</b><span>${esc(twin)}</span></div>` : ''}
+    <div class="q2-side"><span class="q-no">${STYLE === 'j' || isPQ() ? `${n}.` : two(n)}</span>${isPQ() ? '' : `<span class="q2-lv lv-${esc(q.level)}">${[1, 2, 3].map((k) => `<i class="${k <= lvN ? 'on' : ''}"></i>`).join('')}<em>${esc(q.level)}</em></span>`}</div>
+    <div class="q2-body">${twin ? `<div class="q2-twin"><b>${isPQ() ? '예시문항 쌍둥이' : '쌍둥이'}</b><span>${esc(twin)}</span></div>` : ''}
       <div class="q-stem">${inl(q.stem)}</div>
       ${data ? `<div class="q-data">${data}</div>` : ''}
       ${bogi}${choices}${foot}

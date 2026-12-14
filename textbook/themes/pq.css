@@ -1,0 +1,167 @@
+/* 시안 P(깔끔형)·Q(디자인형) 공통, 2026-12-14
+ *
+ * 강사: "우리 책도 AI로 만든 티가 난다" → 기준 교재 두 권(① 깔끔·심플 ② 디자인이 더 들어간 것)을 보내 주고
+ *       "이런 느낌들로 시안 다시, 문제 파트는 실제 모의고사·수능 글꼴로".
+ * 짜임(쪽 나누기·문항 순서·오답 분석표)은 시안 N 그대로 쓰고 겉모습만 바꾼다.
+ *   - n.css(→ mix.css → l.css → i.css)를 불러온 뒤 덮어쓴다. MINT 문제집이 n·mix·l을 같이 쓰므로 그 파일들은 고치지 않는다.
+ *   - body 클래스: … theme-l theme-mx theme-n theme-pq theme-p|theme-q qf-exam
+ *   - 이 파일: 마스코트·칠판·형광펜 그림·스티커·알약·영어 이름표 빼기 + 문제 파트(시험지)
+ *   - p.css(깔끔형)·q.css(디자인형): 개념 파트
+ *
+ * 문제 파트 글꼴(실제 시험지 PDF의 글꼴을 확인함):
+ *   수능·모의평가 = 한양신명조(본문)·한양견명조/신명 견명조(굵은 글씨)·HY헤드라인M(과목 이름),
+ *   고1·고2 학력평가 = 한컴바탕·함초롬바탕(HCRBatang)·HY견명조. HY·한양 글꼴은 사서 써야 하는 글꼴이라
+ *   무료로 쓸 수 있는 같은 계열로 바꾼다: 본문 = 함초롬바탕(한컴, 실제 고1 학평 본문 글꼴),
+ *   굵은 글씨·< 보 기 > = 나눔명조 ExtraBold(견명조 느낌), 시험지 머리 제목 = 검은고딕(Black Han Sans, 헤드라인 느낌),
+ *   문제 번호 = KoPub 돋움 Bold.
+ */
+@import url('n.css');
+
+:root {
+  --ex-body: 'HANBatang', 'KoPubWorld Batang', serif;           /* 함초롬바탕 */
+  --ex-bold: 'Nanum Myeongjo', 'HANBatang', serif;               /* 굵은 글씨(견명조 느낌) */
+  --ex-head: 'Black Han Sans', 'KoPubWorld Dotum', sans-serif;   /* 시험지 머리 */
+  --ex-num: 'KoPubWorld Dotum', sans-serif;
+}
+/* 마스코트·칠판·손 그림·펜 동그라미 빼기 */
+.theme-pq { --mascot: none; --mascot-hi: none; --board: none; --hl: none; --hl-p: none; --cir-r: none; --cir-b: none; --cir-k: none; --ul-r: none; --ul-b: none; }
+
+/* ── 빼기: 말풍선·마스코트·스티커·알약·영어 이름표 ── */
+.theme-pq .opener.op-i::before, .theme-pq .opener.op-i::after { content: none; display: none; }
+.theme-pq .op-i .op-brand { display: none; }
+.theme-pq .pat-h::before, .theme-pq .pat-h::after { content: none; display: none; }
+.theme-pq .note-tag { font-size: 8pt; }
+.theme-pq .note-tag::after { content: none; }
+.theme-pq .src-label { font-size: 8.6pt; }
+.theme-pq .src-label::after { content: none; }
+.theme-pq .band-en { display: none; }
+.theme-pq .q2-twin b::after { content: none; }
+.theme-pq .xp-score::before { content: none; display: none; }
+.theme-pq .tk-key::before, .theme-pq .tk-key + .tk-key::before { content: none; }
+.theme-pq .band::after { display: none; }
+/* 해석 연습 'STEP 1' → 1, 2, 3 */
+.theme-pq .ex-steps { counter-reset: exs; }
+.theme-pq .ex-steps li { counter-increment: exs; }
+.theme-pq .ex-n { font-size: 0 !important; }
+.theme-pq .ex-n::after { content: counter(exs); font-size: 8pt; }
+/* 형광펜 그림 대신(시안별로 다시 정함) */
+.theme-pq .region-concept .main b, .theme-pq .note b, .theme-pq .sm-c li b { background: none; padding: 0; }
+.theme-pq mark { background: none; }
+.theme-pq .region-concept u { background: none; padding-bottom: 0; text-decoration: underline; text-decoration-thickness: .7pt; text-underline-offset: .2em; }
+/* 둥근 모서리 줄이기 */
+.theme-pq .edge-tab { border-radius: 0 !important; }
+
+/* ══════════ 문제 파트: 시험지 ══════════ */
+.theme-pq.qf-exam { --qf-body: var(--ex-body); --qf-stem: var(--ex-body); --qf-stem-w: 400; }
+.theme-pq.qf-exam .q.q2, .theme-pq.qf-exam .ox-q, .theme-pq.qf-exam .fill-q { letter-spacing: -.03em; }
+
+/* 쪽 머리: 시험지처럼 가운데 큰 제목 + 두 줄(굵은 줄·가는 줄) */
+.theme-pq .band.xp { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "top top" "mid fill"; align-items: end; column-gap: 4mm;
+  background: none; color: #111; clip-path: none; border: 0; border-radius: 0; box-shadow: none; padding: 0 0 2.2mm; margin: 0 0 7mm;
+  border-bottom: 1.6pt solid #111; position: relative; }
+.theme-pq .band.xp::after { display: block; content: ''; position: absolute; left: 0; right: 0; bottom: -1.5mm; top: auto; height: 0; border-bottom: .5pt solid #111; background: none; }
+.theme-pq .xp-top { grid-area: top; display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 2.6mm; font-family: var(--ex-body); font-size: 7.8pt; font-weight: 400; color: #333; letter-spacing: -.02em; }
+.theme-pq .xp-unit { color: #333; font-weight: 400; }
+.theme-pq .xp-unit b { background: none; color: #111; border-radius: 0; padding: 0; margin-right: 1.4mm; font-family: var(--ex-num); font-weight: 700; }
+.theme-pq .xp-mid { grid-area: mid; display: flex; align-items: baseline; gap: 3.4mm; background: none; color: #111; clip-path: none; border-radius: 0; padding: 0; box-shadow: none; }
+.theme-pq .xp-title { font-family: var(--ex-head); font-weight: 400; font-size: 21pt; line-height: 1.05; letter-spacing: .02em; color: #111; }
+.theme-pq .xp-sub { background: none; color: #333; border: 0; border-radius: 0; transform: none; padding: 0; font-family: var(--ex-body); font-weight: 400; font-size: 8.6pt; letter-spacing: -.02em; }
+.theme-pq .xp-fill { grid-area: fill; display: flex; align-items: stretch; gap: 0; }
+.theme-pq .xp-name, .theme-pq .xp-score { display: flex; align-items: center; gap: 1.4mm; border: .6pt solid #111; padding: 1.2mm 2.6mm; background: #fff; border-radius: 0;
+  font-family: var(--ex-body); font-size: 8.4pt; font-weight: 400; color: #111; }
+.theme-pq .xp-score { border-left: 0; }
+.theme-pq .xp-name i { display: inline-block; width: 16mm; }
+.theme-pq .xp-score i.s { display: inline-block; width: 7mm; height: auto; border: 0; }
+.theme-pq .xp-date { display: none; }
+
+/* 두 단 사이 가운데 세로줄(시험지처럼), 문항 사이는 줄 없이 띄우기 */
+.theme-pq .region-exam .slot + .slot, .theme-pq .region-answers .slot + .slot { border-left: .5pt solid #111; }
+.theme-pq .region-exam .slot > .row + .row { border-top: 0; margin-top: 7.4mm; padding-top: 0; }
+
+/* 문항: 번호 + 글(함초롬바탕) */
+.theme-pq .q.q2 { grid-template-columns: 6.4mm minmax(0, 1fr); column-gap: 1.2mm; color: #111; }
+.theme-pq .q2-side { display: block; padding-top: .1mm; }
+.theme-pq .q2 .q-no, .theme-pq .q-no { display: block; width: auto; height: auto; min-width: 0; background: none; color: #111; border-radius: 0; box-shadow: none; padding: 0;
+  font-family: var(--ex-num); font-weight: 700; font-size: 11pt; line-height: 1.35; text-align: left; letter-spacing: -.02em; }
+.theme-pq .q2 .q-stem { font-family: var(--ex-body); font-weight: 400; font-size: 9.9pt; line-height: 1.62; margin-bottom: 2mm; color: #111; text-align: justify; }
+.theme-pq .q2 .q-stem b, .theme-pq .q2 .q-data b, .theme-pq .q2 .bogi b, .theme-pq .q2 .choices b { font-family: var(--ex-bold); font-weight: 800; }
+.theme-pq .q2 .q-stem u { text-underline-offset: .18em; text-decoration-thickness: .6pt; }
+.theme-pq .q2 .q-data, .theme-pq .q2 .bogi { border: .55pt solid #111; border-radius: 0; background: #fff; font-family: var(--ex-body); font-size: 9.3pt; }
+.theme-pq .region-exam .q2 .q-data, .theme-pq .region-exam .q2 .bogi { line-height: 1.6; }
+.theme-pq .q2 .q-data .p, .theme-pq .q2 .q-data p { text-align: justify; }
+.theme-pq .q2 .q-data .dl-who { font-family: var(--ex-bold); font-weight: 800; }
+/* < 보 기 > : 위 테두리 가운데에 */
+.theme-pq .q2 .bogi { position: relative; margin-top: 4mm; padding: 3.6mm 3.2mm 1.8mm; }
+.theme-pq .q2 .bogi-t { position: absolute; top: -2.5mm; left: 0; right: 0; margin: 0; padding: 0; text-align: center; border: 0; background: none; line-height: 1; }
+.theme-pq .q2 .bogi-t span { display: inline-block; background: #fff; padding: 0 2.2mm; font-family: var(--ex-bold); font-weight: 800; font-size: 9pt; color: #111; letter-spacing: .55em; margin-right: -.55em; }
+.theme-pq .q2 .bogi-t span::before { content: '<\00a0'; letter-spacing: 0; }
+.theme-pq .q2 .bogi-t span::after { content: '\00a0>'; letter-spacing: 0; }
+.theme-pq .q2 .bogi li b { font-family: var(--ex-body); font-weight: 400; }
+/* 선지 */
+.theme-pq .q2 .choices { font-family: var(--ex-body); font-size: 9.6pt; margin-top: 2.2mm; }
+.theme-pq .region-exam .q2 .choices li { line-height: 1.6; }
+.theme-pq .q2 .choices .cn { font-family: var(--ex-body); font-weight: 400; color: #111; }
+/* 쌍둥이 표시: 발문 위 작은 글씨 */
+.theme-pq .q2-twin { display: inline-flex; align-items: center; gap: 1.4mm; margin: 0 0 1.4mm; padding: 0; background: none; border: 0; border-radius: 0; transform: none; box-shadow: none; }
+.theme-pq .q2-twin b { background: none; color: #555; border: .5pt solid #888; border-radius: 0; padding: 0 1.4mm; font-family: var(--ex-body); font-weight: 400; font-size: 7.4pt; line-height: 1.5; }
+.theme-pq .q2-twin span { font-family: var(--ex-body); font-weight: 400; font-size: 7.6pt; color: #555; }
+/* 문제 끝 줄: 난이도 · 관련 개념 · 유형(작은 회색 글씨, 칩 없음) */
+.theme-pq .q2-foot { display: flex; flex-wrap: wrap; gap: 0; margin-top: 1.8mm; font-family: var(--sans-i); font-size: 7pt; color: #666; line-height: 1.4; }
+.theme-pq .q2-foot > span { background: none; border: 0; border-radius: 0; padding: 0; font-size: 7pt; font-weight: 400; color: #666; }
+.theme-pq .q2-foot > span + span::before { content: '|'; color: #bbb; margin: 0 1.6mm; }
+.theme-pq .q2-lvt b { font-weight: 700; color: #222; }
+.theme-pq .q2-cc::before { content: '관련 '; background: none; color: inherit; padding: 0; margin: 0; border-radius: 0; font-size: inherit; font-weight: 400; }
+.theme-pq .q2-cc { color: #666; }
+.theme-pq .q2-pg:not(:empty)::before { content: ' ('; } .theme-pq .q2-pg:not(:empty)::after { content: '쪽)'; }
+.theme-pq .q2-type { background: none; color: #666; }
+.theme-pq .q2-type::before { content: '유형 '; opacity: 1; font-weight: 400; }
+/* 문제 속 표·그림 */
+.theme-pq .q-data .tbl { font-family: var(--ex-body); border-top: .8pt solid #111; border-bottom: .8pt solid #111; }
+.theme-pq .q-data .tbl thead th { background: #f1f1f1 !important; color: #111; font-weight: 400; font-family: var(--ex-bold); }
+.theme-pq .q-data .tbl th, .theme-pq .q-data .tbl td { border-color: #888 !important; }
+.theme-pq .q-data .tbl tbody tr:last-child > * { border-bottom: .8pt solid #111; }
+.theme-pq .q2 .tbl-title { font-family: var(--ex-bold); font-weight: 800; font-size: 9pt; color: #111; }
+.theme-pq .q2 .tbl-title::before { display: none; }
+.theme-pq .q2 .fig-title { font-family: var(--ex-body); color: #111; }
+.theme-pq .q2 .fig-ic { display: none; }
+
+/* 개념 확인: 시험지 문장 + 가는 O·X 동그라미 */
+.theme-pq .ins { display: block; font-family: var(--ex-body); font-weight: 400; font-size: 9.8pt; color: #111; letter-spacing: -.02em; }
+.theme-pq .ins::before { display: none; }
+.theme-pq .ins-rng { background: none; color: #111; border-radius: 0; padding: 0; margin-right: 1mm; font-family: var(--ex-num); font-weight: 700; font-size: 9.4pt; }
+.theme-pq .ox, .theme-pq .fillq { border-bottom: .4pt solid #c8c8c8; }
+.theme-pq .ck-no { display: inline; width: auto; height: auto; background: none; border: 0; border-radius: 0; color: #111; font-family: var(--ex-num); font-weight: 700; font-size: 9pt; }
+.theme-pq .ox-q, .theme-pq .fill-q { font-family: var(--ex-body); font-size: 9.5pt; color: #111; }
+.theme-pq .ox-a i { width: 5.6mm; height: 5.6mm; border: .6pt solid #333; background: #fff; color: #333; font-family: var(--ex-body); font-weight: 400; font-size: 8.6pt; }
+.theme-pq.mode-teacher .ox-a i.ok { background: var(--ans); border-color: var(--ans); color: #fff; }
+.theme-pq .fill { border-bottom: .7pt solid #111; border-radius: 0; background: none; }
+
+/* 오답 분석표(수능형 문제가 끝나는 쪽) */
+.theme-pq .region-memo.has-wt .wt { border: 0; border-radius: 0; padding: 0; border-top: 1.2pt solid #111; }
+.theme-pq .wt .memo-head { margin: 2mm 0 1.6mm; }
+.theme-pq .wt .memo-tag { background: none; color: #111; padding: 0; border-radius: 0; font-family: var(--ex-head); font-weight: 400; font-size: 12pt; letter-spacing: .02em; }
+.theme-pq .wt-tbl { border: 0; border-radius: 0; border-top: .8pt solid #111; border-bottom: .8pt solid #111; font-family: var(--ex-body); }
+.theme-pq .wt-tbl th { background: #f1f1f1; color: #111; font-family: var(--ex-body); font-weight: 400; border-bottom: .5pt solid #111; }
+.theme-pq .wt-tbl th + th { border-left: .4pt solid #bbb; }
+.theme-pq .wt-tbl td { border-top: .4pt solid #c8c8c8; }
+.theme-pq .wt-tbl td + td { border-left: .4pt solid #c8c8c8; }
+.theme-pq .wt-tbl tbody tr:nth-child(even) td { background: none; }
+.theme-pq .wt-no { color: #111; font-family: var(--ex-num); font-weight: 700; }
+.theme-pq .wt-lv { color: #111; font-weight: 400; }
+.theme-pq .wt-cc { font-weight: 400; }
+.theme-pq .wt-cc i { color: #555; font-family: var(--ex-num); font-weight: 700; }
+.theme-pq .wt-ox span { border: .5pt solid #888; color: #888; font-family: var(--ex-body); font-weight: 400; }
+
+/* 시험지 글: 실제 시험지(한글 문서)처럼 글자 단위로 줄을 바꿔 양쪽 맞춤 때 낱말 사이가 크게 벌어지지 않게 */
+.theme-pq .q2 :is(.q-stem, .q-data p, .q-data .p, .q-data .dl-text, .bogi li > span, .choices li > span:last-child), .theme-pq :is(.ox-q, .fill-q) { word-break: normal; line-break: normal; overflow-wrap: anywhere; }
+.theme-pq .q2 .bogi li > b, .theme-pq .q2 .choices .cn, .theme-pq .q2 .q-data .dl-who { white-space: nowrap; }
+.theme-pq .q2 .choices li { text-align: left; }
+/* 엄지 색인: 둥근 모서리 없이(시안 L의 더 구체적인 규칙까지 덮기) */
+.theme-pq .page .edge-tab, .theme-pq .page.even .edge-tab { border-radius: 0 !important; }
+/* 개념 머리의 출제 빈도 칸: 시안 I의 '최다 빈출 = 빨간 칸 위 흰 칸' 규칙이 흰 바탕에서 안 보여서 다시 정함 */
+.theme-pq .cc > .cc-tag.st3 i, .theme-pq .cc > .cc-tag i { background: #dcdde0; }
+.theme-pq .cc > .cc-tag.st3 i.on, .theme-pq .cc > .cc-tag i.on { background: currentColor; }
+/* 함초롬바탕은 굵은 글꼴이 없어 브라우저가 가짜 굵기를 만들면 PDF에 글자가 그림(Type 3)으로 들어간다 → 문제 쪽에서는 가짜 굵기 금지 */
+.theme-pq :is(.region-exam, .region-check) .q2, .theme-pq :is(.ox-q, .fill-q, .ins) { font-synthesis: none; }
+/* 굵기 800·900을 달라고 하면 KoPub 굵은 글꼴을 한 번 더 두껍게 만들어 그림 글꼴(Type 3)이 된다 → 시안 P·Q 전체에서 가짜 굵기 금지(있는 굵기 중 가장 가까운 것을 씀) */
+.theme-pq, .theme-pq * { font-synthesis: none; }
