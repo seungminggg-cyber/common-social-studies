@@ -149,7 +149,7 @@ export default {
         {
           t: 'table',
           head: ['사례', '내용'],
-          widths: [16, 84],
+          widths: [20, 80],
           align: ['center', null],
           rows: [
             ['A', '휠체어를 타는 갑은 계단만 있는 공공 도서관 열람실에 들어가지 못했다.'],
@@ -299,7 +299,7 @@ export default {
         {
           t: 'table',
           head: ['지수', '재는 내용', '2015년', '2025년'],
-          widths: [12, 52, 18, 18],
+          widths: [15, 41, 22, 22],
           align: ['center', null, 'center', 'center'],
           rows: [
             ['A', '정치적 권리와 시민적 자유', '40위', '95위'],
