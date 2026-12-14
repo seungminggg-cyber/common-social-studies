@@ -1,0 +1,56 @@
+/* MINT 문제집 — 개념서 시안 N(themes/n.css) 위에 덮어쓰는 것만 (2026-12-13)
+ * 핵심 개념 한 쪽: 칠판 첫머리 + 색색 개념 카드(개념서 개념 번호·출제 빈도·개념서 쪽) + 헷갈리는 짝
+ * 문제 쪽은 개념서와 같은 짜임(시험지 머리, 번호 배지, 별 난이도, 다시 보기 칩)
+ */
+/* 첫머리: 말풍선 문구를 반마다, 아래에 MINT 이름표 칩 */
+.mint .opener.op-i.mt-op::before { content: attr(data-bubble); }
+.mint .mt-op-meta { display: flex; flex-wrap: wrap; gap: 1.6mm; margin-top: 3.6mm; }
+.mint .mt-chip { display: inline-block; border: 1.2px solid rgba(255,255,255,.75); color: #fbf8ee; border-radius: 99px; padding: .5mm 3mm .4mm; font-size: 8.6pt; font-weight: 700; letter-spacing: -.01em; }
+.mint .mt-chip:first-child { background: var(--chalk-y); color: var(--ink); border-color: var(--chalk-y); }
+
+/* 핵심 개념 머리 */
+.mint .mt-core-h { display: flex; align-items: baseline; gap: 3mm; margin: 7mm 0 3.4mm; padding-bottom: 1.6mm; border-bottom: 2px solid var(--ink); }
+.mint .mt-core-t { font-family: var(--disp); font-size: 17pt; line-height: 1; color: var(--ink); }
+.mint .mt-core-t::before { content: 'KEY CONCEPTS'; display: block; font-family: var(--num-i, var(--sans-i)); font-size: 7pt; font-weight: 800; letter-spacing: .14em; color: var(--c1); margin-bottom: 1mm; }
+.mint .mt-core-s { margin-left: auto; font-size: 8.4pt; color: #6b6b6b; }
+
+/* 개념 카드: 개념서 쪽 번호를 카드 아래 오른쪽에 */
+.mint .mt-core .sm-c { position: relative; display: flex; flex-direction: column; }
+.mint .mt-core .sm-c ul { flex: 1; }
+/* 개념서 쪽은 카드 제목 줄 오른쪽 끝에(따로 한 줄을 쓰면 카드 4줄마다 8mm씩 늘어 한 쪽을 넘쳤다) */
+.mint .mt-core .sm-ch .mt-pg { flex: none; margin-left: 1.4mm; font-style: normal; font-size: 7.6pt; font-weight: 700; color: #fff; opacity: .9; white-space: nowrap; }
+.mint .mt-core .sm-ch .mt-pg::before { content: '▸ '; }
+.mint .mt-core .sm-traps { margin-top: 5mm; }
+/* 한 쪽에 다 들어가게: 카드 글줄을 조금 촘촘하게(글자 크기는 개념서 한 장 정리와 거의 같게) */
+.mint .mt-core .sm-grid .sm-c li { font-size: 8.9pt; line-height: 1.5; margin-bottom: .4mm; }
+.mint .page.tight .mt-core .sm-grid .sm-c li { font-size: 8.5pt; line-height: 1.42; margin-bottom: .2mm; }
+.mint .page.tight .mt-core-h { margin-top: 4.5mm; }
+
+/* 문제 끝 '다시 보기': 개념서 쪽 */
+.mint .q2-pg:not(:empty)::after { content: '쪽'; }
+
+/* 정답과 해설: 중단원 머리에 빠른 정답 줄, 해설 머리에 난이도·개념·유형 */
+.mint .mt-ans-key { display: flex; flex-wrap: wrap; gap: .6mm 2.4mm; margin-top: 1.6mm; font-size: 8.4pt; font-weight: 700; }
+.mint .mt-ans-key i { font-style: normal; }
+.mint .mt-aq-tag { margin-left: 2mm; font-size: 7.6pt; color: #6b6b6b; font-weight: 400; }
+.mint .mt-note { margin-top: 1.4mm; padding: 1.6mm 2.4mm; background: #f3f6ef; border-radius: 1.4mm; font-size: 8.2pt; line-height: 1.55; }
+.mint .mt-note b { color: var(--c1-dark, var(--c1)); margin-right: 1mm; }
+
+/* 쪽 번호 옆 시리즈 이름 */
+.mint .folio::before { content: 'MINT'; }
+.mint.mint-sn .folio::before { content: 'MINT 수능반'; }
+.mint.mint-ns .folio::before { content: 'MINT 내신반'; }
+
+/* MINT 첫머리는 개념서보다 낮게: 핵심 개념 한 쪽에 개념 카드 8장 + 헷갈리는 짝이 다 들어가게(2026-12-13) */
+.mint .opener.op-i.mt-op { padding-top: 5.4mm; padding-bottom: 4.2mm; }
+.mint .mt-op .op-chapter { margin-bottom: 2.4mm; }
+.mint .mt-op .op-row { padding-bottom: 1.2mm; }
+.mint .mt-op .op-no { transform: scale(.8); transform-origin: left center; margin-right: -4mm; }
+.mint .mt-op .mt-op-meta { margin-top: 2.2mm; }
+.mint .mt-core-h { margin-top: 5mm; }
+.mint .page.tight .mt-core .sm-grid { row-gap: 2mm; }
+
+/* 문제 속 표: 출제자가 정한 칸 너비(widths)를 그대로 — 자동 배치에서는 '아니요' 같은 짧은 칸이 넓어져 질문 칸이 4~5줄로 길어졌다 */
+.mint .q-data .tbl:has(colgroup) { table-layout: fixed; width: 100%; }
+.mint .q-data .tbl:has(colgroup) th, .mint .q-data .tbl:has(colgroup) td { word-break: keep-all; }
+.mint .q-data .tbl:has(colgroup) td.al-center { white-space: nowrap; padding-left: .6mm; padding-right: .6mm; }

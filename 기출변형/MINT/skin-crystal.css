@@ -1,0 +1,108 @@
+/* MINT 내지 겉모습 — 표지 '어둠 속 크리스털 잎'에 맞춘 시안(2026-12-13 강사: 표지에 맞춰 내지 디자인을 조금만)
+ * mint.css 위에 덮어쓴다. body 클래스: skin skin-dark(어두운 첫머리) | skin skin-light(밝은 첫머리)
+ * 짜임(쪽 나누기·카드·문제 모양)은 그대로 두고 바꾸는 것:
+ *  - 색: 대단원마다 다른 색 대신 책 전체를 표지의 에메랄드(수능반)·청록(내신반) 한 가지로
+ *  - 첫머리: 칠판·나무 받침·마스코트·말풍선 → 표지 같은 짙은 바탕(또는 옅은 민트) + 크리스털 민트 잎 + 반짝임
+ *  - 제목 글꼴: 주아(둥근 손글씨 느낌) → 표지 MINT와 같은 Paperlogy 굵게
+ *  - 개념 카드: 무지개 색 → 에메랄드 두 가지 결, 형광펜 노랑 → 민트
+ *  - 문제 번호 배지 그림자·별·칩·쪽 번호 동그라미·맞힌 개수 칸을 같은 색으로(마스코트 빼고 작은 크리스털 잎)
+ */
+.mint.skin { --gem-1: #BFFBE4; --gem-2: #7FF0C8; --gem-3: #2FBF95; --gold: #E2A72E; --hl-mint: #c9f5e3; --disp: 'Paperlogy', 'LINE Seed TT', sans-serif; }
+/* 책 전체 한 가지 색(대단원 색 대신). 수능반 = 에메랄드, 내신반 = 청록(표지 바탕과 같은 결) */
+.mint.skin.mint-sn .page, .mint.skin.mint-sn .page[data-ch] { --c1: #0F7A60; --c1-dark: #0A4A3C; --c1-soft: #e3f5ee; --c1-line: #a9dccb; --c1-pale: #f3fbf8; --deep: #04201C; --mid: #0B4A40; --glow: #178A72; }
+.mint.skin.mint-ns .page, .mint.skin.mint-ns .page[data-ch] { --c1: #17627A; --c1-dark: #0D3F52; --c1-soft: #e4f1f5; --c1-line: #a8d0dc; --c1-pale: #f3f9fb; --deep: #0A1A33; --mid: #123F5E; --glow: #1D7E92; }
+
+/* ── 단원 첫머리 ── */
+.mint.skin .opener.op-i.mt-op, .mint.skin .page.even .opener.op-i.mt-op { border-bottom: 0; box-shadow: none; border-radius: 3mm; padding: 7mm 46mm 6mm 8mm; overflow: hidden; }
+.mint.skin .opener.op-i.mt-op::before { display: none; } /* 말풍선 빼기 */
+.mint.skin .opener.op-i.mt-op::after { right: 8mm; bottom: auto; top: 50%; width: 34mm; height: 47mm; margin-top: -23.5mm; background: url('assets/crystal-leaf.svg') center/contain no-repeat; }
+.mint.skin .op-i .op-title { font-family: var(--disp); font-weight: 800; font-size: 24pt; letter-spacing: -.035em; text-shadow: none; }
+.mint.skin .op-i .op-no { width: 19mm; height: 19mm; border-radius: 0; clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); font-family: var(--num-i); font-weight: 800; font-size: 25pt; transform: none; margin-right: 0; }
+.mint.skin .op-i .op-chapter { font-family: var(--sans-i); font-weight: 700; font-size: 9pt; }
+.mint.skin .op-i .op-chapter span { font-family: var(--num-i); font-weight: 800; font-size: 8pt; }
+.mint.skin .mt-chip { font-family: var(--sans-i); }
+/* 어두운 첫머리: 표지 바탕(가운데가 밝은 짙은 에메랄드) + 프리즘 빛 한 줄 + 반짝임 */
+.mint.skin-dark .opener.op-i.mt-op { color: #fff;
+  background: url('assets/sparkles.svg') center/cover no-repeat,
+    linear-gradient(104deg, transparent 60%, rgba(255,140,140,.10) 63%, rgba(255,226,140,.11) 65%, rgba(140,255,200,.11) 67%, rgba(140,190,255,.10) 69%, transparent 72%),
+    radial-gradient(70% 140% at 84% 50%, var(--glow) 0%, var(--mid) 48%, var(--deep) 100%); }
+.mint.skin-dark .op-i .op-title { color: #fff; }
+.mint.skin-dark .op-i .op-chapter { background: rgba(255,255,255,.12); color: rgba(255,255,255,.92); }
+.mint.skin-dark .op-i .op-chapter span { background: var(--gem-2); color: var(--deep); }
+.mint.skin-dark .op-i .op-no { background: linear-gradient(135deg, var(--gem-1) 0%, var(--gem-2) 48%, var(--gem-3) 100%); color: var(--deep); }
+.mint.skin-dark .mt-chip { border-color: rgba(255,255,255,.55); color: #fff; }
+.mint.skin-dark .mt-chip:first-child { background: var(--gem-2); border-color: var(--gem-2); color: var(--deep); }
+/* 밝은 첫머리: 옅은 민트 바탕 + 짙은 글씨 + 민트 반짝임, 아래에 굵은 선 한 줄 */
+.mint.skin-light .opener.op-i.mt-op { color: var(--c1-dark); border-bottom: 1.6mm solid var(--c1); border-radius: 3mm 3mm 0 0;
+  background: url('assets/sparkles-mint.svg') center/cover no-repeat, radial-gradient(70% 150% at 84% 50%, #c4f2e0 0%, #e3f8ef 50%, #f4fcf8 100%); }
+.mint.skin-light.mint-ns .opener.op-i.mt-op { background: url('assets/sparkles-mint.svg') center/cover no-repeat, radial-gradient(70% 150% at 84% 50%, #c6e9f1 0%, #e2f3f7 50%, #f4fafc 100%); }
+.mint.skin-light .op-i .op-title { color: var(--c1-dark); }
+.mint.skin-light .op-i .op-chapter { background: #fff; color: var(--c1-dark); box-shadow: 0 0 0 1px var(--c1-line); }
+.mint.skin-light .op-i .op-chapter span { background: var(--c1); color: #fff; }
+.mint.skin-light .op-i .op-no { background: linear-gradient(135deg, var(--c1) 0%, var(--c1-dark) 100%); color: #fff; }
+.mint.skin-light .mt-chip { border-color: var(--c1-line); color: var(--c1-dark); background: #fff; }
+.mint.skin-light .mt-chip:first-child { background: var(--c1); border-color: var(--c1); color: #fff; }
+
+/* ── 핵심 개념 머리 ── */
+.mint.skin .mt-core-t { font-family: var(--disp); font-weight: 800; letter-spacing: -.03em; }
+.mint.skin .mt-core-t::before { color: var(--c1); }
+.mint.skin .mt-core-h { border-bottom-color: var(--c1-dark); }
+
+/* ── 개념 카드: 무지개 → 에메랄드 두 결(홀수 진하게, 짝수 맑게), 제목 Paperlogy ── */
+.mint.skin .sm-grid .sm-c, .mint.skin .sm-grid .sm-c:nth-child(n) { border-color: var(--c1); --cc: var(--c1); }
+.mint.skin .sm-grid .sm-c:nth-child(even) { border-color: var(--c1-line); --cc: color-mix(in srgb, var(--c1) 72%, #2FBF95); }
+.mint.skin .sm-grid .sm-c:nth-child(odd) .sm-ch { background: linear-gradient(100deg, var(--c1-dark) 0%, var(--c1) 100%); }
+.mint.skin .sm-ch > span:not(.cc-tag) { font-family: var(--disp) !important; font-weight: 700 !important; font-size: 10.6pt !important; letter-spacing: -.02em; }
+.mint.skin .sm-ch b { font-family: var(--num-i); font-weight: 800; }
+.mint.skin .sm-ch .cc-tag { font-family: var(--sans-i); font-weight: 700; }
+.mint.skin .sm-ch .cc-tag.st3 { background: var(--gold); color: #fff; }
+.mint.skin .sm-ch .cc-tag.st1 { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+.mint.skin .sm-c li b, .mint.skin.theme-mx .sm-c li b { background: linear-gradient(transparent 58%, var(--hl-mint) 58%); padding: 0 .2mm; }
+/* 밝은 시안: 카드 머리도 옅게(흰 바탕 + 색 글씨) */
+.mint.skin-light .sm-grid .sm-c .sm-ch, .mint.skin-light .sm-grid .sm-c:nth-child(odd) .sm-ch { background: var(--c1-soft); color: var(--c1-dark); border-bottom: 1.4px solid var(--c1-line); }
+.mint.skin-light .sm-ch > span:not(.cc-tag) { color: var(--c1-dark) !important; }
+.mint.skin-light .sm-ch b { background: var(--c1); color: #fff; }
+.mint.skin-light .sm-ch .cc-tag { background: #fff; color: var(--c1); box-shadow: inset 0 0 0 1px var(--c1-line); }
+.mint.skin-light .sm-ch .cc-tag.st3 { background: var(--gold); color: #fff; box-shadow: none; }
+.mint.skin-light .sm-ch .cc-tag.st1 { background: transparent; color: var(--c1-dark); box-shadow: inset 0 0 0 1px var(--c1-line); }
+.mint.skin-light .mt-core .sm-ch .mt-pg { color: var(--c1-dark); }
+.mint.skin-light .sm-grid .sm-c:nth-child(n) { border-color: var(--c1-line); border-width: 1.4px; }
+
+/* 헷갈리는 짝: 빨간 테 → 짙은 색 테, 강조 글씨는 표지 이름표의 빨강 */
+.mint.skin .sm-traps { border-color: var(--c1); }
+.mint.skin .sm-th { background: var(--c1-dark); font-family: var(--disp); font-weight: 700; }
+.mint.skin .sm-traps tr + tr > * { border-top-color: var(--c1-line); }
+.mint.skin .sm-traps td b, .mint.skin .sm-traps em { color: #C8102E; }
+
+/* ── 문제 쪽 머리: 리본 색, 숫자 알약 민트, 맞힌 개수 칸(마스코트 → 크리스털 잎) ── */
+.mint.skin .xp-mid { background: url('assets/sparkles.svg') right center/60% auto no-repeat, linear-gradient(100deg, var(--deep, var(--c1-dark)) 0%, var(--c1-dark) 45%, var(--c1) 100%); }
+.mint.skin .xp-title { font-family: var(--disp); font-weight: 800; letter-spacing: -.03em; font-size: 20pt; }
+.mint.skin .xp-sub { background: var(--gem-2); color: var(--deep, var(--c1-dark)); transform: none; font-family: var(--sans-i); }
+.mint.skin .xp-score { border-color: var(--c1-line); border-style: solid; border-width: 1.6px; color: var(--c1-dark); font-family: var(--disp); font-weight: 700; padding-left: 12mm; }
+.mint.skin .xp-score::before { left: 2.6mm; width: 7.4mm; height: 10mm; margin-top: -5mm; background: url('assets/crystal-leaf.svg') center/contain no-repeat; }
+.mint.skin .xp-score i.s { border-bottom-color: var(--c1); }
+.mint.skin .xp-unit b { background: var(--c1); }
+
+/* 문제 번호: 노란 그림자 → 민트 그림자, 별은 금색 */
+.mint.skin .q2 .q-no { background: var(--c1); box-shadow: 1.1mm 1.1mm 0 var(--gem-2); }
+.mint.skin .q2-lv i.on { color: var(--gold); }
+.mint.skin .q2-lv.lv-상 i.on, .mint.skin .q2-lv.lv-상 em { color: #C8102E; }
+.mint.skin .q2 .bogi-t span { font-family: var(--disp); font-weight: 700; }
+.mint.skin .q2-type { background: #eef3f1; color: #3f5a53; }
+.mint.skin.mint-ns .q2-type { background: #edf2f5; color: #3d5562; }
+.mint.skin .region-exam .slot + .slot, .mint.skin .region-answers .slot + .slot { border-left-color: var(--c1-line); }
+.mint.skin .region-exam .slot > .row + .row { border-top-color: var(--c1-line); }
+
+/* ── 쪽 머리·꼬리 ── */
+.mint.skin .ph-right { font-family: var(--disp); font-weight: 700; }
+.mint.skin .folio::before { font-family: var(--disp); font-weight: 700; }
+.mint.skin .folio span { background: var(--c1); }
+.mint.skin .edge-tab { font-family: var(--num-i); font-weight: 800; }
+.mint.skin .page-head, .mint.skin .page.even .page-head { border-bottom-color: var(--c1-line); }
+
+/* 풀이 메모·오답 분석표 이름표 */
+.mint.skin .memo-tag, .mint.skin .wt .memo-tag { background: var(--c1); color: #fff; font-family: var(--disp); font-weight: 700; }
+
+/* 정답과 해설 */
+.mint.skin .aq-a { color: #C8102E; }
+.mint.skin .mt-note { background: var(--c1-pale); box-shadow: inset 2px 0 0 var(--c1-line); }

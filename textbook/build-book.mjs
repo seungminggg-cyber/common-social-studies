@@ -221,7 +221,8 @@ for (const job of jobs) {
   if (warn.length) console.warn(`[${job}] 경고:\n  ` + warn.join('\n  '));
   const pdf = join(OUT, only ? `${PRE_NAME}-${full.subject}-${only}-시안${theme.toUpperCase()}${qf ? `-글꼴${qf}` : ''}-${NAMES[job].replace('개념서-', '')}.pdf` : mmMode ? `${PRE_NAME}-${full.subject}-본문${job === 'teacher' ? '-교사용' : ''}.pdf` : snMode ? `${PRE_NAME}-${full.subject}-${NAMES[job].replace('개념서-', '')}.pdf` : `${full.subject}-${NAMES[job]}.pdf`);
   if (mmMode && !only) { // 간지 표의 쪽 번호(중단원 u01…, 대단원 ch0…) → 도련 낱장 간지에 같은 번호를 쓴다
-    const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[id]')].filter((el) => /^(u\d+|ch\d)$/.test(el.id)).map((el) => [el.id, +el.closest('.page')?.querySelector('.folio span')?.textContent || null])));
+    // 개념 첫 쪽(k03-02 = 03 단원 개념 02, 시안 I~N)도 함께 적는다 → 문제집 MINT의 '개념서 NN쪽' 안내(기출변형/MINT)
+    const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[id]')].filter((el) => /^(u\d+|ch\d|k\d+-\d+)$/.test(el.id)).map((el) => [el.id, +el.closest('.page')?.querySelector('.folio span')?.textContent || null])));
     writeFileSync(join(OUT, `${PRE_NAME}-${full.subject}-쪽.json`), JSON.stringify(pg, null, 1));
   }
   await page.pdf({ path: pdf, preferCSSPageSize: true, printBackground: true, timeout: 0 });

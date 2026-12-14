@@ -802,3 +802,8 @@ ${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../theme
 <script>${paginateJs}</script>
 </body></html>`;
 }
+
+// ── 문제집 MINT(기출변형/MINT, 2026-12-13)가 개념서의 문제 짜임(시안 N)을 그대로 쓰도록 내보낸다 ──
+// 개념서 빌드에는 영향이 없다(부르지 않으면 아무것도 바뀌지 않음).
+export function setRenderContext({ theme, subject = '', sn = false }) { STYLE = theme; SUBJ = subject; SN = sn; }
+export { question as renderQuestion, CIRCLED, themeBodyClass };

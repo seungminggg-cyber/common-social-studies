@@ -1,0 +1,166 @@
+/* MINT 내지 — 시중 교재형 시안(2026-12-13 강사: "색감은 좋은데 누가 봐도 클로드가 만든 구성·디자인, 실제 시중 문제집·강사 교재처럼 자연스럽게")
+ * mint.css 위에 덮어쓴다. body 클래스: skin-book + skin-lec(가: 강사 교재형) | skin-wb(나: 시중 문제집형)
+ * 뺀 것(AI가 만든 티가 나던 것): 둥근 알약 이름표·칩, 둥근 카드, 그라데이션·반짝이 띠, 그림자 번호 배지, 영어 이름표(KEY CONCEPTS),
+ *   말투 문구('문제 풀기 전에 한 번…'), 형광펜, 별 난이도, 마스코트·크리스털 그림
+ * 쓴 것: 네모 모서리, 괘선(가는 줄·굵은 줄), 표지와 같은 에메랄드(수능반)·청록(내신반) 한 가지 색,
+ *   문제 번호·쪽 번호는 좁은 숫자 글꼴(Barlow Semi Condensed, 시중 문제집에서 흔한 DIN 계열), 글자는 LINE Seed 그대로
+ */
+@import url('../../textbook/node_modules/@fontsource/barlow-semi-condensed/600.css');
+@import url('../../textbook/node_modules/@fontsource/barlow-semi-condensed/700.css');
+
+.mint.skin-book { --num-b: 'Barlow Semi Condensed', 'LINE Seed TT', sans-serif; --hd: 'LINE Seed TT', 'LINE Seed Sans KR', sans-serif; --line: #2b2f2e; --line-soft: #c9d0cd; --hard: #C8102E; }
+.mint.skin-book.mint-sn .page, .mint.skin-book.mint-sn .page[data-ch] { --c1: #0F7A60; --c1-dark: #0A5443; --c1-soft: #e6f3ee; --c1-line: #b4dccd; --c1-pale: #f4faf7; }
+.mint.skin-book.mint-ns .page, .mint.skin-book.mint-ns .page[data-ch] { --c1: #17627A; --c1-dark: #0F4558; --c1-soft: #e5f0f4; --c1-line: #b2d1dc; --c1-pale: #f4f9fb; }
+
+/* ── 공통: 장식 빼기 ── */
+.mint.skin-book .opener.op-i.mt-op::before, .mint.skin-book .opener.op-i.mt-op::after { display: none; content: none; }
+.mint.skin-book .mt-core-s { display: none; }
+.mint.skin-book .mt-core-t::before { content: none; display: none; }
+.mint.skin-book .sm-c li b, .mint.skin-book.theme-mx .sm-c li b { background: none; padding: 0; color: var(--c1-dark); font-weight: 700; }
+.mint.skin-book .op-i .op-no { transform: none; margin-right: 0; }
+.mint.skin-book .op-i .op-title { text-shadow: none; }
+
+/* 쪽 머리·꼬리: 알약 대신 가는 줄 + 네모 */
+.mint.skin-book .page-head, .mint.skin-book .page.even .page-head { border-bottom: .5pt solid var(--line-soft); }
+.mint.skin-book .ph-right { background: none; color: var(--ink); font-family: var(--hd); font-weight: 700; font-size: 8pt; padding: 0; border-radius: 0; }
+.mint.skin-book .ph-no { background: var(--c1); color: #fff; border-radius: 0; font-family: var(--num-b); font-weight: 700; font-size: 8.4pt; height: auto; padding: .2mm 1.6mm; margin-right: 1.8mm; }
+.mint.skin-book .folio::before { font-family: var(--hd); font-weight: 700; font-size: 7.4pt; letter-spacing: .02em; color: var(--gray); border-color: var(--line-soft); }
+.mint.skin-book .folio span { background: none; color: var(--ink); width: auto; height: auto; border-radius: 0; font-family: var(--num-b); font-weight: 700; font-size: 12pt; }
+.mint.skin-book .edge-tab, .mint.skin-book .page.even .edge-tab, .mint.skin-book .page.odd .edge-tab { border-radius: 0 !important; font-family: var(--hd); font-weight: 700; font-size: 10pt; width: 6mm; }
+
+/* 문제: 번호 배지·그림자·별 빼기, 자료 상자는 네모, 끝 줄은 작은 글씨 */
+.mint.skin-book .q2 .q-no { border-radius: 0; box-shadow: none; font-family: var(--num-b); font-weight: 700; }
+.mint.skin-book .q2-lv { flex-direction: row; gap: .5mm; width: auto; }
+.mint.skin-book .q2-lv i { display: inline-block; width: 1.7mm; height: 1.7mm; background: #d7dddb; color: transparent; font-size: 0; }
+.mint.skin-book .q2-lv i::before { content: none; }
+.mint.skin-book .q2-lv i.on { background: var(--c1); }
+.mint.skin-book .q2-lv.lv-상 i.on { background: var(--hard); }
+.mint.skin-book .q2-lv em { margin-top: .9mm; font-size: 6.6pt; color: var(--gray); }
+.mint.skin-book .q2-lv em::before { content: none; }
+.mint.skin-book .q2-lv.lv-상 em { color: var(--hard); }
+.mint.skin-book .q2 .q-data, .mint.skin-book .q2 .bogi { border: .6pt solid var(--line); border-radius: 0; }
+.mint.skin-book .q2 .bogi-t span { font-family: var(--hd); font-weight: 700; color: var(--ink); letter-spacing: .3em; }
+.mint.skin-book .q2-foot { gap: .4mm 3.4mm; margin-top: 2mm; font-size: 7.2pt; color: #6d7673; }
+.mint.skin-book .q2-cc { background: none; color: #56605d; padding: 0; border-radius: 0; font-size: 7.2pt; font-weight: 400; }
+.mint.skin-book .q2-cc::before { content: '관련 개념'; background: none; color: var(--c1); padding: 0; margin-right: 1.2mm; border-radius: 0; font-size: 7.2pt; font-weight: 700; }
+.mint.skin-book .q2-pg:not(:empty)::before { content: '\00a0(' } .mint.skin-book .q2-pg:not(:empty)::after { content: '쪽)'; }
+.mint.skin-book .q2-type { background: none; color: #56605d; padding: 0; border-radius: 0; font-size: 7.2pt; font-weight: 400; }
+.mint.skin-book .q2-type::before { content: '유형'; color: var(--c1); font-weight: 700; margin-right: 1.2mm; opacity: 1; }
+.mint.skin-book .region-exam .slot + .slot, .mint.skin-book .region-answers .slot + .slot { border-left: .5pt solid var(--line-soft); }
+.mint.skin-book .region-exam .slot > .row + .row { border-top: 0; }
+
+/* 시험지 머리: 맞힌 개수는 네모 칸 */
+.mint.skin-book .xp-score { border-radius: 0; font-family: var(--hd); font-weight: 700; font-size: 9pt; padding: 2mm 3.4mm; }
+.mint.skin-book .xp-score::before { content: none; display: none; }
+.mint.skin-book .xp-score i.s { width: 8mm; height: 4mm; }
+.mint.skin-book .xp-sub { transform: none; border-radius: 0; }
+
+/* 헷갈리는 짝 */
+.mint.skin-book .sm-traps { border-radius: 0; }
+.mint.skin-book .sm-th { border-radius: 0; font-family: var(--hd); font-weight: 700; }
+.mint.skin-book .sm-traps td b, .mint.skin-book .sm-traps em { color: var(--hard); }
+
+/* 정답과 해설 */
+.mint.skin-book .aq-no { font-family: var(--num-b); font-weight: 700; color: var(--c1); }
+.mint.skin-book .aq-a { color: var(--hard); }
+.mint.skin-book .mt-note { border-radius: 0; background: var(--c1-pale); box-shadow: inset .8mm 0 0 var(--c1-line); }
+.mint.skin-book .memo-tag, .mint.skin-book .wt .memo-tag { border-radius: 0; background: var(--c1); color: #fff; font-family: var(--hd); font-weight: 700; }
+.mint.skin-book .mt-ans-key i { font-family: var(--num-b); }
+
+/* ═════════ 가안 · 강사 교재형: 흰 바탕에 괘선, 색은 번호·제목 줄에만 ═════════ */
+.mint.skin-lec .opener.op-i.mt-op, .mint.skin-lec .page.even .opener.op-i.mt-op { background: none; color: var(--ink); border: 0; border-top: 2.2mm solid var(--c1); border-bottom: 1pt solid var(--line); border-radius: 0; box-shadow: none; padding: 3.4mm 0 3.2mm; margin-top: 0; }
+.mint.skin-lec .op-i .op-chapter { background: none; color: var(--gray); padding: 0; margin: 0 0 1.4mm; border-radius: 0; font-family: var(--hd); font-weight: 700; font-size: 8.4pt; }
+.mint.skin-lec .op-i .op-chapter span { display: inline; background: none; color: var(--c1); width: auto; height: auto; border-radius: 0; margin-right: 1.6mm; font-family: var(--hd); font-weight: 700; font-size: 8.4pt; }
+.mint.skin-lec .op-i .op-row { gap: 0; align-items: center; }
+.mint.skin-lec .op-i .op-no { width: auto; height: auto; background: none; clip-path: none; border-radius: 0; color: var(--c1); font-family: var(--num-b); font-weight: 700; font-size: 40pt; line-height: .9; padding-right: 4.4mm; margin-right: 4.4mm; border-right: .6pt solid var(--line-soft); }
+.mint.skin-lec .op-i .op-title { color: var(--ink); font-family: var(--hd); font-weight: 700; font-size: 22pt; letter-spacing: -.04em; }
+.mint.skin-lec .mt-op-meta { justify-content: flex-end; gap: 0; margin-top: -1mm; }
+.mint.skin-lec .mt-chip, .mint.skin-lec .mt-chip:first-child { background: none; border: 0; border-radius: 0; color: var(--gray); padding: 0 0 0 2.6mm; font-family: var(--hd); font-weight: 400; font-size: 7.8pt; }
+.mint.skin-lec .mt-chip + .mt-chip { margin-left: 2.6mm; border-left: .5pt solid var(--line-soft); }
+.mint.skin-lec .mt-chip:first-child { color: var(--c1); font-weight: 700; }
+
+.mint.skin-lec .mt-core-h { display: flex; align-items: center; gap: 2.4mm; border: 0; margin: 6mm 0 3.6mm; padding: 0; }
+.mint.skin-lec .mt-core-h::after { content: ''; flex: 1; border-top: .6pt solid var(--line); }
+.mint.skin-lec .mt-core-t { font-family: var(--hd); font-weight: 700; font-size: 12.5pt; color: var(--ink); letter-spacing: -.02em; }
+.mint.skin-lec .mt-core-t::after { content: ''; display: inline-block; width: 2.2mm; height: 2.2mm; background: var(--c1); margin-left: 1.6mm; vertical-align: .15em; }
+
+/* 개념: 상자 없이 제목 줄 아래 색 줄, 칸 사이는 여백 */
+.mint.skin-lec .sm-grid { gap: 0; border-top: 1pt solid var(--line); border-bottom: 1pt solid var(--line); }
+.mint.skin-lec .sm-grid .sm-c, .mint.skin-lec .sm-grid .sm-c:nth-child(n) { border: 0; border-bottom: .5pt solid var(--line-soft); border-radius: 0; overflow: visible; padding: 2.8mm 3.6mm 2.6mm; --cc: var(--c1); }
+.mint.skin-lec .sm-grid .sm-c:nth-child(odd) { border-right: .5pt solid var(--line-soft); padding-left: 1mm; }
+.mint.skin-lec .sm-grid .sm-c:nth-child(even) { padding-right: 1mm; }
+.mint.skin-lec .sm-grid .sm-c:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+.mint.skin-lec .sm-grid .sm-c:last-child, .mint.skin-lec .sm-grid .sm-c:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+.mint.skin-lec .sm-grid .sm-ch, .mint.skin-lec .sm-grid .sm-c:nth-child(n) .sm-ch { background: none; color: var(--ink); border: 0; padding: 0 0 1.4mm; margin-bottom: 0; align-items: baseline; }
+.mint.skin-lec .sm-ch b { background: none; color: var(--c1); width: auto; height: auto; border-radius: 0; font-family: var(--num-b); font-weight: 700; font-size: 12.5pt; margin-right: 1.8mm; }
+.mint.skin-lec .sm-ch > span:not(.cc-tag) { color: var(--ink) !important; font-family: var(--hd) !important; font-weight: 700 !important; font-size: 10.2pt !important; }
+.mint.skin-lec .sm-ch .cc-tag { background: none; color: var(--gray); border-radius: 0; padding: 0; font-size: 7pt; font-weight: 700; box-shadow: none; }
+.mint.skin-lec .sm-ch .cc-tag.st2 { color: var(--c1); }
+.mint.skin-lec .sm-ch .cc-tag.st3 { background: var(--c1); color: #fff; padding: .2mm 1.4mm; }
+.mint.skin-lec .mt-core .sm-ch .mt-pg { color: var(--gray); font-family: var(--hd); font-weight: 400; font-size: 7pt; opacity: 1; }
+.mint.skin-lec .mt-core .sm-ch .mt-pg::before { content: '개념서 '; }
+.mint.skin-lec .sm-c ul { padding: 0; }
+.mint.skin-lec .sm-grid .sm-c li { padding-left: 2.6mm; }
+.mint.skin-lec .sm-c li::before { background: var(--ink-2); width: 1mm; height: 1mm; border-radius: 0; }
+
+.mint.skin-lec .sm-traps { border: 0; border-top: 1pt solid var(--line); border-bottom: 1pt solid var(--line); padding: 0 0 .6mm; margin-top: 6mm; }
+.mint.skin-lec .sm-th { position: static; display: block; background: none; color: var(--c1); padding: 1.8mm 0 .6mm; font-size: 9.6pt; }
+.mint.skin-lec .sm-traps table { margin-top: 0; }
+.mint.skin-lec .sm-traps tr > * { border-top: .5pt dotted var(--line-soft); }
+.mint.skin-lec .sm-traps th { color: var(--ink); }
+
+/* 시험지 머리: 굵은 줄 하나 + 제목, 맞힌 개수 칸 */
+.mint.skin-lec .band.xp { border-bottom: 1.2pt solid var(--line); padding-bottom: 2.4mm; margin-bottom: 6mm; align-items: end; }
+.mint.skin-lec .xp-mid { background: none; color: var(--ink); clip-path: none; border-radius: 0; padding: 0 0 0 3.2mm; border-left: 2.2mm solid var(--c1); gap: 3mm; align-items: baseline; }
+.mint.skin-lec .xp-title { font-family: var(--hd); font-weight: 700; font-size: 17pt; letter-spacing: -.03em; color: var(--ink); }
+.mint.skin-lec .xp-sub { background: none; color: var(--gray); padding: 0; font-family: var(--hd); font-weight: 400; font-size: 8.4pt; }
+.mint.skin-lec .xp-score { border: .6pt solid var(--line); color: var(--ink); background: #fff; }
+.mint.skin-lec .xp-score i.s { border-bottom: .6pt solid var(--line); }
+.mint.skin-lec .xp-unit b { background: var(--c1); border-radius: 0; }
+
+.mint.skin-lec .q2 .q-no { background: none; color: var(--c1); width: auto; height: auto; font-size: 17pt; line-height: 1; justify-self: start; }
+.mint.skin-lec .q2-side { align-items: flex-start; }
+.mint.skin-lec .q2-lv { justify-content: flex-start; }
+.mint.skin-lec .q2-lv em { flex-basis: 100%; text-align: left; }
+
+/* ═════════ 나안 · 시중 문제집형: 색 면 머리 + 네모 번호, 개념은 가는 테 상자 ═════════ */
+.mint.skin-wb .opener.op-i.mt-op, .mint.skin-wb .page.even .opener.op-i.mt-op { background: var(--c1); color: #fff; border: 0; border-bottom: 1.4mm solid var(--c1-line); border-radius: 0; box-shadow: none; padding: 5mm 6mm 4.4mm; margin-top: 0; }
+.mint.skin-wb .op-i .op-chapter { background: none; color: rgba(255,255,255,.82); padding: 0; margin: 0 0 2.4mm; border-radius: 0; font-family: var(--hd); font-weight: 700; font-size: 8.6pt; }
+.mint.skin-wb .op-i .op-chapter span { background: #fff; color: var(--c1); width: auto; height: auto; border-radius: 0; padding: 0 1.4mm; margin-right: 1.8mm; font-family: var(--hd); font-weight: 700; font-size: 8.2pt; }
+.mint.skin-wb .op-i .op-row { gap: 4mm; align-items: center; }
+.mint.skin-wb .op-i .op-no { width: 17mm; height: 17mm; background: #fff; color: var(--c1); clip-path: none; border-radius: 0; font-family: var(--num-b); font-weight: 700; font-size: 30pt; display: grid; place-items: center; line-height: 1; }
+.mint.skin-wb .op-i .op-title { color: #fff; font-family: var(--hd); font-weight: 700; font-size: 22pt; letter-spacing: -.04em; }
+.mint.skin-wb .mt-op-meta { gap: 0; margin-top: 3mm; }
+.mint.skin-wb .mt-chip, .mint.skin-wb .mt-chip:first-child { background: none; border: 0; border-radius: 0; color: rgba(255,255,255,.88); padding: 0 2.6mm 0 0; font-family: var(--hd); font-weight: 400; font-size: 7.8pt; }
+.mint.skin-wb .mt-chip + .mt-chip { padding-left: 2.6mm; border-left: .5pt solid rgba(255,255,255,.5); }
+.mint.skin-wb .mt-chip:first-child { color: #fff; font-weight: 700; }
+
+.mint.skin-wb .mt-core-h { display: flex; align-items: stretch; gap: 0; border: 0; border-bottom: 1pt solid var(--c1); margin: 6mm 0 3.6mm; padding: 0; }
+.mint.skin-wb .mt-core-t { background: var(--c1); color: #fff; font-family: var(--hd); font-weight: 700; font-size: 10.5pt; line-height: 1; padding: 1.8mm 4mm 1.6mm; letter-spacing: -.02em; }
+
+.mint.skin-wb .sm-grid { gap: 3.6mm 4.4mm; }
+.mint.skin-wb .sm-grid .sm-c, .mint.skin-wb .sm-grid .sm-c:nth-child(n) { border: .7pt solid var(--c1-line); border-radius: 0; --cc: var(--c1); }
+.mint.skin-wb .sm-grid .sm-ch, .mint.skin-wb .sm-grid .sm-c:nth-child(n) .sm-ch { background: var(--c1-soft); color: var(--ink); border: 0; border-bottom: .7pt solid var(--c1-line); padding: 0 2.4mm 0 0; align-items: stretch; }
+.mint.skin-wb .sm-ch b { background: var(--c1); color: #fff; width: 8.4mm; height: auto; min-height: 7mm; border-radius: 0; font-family: var(--num-b); font-weight: 700; font-size: 10.5pt; margin-right: 2.2mm; display: grid; place-items: center; }
+.mint.skin-wb .sm-ch > span:not(.cc-tag) { color: var(--c1-dark) !important; font-family: var(--hd) !important; font-weight: 700 !important; font-size: 10pt !important; align-self: center; }
+.mint.skin-wb .sm-ch .cc-tag { align-self: center; background: #fff; color: var(--c1); border-radius: 0; padding: .1mm 1.4mm; font-size: 7pt; font-weight: 700; box-shadow: inset 0 0 0 .6pt var(--c1-line); }
+.mint.skin-wb .sm-ch .cc-tag.st3 { background: var(--c1); color: #fff; box-shadow: none; }
+.mint.skin-wb .sm-ch .cc-tag.st1 { background: none; color: var(--gray); box-shadow: none; }
+.mint.skin-wb .mt-core .sm-ch .mt-pg { align-self: center; color: var(--gray); font-family: var(--hd); font-weight: 400; font-size: 7pt; opacity: 1; }
+.mint.skin-wb .mt-core .sm-ch .mt-pg::before { content: '개념서 '; }
+.mint.skin-wb .sm-c li::before { background: var(--c1); width: 1mm; height: 1mm; border-radius: 0; }
+
+.mint.skin-wb .sm-traps { border: .8pt solid var(--c1); padding: 0 3.4mm 1mm; margin-top: 10mm; }
+.mint.skin-wb .sm-th { background: var(--c1); color: #fff; top: -.8pt; left: -.8pt; padding: .9mm 3mm .8mm; font-size: 9pt; transform: translateY(-100%); }
+.mint.skin-wb .sm-traps tr + tr > * { border-top: .5pt dotted var(--c1-line); }
+
+/* 시험지 머리: 가는 색 띠 + 흰 맞힌 개수 칸 */
+.mint.skin-wb .band.xp { margin-bottom: 6mm; }
+.mint.skin-wb .xp-mid { background: var(--c1); color: #fff; clip-path: none; border-radius: 0; padding: 2.6mm 5mm; gap: 3mm; }
+.mint.skin-wb .xp-title { font-family: var(--hd); font-weight: 700; font-size: 16pt; letter-spacing: -.03em; color: #fff; }
+.mint.skin-wb .xp-sub { background: #fff; color: var(--c1); padding: .3mm 1.8mm; font-family: var(--hd); font-weight: 700; font-size: 7.6pt; }
+.mint.skin-wb .xp-score { border: .7pt solid var(--c1); color: var(--c1-dark); background: #fff; height: 100%; box-sizing: border-box; }
+.mint.skin-wb .xp-score i.s { border-bottom: .7pt solid var(--c1); }
+.mint.skin-wb .xp-unit b { background: var(--c1); border-radius: 0; }
+
+.mint.skin-wb .q2 .q-no { background: var(--c1); color: #fff; width: 9mm; height: 8.4mm; font-size: 13pt; }

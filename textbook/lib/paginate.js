@@ -287,7 +287,7 @@
     const memo = document.createElement('div');
     memo.className = 'region-memo';
     const wt = kind === 'exam' && L.wrongTable ? wrongTable(region, room) : '';
-    memo.innerHTML = wt || memoHtml('오답 노트', PROMPTS[kind][0]);
+    memo.innerHTML = wt || memoHtml((L.memoLabels || {})[kind] || '오답 노트', PROMPTS[kind][0]); // memoLabels: 문제집 MINT는 '풀이 메모'
     if (wt) memo.classList.add('has-wt');
     region.appendChild(memo);
   }

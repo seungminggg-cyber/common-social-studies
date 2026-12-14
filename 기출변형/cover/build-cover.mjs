@@ -244,6 +244,122 @@ if (args.includes('mmappaffy')) {
 //   → out/cover/수능MINIMAP-<과목>-앞표지·뒷표지·펼침표지-<책등>mm. 앞표지는 내신판과 같은 그림 + 왼쪽 위 '수능' 이름표 + '수능 대비' 글씨.
 //   쪽수는 textbook/out/수능MINIMAP-<과목>-본문.pdf에서 센다(먼저 textbook에서 node build-book.mjs mm sn t1 n, mm sn t2 n).
 //   다음: python3 cover/paffy.py sn → out/paffy/수능MINIMAP …, python3 cover/assemble.py sn1(sn2) → out/수능MINIMAP-<과목>-완성본/
+// MINT 문제집 표지 견본(2026-12-13): node cover/build-cover.mjs mint → out/cover/MINT-표지견본.pdf(안마다 수능반·내신반)
+if (args.includes('mint')) {
+  const { MINT_COVERS } = await import('./mint.js');
+  const sheets = [];
+  for (const [k, v] of Object.entries(MINT_COVERS)) for (const cls of ['수능반', '내신반']) {
+    sheets.push(v.face(cls));
+    await emit(`MINT-${k}-${cls}-앞표지`, doc([v.face(cls)]));
+  }
+  await emit('MINT-표지견본', doc(sheets), { png: false });
+}
+// MINT 표지 2차 견본(2026-12-13 강사: 네온 말고 따뜻하고 친근하게): node cover/build-cover.mjs mintwarm → out/cover/MINT-표지견본2.pdf
+if (args.includes('mintwarm')) {
+  const { MINT_WARM, WARM_CSS } = await import('./mint-warm.js');
+  const sheets = [];
+  for (const [k, v] of Object.entries(MINT_WARM)) for (const cls of ['수능반', '내신반']) {
+    sheets.push(v.face(cls));
+    await emit(`MINT-${k}-${cls}-앞표지`, doc([v.face(cls)], { css: WARM_CSS }));
+  }
+  await emit('MINT-표지견본2', doc(sheets, { css: WARM_CSS }), { png: false });
+}
+// MINT 표지 3차 견본(2026-12-13 강사: 유치하지 않게, 글자 적게, 따뜻하면서 임팩트): node cover/build-cover.mjs mintbold → out/cover/MINT-표지견본3.pdf
+if (args.includes('mintbold')) {
+  const { MINT_BOLD, BOLD_CSS } = await import('./mint-bold.js');
+  const sheets = [];
+  for (const [k, v] of Object.entries(MINT_BOLD)) for (const cls of ['수능반', '내신반']) {
+    sheets.push(v.face(cls));
+    await emit(`MINT-${k}-${cls}-앞표지`, doc([v.face(cls)], { css: BOLD_CSS }));
+  }
+  await emit('MINT-표지견본3', doc(sheets, { css: BOLD_CSS }), { png: false });
+}
+// 4차(민트 잎 포인트): node cover/build-cover.mjs mintleaf → out/cover/MINT-표지견본4.pdf
+if (args.includes('mintleaf')) {
+  const { MINT_LEAF, BOLD_CSS } = await import('./mint-bold.js');
+  const sheets = [];
+  for (const [k, v] of Object.entries(MINT_LEAF)) for (const cls of ['수능반', '내신반']) {
+    sheets.push(v.face(cls));
+    await emit(`MINT-${k}-${cls}-앞표지`, doc([v.face(cls)], { css: BOLD_CSS }));
+  }
+  await emit('MINT-표지견본4', doc(sheets, { css: BOLD_CSS }), { png: false });
+}
+// MINIMAP 표지 새 견본(2026-12-13 강사: 네온 말고 따뜻하면서 임팩트): node cover/build-cover.mjs mmapwarm → out/cover/MINIMAP-표지견본-따뜻한.pdf
+//   안마다 통합사회1 · 통합사회2 · 통합사회1 수능판 세 장
+if (args.includes('mmapwarm')) {
+  const { MMAP_WARM, MMAP_WARM_CSS } = await import('./mmap-warm.js');
+  const sheets = [];
+  for (const [k, d] of Object.entries(MMAP_WARM)) for (const [v, o, tag] of [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']]) {
+    sheets.push(d.face(v, o));
+    await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_WARM_CSS }));
+  }
+  await emit('MINIMAP-표지견본-따뜻한', doc(sheets, { css: MMAP_WARM_CSS }), { png: false });
+}
+// MINIMAP 표지 화려한 견본(2026-12-13 강사: 더 임팩트, 1타 강사 교재처럼 화려하게): node cover/build-cover.mjs mmapflash
+if (args.includes('mmapflash')) {
+  const { MMAP_FLASH, MMAP_FLASH_CSS } = await import('./mmap-flash.js');
+  const sheets = [];
+  for (const [k, d] of Object.entries(MMAP_FLASH)) for (const [v, o, tag] of [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']]) {
+    sheets.push(d.face(v, o));
+    await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_FLASH_CSS }));
+  }
+  await emit('MINIMAP-표지견본-화려한', doc(sheets, { css: MMAP_FLASH_CSS }), { png: false });
+}
+// MINIMAP 표지 세련된 견본(2026-12-13 강사: 화려한 안은 싼티, 세련·점잖·임팩트): node cover/build-cover.mjs mmaprefined
+if (args.includes('mmaprefined')) {
+  const { MMAP_REFINED, MMAP_REFINED_CSS } = await import('./mmap-refined.js');
+  const sheets = [];
+  for (const [k, d] of Object.entries(MMAP_REFINED)) for (const [v, o, tag] of [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']]) {
+    sheets.push(d.face(v, o));
+    await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_REFINED_CSS }));
+  }
+  await emit('MINIMAP-표지견본-세련된', doc(sheets, { css: MMAP_REFINED_CSS }), { png: false });
+}
+// MINIMAP 표지 판타지·감성 견본(2026-12-13 강사: 참고 표지처럼 판타지 + 감성 + 세련): node cover/build-cover.mjs mmapfantasy [quick]
+if (args.includes('mmapfantasy')) {
+  const { MMAP_FANTASY, MMAP_FANTASY_CSS } = await import('./mmap-fantasy.js');
+  const sheets = [];
+  const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']];
+  for (const [k, d] of Object.entries(MMAP_FANTASY)) for (const [v, o, tag] of sets) {
+    sheets.push(d.face(v, o));
+    await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_FANTASY_CSS }));
+  }
+  if (!args.includes('quick')) await emit('MINIMAP-표지견본-판타지', doc(sheets, { css: MMAP_FANTASY_CSS }), { png: false });
+}
+// MINIMAP 표지 밤하늘 견본(2026-12-13 강사: 별자리 지도가 가장 좋다, 인물 없이 그 느낌으로 더): node cover/build-cover.mjs mmapnight [quick]
+//   큰 PDF 대신 쪽 그림으로 가벼운 미리보기 PDF도 만든다(out/cover/MINIMAP-표지견본-밤하늘-미리보기.pdf)
+if (args.includes('mmapnight')) {
+  const { MMAP_NIGHT, MMAP_NIGHT_CSS } = await import('./mmap-night.js');
+  const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']];
+  for (const [k, d] of Object.entries(MMAP_NIGHT)) for (const [v, o, tag] of sets) await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_NIGHT_CSS }));
+}
+// MINIMAP 표지 밤하늘 2차 견본(2026-12-13 강사: 별자리 지구·별빛 나침반이 좋다, 비슷하게 더): node cover/build-cover.mjs mmapnight2 [quick]
+if (args.includes('mmapnight2')) {
+  const { MMAP_NIGHT2, MMAP_NIGHT2_CSS } = await import('./mmap-night2.js');
+  // 강사 2026-12-14: MINIMAP 새 표지 = G3 '유성우' → node cover/build-cover.mjs mmapnight2 G3 (네 권: 내신 1·2, 수능 1·2)
+  const pick = args.filter((x) => /^G\d$/.test(x));
+  const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능'], [MMAP.vols[1], { sn: true }, '통합사회2-수능']];
+  for (const [k, d] of Object.entries(MMAP_NIGHT2)) if (!pick.length || pick.includes(k)) for (const [v, o, tag] of sets) await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_NIGHT2_CSS }));
+}
+// MINT 표지 밤하늘 견본(2026-12-13 강사: MINIMAP은 '유성우'가 가장 좋다, MINT도 비슷한 느낌으로 4안): node cover/build-cover.mjs mintnight [quick]
+if (args.includes('mintnight')) {
+  const { MINT_NIGHT, MINT_NIGHT_CSS } = await import('./mint-night.js');
+  const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
+  for (const [k, d] of Object.entries(MINT_NIGHT)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_NIGHT_CSS }));
+}
+// MINT 표지 판타지 견본 2(2026-12-13 강사: 밤하늘 MINT는 MINIMAP과 너무 비슷, 판타지는 살리고 완전히 다른 스타일로): node cover/build-cover.mjs mintfantasy [quick]
+if (args.includes('mintfantasy')) {
+  const { MINT_FANTASY, MINT_FANTASY_CSS } = await import('./mint-fantasy.js');
+  const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
+  for (const [k, d] of Object.entries(MINT_FANTASY)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_FANTASY_CSS }));
+}
+// MINT 표지 판타지 견본 3(2026-12-13 강사: 1·4번 괜찮지만 임팩트 부족, 더): node cover/build-cover.mjs mintfantasy2 [quick]
+if (args.includes('mintfantasy2')) {
+  const { MINT_FANTASY2, MINT_FANTASY2_CSS } = await import('./mint-fantasy2.js');
+  const classes = args.includes('quick') ? ['수능반'] : ['수능반', '내신반'];
+  const pick = args.filter((x) => /^I\d$/.test(x)); // 예: mintfantasy2 I1 → 고른 안만
+  for (const [k, d] of Object.entries(MINT_FANTASY2)) if (!pick.length || pick.includes(k)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_FANTASY2_CSS }));
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
