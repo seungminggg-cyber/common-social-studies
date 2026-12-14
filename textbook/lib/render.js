@@ -41,9 +41,9 @@ function curlyQuotes(h) {
 // 지금 그리는 시안. 시안 I(시중 교재형)만 몇몇 블록의 짜임이 다르다(나머지 시안은 예전과 같은 HTML).
 let STYLE = '';
 // 시안 I(2026-11-30)와 디자인 후보 J·K·L(2026-12-12)은 같은 짜임(개념 제목 부제 나눔, 개념 목록 쪽 번호, 띠 제목 영어 이름표 등)을 쓴다
-const NEWS = ['i', 'j', 'k', 'l', 'm', 'n'];
-// 문제집형 짜임(시안 L)을 쓰는 시안: L과 혼합 시안 M(판서 많이)·N(문제집 많이, 2026-12-12)
-const isL = () => ['l', 'm', 'n'].includes(STYLE);
+const NEWS = ['i', 'j', 'k', 'l', 'm', 'n', 'o'];
+// 문제집형 짜임(시안 L)을 쓰는 시안: L과 혼합 시안 M(판서 많이)·N(문제집 많이, 2026-12-12), 밤하늘 시안 O(N의 짜임 그대로, 2026-12-14)
+const isL = () => ['l', 'm', 'n', 'o'].includes(STYLE);
 let LAST_CC = ''; // 바로 앞 개념 머리의 제목(문제집형 계열에서 같은 제목의 표 제목을 뺄 때 쓴다)
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
@@ -51,6 +51,8 @@ const OP_PHOTOS = new Set();
 // 디자인 후보 J·L의 문제 쪽(2026-12-12 강사: "문제 파트가 기존·AI 자료와 너무 비슷") — 문제 머리 줄 없이 새 짜임
 const isQ2 = () => STYLE === 'j' || isL();
 let SUBJ = ''; // 책 과목(시험지 머리에 씀)
+// 책 과목 클래스(subj-1 | subj-2): 시안 O가 표지와 같은 밤하늘 색(통합사회1 남색, 통합사회2 보라)을 고를 때 쓴다
+const subjClass = () => (/2\s*$/.test(SUBJ) ? ' subj-2' : /1\s*$/.test(SUBJ) ? ' subj-1' : '');
 // 시안마다 따로 불러오는 글꼴(node_modules). 내려받는 글꼴(에스코어 드림·G마켓 산스·페이퍼로지)은 themes/fonts-ext.css
 const THEME_FONTS = {
   i: ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/barlow-semi-condensed/500.css', '@fontsource/barlow-semi-condensed/600.css', '@fontsource/barlow-semi-condensed/700.css'],
@@ -59,6 +61,7 @@ const THEME_FONTS = {
   l: ['@fontsource/jua/400.css'],
   m: ['@fontsource/jua/400.css'],
   n: ['@fontsource/jua/400.css'],
+  o: [], // 마루 부리는 themes/o.css가 직접 불러온다('O Disp')
 };
 // 문제 글꼴 후보(2026-12-12, 시안 L 문제 쪽만): build-book의 qf=이름 → body에 qf-이름, 글꼴 css 연결(themes/l.css 끝)
 //  maru = 마루 부리(네이버, OFL) / hcr = 함초롬바탕(한컴, 출판물 무료) / line = LINE Seed Sans KR(OFL)
@@ -70,6 +73,7 @@ const QF_FONTS = {
 const themeFontLinks = (t) => (THEME_FONTS[t] || []).map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n');
 const themeBodyClass = (t) => ({ d: 'b theme-d', e: 'b theme-d theme-e', f: 'b theme-d theme-f', g: 'b theme-d theme-g', h: 'b theme-d theme-h' }[t]
   || (['m', 'n'].includes(t) ? `b theme-d theme-h theme-i theme-l theme-mx theme-${t} qf-line` : '')
+  || (t === 'o' ? 'b theme-d theme-h theme-i theme-l theme-mx theme-n theme-o qf-line' : '')
   || (NEWS.includes(t) ? `b theme-d theme-h theme-i${t === 'i' ? '' : ` theme-${t}`}` : t));
 // 수능 MINIMAP(수능판) 여부 — 책(book.edition / full.edition)이 'sn'이면 출제 빈도 기준 문구가 다르다
 let SN = false;
@@ -576,7 +580,7 @@ ${themeFontLinks(theme)}
 <link rel="stylesheet" href="../themes/base.css">
 <link rel="stylesheet" href="../themes/${theme}.css">
 </head>
-<body class="theme-${themeBodyClass(theme)} mode-${mode} tb${SN ? ' ed-sn' : ''}">
+<body class="theme-${themeBodyClass(theme)} mode-${mode} tb${SN ? ' ed-sn' : ''}${subjClass()}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>
@@ -795,7 +799,7 @@ ${themeFontLinks(theme)}${qf ? (QF_FONTS[qf] || []).map((f) => `\n<link rel="sty
 ${theme === 'd' || theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../themes/d-book.css">' : ''}
 ${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}${SN ? '\n<link rel="stylesheet" href="../themes/sn-book.css">' : ''}
 </head>
-<body class="theme-${themeBodyClass(theme)} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}${qf ? ` qf-${qf}` : ''}">
+<body class="theme-${themeBodyClass(theme)} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}${qf ? ` qf-${qf}` : ''}${subjClass()}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>
