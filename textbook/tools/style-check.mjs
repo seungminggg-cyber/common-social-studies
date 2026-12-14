@@ -4,7 +4,7 @@
 // ① '그대로 두는 곳'(O/X 문장, 원전·사료 원문, 대화·자료, 문제 발문·선지·보기, 개념 확인)이 기준 커밋(기본 HEAD)과 다르면 오류
 // ② 바꾸는 곳(개념 본문·설명·해설·이유)에 '~다.'로 끝나는 문장이 남으면 목록
 // ③ 제목에 →·?·vs·! 가 남으면 목록
-import { readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { readdirSync, existsSync, mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const bi = args.indexOf('--base');
-const base = bi >= 0 ? args.splice(bi, 2)[1] : 'HEAD';
+// 기준 커밋: --base 가 없으면 참고/문체-기준커밋.txt(문체 바꾸기 시작 전 커밋). 자동 저장이 중간 상태를 커밋해도 원래 글과 비교하게.
+const BASEFILE = join(dirname(fileURLToPath(import.meta.url)), '..', '참고', '문체-기준커밋.txt');
+const base = bi >= 0 ? args.splice(bi, 2)[1] : (existsSync(BASEFILE) ? readFileSync(BASEFILE, 'utf8').trim() : 'HEAD');
 const [book, unit] = args;
 if (!book) { console.error('사용법: node tools/style-check.mjs <책(sn-t2-2|t1-4…)> [중단원]'); process.exit(1); }
 
