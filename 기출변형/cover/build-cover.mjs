@@ -336,8 +336,10 @@ if (args.includes('mmapnight')) {
 // MINIMAP 표지 밤하늘 2차 견본(2026-12-13 강사: 별자리 지구·별빛 나침반이 좋다, 비슷하게 더): node cover/build-cover.mjs mmapnight2 [quick]
 if (args.includes('mmapnight2')) {
   const { MMAP_NIGHT2, MMAP_NIGHT2_CSS } = await import('./mmap-night2.js');
-  const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능']];
-  for (const [k, d] of Object.entries(MMAP_NIGHT2)) for (const [v, o, tag] of sets) await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_NIGHT2_CSS }));
+  // 강사 2026-12-14: MINIMAP 새 표지 = G3 '유성우' → node cover/build-cover.mjs mmapnight2 G3 (네 권: 내신 1·2, 수능 1·2)
+  const pick = args.filter((x) => /^G\d$/.test(x));
+  const sets = args.includes('quick') ? [[MMAP.vols[0], {}, '통합사회1']] : [[MMAP.vols[0], {}, '통합사회1'], [MMAP.vols[1], {}, '통합사회2'], [MMAP.vols[0], { sn: true }, '통합사회1-수능'], [MMAP.vols[1], { sn: true }, '통합사회2-수능']];
+  for (const [k, d] of Object.entries(MMAP_NIGHT2)) if (!pick.length || pick.includes(k)) for (const [v, o, tag] of sets) await emit(`MINIMAP-${k}-${tag}-앞표지`, doc([d.face(v, o)], { css: MMAP_NIGHT2_CSS }));
 }
 // MINT 표지 밤하늘 견본(2026-12-13 강사: MINIMAP은 '유성우'가 가장 좋다, MINT도 비슷한 느낌으로 4안): node cover/build-cover.mjs mintnight [quick]
 if (args.includes('mintnight')) {
