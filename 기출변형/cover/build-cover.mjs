@@ -240,6 +240,27 @@ if (args.includes('mmappaffy')) {
     await emit(`MINIMAP-${v.subject}-펼침표지-${S}mm`, doc([m1Spread(v, S, 'linemid')], { w: 420 + S }).replace('<body>', `<body data-spine="${S}">`), { scale: 1 });
   }
 }
+// MINIMAP 새 표지(G3 유성우, 2026-12-14) 펼침 표지·뒷표지: node cover/build-cover.mjs mmapnightpaffy [sn] [t1|t2]
+//   책등은 본문 쪽수로 계산(먼저 textbook: node build-book.mjs mm t1 r / mm sn t1 r …) → python3 cover/paffy.py [sn] [t1|t2]
+if (args.includes('mmapnightpaffy')) {
+  const { nightSpread, nightBack } = await import('./mmap-night-cover.js');
+  const { MMAP_NIGHT2_CSS } = await import('./mmap-night2.js');
+  const sn = args.includes('sn'), pre = sn ? '수능MINIMAP' : 'MINIMAP';
+  const THICK = 0.11;
+  const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
+  const only = args.filter((a) => /^t[12]$/.test(a)).map((a) => +a[1]);
+  for (const v of MMAP.vols) {
+    if (only.length && !only.includes(v.n)) continue;
+    await emit(`${pre}-${v.subject}-G3-뒷표지`, doc([nightBack(v)], { css: MMAP_NIGHT2_CSS }));
+    const pdf = join(ROOT, `../../textbook/out/${pre}-${v.subject}-본문.pdf`);
+    if (!existsSync(pdf)) { console.error(`본문 PDF가 없습니다: ${pdf}`); continue; }
+    const n = +execFileSync('pdfinfo', [pdf], { encoding: 'utf8' }).match(/Pages:\s+(\d+)/)[1];
+    const pages = n % 2 ? n + 1 : n;
+    const S = spineOf(pages);
+    console.log(`${pre} ${v.subject}: 본문 ${n}쪽 → ${pages}쪽 기준, 책등 ${S}mm, 표지 ${213 * 2 + S} × 303mm`);
+    await emit(`${pre}-${v.subject}-펼침표지-${S}mm`, doc([nightSpread(v, S, { sn })], { w: 420 + S, css: MMAP_NIGHT2_CSS }).replace('<body>', `<body data-spine="${S}">`), { scale: 1 });
+  }
+}
 // 수능 MINIMAP(수능판, 2026-12-13): node cover/build-cover.mjs mmapsn
 //   → out/cover/수능MINIMAP-<과목>-앞표지·뒷표지·펼침표지-<책등>mm. 앞표지는 내신판과 같은 그림 + 왼쪽 위 '수능' 이름표 + '수능 대비' 글씨.
 //   쪽수는 textbook/out/수능MINIMAP-<과목>-본문.pdf에서 센다(먼저 textbook에서 node build-book.mjs mm sn t1 n, mm sn t2 n).

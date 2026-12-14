@@ -429,6 +429,10 @@
     // 문제 글꼴 후보(qf=, 2026-12-12)
     '300 10pt "KoPubWorld Batang"', // 시험지 글자(수능판·MINT 수능반 문제 = KoPub 바탕 Light, 2026-12-14) — 미리 안 불러오면 쪽 나눌 때 높이를 크게 잼
     '400 10pt "마루 부리"', '700 10pt "마루 부리"', '400 10pt "HANBatang"', '400 10pt "LINE Seed TT"', '700 10pt "LINE Seed TT"', '400 10pt "Gmarket Disp"', // 혼합 시안 M
+    // 시안 P·Q·R(2026-12-14): 본문·제목·시험지 글꼴, 간지 글꼴 — 빠지면 늦게 불러와져 쪽 높이를 잘못 잰다
+    '400 10pt "R Sans"', '700 10pt "R Sans"', '800 10pt "R Disp"', '600 10pt "R Semi"', '800 10pt "Q Disp"', '600 10pt "Q Semi"',
+    '400 10pt "Black Han Sans"', '400 10pt "Nanum Myeongjo"', '700 10pt "Nanum Myeongjo"', '300 10pt "KoPubWorld Batang"',
+    '400 10pt "MMaru"', '700 10pt "MMaru"', '400 10pt "MPaper"', '700 10pt "MPaper"',
   ];
   Promise.all(fonts.map((f) => document.fonts.load(f, text).catch(() => null)))
     .then(() => document.fonts.ready)
