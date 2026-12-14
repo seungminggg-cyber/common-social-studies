@@ -27,8 +27,10 @@ const cls = args.find((a) => a === '수능반' || a === '내신반');
 if (!cls) { console.error('예: node 기출변형/MINT/build.mjs 수능반 t1-03 [student|teacher|answers] [png]'); process.exit(1); }
 const pick = args.filter((a) => /^t[12](-\d\d)?$/.test(a));
 const wantPng = args.includes('png');
-// 내지 겉모습 시안(2026-12-13): skin=dark|light(크리스털) · skin=lec(강사 교재형)|wb(시중 문제집형). 없으면 지금 모양(시안 N)
-const skin = (args.find((a) => a.startsWith('skin=')) || '').slice(5);
+// 내지 겉모습(강사 2026-12-14 확정): 크리스털 A안(skin=dark, 표지 '어둠 속 크리스털 잎'과 같은 짙은 첫머리)이 기본.
+//   skin=light(B안)·lec·wb는 지난 시안 비교용, skin=none은 개념서 시안 N 그대로
+const skinArg = (args.find((a) => a.startsWith('skin=')) || 'skin=dark').slice(5);
+const skin = skinArg === 'none' ? '' : skinArg;
 const jobs = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
 if (!jobs.length) jobs.push('student', 'teacher', 'answers');
 
@@ -141,7 +143,7 @@ units.forEach(applyOrder);
 for (const job of jobs) {
   const part = job === 'answers' ? 'answers' : 'book';
   const html = renderMint({ cls, subject, units, mode: job === 'student' ? 'student' : 'teacher', part, layout: part === 'answers' ? { ...layout, soft: ['answers'] } : layout, paginateJs, TB, MINT, fontHead, skin });
-  const base = `MINT-${cls}-${name}-${NAMES[job]}${skin ? `-${skin}` : ''}`;
+  const base = `MINT-${cls}-${name}-${NAMES[job]}${skin && skin !== 'dark' ? `-${skin}` : ''}`; // 기본(dark)은 이름 뒤에 붙이지 않음
   const htmlPath = join(OUT, `${base}.html`);
   writeFileSync(htmlPath, html);
   const page = await ctx.newPage();
