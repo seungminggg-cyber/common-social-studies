@@ -466,9 +466,10 @@ function question2(q, n, u) {
   const ccT = cc ? splitTitle(String(cc.title))[0] : '';
   const twin = q.twin ? String(q.twin).replace(/\s*쌍둥이\s*$/, '') : '';
   // 시안 P·Q: 문제는 시험지처럼 번호와 글만 두고, 난이도는 문제 끝 줄(관련 개념·유형 앞)에 글자로
+  // 쪽 번호 자리는 먼저 잡아 둔다(시안 P·Q·R은 세 자리 — 책이 100쪽을 넘어 두 자리로 잡으면 채운 뒤 줄이 늘어 넘침)
   const lvFoot = isPQ() ? `<span class="q2-lvt">난이도 <b>${esc(q.level)}</b></span>` : '';
   const foot = q.concept || q.type || lvFoot
-    ? `<div class="q2-foot">${lvFoot}${q.concept ? `<span class="q2-cc">개념 ${esc(q.concept)}${ccT ? ` ${inl(ccT)}` : ''}${cc && u ? `<i class="q2-pg" data-pg="k${esc(u.no)}-${esc(q.concept)}">00</i>` : ''}</span>` : ''}${q.type ? `<span class="q2-type">${esc(q.type)}</span>` : ''}</div>` : '';
+    ? `<div class="q2-foot">${lvFoot}${q.concept ? `<span class="q2-cc">개념 ${esc(q.concept)}${ccT ? ` ${inl(ccT)}` : ''}${cc && u ? `<i class="q2-pg" data-pg="k${esc(u.no)}-${esc(q.concept)}">${isPQ() ? '000' : '00'}</i>` : ''}</span>` : ''}${q.type ? `<span class="q2-type">${esc(q.type)}</span>` : ''}</div>` : '';
   // 문항 표시(data-qid): 수능판은 원래 번호(_i), 내신판은 책 속 번호(n) — 쪽 나누기에서 단원 끝 '오답 분석표'를 만들 때 쓴다
   const qid = q._i != null ? q._i : `n${n}`;
   return `<div class="row row-q"${u ? ` data-qid="${esc(u.no)}-${qid}"` : ''}${q._tid ? ` id="${esc(q._tid)}"` : ''}><div class="main"><div class="q q2 lv${lvN}">
