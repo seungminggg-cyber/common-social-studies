@@ -404,8 +404,10 @@ function climate(b) {
 //   월 기온 편차 = 월평균 기온 - 연평균 기온 (꺾은선, 왼쪽 축)
 //   월 강수 편차 = 월 강수량 - 연 강수량/12 (막대, 오른쪽 축, 0 아래로도 그림)
 function climdev(b) {
+  // b.big(선택, MINT 2026-12-14): 눈금 글씨를 키우고 월 눈금 줄과 '(월)'을 내려 오른쪽 아래 -300 눈금과 겹치지 않게
+  const fs = b.big ? 12.5 : 10.5;
   const W = b.w || 300, H = b.h || 210;
-  const L = 40, R = 46, T = 30, B = 28, pw = W - L - R, ph = H - T - B;
+  const L = b.big ? 44 : 40, R = b.big ? 52 : 46, T = 30, B = b.big ? 30 : 28, pw = W - L - R, ph = H - T - B;
   const tAvg = b.temp.reduce((a, v) => a + v, 0) / 12, pAvg = b.precip.reduce((a, v) => a + v, 0) / 12;
   const dt = b.temp.map((v) => v - tAvg), dp = b.precip.map((v) => v - pAvg);
   const tr = b.tRange ?? 20, pr = b.pRange ?? 200;
@@ -415,8 +417,8 @@ function climdev(b) {
   for (let i = -2; i <= 2; i++) {
     const y = T + ph / 2 - (i / 2) * (ph / 2);
     s += `<line x1="${L}" y1="${r1(y)}" x2="${L + pw}" y2="${r1(y)}" class="${i === 0 ? 'zero' : 'grid'}"/>`;
-    s += text(L - 5, y + 4, fmt((tr * i) / 2), { size: 10.5, anchor: 'end', cls: 'tick' });
-    s += text(L + pw + 5, y + 4, fmt((pr * i) / 2), { size: 10.5, cls: 'tick' });
+    s += text(L - 5, y + 4, fmt((tr * i) / 2), { size: fs, anchor: 'end', cls: 'tick' });
+    s += text(L + pw + 5, y + 4, fmt((pr * i) / 2), { size: fs, cls: 'tick' });
   }
   dp.forEach((v, i) => {
     const c = Math.max(-pr, Math.min(pr, v)), y0 = st(0), y1 = sp(c);
@@ -425,9 +427,9 @@ function climdev(b) {
   const pts = dt.map((v, i) => [L + band * i + band / 2, st(Math.max(-tr, Math.min(tr, v)))]);
   s += `<path d="M${pts.map((p) => `${r1(p[0])},${r1(p[1])}`).join('L')}" class="ln s3"/>`;
   pts.forEach((p) => (s += `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="2.8" class="dot s3"/>`));
-  for (const m of [1, 4, 7, 10, 12]) s += text(L + band * (m - 1) + band / 2, T + ph + 16, `${m}`, { size: 10.5, anchor: 'middle', cls: 'tick' });
-  s += text(L - 5, T - 10, '(℃)', { size: 10.5, anchor: 'end', cls: 'axl' }) + text(L + pw + 5, T - 10, '(mm)', { size: 10.5, cls: 'axl' });
-  s += text(L + pw + 5, T + ph + 16, '(월)', { size: 10, cls: 'axl' }); // 12월 눈금 오른쪽
+  for (const m of [1, 4, 7, 10, 12]) s += text(L + band * (m - 1) + band / 2, T + ph + (b.big ? 21 : 16), `${m}`, { size: fs, anchor: 'middle', cls: 'tick' });
+  s += text(L - 5, T - 10, '(℃)', { size: fs, anchor: 'end', cls: 'axl' }) + text(L + pw + 5, T - 10, '(mm)', { size: fs, cls: 'axl' });
+  s += text(L + pw + 5, T + ph + (b.big ? 21 : 16), '(월)', { size: b.big ? 12 : 10, cls: 'axl' }); // 12월 눈금 오른쪽
   if (b.label) s += text(L + 4, T - 10, b.label, { size: 12.5, cls: 'cat', weight: 700 });
   return { W, H, s };
 }
