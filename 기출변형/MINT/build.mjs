@@ -27,7 +27,7 @@ const cls = args.find((a) => a === '수능반' || a === '내신반');
 if (!cls) { console.error('예: node 기출변형/MINT/build.mjs 수능반 t1-03 [student|teacher|answers] [png]'); process.exit(1); }
 const pick = args.filter((a) => /^t[12](-\d\d)?$/.test(a));
 const wantPng = args.includes('png');
-// 내지 겉모습(강사 2026-12-14 확정): 크리스털 A안(skin=dark, 표지 '어둠 속 크리스털 잎'과 같은 짙은 첫머리)이 기본.
+// 내지 겉모습(강사 2026-12-14: A·B 중 A안을 고름, 디자인 전체는 아직 확정 아님): 크리스털 A안(skin=dark, 표지 '어둠 속 크리스털 잎'과 같은 짙은 첫머리)이 기본.
 //   skin=light(B안)·lec·wb는 지난 시안 비교용, skin=none은 개념서 시안 N 그대로
 const skinArg = (args.find((a) => a.startsWith('skin=')) || 'skin=dark').slice(5);
 const skin = skinArg === 'none' ? '' : skinArg;
