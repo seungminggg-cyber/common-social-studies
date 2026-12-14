@@ -427,6 +427,7 @@
     '400 10pt "SCDream"', '700 10pt "SCDream"', '700 10pt "GmarketSans"', '400 10pt "Paperlogy"', '800 10pt "Paperlogy"',
     '400 10pt "Gothic A1"', '700 10pt "Gothic A1"', '800 10pt "Nanum Myeongjo"', '400 10pt "Jua"',
     // 문제 글꼴 후보(qf=, 2026-12-12)
+    '300 10pt "KoPubWorld Batang"', // 시험지 글자(수능판·MINT 수능반 문제 = KoPub 바탕 Light, 2026-12-14) — 미리 안 불러오면 쪽 나눌 때 높이를 크게 잼
     '400 10pt "마루 부리"', '700 10pt "마루 부리"', '400 10pt "HANBatang"', '400 10pt "LINE Seed TT"', '700 10pt "LINE Seed TT"', '400 10pt "Gmarket Disp"', // 혼합 시안 M
   ];
   Promise.all(fonts.map((f) => document.fonts.load(f, text).catch(() => null)))

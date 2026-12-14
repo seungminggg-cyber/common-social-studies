@@ -65,6 +65,13 @@ function questions(u, info, pages) {
       const p = pages[`k${a}-${b}`];
       return p ? `<i class="q2-pg">개념서 ${p}</i>` : '';
     });
+    if (EXAM) {
+      // 시험지 모양(2026-12-14 강사, MINIMAP 시안 R과 같은 규칙): 번호 '1.', 별 난이도 대신 끝 줄 '난이도 중', 대화 이름 뒤 쌍점
+      h = h.replace(/<span class="q-no">(\d+)<\/span>/, (m, n) => `<span class="q-no">${+n}.</span>`);
+      h = h.replace(/<span class="q2-lv[^"]*">[\s\S]*?<\/em><\/span>/, '');
+      h = h.replace('<div class="q2-foot">', `<div class="q2-foot"><span class="q2-lvt">난이도 <b>${esc(q.level)}</b></span>`);
+      h = h.replace(/<span class="dl-who">([^<]*)<\/span>/g, (m, w) => (/^[가-힣A-Z][가-힣A-Z ]{0,5}$/.test(w) ? `<span class="dl-who">${w}:</span>` : m));
+    }
     // 발문 속 '<보기>'가 줄 끝에서 갈라지지 않게(문제집 wb-render의 keepBogi와 같음) — 두 반 채팅이 한 방식으로 맞춤(2026-12-13)
     h = h.replace(/<div class="q-stem">([\s\S]*?)<\/div>/, (m, t) => `<div class="q-stem">${t.replace(/(&lt;보기&gt;|〈보기〉)/g, '<span style="white-space:nowrap">$1</span>')}</div>`);
     return h.replace(/data-qid="[^"]*"/, `data-qid="${esc(q.id)}"`);
@@ -82,9 +89,11 @@ function answerRows(u) {
 
 // units: [{ unit, title, book, core, exam, info, pages }] (같은 반·같은 과목), mode: student|teacher, part: book|answers
 // 내지 겉모습 시안(2026-12-13): dark·light = 크리스털(표지 장식을 내지에), lec·wb = 시중 교재형(괘선·네모 번호, 장식 뺌)
+let EXAM = false; // 겉모습(skin)이 있을 때 문제 파트를 시험지 모양으로
 const SKIN_CSS = { dark: 'skin-crystal.css', light: 'skin-crystal.css', lec: 'skin-book.css', wb: 'skin-book.css' };
 export function renderMint({ cls, subject, units, mode = 'student', part = 'book', layout, paginateJs, TB, MINT, fontHead = '', skin = '' }) {
   setRenderContext({ theme: THEME, subject, sn: true }); // sn: 문제 아래 해설을 싣지 않음(해설은 정답과 해설에, 교사용은 정답 선지만 빨간 글씨)
+  EXAM = !!skin;
   const C = CLASS[cls];
   const sections = [];
   const add = (kind, attrs, inner) => sections.push(`<section class="flow" data-kind="${kind}" ${attrs || ''}>${inner}</section>`);
@@ -105,7 +114,7 @@ export function renderMint({ cls, subject, units, mode = 'student', part = 'book
   }
   const f = (p) => pathToFileURL(join(TB, p)).href;
   const css = ['themes/base.css', `themes/${THEME}.css`, 'themes/book.css', 'themes/d-book.css', 'themes/h-book.css'].map((p) => `<link rel="stylesheet" href="${f(p)}">`).join('\n');
-  const fonts = ['@fontsource/noto-serif-kr/400.css', '@fontsource/noto-serif-kr/600.css', '@fontsource/nanum-pen-script/400.css', 'font-kopubworld/css.local/all.css', '@fontsource/jua/400.css']
+  const fonts = ['@fontsource/noto-serif-kr/400.css', '@fontsource/noto-serif-kr/600.css', '@fontsource/nanum-pen-script/400.css', 'font-kopubworld/css.local/all.css', '@fontsource/jua/400.css', ...(skin ? ['@noonnu/han-batang/index.css'] : [])]
     .map((p) => `<link rel="stylesheet" href="${f(`node_modules/${p}`)}">`).join('\n');
   const title = `MINT ${C.label} ${subject}${part === 'answers' ? ' 정답과 해설' : mode === 'teacher' ? ' (교사용)' : ''}`;
   return `<!doctype html>
