@@ -73,7 +73,7 @@
 
 ## MINIMAP 새 표지 (강사 2026-12-14)
 - 네온 지구(M1) 대신 **`cover/mmap-night2.js`의 G3 '유성우'**(별로 이은 지구 + 별똥별 + 밤바다 반영, 내신 통합사회1 남색·통합사회2 보라, 수능판은 빨간 '수능' 이름표). 앞표지 `node cover/build-cover.mjs mmapnight2 G3` → `out/cover/MINIMAP-G3-<통합사회1|통합사회2>[-수능]-앞표지.pdf`.
-- 뒷표지·책등·Paffy 펼침 표지는 아직(옛 `m1Back`·`m1Spine`은 네온). 내지는 '미니맵 통합사회 수능 개념교재 개편' 채팅이 MINT(크리스털 A안)와 비슷한 느낌·다른 디자인으로 고친다.
+- 뒷표지·책등·Paffy 펼침 표지(2026-12-14): `cover/mmap-night-cover.js`(뒷표지 = 별 지구본 + 별똥별 + 금빛 MINIMAP, 책등 = 선 지구본 + 금빛 선 + MINIMAP·책 이름·승민T 통합사회, 수능판은 빨간 '수능' 이름표). `node cover/build-cover.mjs mmapnightpaffy [sn] [t1|t2]` → `python3 cover/paffy.py [sn] [t1|t2]` → `out/paffy/`. 내지는 시안 R(`textbook/themes/r.css`).
 
 ## MINIMAX 합본 — 과목별 두 권 (강사 결정 2026-11-07)
 - 강사: "기본편과 심화편을 나누는 게 의미가 있나, 섞어서 한 권으로" → **MINIMAX 기출분석 통합사회1 · 통합사회2** 두 권(개념서 MINIMAP 1·2와 짝). 기본편(02)·심화편(03)은 더 만들지 않는다(옛 빌드 명령은 남겨 둠).
