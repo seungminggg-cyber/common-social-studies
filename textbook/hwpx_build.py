@@ -571,7 +571,7 @@ def block(b):
     if t == 'pattern':
         t2 = table(len(b['items']) + 1, 2, [88, 12])
         p = cell(t2, 0, 0, fill=TEAL_SOFT, pad=(3, 1, 1.4, 1.4))
-        run(p, '이렇게 나온다', size=8.6, color=NAVY, bold=True)
+        run(p, '기출 선지 O/X', size=8.6, color=NAVY, bold=True)
         run(p, '   기출 선지 모양', size=7.5, color=GRAY)
         cell(t2, 0, 1, fill=TEAL_SOFT)
         for i, it in enumerate(b['items']):
