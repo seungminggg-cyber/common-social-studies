@@ -80,9 +80,12 @@ const applyOrder = (u) => {
   const pos = new Map(o.map((id, i) => [id, i]));
   u.exam = [...u.exam].sort((a, b) => (pos.get(a.id) ?? 99) - (pos.get(b.id) ?? 99));
 };
-if (args.includes('order')) {
-  const html = renderMint({ cls, subject, units, mode: 'student', part: 'book', layout, paginateJs, TB, MINT, fontHead });
-  const htmlPath = join(OUT, `order-${cls}.html`);
+// order: 순서를 새로 만들어 <반>/order.json에 저장. measure: 높이·순서만 보여 주고 저장하지 않음
+//   (도우미 여럿이 동시에 order를 돌리면 order.json을 서로 덮어쓰므로, 도우미는 measure를 쓰고 진행 담당이 order로 저장)
+const MEASURE = args.includes('measure');
+if (args.includes('order') || MEASURE) {
+  const html = renderMint({ cls, subject, units, mode: 'student', part: 'book', layout, paginateJs, TB, MINT, fontHead, skin });
+  const htmlPath = join(OUT, `order-${cls}${MEASURE ? `-${name}-${process.pid}` : ''}.html`);
   writeFileSync(htmlPath, html);
   const page = await ctx.newPage();
   await page.goto(pathToFileURL(htmlPath).href);
@@ -137,7 +140,8 @@ if (args.includes('order')) {
     // 문항 높이(한 단 높이 대비). 한 단에 두 문항이 들어가려면 48% 안쪽이어야 한다(출제지시 6절)
     console.log(`  문항 높이(단 대비 %): ${qs.map((x) => `${x.q.id.slice(-2)} ${Math.round((x.h / m.H) * 100)}`).join(' · ')}`);
   }
-  writeFileSync(ORDER_FILE, JSON.stringify(ORDER, null, 1) + '\n');
+  if (MEASURE) { try { unlinkSync(htmlPath); } catch {} console.log('(measure: order.json은 저장하지 않음)'); }
+  else writeFileSync(ORDER_FILE, JSON.stringify(ORDER, null, 1) + '\n');
 }
 units.forEach(applyOrder);
 for (const job of jobs) {
