@@ -78,7 +78,8 @@ function g2(v, o = {}) {
 }
 
 // ───────── G3 유성우 ─────────
-function g3(v, o = {}) {
+// 앞표지 그림(종이 틀 없이) — 펼침 표지에서도 쓴다(mmap-night-cover.js)
+export function g3Inner(v, o = {}) {
   const c = PAL[v.n]; setSeed(127);
   const cx = 105, cy = 166, R = 62, Y = 248;
   const sky = nightSky(c, { horizon: c.night2 });
@@ -93,8 +94,9 @@ function g3(v, o = {}) {
   const S = sea(c, Y, art);
   const defs = `${FILTERS}${sky.defs}${G.defs}${S.defs}<linearGradient id="met" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#FFF6DC" stop-opacity=".95"/></linearGradient>`;
   const svg = svgFull(`${sky.svg}${met}${art}${S.svg}${grainRect}`, defs);
-  return sheet(c.night1, svg + titleBlock(v, c, o, true));
+  return svg + titleBlock(v, c, o, true);
 }
+function g3(v, o = {}) { return sheet(PAL[v.n].night1, g3Inner(v, o)); }
 
 // ───────── G4 24방위 별자리판 ─────────
 const BANG = ['자', '계', '축', '간', '인', '갑', '묘', '을', '진', '손', '사', '병', '오', '정', '미', '곤', '신', '경', '유', '신', '술', '건', '해', '임'];

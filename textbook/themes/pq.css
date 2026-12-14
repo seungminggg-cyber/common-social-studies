@@ -225,3 +225,7 @@
 .theme-pq .q2 .q-no { font-size: 11.6pt; }
 /* 여러 줄 글은 시험지처럼 양쪽 맞춤(마지막 줄만 왼쪽) */
 .theme-pq .q2 :is(.q-data .dl-text, .bogi li > span, .choices li > span:last-child) { text-align: justify; }
+
+/* 차례: 긴 중단원 이름(통합사회2 13)에서 쪽 번호가 오른쪽 밖으로 밀리지 않게 작은 안내 글씨를 조금 줄임 */
+.theme-pq .toc-sub { font-size: 7.2pt; margin-left: 1.6mm; }
+.theme-pq .toc-u { padding-top: 1.6mm; } /* 중단원 16개(통합사회2)도 한 쪽에 들어가게 */
