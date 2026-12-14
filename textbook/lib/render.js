@@ -73,7 +73,7 @@ const THEME_FONTS = {
   // 시험지 글꼴: 함초롬바탕(본문, 한컴 — 수능의 한양신명조 계열), 나눔명조 ExtraBold(굵은 글씨 = 견명조 느낌), 검은고딕(시험지 머리 = HY헤드라인 느낌)
   p: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
   q: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
-  r: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
+  r: ['@noonnu/han-batang/index.css', '@fontsource/black-han-sans/400.css'],
 };
 // 문제 글꼴 후보(2026-12-12, 시안 L 문제 쪽만): build-book의 qf=이름 → body에 qf-이름, 글꼴 css 연결(themes/l.css 끝)
 //  maru = 마루 부리(네이버, OFL) / hcr = 함초롬바탕(한컴, 출판물 무료) / line = LINE Seed Sans KR(OFL)
@@ -202,7 +202,8 @@ export function block(b) {
         .join('<div class="cmp-vs"><span>VS</span></div>')}</div></div>`;
     case 'dialog':
       return `<div class="dialog">${b.rows
-        .map(([who, text]) => `<div class="dl-row"><span class="dl-who">${inl(who)}</span><span class="dl-text">${inl(text)}</span></div>`)
+        // 시안 P·Q·R: 실제 시험지처럼 사람 이름 뒤에 쌍점('갑:'), (가)·㉠ 같은 기호 뒤에는 붙이지 않음
+        .map(([who, text]) => `<div class="dl-row"><span class="dl-who">${inl(who)}${isPQ() && /^[가-힣A-Z][가-힣A-Z ]{0,5}$/.test(who) ? ':' : ''}</span><span class="dl-text">${inl(text)}</span></div>`)
         .join('')}</div>`;
     case 'source':
       return `<div class="source"><div class="src-tab"><span class="src-label">자료 읽기</span><span class="src-title">${inl(b.title)}</span></div>

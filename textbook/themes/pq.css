@@ -165,3 +165,63 @@
 .theme-pq :is(.region-exam, .region-check) .q2, .theme-pq :is(.ox-q, .fill-q, .ins) { font-synthesis: none; }
 /* 굵기 800·900을 달라고 하면 KoPub 굵은 글꼴을 한 번 더 두껍게 만들어 그림 글꼴(Type 3)이 된다 → 시안 P·Q 전체에서 가짜 굵기 금지(있는 굵기 중 가장 가까운 것을 씀) */
 .theme-pq, .theme-pq * { font-synthesis: none; }
+
+/* ══════════ 실제 시험지 글자 맞추기(2026-12-14 2차) ══════════
+ * 강사: "문제 파트가 실제 학력평가·수능 글씨체랑 미묘하게 달라 보인다, 아예 똑같게".
+ * 실제 시험지 PDF를 재어 본 값(문제지 원본은 저장소에 올리지 않음):
+ *   - 2026 고1·고2 학평: 본문 한컴바탕 11.5pt, 글자 잉크 폭 0.84em, 글자 사이(시작점~시작점) 0.91em, 줄 간격 148%, 어절 단위 줄바꿈
+ *   - 2028 수능 예시문항(평가원): 본문 한양신명조 11.5pt, 잉크 폭 0.88em, 글자 사이 0.90em, 줄 간격 148%, 글자 단위 줄바꿈
+ *   - 문항 번호는 굵은 명조 숫자(본문의 약 1.2배), < 보 기 >는 본문 글꼴 보통 굵기, 사람 이름 뒤 쌍점('갑:')
+ * 한컴바탕·한양신명조는 한컴오피스에 딸린 유료 글꼴이라 쓸 수 없어서 가장 가까운 무료 글꼴로 바꾸고,
+ * 한글 프로그램의 '장평'(글자 폭 줄이기)은 글꼴 파일을 고치지 않고 글 덩어리를 가로로 줄여서(scaleX) 맞춘다.
+ *   - 내신판(학평 모양): 함초롬바탕(한컴바탕의 뒤를 이은 한컴 무료 글꼴) 장평 93%
+ *   - 수능판(ed-sn, 수능 모양): KoPub World 바탕 Light(한양신명조처럼 가는 옛 명조) 장평 95%
+ * 가로로 줄인 덩어리는 폭을 1/장평만큼 넓혀 두므로 줄바꿈·쪽 나누기는 줄인 글자 폭 그대로 계산된다. */
+.theme-pq.qf-exam { --xs: .93; --xls: 0em; --ex-lh: 1.5;
+  --ex-bold: 'KoPubWorld Batang', 'HANBatang', serif; --ex-num: 'KoPubWorld Batang', serif; }
+.theme-pq.qf-exam.ed-sn { --xs: .95; --xls: .01em; --ex-body: 'KoPubWorld Batang', 'HANBatang', serif; }
+.theme-pq.qf-exam .q.q2, .theme-pq.qf-exam .ox-q, .theme-pq.qf-exam .fill-q { letter-spacing: var(--xls); }
+/* 장평: 글 덩어리만 가로로 줄임(표·그림은 그대로) */
+.theme-pq .q2 :is(.q-stem, .q-data > p, .q-data > .p, .q-data .dl-row, .bogi li, .choices:not(.short):not(.c5) li),
+.theme-pq :is(.region-exam, .region-check) :is(.ox-q, .fill-q) {
+  width: calc(100% / var(--xs)); max-width: none; transform: scaleX(var(--xs)); transform-origin: 0 0; }
+.theme-pq .q2 :is(.choices.short, .choices.c5) li { transform: scaleX(var(--xs)); transform-origin: 0 50%; }
+/* 줄 간격 148~150% */
+.theme-pq .q2 .q-stem, .theme-pq .region-exam .q2 .q-data, .theme-pq .region-exam .q2 .bogi,
+.theme-pq .region-exam .q2 .choices li, .theme-pq .q2 .q-data :is(p, .p, .dl-row) { line-height: var(--ex-lh); }
+/* 수능판 = KoPub 바탕 Light(300), 굵은 글씨 = Bold(700) */
+.theme-pq.ed-sn .q2 :is(.q-stem, .q-data, .q-data p, .dl-text, .dl-who, .bogi, .bogi li, .bogi li > b, .bogi li > span, .bogi-t span, .choices, .choices li, .choices .cn, .tbl td, .tbl th, .tbl-title, .fig-title),
+.theme-pq.ed-sn :is(.ox-q, .fill-q, .ins) { font-weight: 300; }
+.theme-pq.ed-sn .q2 :is(.q-stem, .q-data, .bogi, .choices) b, .theme-pq.ed-sn :is(.ox-q, .fill-q) b { font-weight: 700; }
+.theme-pq .q2 :is(.q-stem, .q-data, .bogi, .choices) b { font-family: var(--ex-bold); font-weight: 700; }
+/* 줄바꿈: 두 판 모두 글자 단위(평가원 시험지처럼). 학평은 어절 단위지만 우리 책은 단이 좁아(한 줄 약 26자, 시험지 약 30자)
+ * 어절 단위로 바꾸고 양쪽 맞춤을 하면 낱말 사이가 크게 벌어져서 쓰지 않음 */
+/* 문항 번호: 굵은 명조 숫자, 본문의 1.2배 */
+.theme-pq .q2 .q-no { font-family: var(--ex-num); font-weight: 700; font-size: 11.8pt; letter-spacing: 0; line-height: 1.25; }
+.theme-pq .q.q2 { grid-template-columns: 6.8mm minmax(0, 1fr); column-gap: .8mm; }
+/* 사람 이름: 보통 굵기 + 쌍점(렌더러가 붙임) */
+.theme-pq .q2 .q-data .dl-who { font-family: var(--ex-body); font-weight: 400; }
+.theme-pq.ed-sn .q2 .q-data .dl-who { font-weight: 300; }
+/* < 보 기 >: 본문 글꼴 보통 굵기. 수능은 〈보 기〉, 학평은 <보 기> */
+.theme-pq .q2 .bogi-t span { font-family: var(--ex-body); font-weight: 400; font-size: 9.6pt; letter-spacing: .4em; margin-right: 0; padding: 0 1.6mm; }
+.theme-pq .q2 .bogi-t span::before { content: '<'; letter-spacing: 0; }
+.theme-pq .q2 .bogi-t span::after { content: '>'; letter-spacing: 0; margin-left: -.4em; }
+.theme-pq.ed-sn .q2 .bogi-t span::before { content: '\3008'; }
+.theme-pq.ed-sn .q2 .bogi-t span::after { content: '\3009'; }
+.theme-pq .q2 .bogi li > b { font-family: var(--ex-body); font-weight: 400; }
+/* 문제 속 표 머리·표 제목도 보통 굵기(시험지에는 굵은 글씨가 거의 없음) */
+.theme-pq .q-data .tbl thead th, .theme-pq .q2 .tbl-title { font-family: var(--ex-body); font-weight: 400; }
+/* '갑:' 바로 뒤에 글(시험지처럼 이름 칸을 넓게 비우지 않음), 밑줄은 검정 */
+.theme-pq .q2 .q-data .dialog .dl-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .3em; }
+.theme-pq .q2 .q-data .dl-who { min-width: 0; }
+.theme-pq :is(.region-exam, .region-check) u { text-decoration-color: #111; }
+/* 낱말 사이: 실제 시험지 빈칸 폭(학평 약 0.37em, 수능 약 0.42em)에 맞춤 / 글자 크기: 발문·자료·보기·선지를 같은 크기로(실제 시험지처럼) */
+.theme-pq.qf-exam { --xws: .1em; --ex-lh: 1.48; }
+.theme-pq.qf-exam.ed-sn { --xws: .12em; }
+.theme-pq .q2 :is(.q-stem, .q-data, .bogi, .choices), .theme-pq :is(.ox-q, .fill-q) { word-spacing: var(--xws); }
+.theme-pq .q2 .q-stem, .theme-pq .q2 .bogi, .theme-pq .q2 .choices { font-size: 9.6pt; }
+.theme-pq .q2 .q-data { font-size: 9.2pt; }
+.theme-pq.ed-sn .q2 .q-data { font-size: 9.6pt; }
+.theme-pq .q2 .q-no { font-size: 11.6pt; }
+/* 여러 줄 글은 시험지처럼 양쪽 맞춤(마지막 줄만 왼쪽) */
+.theme-pq .q2 :is(.q-data .dl-text, .bogi li > span, .choices li > span:last-child) { text-align: justify; }
