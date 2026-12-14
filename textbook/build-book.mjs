@@ -82,13 +82,16 @@ if (mmMode) {
     // 표지와 같은 그림을 쓰는 속표지는 글꼴 이름 'KoPub Dotum'을 쓴다
     .concat([['Dotum', 300, 'Light'], ['Dotum', 500, 'Medium'], ['Dotum', 700, 'Bold'], ['Batang', 300, 'Light'], ['Batang', 500, 'Medium'], ['Batang', 700, 'Bold']].map(([fam, w, n]) => `@font-face{font-family:'KoPub ${fam}';font-weight:${w};src:url('file://${TTF}/KoPubWorld-${fam}-${n}.ttf');}`))
     .join('\n');
-  mmHead = `<style>${faces}\n${MMAP_DIV_CSS}</style>`;
+  // 시안 R(2026-12-14): 간지도 새 표지(유성우)와 같은 밤하늘판 — 표지 글꼴(마루 부리·Paperlogy)을 같이 싣는다
+  const night = theme === 'r' ? await import(pathToFileURL(join(COVER, 'mmap-div-night.js')).href) : null;
+  const nightCss = night ? (await import(pathToFileURL(join(COVER, 'mmap-fantasy.js')).href)).MMAP_FANTASY_CSS : '';
+  mmHead = `<style>${faces}\n${nightCss}\n${MMAP_DIV_CSS}</style>`;
   // 대단원 간지는 두 쪽 펼침(2026-11-07 강사): 왼쪽 쪽 = 네온 번호 + 지구본, 오른쪽 쪽 = 대단원 이름·중단원 표·핵심 개념
   mmOpt = {
     title: () => mmapTitlePage(v, { sn: snMode }),
     withTitle: snMode && args.includes('title'), // 수능판 표지 견본을 본문 첫 쪽에도 넣어 볼 때만
-    chapterLeft: (ch, ci) => mmapChapterLeft(v, chapterInfo(ch, ci), { uid: `c${ci}` }),
-    chapterRight: (ch, ci, d) => mmapChapterRight(v, chapterInfo(ch, ci), { keys: d.keys || [], uid: `c${ci}` }),
+    chapterLeft: (ch, ci) => (night ? night.mmapChapterLeftNight : mmapChapterLeft)(v, chapterInfo(ch, ci), { uid: `c${ci}` }),
+    chapterRight: (ch, ci, d) => (night ? night.mmapChapterRightNight : mmapChapterRight)(v, chapterInfo(ch, ci), { keys: d.keys || [], uid: `c${ci}` }),
   };
 }
 

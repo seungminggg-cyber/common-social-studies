@@ -723,6 +723,17 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       GUIDE[11] = ['정리 노트 · 오답 분석표', '남는 칸에 핵심어를 다시 씀. 단원 끝 오답 분석표에는 틀린 문제의 까닭과 다시 푼 날을 적음.'];
     }
     if (SN) GUIDE.splice(0, GUIDE.length, ...SN_GUIDE(mm));
+    // 시안 P·Q·R(2026-12-14): 단원 첫머리는 번호·이름만, 출제 빈도는 점 표시, 문제는 시험지 모양 — 설명을 맞춘다
+    if (isPQ()) {
+      const at = (name) => GUIDE.find((g) => g[0].startsWith(name));
+      at('단원 첫머리')[1] = '중단원 번호와 이름으로 시작하고, 개념 01부터 바로 공부함.';
+      if (!SN) at('개념 번호')[1] = '중단원을 개념 01, 02 …로 나눔. 개념 제목 오른쪽 점은 최근 기출 9회에서 그 개념이 나온 정도: 점 하나 기본 개념, 둘 빈출, 셋 최다 빈출.';
+      at('날개')[0] = '날개 · 개념 더하기';
+      at('사상가 카드')[1] = SN ? '핵심 주장, 원전 읽기, 기출 선지 확인, 헷갈리지 말자를 한 카드에 담음. 사상가 한 명에 카드 한 장.'
+        : '핵심 주장, 원전 읽기, 기출 선지 확인, 헷갈리지 말자를 한 카드에 담음. 사상가 문제는 카드 한 장으로 정리함.';
+      at('수능형 문제')[1] = (SN ? '"예시문항 쌍둥이" 표시는 예시문항과 출제 의도·형식이 같은 문항임. ' : '실제 시험지와 같은 글꼴과 짜임. ')
+        + '문제 끝 줄에 난이도, 관련 개념과 쪽 번호, 유형을 적음. 틀리면 그 쪽으로 돌아감. 해설은 별책.';
+    }
     if (!S0) add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
       <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
       ${mm // MINIMAP 완성본: 공부 순서 줄 없이 12개 항목만(2026-11-07 강사)
