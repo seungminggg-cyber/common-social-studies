@@ -335,7 +335,7 @@ export default {
         {
           t: 'table',
           head: ['구분', '시기', '상황'],
-          widths: [15, 27, 58],
+          widths: [17, 30, 53],
           align: ['center', 'center', null],
           rows: [
             ['(가)', '8월, ○○섬', '저기압의 중심이 ○○섬 서쪽 바다를 지나 북상하며 강풍과 큰비, 바닷물 넘침'],

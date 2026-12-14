@@ -108,7 +108,7 @@ export default {
         {
           t: 'table',
           head: ['지역', '가장 추운 달', '가장 따뜻한 달', '연 강수량'],
-          widths: [13, 28, 33, 26],
+          widths: [16, 27, 32, 25],
           align: ['center', 'center', 'center', 'center'],
           rows: [
             ['(가)', '25.6℃', '27.2℃', '2,700mm'],
