@@ -1,0 +1,142 @@
+/* 시안 R · Q 바탕 + MINIMAP 판타지 밤하늘 색(2026-12-14 견본)
+ *
+ * 강사: "P·Q는 미니맵만의 특성이 사라졌다. P 탈락, Q가 낫다. 관련 수능 예시문항·핵심 질문·수능 포인트는 빼자(잡다함),
+ *        1타 강사 교재처럼 개념 파트는 심플하게. 사상가 사진은 동그라미 정중앙에. 지도가 따로 노는 느낌."
+ *   강사 선택: 시안 N에서 형광펜·펜 동그라미, 판타지 느낌 색감(새 표지 '유성우'의 밤하늘·금빛)을 살린다.
+ *             지도·그래프 = 책 색에 맞춘 차분한 색(lib/calm.js), 사상가 = 얼굴 가운데 사진(assets/photos/face/),
+ *             단원 첫머리 = 번호·제목 + 개념 목록만.
+ * 짜임: q.css(→ pq.css → n.css …) 위에 덮어쓴다. 문제 파트(시험지 글꼴)는 pq.css 그대로.
+ *   body: … theme-pq theme-q theme-r qf-exam (+ subj-1 | subj-2)
+ * 꾸밈을 줄이는 쪽으로: 아이콘 이름표·알약·점선 판을 빼고, 밤하늘 색은 단원 첫머리·띠 제목·개념 번호·사상가 머리에만.
+ */
+@import url('q.css');
+@import url('r-fig.css'); /* 그림 색(자동 생성: node tools/calm-css.mjs) */
+
+/* 에스코어 드림을 TrueType으로 바꾼 것(tools/otf2ttf-ext.py) — WOFF(CFF) 그대로면 PDF에 글자가 그림(Type 3)으로 들어간다 */
+@font-face { font-family: 'R Sans'; font-weight: 100 500; font-style: normal; font-display: block; src: url('../fonts-ext/S-CoreDream-4Regular.ttf') format('truetype'); }
+@font-face { font-family: 'R Sans'; font-weight: 600 900; font-style: normal; font-display: block; src: url('../fonts-ext/S-CoreDream-6Bold.ttf') format('truetype'); }
+@font-face { font-family: 'R Disp'; font-weight: 100 900; font-style: normal; font-display: block; src: url('../fonts-ext/S-CoreDream-7ExtraBold.ttf') format('truetype'); }
+@font-face { font-family: 'R Semi'; font-weight: 100 900; font-style: normal; font-display: block; src: url('../fonts-ext/S-CoreDream-6Bold.ttf') format('truetype'); }
+
+.theme-r {
+  --sans-i: 'R Sans', 'KoPubWorld Dotum', sans-serif; --num-i: 'R Sans', sans-serif; --disp: 'R Disp', 'R Sans', sans-serif; --semi: 'R Semi', 'R Sans', sans-serif;
+  --night1: #0B1B3A; --night2: #1D2F63;               /* 통합사회1 표지 밤하늘(남색) */
+  --gold: #B08634; --gold-d: #876421; --gold-l: #F0D597; --cream: #FBF6EA;
+  --acc: #B08634; --acc-l: #FBF6EA; --red: #B8402F; --ans: #C0392B;
+  --hl: url('../assets/deco/hl-gold.svg'); --cir-r: url('../assets/deco/circle-pen.svg'); --cir-b: url('../assets/deco/circle-night.svg');
+  --stars: url('../assets/deco/night-stars.svg'); --star-globe: url('../assets/deco/star-globe.png');
+}
+body.subj-2.theme-r { --night1: #160F33; --night2: #33205E; }   /* 통합사회2 표지 밤하늘(보라) */
+.theme-r .page {
+  --night: linear-gradient(160deg, var(--night1) 0%, var(--night2) 100%);
+  --nightbg: var(--stars) center/cover no-repeat, radial-gradient(110% 150% at 85% 0%, color-mix(in srgb, var(--c1) 34%, var(--night2)) 0%, transparent 62%), var(--night);
+  --nightband: var(--stars) right center/60% auto no-repeat, radial-gradient(90% 170% at 100% 0%, color-mix(in srgb, var(--c1) 30%, var(--night2)) 0%, transparent 70%), linear-gradient(100deg, var(--night1) 0%, var(--night2) 100%);
+  --coral: var(--gold); --coral-l: var(--cream);
+  /* 그래프 색: 대단원 색 · 밤하늘 · 금빛 · 옅은 대단원 색 · 회색 */
+  --fig-1: var(--c1); --fig-2: var(--night2); --fig-3: var(--gold); --fig-4: var(--t50); --fig-5: #a3a9b1; --fig-hl: var(--gold);
+}
+
+/* ── 쪽 머리·꼬리 ── */
+.theme-r .ph-no { background: var(--night); color: var(--gold-l); }
+.theme-r .folio span { color: var(--night1); }
+.theme-r .strip-label { background: var(--night); color: var(--gold-l); }
+
+/* ── 단원 첫머리: 표지와 같은 밤하늘 판 + 별 지구, 번호·제목만 ── */
+.theme-r .opener.op-i, .theme-r .page.even .opener.op-i { background: var(--nightbg); color: var(--cream); grid-template-columns: minmax(0, 1fr) 44mm; padding-top: 16mm; padding-bottom: 9mm; }
+.theme-r .opener.op-i::after { content: ''; display: block; position: absolute; right: calc(var(--m-out) - 2mm); bottom: 3.5mm; top: auto; left: auto; width: 42mm; height: 42mm; margin: 0;
+  background: var(--star-globe) center/contain no-repeat; transform: none; opacity: .95; }
+.theme-r .page.even .opener.op-i::after { right: calc(var(--m-in) - 2mm); }
+.theme-r .op-i .op-chapter { color: var(--gold-l); margin-left: 0; }
+.theme-r .op-i .op-chapter span { background: none; color: var(--gold-l); border: .6pt solid var(--gold-l); padding: 0 2.2mm; }
+.theme-r .op-i .op-row { gap: 4.5mm; }
+.theme-r .op-i .op-no { width: auto; height: auto; margin: 0; background: none; color: var(--gold-l); font-size: 40pt; padding: 0 4.5mm 0 0; border-right: .7pt solid color-mix(in srgb, var(--gold-l) 60%, transparent); }
+.theme-r .op-i .op-title { color: #fff; font-size: 23pt; }
+.theme-r .cc-index { margin-top: 8mm; }
+
+/* 이 단원의 개념: 펜 동그라미 번호 */
+.theme-r .cc-index-h { border-bottom: 1.2pt solid var(--night1); }
+.theme-r .cc-index li b { background: var(--cir-r) center/100% 100% no-repeat; color: var(--red); border-radius: 0; width: 6.6mm; min-width: 6.6mm; height: 6mm; font-size: 8.2pt; }
+.theme-r .ci-pg { color: var(--gold-d); }
+.theme-r :is(.cc-tag, .ci-tag).st3 { color: var(--gold); }
+
+/* ── 개념 머리: 옅은 대단원 색 띠 + 밤하늘 번호 칸(금빛 숫자) ── */
+.theme-r .cc { background: var(--t10); }
+.theme-r .cc-no { background: var(--night); color: var(--gold-l); }
+.theme-r .cc > .cc-tag, .theme-r .cc > .cc-tag.st1, .theme-r .cc > .cc-tag.st2, .theme-r .cc > .cc-tag.st3 { background: none; padding: 0; }
+
+/* ── 본문: 굵은 핵심어에 금빛 형광펜, 꾸밈 줄이기 ── */
+.theme-r .item-no { background: none; color: var(--c1-dark); width: auto; height: auto; font-size: 10.4pt; margin-right: 1.2mm; border-radius: 0; }
+.theme-r .item-no::after { content: '.'; }
+.theme-r .region-concept .main b, .theme-r .note b, .theme-r .sm-c li b { color: var(--ink); background: var(--hl) 0 90%/100% 52% no-repeat; padding: 0 .3mm; }
+.theme-r .region-concept .tbl b, .theme-r .region-concept .kv b, .theme-r .region-concept .main .tk-head b { background: none; }
+.theme-r mark { color: var(--red); }
+.theme-r .blank { border-bottom-color: var(--gold); }
+.theme-r .blank .bn { color: var(--gold-d); }
+.theme-r .tbl-title::before, .theme-r .cmp-title span::before { background: var(--gold); }
+.theme-r .note-title::before { border-color: var(--gold); box-shadow: inset 0 0 0 .35mm #fff, inset 0 0 0 1mm var(--gold); }
+.theme-r .note-tag { background: var(--night); color: var(--gold-l); }
+
+/* 자료 탐구: 아이콘 없는 이름표 + 옅은 판 */
+.theme-r .src-label { background: var(--night); color: var(--gold-l); padding-left: 3mm; }
+.theme-r .src-label::before { content: none; }
+.theme-r .interp-label { background: var(--gold); }
+/* 비교: 둘째 판 머리 = 밤하늘 */
+.theme-r .cmp-col + .cmp-vs + .cmp-col .cmp-h { background: var(--night); color: var(--gold-l); }
+.theme-r .cmp-vs span { color: var(--night1); border-color: var(--gold); }
+
+/* 이렇게 나온다: 아이콘 칸 대신 짧은 금빛 막대, O·X는 펜 동그라미 */
+.theme-r .pat { border-color: var(--t28); }
+.theme-r .pat-h::before { width: 1.2mm !important; height: 4.6mm !important; border-radius: 0 !important; background: var(--gold) !important; }
+.theme-r .pat-a i, .theme-r .region-concept .pat-a i { background: var(--cir-b) center/100% 100% no-repeat !important; color: var(--night1); border-radius: 0; width: 6.4mm; height: 6mm; font-size: 8.4pt; }
+.theme-r .pat-a i.x, .theme-r .region-concept .pat-a i.x { background: var(--cir-r) center/100% 100% no-repeat !important; color: var(--red); }
+.theme-r .pat-why::before { color: var(--gold); }
+
+/* ── 사상가 카드: 밤하늘 머리 + 얼굴 가운데 흑백 사진(금빛 테) ── */
+.theme-r .tk-head { background: var(--nightband); color: var(--cream); }
+.theme-r .tk-name { color: #fff; }
+.theme-r .tk-era { color: var(--gold-l); }
+.theme-r .tk-keys { gap: 0; }
+.theme-r .tk-key { background: none; color: var(--gold-l); padding: 0; border-radius: 0; }
+.theme-r .tk-key + .tk-key::before { content: '·'; margin: 0 1.4mm; color: color-mix(in srgb, var(--gold-l) 70%, transparent); }
+.theme-r .tk-photo.tk-face { object-fit: cover; object-position: 50% 50%; filter: grayscale(1) contrast(1.04); border: .8mm solid var(--cream); box-shadow: 0 0 0 .6pt var(--gold-l); }
+.theme-r .tk-label { background: var(--night); color: var(--gold-l); }
+.theme-r .tk-n { background: var(--gold); }
+.theme-r .tk-q { background: var(--cream); }
+.theme-r .tk-q::before { color: var(--gold); }
+.theme-r .tk-qnote .tk-ql { background: var(--gold); }
+.theme-r .tk-a span { background: var(--cir-b) center/100% 100% no-repeat !important; color: var(--night1); }
+.theme-r .tk-a .x { background: var(--cir-r) center/100% 100% no-repeat !important; color: var(--red) !important; }
+.theme-r .tk-vs > b:first-child, .theme-r .region-concept .main .tk-vs > b:first-child { background: var(--red); }
+.theme-r .tk-cont { background: var(--nightband); color: var(--gold-l); }
+
+/* ── 띠 제목(자료 해석 연습·한 장 정리): 아이콘 없는 밤하늘 이름표 ── */
+.theme-r .sec { border-bottom-color: var(--night1); }
+.theme-r .sec::before { background: var(--night); width: 3mm; border-radius: 0; }
+.theme-r .ex-label { background: var(--night); color: var(--gold-l); }
+.theme-r .ex-n, .theme-r .ex-steps li:nth-child(n) .ex-n { background: var(--gold); }
+.theme-r .band.band-summary, .theme-r :is(.band, .band-check, .band-summary) { border-bottom-color: var(--night1); }
+.theme-r .band-title, .theme-r .band.band-summary .band-title { background: var(--nightband); color: var(--gold-l); padding-right: 14mm; }
+.theme-r .band-title::before { content: none; }
+.theme-r .band-unit b, .theme-r .band.band-summary .band-unit b { background: var(--night); color: var(--gold-l); }
+/* 한 장 정리: 번호는 펜 동그라미 */
+.theme-r .sm-grid .sm-ch { background: var(--t10); }
+.theme-r .sm-ch b { background: var(--cir-r) center/100% 100% no-repeat; color: var(--red); border-radius: 0; width: 6.4mm; height: 5.8mm; }
+.theme-r .sm-c li::before { background: var(--gold); }
+.theme-r .sm-checks li i { border-color: var(--gold); }
+
+/* 정리 노트 */
+.theme-r .memo-tag { background: var(--night); color: var(--gold-l); }
+.theme-r .gd-n { background: var(--night); color: var(--gold-l); }
+
+/* 날개 사진·사진 블록: 가는 테두리로 쪽에 붙게 */
+.theme-r .side-ph img, .theme-r .ph-item img { border-radius: 1.4mm; box-shadow: 0 0 0 .4pt var(--rule); }
+/* 그림 제목 앞 아이콘 빼기(제목만) */
+.theme-r .fig-ic { display: none; }
+.theme-r .fig-title { font-family: var(--disp); color: var(--ink); }
+
+/* 고침(견본 1차 확인): 첫머리 별은 오른쪽에만(왼쪽 글씨 위에 별이 겹치지 않게), 개념 머리 '최다 빈출'도 금빛 */
+.theme-r .opener.op-i, .theme-r .page.even .opener.op-i { background: var(--stars) right top/64% auto no-repeat, radial-gradient(110% 150% at 85% 0%, color-mix(in srgb, var(--c1) 34%, var(--night2)) 0%, transparent 62%), var(--night); }
+.theme-r .cc > .cc-tag.st3, .theme-r .sm-ch .cc-tag.st3 { color: var(--gold-d); }
+/* 그림 속 글씨도 책 본문 글꼴로(지도·그래프가 쪽과 따로 놀지 않게) */
+.theme-r .fig-svg text, .theme-r .fig-body, .theme-r [class^="dg-"], .theme-r [class*=" dg-"] { font-family: 'R Sans', 'KoPubWorld Dotum', sans-serif; }
+.theme-r .fig-svg .msea, .theme-r .fig-svg text { font-style: normal; }

@@ -4,8 +4,11 @@
 // 색·배치·글꼴은 themes/*.css가 정하고, 쪽 나누기는 lib/paginate.js가 브라우저에서 합니다.
 
 import { figure, FIGURE_TYPES } from './figures.js';
+import { calmFigure } from './calm.js';
+// 시안 R: 지도·그래프 색을 책 색에 맞춰 차분하게(lib/calm.js)
+const fig = (b, inl) => (STYLE === 'r' && b.t !== 'photo' ? calmFigure(figure(b, inl)) : figure(b, inl));
 import { icon } from './icons.js';
-import { hasPhoto, photoUrl, collectPhotos, credits, creditsData, shortCredit } from './photos.js';
+import { hasPhoto, photoUrl, hasFace, faceUrl, collectPhotos, credits, creditsData, shortCredit } from './photos.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -41,11 +44,13 @@ function curlyQuotes(h) {
 // 지금 그리는 시안. 시안 I(시중 교재형)만 몇몇 블록의 짜임이 다르다(나머지 시안은 예전과 같은 HTML).
 let STYLE = '';
 // 시안 I(2026-11-30)와 디자인 후보 J·K·L(2026-12-12)은 같은 짜임(개념 제목 부제 나눔, 개념 목록 쪽 번호, 띠 제목 영어 이름표 등)을 쓴다
-const NEWS = ['i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q'];
+const NEWS = ['i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r'];
 // 문제집형 짜임(시안 L)을 쓰는 시안: L과 혼합 시안 M(판서 많이)·N(문제집 많이, 2026-12-12), 밤하늘 시안 O(N의 짜임 그대로, 2026-12-14)
-const isL = () => ['l', 'm', 'n', 'o', 'p', 'q'].includes(STYLE);
+const isL = () => ['l', 'm', 'n', 'o', 'p', 'q', 'r'].includes(STYLE);
 // 시안 P(깔끔형)·Q(디자인형), 2026-12-14 강사가 보낸 기준 교재 두 권 느낌. 문제 파트는 실제 수능 시험지 글꼴(함초롬바탕) — themes/pq.css
-const isPQ = () => ['p', 'q'].includes(STYLE);
+const isPQ = () => ['p', 'q', 'r'].includes(STYLE);
+// 시안 R(2026-12-14, Q 바탕 + 표지 판타지 밤하늘 색): 단원 첫머리 핵심 질문·수능 포인트 없음, 사상가 얼굴 가운데 사진, 차분한 그림 색
+const isR = () => STYLE === 'r';
 let LAST_CC = ''; // 바로 앞 개념 머리의 제목(문제집형 계열에서 같은 제목의 표 제목을 뺄 때 쓴다)
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
@@ -67,6 +72,7 @@ const THEME_FONTS = {
   // 시험지 글꼴: 함초롬바탕(본문, 한컴 — 수능의 한양신명조 계열), 나눔명조 ExtraBold(굵은 글씨 = 견명조 느낌), 검은고딕(시험지 머리 = HY헤드라인 느낌)
   p: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
   q: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
+  r: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
 };
 // 문제 글꼴 후보(2026-12-12, 시안 L 문제 쪽만): build-book의 qf=이름 → body에 qf-이름, 글꼴 css 연결(themes/l.css 끝)
 //  maru = 마루 부리(네이버, OFL) / hcr = 함초롬바탕(한컴, 출판물 무료) / line = LINE Seed Sans KR(OFL)
@@ -80,6 +86,7 @@ const themeBodyClass = (t) => ({ d: 'b theme-d', e: 'b theme-d theme-e', f: 'b t
   || (['m', 'n'].includes(t) ? `b theme-d theme-h theme-i theme-l theme-mx theme-${t} qf-line` : '')
   || (t === 'o' ? 'b theme-d theme-h theme-i theme-l theme-mx theme-n theme-o qf-line' : '')
   || (['p', 'q'].includes(t) ? `b theme-d theme-h theme-i theme-l theme-mx theme-n theme-pq theme-${t} qf-exam` : '')
+  || (t === 'r' ? 'b theme-d theme-h theme-i theme-l theme-mx theme-n theme-pq theme-q theme-r qf-exam' : '')
   || (NEWS.includes(t) ? `b theme-d theme-h theme-i${t === 'i' ? '' : ` theme-${t}`}` : t));
 // 수능 MINIMAP(수능판) 여부 — 책(book.edition / full.edition)이 'sn'이면 출제 빈도 기준 문구가 다르다
 let SN = false;
@@ -174,7 +181,7 @@ export function block(b) {
     case 'map':
     case 'diagram':
     case 'photo':
-      return figure(b, inl);
+      return fig(b, inl);
     case 'figrow': {
       // 그림 여러 개를 가로로 나란히 (기후 그래프 비교 등). 한글 파일에는 줄 전체를 한 장의 그림으로 넣는다.
       // sameHeight: 그림마다 가로·세로 비율대로 칸 너비를 나눠 높이를 같게(예: 세계 지도 + 유럽 지도)
@@ -182,7 +189,7 @@ export function block(b) {
         ? `<div class="fig-foot">${b.note ? `<span class="fig-note">${inl(b.note)}</span>` : ''}${b.source ? `<span class="fig-src">${esc(b.source)}</span>` : ''}</div>` : '';
       return `<div class="figrow-wrap">${b.title ? `<div class="tbl-title">${inl(b.title)}</div>` : ''}<div class="figrow"${
         b._fig ? ` data-row="${b._fig}"` : ''} style="grid-template-columns:${
-        b.sameHeight ? b.items.map((x) => `${r2((x.w || 600) / (x.h || 300))}fr`).join(' ') : `repeat(${b.cols || b.items.length},1fr)`}">${b.items.map((x) => figure(x, inl)).join('')}</div>${foot}</div>`;
+        b.sameHeight ? b.items.map((x) => `${r2((x.w || 600) / (x.h || 300))}fr`).join(' ') : `repeat(${b.cols || b.items.length},1fr)`}">${b.items.map((x) => fig(x, inl)).join('')}</div>${foot}</div>`;
     }
     case 'hub':
       return `<div class="hub"><div class="hub-center"><span>${inl(b.center)}</span></div>${b.spokes
@@ -260,7 +267,8 @@ function thinkerRows(b) {
   const keys = (b.keywords || []).map((k) => `<span class="tk-key">${inl(k)}</span>`).join('');
   const terms = b.terms
     ? `<dl class="tk-terms">${b.terms.map(([k, v]) => `<div><dt>${inl(k)}</dt><dd>${inl(v)}</dd></div>`).join('')}</dl>` : '';
-  const face = hasPhoto(b.photo) ? `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">` : '';
+  const face = !hasPhoto(b.photo) ? '' : isR() && hasFace(b.photo) ? `<img class="tk-photo tk-face" src="${faceUrl(b.photo)}" alt="">`
+    : `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">`;
   parts.push(`<div class="tk tk-head${face ? ' has-photo' : ''}" data-initial="${esc([...String(b.name)][0])}">${face}<div class="tk-top"><span class="tk-name">${inl(b.name)}</span>${
     b.era ? `<span class="tk-era">${esc(b.era)}</span>` : ''}</div>${keys ? `<div class="tk-keys">${keys}</div>` : ''}</div>`
     + `<div class="tk tk-body"><div class="tk-label">핵심 주장</div><ol class="tk-claims">${b.claims
@@ -362,11 +370,11 @@ function opener(book, u) {
       <div class="op-chapter"><span>${esc(book.chapter.no)}</span>${esc(book.chapter.title)}</div>
       <div class="op-row"><div class="op-no">${esc(u.no)}</div><h1 class="op-title">${esc(u.title)}</h1></div>${STYLE === 'q' ? opRelated(u) : ''}
     </div>
-    <div class="goal">
+    ${isR() ? '' : `<div class="goal">
       <div class="goal-box goal-q"><div class="goal-label">핵심 질문</div><ul>${u.questions
         .map((q, i) => `<li><span class="gq-n">${i + 1}</span><span>${inl(q)}</span></li>`).join('')}</ul></div>
       <div class="goal-box goal-p"><div class="goal-label">수능 포인트</div><p>${inl(u.point)}</p></div>
-    </div>${conceptIndex(u)}
+    </div>`}${conceptIndex(u)}
   </div>`;
   return `<div class="top" id="u${esc(u.no)}">
     <div class="opener">
