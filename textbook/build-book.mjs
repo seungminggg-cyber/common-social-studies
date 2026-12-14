@@ -116,7 +116,9 @@ const pageCounts = {};
 //   쌍둥이 문항이 중단원 맨 앞에 오는 규칙은 그대로 지킨다(쌍둥이가 남아 있는 동안 다른 문항을 앞에 끼우지 않음).
 const ordOn = ['m', 'n', 'o', 'p', 'q', 'r'].includes(theme);
 // 시안 O(밤하늘)·P·Q는 시안 N과 짜임이 같아 N의 순서 파일을 같이 쓴다(P·Q는 문제 글꼴이 달라 높이가 조금 다르다 — 고르면 order로 다시)
-const ordFile = join(ROOT, 'content/_book', `order-${['o', 'p', 'q', 'r'].includes(theme) ? 'n' : theme}-${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.json`);
+// 시안 R(2026-12-14 강사 확정)은 문제 글꼴이 시험지 모양이라 높이가 달라 따로 순서 파일을 둔다(없으면 N의 것을 씀)
+const ordName = (t) => join(ROOT, 'content/_book', `order-${t}-${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.json`);
+const ordFile = theme === 'r' && (args.includes('order') || existsSync(ordName('r'))) ? ordName('r') : ordName(['o', 'p', 'q', 'r'].includes(theme) ? 'n' : theme);
 const examUnits = () => full.chapters.flatMap((ch) => ch.units).filter((u) => u.exam?.length);
 function applyBookOrder(ord) {
   for (const u of examUnits()) {
