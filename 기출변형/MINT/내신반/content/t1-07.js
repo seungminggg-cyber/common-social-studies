@@ -294,8 +294,8 @@ export default {
       data: [
         {
           t: 'table',
-          head: ['냉장고', '효율 등급', '값', '한 해 전기 사용량'],
-          widths: [19, 23, 25, 33],
+          head: ['제품', '효율 등급', '값', '한 해 사용량'],
+          widths: [18, 24, 28, 30],
           align: ['center', 'center', 'center', 'center'],
           rows: [
             ['A', '1등급', '120만 원', '300kWh'],
