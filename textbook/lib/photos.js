@@ -19,6 +19,9 @@ export function hasPhoto(id) {
   return !!id && existsSync(`${DIR}${id}.jpg`) && !!credits()[id];
 }
 export const photoUrl = (id) => pathToFileURL(`${DIR}${id}.jpg`).href;
+// 사상가 초상: 얼굴을 정중앙에 맞춰 자른 정사각형(tools/photos/face-crop.py → assets/photos/face/). 출처·라이선스는 원본과 같다
+export const hasFace = (id) => existsSync(`${DIR}face/${id}.jpg`);
+export const faceUrl = (id) => pathToFileURL(`${DIR}face/${id}.jpg`).href;
 // 짧은 출처 (그림 아래): "작가 / CC BY-SA 4.0"
 export function shortCredit(id) {
   const c = credits()[id];

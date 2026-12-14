@@ -20,7 +20,7 @@ const RISK_RETURN = {
 
 // 단리와 복리 (원금 100만 원, 연 10%)
 const COMPOUND = {
-  t: 'chart', kind: 'line', title: '단리와 복리 — 원금 100만 원, 연 이자율 10%', h: 250, w: 360,
+  t: 'chart', kind: 'line', title: '단리와 복리(원금 100만 원, 연 이자율 10%)', h: 250, w: 360,
   categories: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10년'],
   y: { min: 100, max: 260, step: 40, label: '(만 원)' },
   series: [
@@ -101,7 +101,7 @@ export default {
     },
 
     {
-      t: 'diagram', kind: 'triangle', title: '자산 관리의 세 원칙 — 셋을 동시에 만족하는 상품은 없다', width: 58, center: '분산 투자로 균형 잡기',
+      t: 'diagram', kind: 'triangle', title: '자산 관리의 세 원칙', width: 58, center: '분산 투자로 균형 잡기',
       corners: [{ title: '안전성', text: '원금을 잃지 않는 정도 (예금)', icon: 'shield-check' }, { title: '수익성', text: '이익을 얻는 정도 (주식)', icon: 'trending-up' }, { title: '유동성', text: '현금으로 바꾸기 쉬운 정도 (요구불 예금)', icon: 'cash' }],
       note: '일반적으로 **수익성이 높을수록 안전성은 낮다**(고위험·고수익). 자신의 목적과 상황에 맞게 여러 자산에 나누어 투자한다.',
     },

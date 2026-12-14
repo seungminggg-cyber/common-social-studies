@@ -1,5 +1,5 @@
 // 수능 MINIMAP 통합본(build-book.mjs sn)의 앞뒤 쪽
-//   앞쪽: 2028 수능 예시문항 한눈에 — 이 권에 걸린 예시문항마다 출처, 단원, 형식·유형, 묻는 것(새로 쓴 한 줄), 이 책의 쌍둥이 위치
+//   앞쪽: (2026-12-13 강사 요청으로 뺌) 2028 수능 예시문항 한눈에 — sn39()는 남겨 두었지만 책에 넣지 않는다
 //   뒤쪽: 사상가 한눈에 — 이 권의 사상가 카드를 한 표로(핵심 주장 한 줄, 헷갈리는 짝, 나오는 단원·쪽)
 //         자료 읽기 기술 모음 — 해석 연습·문항에서 쓰는 자료 읽기 규칙과 짧은 예, 나라 규모 감각 표
 // 평가원 원문 문장·자료는 넣지 않는다(메타 정보와 새로 쓴 요약만).
@@ -129,5 +129,6 @@ function skillsPage(full) {
 
 // 통합본 앞뒤에 넣을 부분: { front: [...], back: [...] } (각각 { kind, id, toc, head, html })
 export function snExtras(full, prep) {
-  return { front: [sn39(full, prep)], back: [thinkersPage(full, prep), skillsPage(full)].filter(Boolean) };
+  // 앞쪽 '2028 수능 예시문항 한눈에'(sn39)는 강사 요청(2026-12-13)으로 뺐다. 다시 넣으려면 front: [sn39(full, prep)]
+  return { front: [], back: [thinkersPage(full, prep), skillsPage(full)].filter(Boolean) };
 }

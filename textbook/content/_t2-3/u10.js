@@ -110,7 +110,7 @@ export default {
       ],
     },
     {
-      t: 'table', title: '② 정리 — 교역 전과 교역 후의 소비량',
+      t: 'table', title: '교역 전과 교역 후의 소비량 정리',
       head: ['구분', '교역 전 소비', '특화 후 생산', '수출 → 수입', '교역 후 소비', '늘어난 소비'], widths: [12, 18, 16, 19, 18, 17], align: [null, 'center', 'center', 'center', 'center', 'center'],
       rows: [
         ['갑국', 'X재 20, Y재 80', 'Y재 120', 'Y재 30 → X재 30', 'X재 30, Y재 90', { text: 'X재 +10, Y재 +10', cls: 'hl' }],

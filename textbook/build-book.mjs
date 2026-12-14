@@ -8,7 +8,7 @@
 //                                  → out/MINIMAP-통합사회1-본문.pdf + MINIMAP-통합사회1-쪽.json(간지 표의 쪽 번호, 도련 낱장 간지용)
 //   node build-book.mjs sn t1|t2 [student|teacher|answers] [png]
 //                                  수능 MINIMAP(수능판, content/_book/sn-t1.js·sn-t2.js) → out/수능MINIMAP-통합사회2-학생용.pdf …
-//                                  앞쪽 '2028 수능 예시문항 한눈에', 뒤쪽 '사상가 한눈에'·'자료 읽기 기술 모음'(lib/sn-book.js),
+//                                  뒤쪽 '사상가 한눈에'·'자료 읽기 기술 모음'(lib/sn-book.js),
 //                                  문항 배치는 각 대단원 책의 order.json 그대로(lib/sn-order.js)
 //   node build-book.mjs mm sn t2   수능 MINIMAP 완성본 본문 → out/수능MINIMAP-통합사회2-본문.pdf + -쪽.json
 //                                  + 표지 견본(앞표지와 같은 그림에 '수능' 이름표) out/수능MINIMAP-통합사회2-표지견본.pdf·png
@@ -23,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { renderFull } from './lib/render.js';
 import { ensureTerrain } from './lib/terrain.js';
+import { setFlatWorld } from './lib/maps.js';
 import { applySnOrder } from './lib/sn-order.js';
 import { snPrepare, snExtras } from './lib/sn-book.js';
 
@@ -57,8 +58,9 @@ if (only) {
 const wantPng = args.includes('png');
 // 문제 글꼴 후보(2026-12-12): qf=maru|hcr|line → 시안 L 문제 쪽 글꼴만 바꿔 본다
 const qf = (args.find((a) => a.startsWith('qf=')) || '').slice(3) || null;
+setFlatWorld(['r'].some((t) => args.includes(t))); // 시안 R: 네모 틀 세계 지도(지형도 바탕도 그 모양으로)
 ensureTerrain(full); // 지형도 바탕 그림이 없으면 만든다
-const theme = ['b', 'd', 'i', 'j', 'k', 'l', 'm', 'n'].find((t) => args.includes(t)) || 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
+const theme = ['b', 'd', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r'].find((t) => args.includes(t)) || 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
 const picked = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
 const mmMode = args.includes('mm');
 // 완성본(mm)은 학생용 하나. teacher를 주면 같은 쪽 배치의 교사용 본문도 만든다(수능판 2026-12-13: 빈칸·정답 선지가 빨간 글씨, 쪽 번호는 학생용과 같음)
@@ -93,7 +95,7 @@ if (mmMode) {
 // 시안 B 배치 (개념 1단, 개념 확인 1단, 수능형 문제·정답 2단)
 // 개념 확인은 늘 새 쪽에서 시작(개념 부분과 나눔), 정리 노트·오답 노트 옆 안내 문구는 뺀다(2026-11 강사 피드백)
 // MINIMAP 완성본(mm)은 쪽수를 줄이려고 개념 확인을 두 단으로(새 쪽에서 시작하는 것은 같음, 2026-11-07 강사)
-const layout = { concept: 1, summary: 1, check: mmMode ? 2 : 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], ...(mmMode ? { softRegion: ['exam'] } : {}), memoPrompt: false, keepTerms: true, ...(['h', 'i', 'j', 'k', 'l', 'm', 'n'].includes(theme) ? { memoMin: 0.4, spreadMax: 9 } : {}), ...(['m', 'n'].includes(theme) ? { wrongTable: true, noClip: true, memoMin: 0.3, examMemoMin: 0.2, cardSplitMin: 0.3 } : {}) };
+const layout = { concept: 1, summary: 1, check: mmMode ? 2 : 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], ...(mmMode ? { softRegion: ['exam'] } : {}), memoPrompt: false, keepTerms: true, ...(['h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r'].includes(theme) ? { memoMin: 0.4, spreadMax: 9 } : {}), ...(['m', 'n', 'o', 'p', 'q', 'r'].includes(theme) ? { wrongTable: true, noClip: true, memoMin: 0.3, examMemoMin: 0.2, cardSplitMin: 0.3 } : {}) };
 const NAMES = { student: '개념서-학생용', teacher: '개념서-교사용', answers: '정답과해설' };
 const paginateJs = readFileSync(join(ROOT, 'lib/paginate.js'), 'utf8');
 
@@ -109,8 +111,9 @@ const pageCounts = {};
 //   정답과 해설(answers)도 같은 파일을 읽어 같은 순서가 된다. 시안 H 등 다른 시안은 원래 순서 그대로.
 //   수능판(2026-12-13): order-<시안>-sn-<t1|t2>.json(node build-book.mjs mm sn t1 n order). 바탕 순서는 각 책의 order.json(시안 H용)이고,
 //   쌍둥이 문항이 중단원 맨 앞에 오는 규칙은 그대로 지킨다(쌍둥이가 남아 있는 동안 다른 문항을 앞에 끼우지 않음).
-const ordOn = ['m', 'n'].includes(theme);
-const ordFile = join(ROOT, 'content/_book', `order-${theme}-${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.json`);
+const ordOn = ['m', 'n', 'o', 'p', 'q', 'r'].includes(theme);
+// 시안 O(밤하늘)·P·Q는 시안 N과 짜임이 같아 N의 순서 파일을 같이 쓴다(P·Q는 문제 글꼴이 달라 높이가 조금 다르다 — 고르면 order로 다시)
+const ordFile = join(ROOT, 'content/_book', `order-${['o', 'p', 'q', 'r'].includes(theme) ? 'n' : theme}-${snMode ? 'sn-' : ''}${args.includes('t2') ? 't2' : 't1'}.json`);
 const examUnits = () => full.chapters.flatMap((ch) => ch.units).filter((u) => u.exam?.length);
 function applyBookOrder(ord) {
   for (const u of examUnits()) {

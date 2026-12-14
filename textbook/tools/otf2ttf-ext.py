@@ -11,6 +11,8 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 JOBS = [(f'node_modules/@kfonts/line-seed-sans-kr/src/LINESeedKR-{w}.otf', f'fonts-ext/LINESeedKR-{w}.ttf') for w in ('Rg', 'Bd')]
+# 시안 R(2026-12-14) 본문·제목 글꼴 에스코어 드림(WOFF, CFF 윤곽 — tools/get-fonts.sh가 받음)도 같은 이유로 TTF로 바꾼다
+JOBS += [(f'fonts-ext/S-CoreDream-{w}.woff', f'fonts-ext/S-CoreDream-{w}.ttf') for w in ('4Regular', '6Bold', '7ExtraBold')]
 
 
 def convert(src, dst):
@@ -38,6 +40,7 @@ def convert(src, dst):
     if 'VORG' in font:
         del font['VORG']
     font.sfntVersion = '\x00\x01\x00\x00'
+    font.flavor = None  # WOFF로 읽은 글꼴도 보통 TTF로 저장
     font.save(dst)
 
 

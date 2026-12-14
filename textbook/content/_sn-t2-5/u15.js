@@ -117,7 +117,7 @@ export default {
       source: '자료: Our World in Data(Energy Institute 세계 에너지 통계 바탕)',
     },
     {
-      t: 'table', title: '두드러지는 막대로 나라 찾기 — 세계 평균보다 유난히 긴 막대 하나를 먼저 본다',
+      t: 'table', title: '두드러지는 막대로 나라 찾기',
       head: ['막대', '나라와 까닭'], widths: [16, 84],
       rows: [
         [{ text: '석탄', cls: 'em' }, '**중국·인도**(절반 넘음), 남아프리카 공화국 — 석탄이 많고 값이 싸 발전·공업에 많이 씀'],
