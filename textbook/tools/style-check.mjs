@@ -1,6 +1,6 @@
 // 개조식 문체 검사 (참고/문체.md, 2026-12-14)
 //   node tools/style-check.mjs <책> [중단원] [--base <커밋>]
-//   예) node tools/style-check.mjs sn-t2-2 04     node tools/style-check.mjs t1-4 08
+//   예) node tools/style-check.mjs sn-t2-2 04     node tools/style-check.mjs t1-4 08     node tools/style-check.mjs t1-1 01(한 파일 책)
 // ① '그대로 두는 곳'(O/X 문장, 원전·사료 원문, 대화·자료, 문제 발문·선지·보기, 개념 확인)이 기준 커밋(기본 HEAD)과 다르면 오류
 // ② 바꾸는 곳(개념 본문·설명·해설·이유)에 '~다.'로 끝나는 문장이 남으면 목록
 // ③ 제목에 →·?·vs·! 가 남으면 목록
@@ -19,6 +19,8 @@ if (!book) { console.error('사용법: node tools/style-check.mjs <책(sn-t2-2|t
 
 const files = (dir) => {
   const d = join(dir, 'content', `_${book}`);
+  // 한 파일에 중단원이 다 들어 있는 책(내신판 t1-1·t1-2): content/<책>.js 를 읽고 그 중단원만 본다
+  if (!existsSync(d)) return [`content/${book}.js`, ...(existsSync(join(dir, 'content/_cc', `${book}.js`)) ? [`content/_cc/${book}.js`] : [])];
   const list = readdirSync(d).filter((f) => /^u\d\d(-q)?\.js$/.test(f) && (!unit || f.startsWith(`u${unit}`))).map((f) => `content/_${book}/${f}`);
   if (existsSync(join(dir, 'content/_cc', `${book}.js`))) list.push(`content/_cc/${book}.js`);
   return list;
@@ -53,6 +55,10 @@ function collect(mod, file) {
       walk(v, p, m);
     }
   };
+  if (file === `content/${book}.js` && mod.default && Array.isArray(mod.default.units)) {
+    mod.default.units.forEach((u, i) => { if (!unit || u.no === unit) walk(u, `default.units[${i}]`, 'conv'); });
+    return out;
+  }
   for (const [name, v] of Object.entries(mod)) {
     // 개념 계획(_cc)은 중단원을 고르면 그 중단원 몫만
     if (unit && file.includes('/_cc/') && name === 'default' && v && v[unit]) { walk(v[unit], `${name}.${unit}`, 'conv'); continue; }
