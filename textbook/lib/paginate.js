@@ -377,7 +377,9 @@
       const cells = [...t.querySelectorAll('.nw')].filter((x) => lines(x) > 1);
       if (!cells.length) return;
       cells.forEach((c) => c.classList.add('nwx'));
-      const bad = t.getBoundingClientRect().width > box.getBoundingClientRect().width + 1 || (slot && slot.scrollHeight > slot.clientHeight + 1);
+      // 칸 너비를 고정한 표(MINT의 widths, table-layout: fixed)는 표가 넓어지지 않고 글자가 칸 밖으로 삐져나오므로 칸마다도 본다
+      const bad = t.getBoundingClientRect().width > box.getBoundingClientRect().width + 1 || (slot && slot.scrollHeight > slot.clientHeight + 1)
+        || cells.some((c) => c.scrollWidth > c.clientWidth + 1);
       if (bad) cells.forEach((c) => c.classList.remove('nwx'));
     });
   }
