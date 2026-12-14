@@ -114,10 +114,10 @@ mark { background: linear-gradient(transparent 62%, var(--c1-soft) 62%); }
 .cc-rev { color: var(--gray); font-weight: 400; }
 .cc-rev i { border: .7pt solid var(--ink-2); border-radius: 0; width: 3.2mm; height: 3.2mm; }
 
-/* ── 이렇게 나온다 ── */
+/* ── 기출 선지 O/X(옛 '이렇게 나온다') ── */
 .pat { border: 0; border-top: .9pt solid var(--ink); border-bottom: .5pt solid var(--rule); border-radius: 0; background: none; }
 .pat-h { background: none; color: var(--ink); padding: 1.2mm 0 .6mm; font-size: 8.4pt; font-weight: 700; }
-.pat-h::before { content: '기출 선지 모양'; order: 2; background: none; color: var(--gray); font-weight: 400; padding: 0; font-size: 7.2pt; }
+.pat-h::before { content: none; order: 2; background: none; color: var(--gray); font-weight: 400; padding: 0; font-size: 7.2pt; } /* 이름이 '기출 선지 O/X'로 바뀌어 덧붙인 '기출 선지 모양'은 뺌(2026-12-14) */
 .pat li { padding: 1.3mm 0; font-size: 8.8pt; }
 .pat li + li { border-top: .5pt dotted var(--rule); }
 .pat-a i { width: 5mm; height: 5mm; background: none !important; border: .9pt solid var(--c1); color: var(--c1); font-weight: 700; }

@@ -23,7 +23,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { geoEqualEarth, geoMercator, geoPath, geoGraticule, geoBounds, geoCentroid, geoArea } from 'd3-geo';
+import { geoEqualEarth, geoMercator, geoProjection, geoPath, geoGraticule, geoBounds, geoCentroid, geoArea } from 'd3-geo';
 import { feature, mesh, merge } from 'topojson-client';
 
 const require = createRequire(import.meta.url);
@@ -103,8 +103,24 @@ const ALIAS = { 'South Korea': 'KOR', 'North Korea': 'PRK', Macedonia: 'MKD', 'U
 const metaOf = (f) => ({ c7: f.properties.c7, iso3: f.properties.iso });
 
 // ── 투영 ──
+// 네모 틀 세계 지도(2026-12-14, 시안 R): 시중 문제집·수능 지도처럼 경선이 곧은 밀러 도법을 네모 틀에 넣고,
+// 남극·북극 가까운 곳은 잘라 내며, 경위도 숫자는 틀 밖에 적는다. setFlatWorld(true)일 때만 (다른 시안은 그대로)
+let FLAT = false;
+export const setFlatWorld = (v) => { FLAT = !!v; };
+const millerRaw = (l, p) => [l, 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * p))];
+millerRaw.invert = (x, y) => [x, 2.5 * Math.atan(Math.exp(0.8 * y)) - 0.625 * Math.PI];
+export const FLAT_M = { l: 25, r: 3, t: 3, b: 14 }; // 틀 둘레 여백(경위도 숫자 자리)
 export function makeProjection(b) {
   const world = b.view === 'world' || !b.view;
+  if (world && (b.flat ?? FLAT)) {
+    const S = b.flatS ?? -57, N = b.flatN ?? 80, c = b.center || 0, M = FLAT_M;
+    const W = b.w || 600, Wm = W - M.l - M.r, k = Wm / (2 * Math.PI);
+    const yN = millerRaw(0, (N * Math.PI) / 180)[1], yS = millerRaw(0, (S * Math.PI) / 180)[1];
+    const Hm = k * (yN - yS), H = Math.ceil(M.t + Hm + M.b);
+    const proj = geoProjection(millerRaw).rotate([-c, 0]).scale(k).translate([M.l + Wm / 2, M.t + k * yN]).precision(0.2);
+    proj.clipExtent([[M.l, M.t], [M.l + Wm, M.t + Hm]]);
+    return { proj, W, H, world, flat: { x: M.l, y: M.t, w: Wm, h: Hm, S, N, c }, vb: [-180 + c, S, 180 + c, N] };
+  }
   const W = b.w || 600, H = b.h || (world ? 300 : 340);
   let proj, vb;
   if (world) {
@@ -130,8 +146,8 @@ export function makeProjection(b) {
 // 지형 바탕 그림 이름 (설정이 같으면 같은 그림)
 export const TERRAIN_VERSION = 4;
 export function terrainKey(b) {
-  const { W, H, world } = makeProjection(b);
-  const k = JSON.stringify({ v: TERRAIN_VERSION, view: world ? 'world' : b.view, W, H, c: b.center || 0, s: b.terrainScale || 3, p: b.palette || 'atlas', zf: b.zf || 0 });
+  const { W, H, world, flat } = makeProjection(b);
+  const k = JSON.stringify({ v: TERRAIN_VERSION, view: world ? 'world' : b.view, W, H, c: b.center || 0, s: b.terrainScale || 3, p: b.palette || 'atlas', zf: b.zf || 0, ...(flat ? { flat: [flat.S, flat.N] } : {}) });
   return createHash('md5').update(k).digest('hex').slice(0, 12);
 }
 export const terrainFile = (b) => `${ROOT}assets/terrain/${terrainKey(b)}.jpg`;
@@ -186,7 +202,8 @@ const inKorea = (f) => { const [[w, s], [e, n]] = geoBounds(f); return w >= KORE
 
 export function drawMap(b, h) {
   const { text, esc, legend, legendWidth, tw } = h;
-  const { proj, W, H, world, vb } = makeProjection(b);
+  const { proj, W, H: H0, world, vb, flat } = makeProjection(b);
+  let H = H0;
   const style = b.style || 'thematic';
   const span = world ? 360 : vb[2] - vb[0];
   const detail = b.detail || (world ? '50m' : span > 70 ? '50m' : '10m');
@@ -212,21 +229,23 @@ export function drawMap(b, h) {
   let s = '';
 
   // ── 1. 바탕 (바다·지형) ──
-  if (world) s += `<clipPath id="sp-${uid}"><path d="${gpath({ type: 'Sphere' })}"/></clipPath>`;
+  const fr = flat ? `x="${r1(flat.x)}" y="${r1(flat.y)}" width="${r1(flat.w)}" height="${r1(flat.h)}"` : '';
+  if (flat) s += `<clipPath id="sp-${uid}"><rect ${fr}/></clipPath>`;
+  else if (world) s += `<clipPath id="sp-${uid}"><path d="${gpath({ type: 'Sphere' })}"/></clipPath>`;
   const clip = world ? ` clip-path="url(#sp-${uid})"` : '';
   if (terrain && existsSync(terrainFile(b))) {
     const b64 = readFileSync(terrainFile(b)).toString('base64');
     s += `<image x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" href="data:image/jpeg;base64,${b64}"${clip}/>`;
   } else {
     if (terrain) console.warn(`  ! 지형 바탕이 없어 기본 모양으로 그림: ${b.title || b._fig}`);
-    s += world ? `<path d="${gpath({ type: 'Sphere' })}" fill="#d7eaf7"/>` : `<rect x="0" y="0" width="${W}" height="${H}" fill="#d3e8f6"/>`;
+    s += flat ? `<rect ${fr} fill="#d7eaf7"/>` : world ? `<path d="${gpath({ type: 'Sphere' })}" fill="#d7eaf7"/>` : `<rect x="0" y="0" width="${W}" height="${H}" fill="#d3e8f6"/>`;
   }
   // ── 2. 경위선 ──
   const step = b.grat || (world ? 30 : span > 60 ? 20 : span > 25 ? 10 : span > 8 ? 5 : span > 3 ? 2 : 1);
   const g = geoGraticule().step([step, step]);
   if (!world) g.extent([[Math.floor(vb[0] / step) * step, Math.floor(vb[1] / step) * step], [Math.ceil(vb[2] / step) * step + 0.001, Math.ceil(vb[3] / step) * step + 0.001]]);
   else g.extent([[-180, -80], [180, 80.001]]);
-  const gratD = b.graticule === false ? '' : gpath(g());
+  const gratD = b.graticule === false || (flat && !b.graticule) ? '' : gpath(g());
   if (gratD && !terrain) s += `<path d="${gratD}" fill="none" stroke="#bad6ec" stroke-width=".55"/>`;
 
   // ── 3. 땅 색 ──
@@ -314,7 +333,7 @@ export function drawMap(b, h) {
   if (b.choro) s += `<path d="${path(A.borders)}" fill="none" stroke="#fff" stroke-width=".45"/>`;
   else if (b.borders === false) { /* 국경선 없음 (역사 지도 등) */ }
   else if (world && style !== 'political') {
-    s += `<path d="${path(A.borders)}" fill="none" stroke="${terrain ? 'rgba(120,70,130,.75)' : '#c9c1b2'}" stroke-width="${terrain ? 0.5 : 0.45}"${terrain ? ' stroke-dasharray="2.5 1.2"' : ''}/>`;
+    s += `<path d="${path(A.borders)}" fill="none" stroke="${terrain ? 'rgba(120,70,130,.75)' : flat ? '#ffffff' : '#c9c1b2'}" stroke-width="${terrain ? 0.5 : flat ? 0.6 : 0.45}"${terrain ? ' stroke-dasharray="2.5 1.2"' : ''}/>`;
   } else {
     // 국경선: 나라 경계 자료에서 이웃끼리 맞닿은 선(한국 관점), 특별한 선(군사 분계선·실질 통제선)은 따로
     const bd = { i: path(A.borders), d: '', c: '' };
@@ -419,6 +438,22 @@ export function drawMap(b, h) {
     for (let lo = Math.ceil(vb[0] / step) * step; lo <= vb[2]; lo += step) { const [x] = proj([lo, vb[3]]); if (x > 24 && x < W - 52) s += text(x + 2, 10.5, ew(r1(lo)), { size: 8.5, cls: 'mdeg' }); }
     for (let la = Math.ceil(vb[1] / step) * step; la <= vb[3]; la += step) { const [, y] = proj([vb[0], la]); if (y > 22 && y < H - 34) s += text(3, y - 3, ns(r1(la)), { size: 8.5, cls: 'mdeg' }); }
   }
+  if (flat && b.deg !== false) {
+    const { x: fx, y: fy, w: fw, h: fh, S, N, c } = flat, x1 = fx + fw, y1 = fy + fh;
+    const lonT = (lo) => { const v = ((lo + 540) % 360) - 180; return v === 0 ? '0°' : Math.abs(v) === 180 ? '180°' : v < 0 ? `${-v}°W` : `${v}°E`; };
+    let tk = '';
+    for (let lo = Math.ceil((c - 180) / 30) * 30; lo <= c + 180; lo += 30) {
+      const x = fx + ((lo - (c - 180)) / 360) * fw;
+      tk += `M${r1(x)},${r1(y1)}v2.6M${r1(x)},${r1(fy)}v-2.2`;
+      if (lo % 60 === 0 && x > fx + 8 && x < x1 - 8) s += text(x, y1 + 11, lonT(lo), { size: 8, anchor: 'middle', cls: 'mdeg' });
+    }
+    for (let la = Math.ceil(S / 30) * 30; la <= N; la += 30) {
+      const [, y] = proj([c, la]);
+      tk += `M${r1(fx)},${r1(y)}h-2.6M${r1(x1)},${r1(y)}h2.2`;
+      if (y > fy + 5 && y < y1 - 3) s += text(fx - 4, y + 3, la === 0 ? '0°' : la < 0 ? `${-la}°S` : `${la}°N`, { size: 8, anchor: 'end', cls: 'mdeg' });
+    }
+    s += `<path d="${tk}" fill="none" stroke="#7d8791" stroke-width=".6"/>`;
+  }
   if (!world && b.north !== false) {
     const x = W - 19, y = 31;
     s += `<circle cx="${x}" cy="${y - 7}" r="12.5" fill="#fff" fill-opacity=".82"/><path d="M${x},${y - 17} L${x + 5.2},${y + 0.5} L${x},${y - 3.2} L${x - 5.2},${y + 0.5}Z" fill="#2b333b"/>`;
@@ -437,15 +472,17 @@ export function drawMap(b, h) {
   if (b.legend) {
     const size = b.legendSize || 10.5;
     const itemW = (it) => (it.line ? 26 : 16) + tw(it.label, size) + 12;
-    const rows = [[]]; let w = 0; const maxW = b.legendW || W - 120;
+    const rows = [[]]; let w = 0; const maxW = b.legendW || (flat && !b.legendAt ? W - 30 : W - 120);
     for (const it of b.legend) {
       const iw = itemW(it);
       if (b.legendV || (w + iw > maxW && rows[rows.length - 1].length)) { if (rows[rows.length - 1].length) { rows.push([]); w = 0; } }
       rows[rows.length - 1].push(it); w += iw;
     }
     const lh = size + 6.5, bw = Math.max(...rows.map((r) => r.reduce((a, it) => a + itemW(it), 0))) + 8, bh = rows.length * lh + 6;
-    const [lx, ly] = b.legendAt || [6, H - bh - 6];
-    s += `<rect x="${r1(lx)}" y="${r1(ly)}" width="${r1(bw)}" height="${r1(bh)}" rx="3" class="lgbg"/>`;
+    const below = flat && !b.legendAt;
+    const [lx, ly] = below ? [flat.x - 7, H] : b.legendAt || [6, H - bh - 6];
+    if (below) H += bh;
+    else s += `<rect x="${r1(lx)}" y="${r1(ly)}" width="${r1(bw)}" height="${r1(bh)}" rx="3" class="lgbg"/>`;
     rows.forEach((row, i) => {
       let x = lx + 7; const y = ly + 3 + (i + 1) * lh - 3;
       for (const it of row) {
@@ -464,7 +501,7 @@ export function drawMap(b, h) {
   if (b.choro?.labels) {
     const { title, labels, colors } = b.choro, sz = 9.5;
     const bw = Math.max(tw(title || '', sz), ...labels.map((l) => tw(l, sz) + 20)) + 14, bh = labels.length * 13.5 + (title ? 20 : 8);
-    const [lx, ly] = b.legendAt || [8, H - bh - 8];
+    const [lx, ly] = b.legendAt || (flat ? [flat.x + 5, flat.y + flat.h - bh - 5] : [8, H - bh - 8]);
     s += `<rect x="${r1(lx)}" y="${r1(ly)}" width="${r1(bw)}" height="${r1(bh)}" rx="3" class="lgbg"/>`;
     if (title) s += text(lx + 7, ly + 14, title, { size: sz, cls: 'lg', weight: 700 });
     labels.forEach((l, i) => {
@@ -473,7 +510,8 @@ export function drawMap(b, h) {
     });
   }
   if (!world && b.frame !== false) s += `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" fill="none" stroke="#8796a5" stroke-width="1"/>`;
-  if (world) s += `<path d="${gpath({ type: 'Sphere' })}" fill="none" stroke="#9fb6c8" stroke-width=".8"/>`;
+  if (flat) s += `<rect ${fr} fill="none" stroke="#7d8791" stroke-width=".9"/>`;
+  else if (world) s += `<path d="${gpath({ type: 'Sphere' })}" fill="none" stroke="#9fb6c8" stroke-width=".8"/>`;
   return { W, H, s };
 }
 

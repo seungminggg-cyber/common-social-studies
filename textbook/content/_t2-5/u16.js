@@ -128,7 +128,7 @@ export default {
     },
 
     {
-      t: 'diagram', kind: 'concentric', title: '누스바움의 동심원 — 나에서 인류까지', width: 80, label: '바깥 원의 사람들을 안쪽 원으로 끌어당기는 것이 세계시민의 과제',
+      t: 'diagram', kind: 'concentric', title: '누스바움의 동심원', width: 80, label: '바깥 원의 사람들을 안쪽 원으로 끌어당기는 것이 세계시민의 과제',
       rings: [{ short: '나', title: '나', text: '자기 자신' }, { short: '2', title: '가족', text: '가장 가까운 공동체' }, { short: '3', title: '이웃·지역', text: '함께 사는 지역 사회' },
         { short: '4', title: '국가', text: '같은 나라의 시민' }, { short: '5', title: '인류', text: '세계의 모든 사람' }],
     },

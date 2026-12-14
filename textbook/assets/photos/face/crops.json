@@ -1,0 +1,423 @@
+{
+ "pt-aristotle": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-epicurus": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-socrates": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-zeno": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-mencius": {
+  "how": "manual",
+  "box": [
+   58,
+   113,
+   245
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-bacon": {
+  "how": "auto",
+  "box": [
+   118,
+   7,
+   160
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-descartes": {
+  "how": "auto",
+  "box": [
+   37,
+   11,
+   323
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-kant": {
+  "how": "auto",
+  "box": [
+   31,
+   4,
+   321
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-singer": {
+  "how": "auto",
+  "box": [
+   75,
+   0,
+   285
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-regan": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-schweitzer": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-islam": {
+  "how": "manual",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-rawls": {
+  "how": "manual",
+  "box": [
+   29,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-thoreau": {
+  "how": "auto",
+  "box": [
+   47,
+   5,
+   279
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-mlk": {
+  "how": "auto",
+  "box": [
+   31,
+   0,
+   329
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-bentham": {
+  "how": "auto",
+  "box": [
+   0,
+   83,
+   277
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-beccaria": {
+  "how": "manual",
+  "box": [
+   76,
+   65,
+   173
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-nozick": {
+  "how": "auto",
+  "box": [
+   8,
+   0,
+   352
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-macintyre": {
+  "how": "manual",
+  "box": [
+   72,
+   -36,
+   166
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-sandel": {
+  "how": "manual",
+  "box": [
+   36,
+   7,
+   317
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-walzer": "no-file",
+ "pt-smith": {
+  "how": "auto",
+  "box": [
+   62,
+   0,
+   235
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-keynes": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-hayek": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-ricardo": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   344
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-galtung": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-morgenthau": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-jonas": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   304
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-confucius": {
+  "how": "manual",
+  "box": [
+   72,
+   94,
+   166
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-buddha": {
+  "how": "auto",
+  "box": [
+   59,
+   45,
+   233
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-laozi": {
+  "how": "manual",
+  "box": [
+   79,
+   -11,
+   158
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-christianity": {
+  "how": "manual",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-hinduism": {
+  "how": "manual",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-schumpeter": {
+  "how": "auto",
+  "box": [
+   0,
+   0,
+   360
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-aquinas": {
+  "how": "manual",
+  "box": [
+   79,
+   18,
+   180
+  ],
+  "img": [
+   360,
+   360
+  ]
+ },
+ "pt-mill": {
+  "how": "manual",
+  "box": [
+   4,
+   14,
+   259
+  ],
+  "img": [
+   360,
+   360
+  ]
+ }
+}

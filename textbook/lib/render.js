@@ -4,8 +4,12 @@
 // 색·배치·글꼴은 themes/*.css가 정하고, 쪽 나누기는 lib/paginate.js가 브라우저에서 합니다.
 
 import { figure, FIGURE_TYPES } from './figures.js';
+import { setFlatWorld } from './maps.js';
+import { calmFigure } from './calm.js';
+// 시안 R: 지도·그래프 색을 책 색에 맞춰 차분하게(lib/calm.js)
+const fig = (b, inl) => (STYLE === 'r' && b.t !== 'photo' ? calmFigure(figure(b, inl)) : figure(b, inl));
 import { icon } from './icons.js';
-import { hasPhoto, photoUrl, collectPhotos, credits, creditsData, shortCredit } from './photos.js';
+import { hasPhoto, photoUrl, hasFace, faceUrl, collectPhotos, credits, creditsData, shortCredit } from './photos.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -41,9 +45,13 @@ function curlyQuotes(h) {
 // 지금 그리는 시안. 시안 I(시중 교재형)만 몇몇 블록의 짜임이 다르다(나머지 시안은 예전과 같은 HTML).
 let STYLE = '';
 // 시안 I(2026-11-30)와 디자인 후보 J·K·L(2026-12-12)은 같은 짜임(개념 제목 부제 나눔, 개념 목록 쪽 번호, 띠 제목 영어 이름표 등)을 쓴다
-const NEWS = ['i', 'j', 'k', 'l', 'm', 'n'];
-// 문제집형 짜임(시안 L)을 쓰는 시안: L과 혼합 시안 M(판서 많이)·N(문제집 많이, 2026-12-12)
-const isL = () => ['l', 'm', 'n'].includes(STYLE);
+const NEWS = ['i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r'];
+// 문제집형 짜임(시안 L)을 쓰는 시안: L과 혼합 시안 M(판서 많이)·N(문제집 많이, 2026-12-12), 밤하늘 시안 O(N의 짜임 그대로, 2026-12-14)
+const isL = () => ['l', 'm', 'n', 'o', 'p', 'q', 'r'].includes(STYLE);
+// 시안 P(깔끔형)·Q(디자인형), 2026-12-14 강사가 보낸 기준 교재 두 권 느낌. 문제 파트는 실제 수능 시험지 글꼴(함초롬바탕) — themes/pq.css
+const isPQ = () => ['p', 'q', 'r'].includes(STYLE);
+// 시안 R(2026-12-14, Q 바탕 + 표지 판타지 밤하늘 색): 단원 첫머리 핵심 질문·수능 포인트 없음, 사상가 얼굴 가운데 사진, 차분한 그림 색
+const isR = () => STYLE === 'r';
 let LAST_CC = ''; // 바로 앞 개념 머리의 제목(문제집형 계열에서 같은 제목의 표 제목을 뺄 때 쓴다)
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
@@ -51,6 +59,8 @@ const OP_PHOTOS = new Set();
 // 디자인 후보 J·L의 문제 쪽(2026-12-12 강사: "문제 파트가 기존·AI 자료와 너무 비슷") — 문제 머리 줄 없이 새 짜임
 const isQ2 = () => STYLE === 'j' || isL();
 let SUBJ = ''; // 책 과목(시험지 머리에 씀)
+// 책 과목 클래스(subj-1 | subj-2): 시안 O가 표지와 같은 밤하늘 색(통합사회1 남색, 통합사회2 보라)을 고를 때 쓴다
+const subjClass = () => (/2\s*$/.test(SUBJ) ? ' subj-2' : /1\s*$/.test(SUBJ) ? ' subj-1' : '');
 // 시안마다 따로 불러오는 글꼴(node_modules). 내려받는 글꼴(에스코어 드림·G마켓 산스·페이퍼로지)은 themes/fonts-ext.css
 const THEME_FONTS = {
   i: ['@fontsource-variable/noto-sans-kr/index.css', '@fontsource/barlow-semi-condensed/500.css', '@fontsource/barlow-semi-condensed/600.css', '@fontsource/barlow-semi-condensed/700.css'],
@@ -59,6 +69,11 @@ const THEME_FONTS = {
   l: ['@fontsource/jua/400.css'],
   m: ['@fontsource/jua/400.css'],
   n: ['@fontsource/jua/400.css'],
+  o: [], // 마루 부리는 themes/o.css가 직접 불러온다('O Disp')
+  // 시험지 글꼴: 함초롬바탕(본문, 한컴 — 수능의 한양신명조 계열), 나눔명조 ExtraBold(굵은 글씨 = 견명조 느낌), 검은고딕(시험지 머리 = HY헤드라인 느낌)
+  p: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
+  q: ['@noonnu/han-batang/index.css', '@fontsource/nanum-myeongjo/800.css', '@fontsource/black-han-sans/400.css'],
+  r: ['@noonnu/han-batang/index.css', '@fontsource/black-han-sans/400.css'],
 };
 // 문제 글꼴 후보(2026-12-12, 시안 L 문제 쪽만): build-book의 qf=이름 → body에 qf-이름, 글꼴 css 연결(themes/l.css 끝)
 //  maru = 마루 부리(네이버, OFL) / hcr = 함초롬바탕(한컴, 출판물 무료) / line = LINE Seed Sans KR(OFL)
@@ -70,6 +85,9 @@ const QF_FONTS = {
 const themeFontLinks = (t) => (THEME_FONTS[t] || []).map((f) => `<link rel="stylesheet" href="../node_modules/${f}">`).join('\n');
 const themeBodyClass = (t) => ({ d: 'b theme-d', e: 'b theme-d theme-e', f: 'b theme-d theme-f', g: 'b theme-d theme-g', h: 'b theme-d theme-h' }[t]
   || (['m', 'n'].includes(t) ? `b theme-d theme-h theme-i theme-l theme-mx theme-${t} qf-line` : '')
+  || (t === 'o' ? 'b theme-d theme-h theme-i theme-l theme-mx theme-n theme-o qf-line' : '')
+  || (['p', 'q'].includes(t) ? `b theme-d theme-h theme-i theme-l theme-mx theme-n theme-pq theme-${t} qf-exam` : '')
+  || (t === 'r' ? 'b theme-d theme-h theme-i theme-l theme-mx theme-n theme-pq theme-q theme-r qf-exam' : '')
   || (NEWS.includes(t) ? `b theme-d theme-h theme-i${t === 'i' ? '' : ` theme-${t}`}` : t));
 // 수능 MINIMAP(수능판) 여부 — 책(book.edition / full.edition)이 'sn'이면 출제 빈도 기준 문구가 다르다
 let SN = false;
@@ -164,7 +182,7 @@ export function block(b) {
     case 'map':
     case 'diagram':
     case 'photo':
-      return figure(b, inl);
+      return fig(b, inl);
     case 'figrow': {
       // 그림 여러 개를 가로로 나란히 (기후 그래프 비교 등). 한글 파일에는 줄 전체를 한 장의 그림으로 넣는다.
       // sameHeight: 그림마다 가로·세로 비율대로 칸 너비를 나눠 높이를 같게(예: 세계 지도 + 유럽 지도)
@@ -172,7 +190,7 @@ export function block(b) {
         ? `<div class="fig-foot">${b.note ? `<span class="fig-note">${inl(b.note)}</span>` : ''}${b.source ? `<span class="fig-src">${esc(b.source)}</span>` : ''}</div>` : '';
       return `<div class="figrow-wrap">${b.title ? `<div class="tbl-title">${inl(b.title)}</div>` : ''}<div class="figrow"${
         b._fig ? ` data-row="${b._fig}"` : ''} style="grid-template-columns:${
-        b.sameHeight ? b.items.map((x) => `${r2((x.w || 600) / (x.h || 300))}fr`).join(' ') : `repeat(${b.cols || b.items.length},1fr)`}">${b.items.map((x) => figure(x, inl)).join('')}</div>${foot}</div>`;
+        b.sameHeight ? b.items.map((x) => `${r2((x.w || 600) / (x.h || 300))}fr`).join(' ') : `repeat(${b.cols || b.items.length},1fr)`}">${b.items.map((x) => fig(x, inl)).join('')}</div>${foot}</div>`;
     }
     case 'hub':
       return `<div class="hub"><div class="hub-center"><span>${inl(b.center)}</span></div>${b.spokes
@@ -184,7 +202,8 @@ export function block(b) {
         .join('<div class="cmp-vs"><span>VS</span></div>')}</div></div>`;
     case 'dialog':
       return `<div class="dialog">${b.rows
-        .map(([who, text]) => `<div class="dl-row"><span class="dl-who">${inl(who)}</span><span class="dl-text">${inl(text)}</span></div>`)
+        // 시안 P·Q·R: 실제 시험지처럼 사람 이름 뒤에 쌍점('갑:'), (가)·㉠ 같은 기호 뒤에는 붙이지 않음
+        .map(([who, text]) => `<div class="dl-row"><span class="dl-who">${inl(who)}${isPQ() && /^[가-힣A-Z][가-힣A-Z ]{0,5}$/.test(who) ? ':' : ''}</span><span class="dl-text">${inl(text)}</span></div>`)
         .join('')}</div>`;
     case 'source':
       return `<div class="source"><div class="src-tab"><span class="src-label">자료 읽기</span><span class="src-title">${inl(b.title)}</span></div>
@@ -209,8 +228,8 @@ export function block(b) {
         + `<span class="cc-rev">회독<i></i><i></i><i></i></span></div></div>`;
     }
     case 'pattern':
-      // 이렇게 나온다: 기출 선지 모양의 문장 O/X (문장은 새로 씀)
-      return `<div class="pat"><div class="pat-h">이렇게 나온다</div><ul>${b.items
+      // 기출 선지 O/X(옛 이름 '이렇게 나온다', 2026-12-14 강사): 기출 선지 모양의 문장 O/X (문장은 새로 씀)
+      return `<div class="pat"><div class="pat-h">기출 선지 O/X</div><ul>${b.items
         .map(([st, a, why]) => `<li><span class="pat-s">${inl(st)}</span><span class="pat-a"><i class="${a === 'O' ? 'o' : 'x'}">${a}</i></span>${why ? `<span class="pat-why">${inl(why)}</span>` : ''}</li>`)
         .join('')}</ul></div>`;
     case 'tip':
@@ -250,7 +269,8 @@ function thinkerRows(b) {
   const keys = (b.keywords || []).map((k) => `<span class="tk-key">${inl(k)}</span>`).join('');
   const terms = b.terms
     ? `<dl class="tk-terms">${b.terms.map(([k, v]) => `<div><dt>${inl(k)}</dt><dd>${inl(v)}</dd></div>`).join('')}</dl>` : '';
-  const face = hasPhoto(b.photo) ? `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">` : '';
+  const face = !hasPhoto(b.photo) ? '' : isR() && hasFace(b.photo) ? `<img class="tk-photo tk-face" src="${faceUrl(b.photo)}" alt="">`
+    : `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">`;
   parts.push(`<div class="tk tk-head${face ? ' has-photo' : ''}" data-initial="${esc([...String(b.name)][0])}">${face}<div class="tk-top"><span class="tk-name">${inl(b.name)}</span>${
     b.era ? `<span class="tk-era">${esc(b.era)}</span>` : ''}</div>${keys ? `<div class="tk-keys">${keys}</div>` : ''}</div>`
     + `<div class="tk tk-body"><div class="tk-label">핵심 주장</div><ol class="tk-claims">${b.claims
@@ -350,13 +370,13 @@ function opener(book, u) {
     <div class="opener op-i">${opPhoto}
       <div class="op-brand">MINIMAP<span>${esc(book.subject || '')}</span></div>
       <div class="op-chapter"><span>${esc(book.chapter.no)}</span>${esc(book.chapter.title)}</div>
-      <div class="op-row"><div class="op-no">${esc(u.no)}</div><h1 class="op-title">${esc(u.title)}</h1></div>
+      <div class="op-row"><div class="op-no">${esc(u.no)}</div><h1 class="op-title">${esc(u.title)}</h1></div>${STYLE === 'q' ? opRelated(u) : ''}
     </div>
-    <div class="goal">
+    ${isR() ? '' : `<div class="goal">
       <div class="goal-box goal-q"><div class="goal-label">핵심 질문</div><ul>${u.questions
         .map((q, i) => `<li><span class="gq-n">${i + 1}</span><span>${inl(q)}</span></li>`).join('')}</ul></div>
       <div class="goal-box goal-p"><div class="goal-label">수능 포인트</div><p>${inl(u.point)}</p></div>
-    </div>${conceptIndex(u)}
+    </div>`}${isR() ? '' : conceptIndex(u)}
   </div>`;
   return `<div class="top" id="u${esc(u.no)}">
     <div class="opener">
@@ -372,6 +392,13 @@ function opener(book, u) {
       <div class="goal-box goal-p"><div class="goal-label">수능 포인트</div><p>${inl(u.point)}</p></div>
     </div>${conceptIndex(u)}
   </div>`;
+}
+
+// 시안 Q 단원 첫머리 오른쪽: 이 단원 수능형 문제의 쌍둥이 원문(2028 수능 예시문항) 목록
+function opRelated(u) {
+  const tw = [...new Set((u.exam || []).map((q) => (q.twin ? String(q.twin).replace(/\s*쌍둥이\s*$/, '') : '')).filter(Boolean))];
+  if (!tw.length) return '';
+  return `<div class="op-rel"><div class="op-rel-h">관련 수능 예시문항</div><ul>${tw.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
 }
 
 // 단원 첫 쪽: 이 단원에서 배울 개념과 출제 빈도
@@ -438,13 +465,15 @@ function question2(q, n, u) {
   const cc = q.concept && u ? u.concept.find((b) => b.t === 'concept' && b.no === q.concept) : null;
   const ccT = cc ? splitTitle(String(cc.title))[0] : '';
   const twin = q.twin ? String(q.twin).replace(/\s*쌍둥이\s*$/, '') : '';
-  const foot = q.concept || q.type
-    ? `<div class="q2-foot">${q.concept ? `<span class="q2-cc">개념 ${esc(q.concept)}${ccT ? ` ${inl(ccT)}` : ''}${cc && u ? `<i class="q2-pg" data-pg="k${esc(u.no)}-${esc(q.concept)}">00</i>` : ''}</span>` : ''}${q.type ? `<span class="q2-type">${esc(q.type)}</span>` : ''}</div>` : '';
+  // 시안 P·Q: 문제는 시험지처럼 번호와 글만 두고, 난이도는 문제 끝 줄(관련 개념·유형 앞)에 글자로
+  const lvFoot = isPQ() ? `<span class="q2-lvt">난이도 <b>${esc(q.level)}</b></span>` : '';
+  const foot = q.concept || q.type || lvFoot
+    ? `<div class="q2-foot">${lvFoot}${q.concept ? `<span class="q2-cc">개념 ${esc(q.concept)}${ccT ? ` ${inl(ccT)}` : ''}${cc && u ? `<i class="q2-pg" data-pg="k${esc(u.no)}-${esc(q.concept)}">00</i>` : ''}</span>` : ''}${q.type ? `<span class="q2-type">${esc(q.type)}</span>` : ''}</div>` : '';
   // 문항 표시(data-qid): 수능판은 원래 번호(_i), 내신판은 책 속 번호(n) — 쪽 나누기에서 단원 끝 '오답 분석표'를 만들 때 쓴다
   const qid = q._i != null ? q._i : `n${n}`;
   return `<div class="row row-q"${u ? ` data-qid="${esc(u.no)}-${qid}"` : ''}${q._tid ? ` id="${esc(q._tid)}"` : ''}><div class="main"><div class="q q2 lv${lvN}">
-    <div class="q2-side"><span class="q-no">${STYLE === 'j' ? `${n}.` : two(n)}</span><span class="q2-lv lv-${esc(q.level)}">${[1, 2, 3].map((k) => `<i class="${k <= lvN ? 'on' : ''}"></i>`).join('')}<em>${esc(q.level)}</em></span></div>
-    <div class="q2-body">${twin ? `<div class="q2-twin"><b>쌍둥이</b><span>${esc(twin)}</span></div>` : ''}
+    <div class="q2-side"><span class="q-no">${STYLE === 'j' || isPQ() ? `${n}.` : two(n)}</span>${isPQ() ? '' : `<span class="q2-lv lv-${esc(q.level)}">${[1, 2, 3].map((k) => `<i class="${k <= lvN ? 'on' : ''}"></i>`).join('')}<em>${esc(q.level)}</em></span>`}</div>
+    <div class="q2-body">${twin ? `<div class="q2-twin"><b>${isPQ() ? '예시문항 쌍둥이' : '쌍둥이'}</b><span>${esc(twin)}</span></div>` : ''}
       <div class="q-stem">${inl(q.stem)}</div>
       ${data ? `<div class="q-data">${data}</div>` : ''}
       ${bogi}${choices}${foot}
@@ -524,7 +553,7 @@ function creditsSection(root, attrs) {
 }
 
 export function renderBook(book, { theme, themeName, mode, layout, paginateJs }) {
-  STYLE = theme;
+  STYLE = theme; setFlatWorld(theme === 'r');
   SUBJ = book.subject || '';
   SN = book.edition === 'sn';
   const headLeft = `${esc(book.subject)} <b>${esc(book.chapter.no)}. ${esc(book.chapter.title)}</b>`;
@@ -576,7 +605,7 @@ ${themeFontLinks(theme)}
 <link rel="stylesheet" href="../themes/base.css">
 <link rel="stylesheet" href="../themes/${theme}.css">
 </head>
-<body class="theme-${themeBodyClass(theme)} mode-${mode} tb${SN ? ' ed-sn' : ''}">
+<body class="theme-${themeBodyClass(theme)} mode-${mode} tb${SN ? ' ed-sn' : ''}${subjClass()}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>
@@ -593,24 +622,24 @@ ${themeFontLinks(theme)}
 //   주면 옛 표지 대신 속표지(mmtitle), 옛 간지 대신 MINIMAP 간지(mmdiv)를 넣는다. 나머지 쪽은 그대로.
 // 차례에 넣을 수능판 앞뒤 쪽 줄
 const tocExtra = (xs) => (xs || []).map((x) => `<li class="toc-guide toc-snx"><span class="toc-t">${esc(x.toc)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="${esc(x.id)}"></span></li>`).join('');
-// 수능판 '이 책의 구성' (12개 항목, 내신판과 같은 칸 수)
+// 수능판 '이 책의 구성' (12개 항목, 내신판과 같은 칸 수 — 2026-12-13 '예시문항 한눈에'를 빼고 '사상가 한눈에'를 따로 둠)
 const SN_GUIDE = () => [
-  ['간지', '대단원을 시작하기 전에 중단원 목록, 대단원 핵심 개념, 그 대단원의 예시문항이 묻는 것을 확인한다.'],
-  ['예시문항 한눈에', '차례 다음 쪽에 2028 수능 예시문항 가운데 이 권에 걸린 문항을 모았다. 문항마다 묻는 것과 이 책의 쌍둥이 문항 위치를 적었다.'],
-  ['단원 첫머리', '핵심 질문, 수능 포인트, 이 단원에서 배울 개념과 출제 빈도를 먼저 보고 시작한다.'],
-  ['개념 번호와 출제 빈도', '중단원을 개념 01, 02 …로 나눴다. 최다 빈출 = 예시문항 39개에 직접 나온 개념, 빈출 = 학력평가에만 나온 개념, 기본 개념 = 다른 문항의 바탕이 되는 개념.'],
-  ['개념 정리 · 빈칸', '교육과정 성취기준과 예시문항 분석으로 수능에 꼭 필요한 내용만 골랐다. <b class="nw">굵은 글씨</b>는 핵심어. 번호 빈칸의 정답은 그 쪽 맨 아래 띠에 있다.'],
-  ['날개 · 개념 더하기', '본문 옆 날개에 용어 뜻, 헷갈리는 개념, 사진을 두었다. 본문을 읽고 날개로 한 번 더 확인한다.'],
-  ['이렇게 나온다', '개념이 끝날 때마다 수능 선지 모양의 문장을 O/X로 판단한다. 틀린 문장에는 이유를 적어 두었다.'],
-  ['사상가 카드', '핵심 주장 → 원전 읽기 → 선지로 확인하기 → 헷갈리지 말자. 책 끝 \'사상가 한눈에\'에서 이 권의 사상가를 한 표로 다시 본다.'],
-  ['그래프 · 지도 · 자료 읽기', '수능 자료와 같은 모양으로 그렸다. 해석 연습에서 쓰는 규칙은 책 끝 \'자료 읽기 기술 모음\'에 짧은 예와 함께 모았다.'],
-  ['한 장 정리', '중단원 끝 한 쪽에 개념별 핵심, 헷갈리지 말자, 시험 전 체크를 모았다. 시험 직전에 이 쪽만 다시 본다.'],
-  ['개념 확인', 'O/X와 빈칸 채우기로 개념을 점검한다. 틀린 문항은 그 개념으로 돌아가 다시 읽는다.'],
-  ['수능형 문제', '◆ 표시는 예시문항과 출제 의도·형식이 같은 쌍둥이 문항이다. 문제마다 관련 개념과 유형, 난이도를 적었다. 해설은 별책.'],
+  ['간지', '대단원을 시작하기 전에 중단원 목록, 대단원 핵심 개념, 그 대단원의 예시문항이 묻는 것을 확인함.'],
+  ['단원 첫머리', '핵심 질문, 수능 포인트, 이 단원에서 배울 개념과 출제 빈도를 먼저 보고 시작함.'],
+  ['개념 번호와 출제 빈도', '중단원을 개념 01, 02 …로 나눔. 최다 빈출 = 예시문항 39개에 직접 나온 개념, 빈출 = 학력평가에만 나온 개념, 기본 개념 = 다른 문항의 바탕이 되는 개념.'],
+  ['개념 정리 · 빈칸', '교육과정 성취기준과 예시문항 분석으로 수능에 꼭 필요한 내용만 고름. <b class="nw">굵은 글씨</b>는 핵심어. 번호 빈칸의 정답은 그 쪽 맨 아래 띠에 있음.'],
+  ['날개 · 개념 더하기', '본문 옆 날개에 용어 뜻, 헷갈리는 개념, 사진을 둠. 본문을 읽고 날개로 한 번 더 확인함.'],
+  ['기출 선지 O/X', '개념이 끝날 때마다 수능 선지 모양의 문장을 O/X로 판단함. 틀린 문장에는 이유를 적어 둠.'],
+  ['사상가 카드', '핵심 주장 → 원전 읽기 → 선지로 확인하기 → 헷갈리지 말자. 카드 하나에 한 사상가를 담음.'],
+  ['사상가 한눈에', '책 끝에 이 권의 사상가를 한 표로 모음. 핵심 주장 한 줄과 헷갈리는 짝을 함께 보며 시험 전에 정리함.'],
+  ['그래프 · 지도 · 자료 읽기', '수능 자료와 같은 모양으로 그림. 해석 연습에서 쓰는 규칙은 책 끝 \'자료 읽기 기술 모음\'에 짧은 예와 함께 모음.'],
+  ['한 장 정리', '중단원 끝 한 쪽에 개념별 핵심, 헷갈리지 말자, 시험 전 체크를 모음. 시험 직전에 이 쪽만 다시 봄.'],
+  ['개념 확인', 'O/X와 빈칸 채우기로 개념을 점검함. 틀린 문항은 그 개념으로 돌아가 다시 읽음.'],
+  ['수능형 문제', '◆ 표시는 예시문항과 출제 의도·형식이 같은 쌍둥이 문항임. 문제마다 관련 개념과 유형, 난이도를 적음. 해설은 별책.'],
 ];
 
 export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null, extra = null, qf = null }) {
-  STYLE = theme;
+  STYLE = theme; setFlatWorld(theme === 'r');
   SUBJ = full.subject || '';
   SN = full.edition === 'sn';
   const { subject, chapters } = full;
@@ -672,33 +701,33 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
     </div></div>`);
     // 이 책의 구성 (차례보다 앞, 2026-11-07 강사)
     const GUIDE = [
-      mm ? ['간지', '대단원을 시작하기 전에 중단원 목록과 대단원 핵심 개념을 먼저 확인한다.']
-        : ['간지 · 학습 계획표', '대단원을 시작하기 전에 중단원 목록과 꼭 잡을 내용을 확인하고, 뒷면의 계획표에 공부한 날과 점수를 적는다.'],
-      ['단원 첫머리', '핵심 질문, 수능 포인트, 이 단원에서 배울 개념과 출제 빈도를 먼저 보고 시작한다.'],
-      ['개념 번호와 출제 빈도', `중단원을 개념 01, 02 …로 나눴다. 별은 최근 기출 9회에서 그 개념이 나온 정도: ★ 기본 개념, ★★ 빈출, ★★★ 최다 빈출.`],
-      ['개념 정리 · 빈칸', `${esc(full.basis || '교과서 9종의 공통 내용')}을 수능에 맞게 정리했다. <b class="nw">굵은 글씨</b>는 핵심어. 번호 빈칸의 정답은 그 쪽 맨 아래 띠에 있다.`],
-      ['날개 · 개념 더하기', '본문 옆 날개에 용어 뜻, 헷갈리는 개념, 사진을 두었다. 본문을 읽고 날개로 한 번 더 확인한다.'],
-      ['이렇게 나온다', '개념이 끝날 때마다 기출 선지 모양의 문장을 O/X로 판단한다. 틀린 문장에는 이유를 적어 두었다.'],
-      ['사상가 카드', '핵심 주장 → 원전 읽기 → 기출 선지로 확인하기 → 헷갈리지 말자. 사상가 문제는 카드 한 장으로 끝낸다.'],
-      ['그래프 · 지도 · 자료 읽기', '수능 자료와 같은 모양으로 그렸다. 그림 아래의 설명과 출처, "개념도·가상 자료" 표시를 함께 읽는다.'],
-      ['한 장 정리', '중단원 끝 한 쪽에 개념별 핵심, 헷갈리지 말자, 시험 전 체크를 모았다. 시험 직전에 이 쪽만 다시 본다.'],
-      ['개념 확인', `O/X와 빈칸 채우기로 개념을 점검한다.${mm ? ' 틀린 문항은 그 개념으로 돌아가 다시 읽는다.' : ' 맞힌 개수를 학습 계획표에 적는다.'}`],
-      ['수능형 문제', '문제마다 관련 개념 번호와 문제 유형, 난이도를 적었다. 틀리면 그 개념으로 돌아가 다시 읽는다. 해설은 별책.'],
-      ['정리 노트', '남는 칸에 핵심어를 다시 쓰거나 틀린 문제를 적는다. 시험 직전에 다시 볼 한 줄 정리를 직접 만든다.'],
+      mm ? ['간지', '대단원을 시작하기 전에 중단원 목록과 대단원 핵심 개념을 먼저 확인함.']
+        : ['간지 · 학습 계획표', '대단원을 시작하기 전에 중단원 목록과 꼭 잡을 내용을 확인하고, 뒷면의 계획표에 공부한 날과 점수를 적음.'],
+      ['단원 첫머리', '핵심 질문, 수능 포인트, 이 단원에서 배울 개념과 출제 빈도를 먼저 보고 시작함.'],
+      ['개념 번호와 출제 빈도', `중단원을 개념 01, 02 …로 나눔. 별은 최근 기출 9회에서 그 개념이 나온 정도: ★ 기본 개념, ★★ 빈출, ★★★ 최다 빈출.`],
+      ['개념 정리 · 빈칸', `${esc(full.basis || '교과서 9종의 공통 내용')}을 수능에 맞게 정리함. <b class="nw">굵은 글씨</b>는 핵심어. 번호 빈칸의 정답은 그 쪽 맨 아래 띠에 있음.`],
+      ['날개 · 개념 더하기', '본문 옆 날개에 용어 뜻, 헷갈리는 개념, 사진을 둠. 본문을 읽고 날개로 한 번 더 확인함.'],
+      ['기출 선지 O/X', '개념이 끝날 때마다 기출 선지 모양의 문장을 O/X로 판단함. 틀린 문장에는 이유를 적어 둠.'],
+      ['사상가 카드', '핵심 주장 → 원전 읽기 → 기출 선지로 확인하기 → 헷갈리지 말자. 사상가 문제는 카드 한 장으로 끝냄.'],
+      ['그래프 · 지도 · 자료 읽기', '수능 자료와 같은 모양으로 그림. 그림 아래의 설명과 출처, "개념도·가상 자료" 표시를 함께 읽음.'],
+      ['한 장 정리', '중단원 끝 한 쪽에 개념별 핵심, 헷갈리지 말자, 시험 전 체크를 모음. 시험 직전에 이 쪽만 다시 봄.'],
+      ['개념 확인', `O/X와 빈칸 채우기로 개념을 점검함.${mm ? ' 틀린 문항은 그 개념으로 돌아가 다시 읽음.' : ' 맞힌 개수를 학습 계획표에 적음.'}`],
+      ['수능형 문제', '문제마다 관련 개념 번호와 문제 유형, 난이도를 적음. 틀리면 그 개념으로 돌아가 다시 읽음. 해설은 별책.'],
+      ['정리 노트', '남는 칸에 핵심어를 다시 쓰거나 틀린 문제를 적음. 시험 직전에 다시 볼 한 줄 정리를 직접 만듦.'],
     ];
     // 시안 M·N(문제집형): 출제 빈도 도장, 개념 PLUS, 문제 끝 '다시 보기', 단원 끝 오답 분석표에 맞춰 설명을 바꾼다(2026-12-12)
     if (isL() && !SN) {
-      GUIDE[2][1] = '중단원을 개념 01, 02 …로 나눴다. 개념 제목 옆 도장은 최근 기출 9회에서 그 개념이 나온 정도: 기본 개념, 빈출, 최다 빈출.';
+      GUIDE[2][1] = '중단원을 개념 01, 02 …로 나눔. 개념 제목 옆 도장은 최근 기출 9회에서 그 개념이 나온 정도: 기본 개념, 빈출, 최다 빈출.';
       GUIDE[4][0] = '날개 · 개념 PLUS';
-      GUIDE[10][1] = '번호 아래 별이 난이도(하·중·상). 문제 끝 "다시 보기"에 관련 개념과 쪽 번호, 유형을 적었다. 틀리면 그 쪽으로 돌아간다. 해설은 별책.';
-      GUIDE[11] = ['정리 노트 · 오답 분석표', '남는 칸에 핵심어를 다시 쓴다. 단원 끝 오답 분석표에는 틀린 문제의 까닭과 다시 푼 날을 적는다.'];
+      GUIDE[10][1] = '번호 아래 별이 난이도(하·중·상). 문제 끝 "다시 보기"에 관련 개념과 쪽 번호, 유형을 적음. 틀리면 그 쪽으로 돌아감. 해설은 별책.';
+      GUIDE[11] = ['정리 노트 · 오답 분석표', '남는 칸에 핵심어를 다시 씀. 단원 끝 오답 분석표에는 틀린 문제의 까닭과 다시 푼 날을 적음.'];
     }
     if (SN) GUIDE.splice(0, GUIDE.length, ...SN_GUIDE(mm));
     if (!S0) add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
       <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
       ${mm // MINIMAP 완성본: 공부 순서 줄 없이 12개 항목만(2026-11-07 강사)
         ? ''
-        : '<div class="guide-flow"><span>1회독</span> 개념을 읽으며 빈칸 채우기와 이렇게 나온다 → <span>2회독</span> 개념 확인과 수능형 문제 풀기 → <span>시험 직전</span> 한 장 정리·오답 노트 다시 보기</div>'}
+        : '<div class="guide-flow"><span>1회독</span> 개념을 읽으며 빈칸 채우기와 기출 선지 O/X → <span>2회독</span> 개념 확인과 수능형 문제 풀기 → <span>시험 직전</span> 한 장 정리·오답 노트 다시 보기</div>'}
     </div></div>`);
 
     // 차례
@@ -708,7 +737,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       <ul class="toc-list"><li class="toc-guide"><span class="toc-t">이 책의 구성</span><span class="toc-dots"></span><span class="toc-pg" data-pg="guide"></span></li>${tocExtra(extra?.front)}
       ${chapters.map((ch, i) => `<li class="toc-ch"><span class="toc-chno">${esc(ch.chapter.no)}</span><span class="toc-t">${esc(ch.chapter.title)}</span><span class="toc-dots"></span><span class="toc-pg" data-pg="ch${i}"></span></li>${tocUnits(ch)}`).join('')}
       ${tocExtra(extra?.back)}</ul><div class="toc-foot">별책 · 정답과 해설</div></div></div>`);
-    // 수능판 앞쪽(예시문항 한눈에): 차례 뒤, 첫 대단원 앞
+    // 수능판 앞쪽(지금은 없음 — 예시문항 한눈에는 2026-12-13 뺌): 차례 뒤, 첫 대단원 앞
     for (const x of extra?.front || []) add(x.kind, `data-head-left="${esc(subject)} <b>${esc(x.head)}</b>" data-head-right="수능 대비"`, x.html);
     chapters.forEach((ch, ci) => {
       const d = full.dividers?.[ch.chapter.no] || {};
@@ -795,7 +824,7 @@ ${themeFontLinks(theme)}${qf ? (QF_FONTS[qf] || []).map((f) => `\n<link rel="sty
 ${theme === 'd' || theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../themes/d-book.css">' : ''}
 ${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../themes/h-book.css">' : ''}${SN ? '\n<link rel="stylesheet" href="../themes/sn-book.css">' : ''}
 </head>
-<body class="theme-${themeBodyClass(theme)} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}${qf ? ` qf-${qf}` : ''}">
+<body class="theme-${themeBodyClass(theme)} mode-${mode} full-book part-${part} tb${mm ? ' mmbook' : ''}${SN ? ' ed-sn' : ''}${qf ? ` qf-${qf}` : ''}${subjClass()}">
 <div id="book"></div>
 <div id="source">${sections.join('\n')}</div>
 <script>window.LAYOUT = ${JSON.stringify(layout)};</script>
@@ -805,5 +834,5 @@ ${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../theme
 
 // ── 문제집 MINT(기출변형/MINT, 2026-12-13)가 개념서의 문제 짜임(시안 N)을 그대로 쓰도록 내보낸다 ──
 // 개념서 빌드에는 영향이 없다(부르지 않으면 아무것도 바뀌지 않음).
-export function setRenderContext({ theme, subject = '', sn = false }) { STYLE = theme; SUBJ = subject; SN = sn; }
+export function setRenderContext({ theme, subject = '', sn = false }) { STYLE = theme; SUBJ = subject; SN = sn; setFlatWorld(theme === 'r'); }
 export { question as renderQuestion, CIRCLED, themeBodyClass };

@@ -1,0 +1,97 @@
+/* 자동 생성: node tools/calm-css.mjs — 시안 R 그림 색(차분하게). base.css의 그림 색을 lib/calm.js로 바꾼 것 */
+.theme-r .fig-svg .grid { stroke: #e5e7e9; }
+.theme-r .fig-svg .dot { stroke: #ffffff; }
+.theme-r .fig-svg .in { fill: #ffffff; }
+.theme-r .fig-svg .in.s4, .theme-r .fig-svg .in.s5 { fill: #222222; }
+.theme-r .fig-svg .pie { stroke: #ffffff; }
+.theme-r .fig-svg .vi { fill: #3c4249; }
+.theme-r .fig-svg .sea { fill: #e2ebf1; }
+.theme-r .fig-map .fig-svg .sea { fill: #e2ebf1; }
+.theme-r .fig-svg .sphere { fill: #e2ebf1; stroke: #c3cdd4; }
+.theme-r .fig-svg .grat { stroke: #dae3e8; }
+.theme-r .fig-svg .land { fill: #f6f5f2; stroke: #b9c1c8; }
+.theme-r .fig-svg .eq { stroke: #92a1ab; }
+.theme-r .fig-svg .pin { stroke: #ffffff; }
+.theme-r .fig-svg .mapl { fill: #303841; }
+.theme-r .fig-svg .pin.k1, .theme-r .fig-svg .fl.k1 { fill: #c46161; }
+.theme-r .fig-svg .pin.k2, .theme-r .fig-svg .fl.k2 { fill: #c18e46; }
+.theme-r .fig-svg .pin.k3, .theme-r .fig-svg .fl.k3 { fill: #4d9b5c; }
+.theme-r .fig-svg .pin.k4, .theme-r .fig-svg .fl.k4 { fill: #407db5; }
+.theme-r .fig-svg .pin.k5, .theme-r .fig-svg .fl.k5 { fill: #8a73ce; }
+.theme-r .fig-svg .arrow.warm { stroke: #c46161; }
+.theme-r .fig-svg .arrow.cold { stroke: #407db5; }
+.theme-r .fig-svg .ahd-warm { fill: #c46161; }
+.theme-r .fig-svg .ahd-cold { fill: #407db5; }
+.theme-r .fig-svg .pin.k7, .theme-r .fig-svg .fl.k7 { fill: #318593; }
+.theme-r .fig-svg .pin.k8, .theme-r .fig-svg .fl.k8 { fill: #b54a70; }
+.theme-r .fig-svg .hl.k1 { fill: #c46161; }
+.theme-r .fig-svg .hl.k2 { fill: #c18e46; }
+.theme-r .fig-svg .hl.k3 { fill: #4d9b5c; }
+.theme-r .fig-svg .hl.k4 { fill: #407db5; }
+.theme-r .fig-svg .hl.k5 { fill: #8a73ce; }
+.theme-r .fig-svg .hl.k7 { fill: #318593; }
+.theme-r .fig-svg .hl.k8 { fill: #b54a70; }
+.theme-r .fig-svg .arrow.k1 { stroke: #c46161; }
+.theme-r .fig-svg .arrow.k2 { stroke: #c18e46; }
+.theme-r .fig-svg .arrow.k3 { stroke: #4d9b5c; }
+.theme-r .fig-svg .arrow.k4 { stroke: #407db5; }
+.theme-r .fig-svg .arrow.k5 { stroke: #8a73ce; }
+.theme-r .fig-svg .arrow.k7 { stroke: #318593; }
+.theme-r .fig-svg .arrow.k8 { stroke: #b54a70; }
+.theme-r .fig-svg .ahd-k1 { fill: #c46161; }
+.theme-r .fig-svg .ahd-k2 { fill: #c18e46; }
+.theme-r .fig-svg .ahd-k3 { fill: #4d9b5c; }
+.theme-r .fig-svg .ahd-k4 { fill: #407db5; }
+.theme-r .fig-svg .ahd-k5 { fill: #8a73ce; }
+.theme-r .fig-svg .ahd-k7 { fill: #318593; }
+.theme-r .fig-svg .ahd-k8 { fill: #b54a70; }
+.theme-r .fig-svg .lgbg { fill: #ffffff; stroke: #d5d9de; }
+.theme-r .fig-svg .fl.s6 { fill: #39ac8a; }
+.theme-r .fig-svg .fl.s8 { fill: #cd7493; }
+.theme-r .fig-svg .in.s7 { fill: #222222; }
+.theme-r .fig-svg .msea { fill: #4a77a3; }
+.theme-r .fig-svg .mriver { fill: #437bae; }
+.theme-r .fig-svg .mterr { fill: #71543b; }
+.theme-r .fig-svg .mregion { fill: #715941; }
+.theme-r .fig-svg .mdeg { fill: #54697f; }
+.theme-r .fig-svg .mnorth, .theme-r .fig-svg .mscale { fill: #3c4249; }
+.theme-r .fig-svg .city { fill: #ffffff; stroke: #222222; }
+.theme-r .fig-svg .ring.k1 { fill: #c46161; stroke: #c46161; }
+.theme-r .fig-svg .ring.k2 { fill: #c18e46; stroke: #c18e46; }
+.theme-r .fig-svg .ring.k3 { fill: #4d9b5c; stroke: #4d9b5c; }
+.theme-r .fig-svg .ring.k4 { fill: #407db5; stroke: #407db5; }
+.theme-r .fig-svg .ring.k8 { fill: #b54a70; stroke: #b54a70; }
+.theme-r .dg-badge { color: #ffffff; }
+.theme-r .dg-arc { stroke: #a7aeb5; }
+.theme-r .dg-ahd { fill: #a7aeb5; }
+.theme-r .dg-ccenter { background: var(--c1-soft, #eff3f4); border: 1px solid var(--c1-line, #d1dcde); }
+.theme-r .dg-ring { stroke: #ffffff; }
+.theme-r .dg-rlabel { fill: #303841; }
+.theme-r .dg-dot { color: #ffffff; }
+.theme-r .dg-tri { fill: var(--c1-pale, #f4fafb); stroke: var(--c1-line, #c2d8db); }
+.theme-r .dg-split { stroke: #a7aeb5; }
+.theme-r .dg-sn { color: #ffffff; }
+.theme-r .dg-timeline::before { background: linear-gradient(90deg, var(--c1-line, #c2d8db), var(--c1, #39838c)); }
+.theme-r .dg-pin { background: #ffffff; }
+.theme-r .dg-lbox { color: #ffffff; }
+.theme-r .dg-lbox b { color: #ffffff; }
+.theme-r .dg-ltext { color: #3f4851; border-left: 2px solid var(--c1-line, #c2d8db); }
+.theme-r .dg-et { fill: #ffffff; }
+.theme-r .dg-ea.real { stroke: #4b88bf; }
+.theme-r .dg-ea.money { stroke: #c27449; }
+.theme-r .dg-ea.gov { stroke: #c27449; }
+.theme-r .dg-eah.real { fill: #4b88bf; }
+.theme-r .dg-eah.money { fill: #c27449; }
+.theme-r .dg-el { stroke: #ffffff; }
+.theme-r .dg-el.real { fill: #5b7d9a; }
+.theme-r .dg-el.money, .theme-r .dg-el.gov { fill: #af5c3a; }
+.theme-r .dg-ccard { background: #ffffff; }
+.theme-r .dg-cc { stroke: #ffffff; }
+.theme-r .dg-cc.b { fill: #c27449; }
+.theme-r .dg-cc.c { fill: #8a73ce; }
+.theme-r .dg-cct { fill: #ffffff; }
+.theme-r .dg-cleg i.b { background: #c27449; }
+.theme-r .dg-cleg i.c { background: #8a73ce; }
+.theme-r .dg-vc { stroke: #ffffff; }
+.theme-r .dg-vt { fill: #303841; }
+.theme-r .fig-ic { background: var(--c1, #39838c); color: #ffffff; }
