@@ -72,7 +72,7 @@ function titleMint(c, { dark = false, y = 214 } = {}) {
       <div style="margin-top:1.5mm;font-family:'MPaper';font-weight:900;font-size:96pt;line-height:.9;letter-spacing:-.02em;color:${ink};text-shadow:${glow}">MINT</div>
       <div style="margin-top:2.6mm;font-family:'MPaper';font-weight:700;font-size:17pt;color:${sub};letter-spacing:-.01em;text-shadow:${glow}">${c.kind}<span style="font-weight:400;font-size:12.5pt;margin-left:2.4mm;opacity:.9">방학에도, 꾸준하게</span></div>
     </div>
-    <div class="abs" style="right:16mm;top:281mm;font-family:'MPaper';font-weight:600;font-size:10pt;color:${ink};letter-spacing:.06em;text-shadow:${glow}"><span style="font-weight:400;font-size:8.6pt;margin-right:2mm;opacity:.8">저자</span>승민T</div>`;
+    <div class="abs" style="right:16mm;top:281mm;font-family:'MPaper';font-weight:600;font-size:10pt;color:${ink};letter-spacing:.06em;text-shadow:${glow}"><span style="font-weight:400;font-size:8.6pt;margin-right:2mm;opacity:.8">저자</span>이승민</div>`;
 }
 const sky = (c) => `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.skyTop}"/><stop offset=".5" stop-color="${c.skyMid}"/><stop offset="1" stop-color="${c.skyLow}"/></linearGradient>`;
 const grain = `<rect x="${R0}" y="${R0}" width="${RW}" height="${RH}" filter="url(#grain)"/>`;
