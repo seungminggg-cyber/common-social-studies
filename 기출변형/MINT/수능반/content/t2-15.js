@@ -58,12 +58,15 @@ export default {
       level: '상', est: 47, concept: '03', type: '그래프 해석',
       stem: '지도는 네 나라 A~D를, 그래프는 이 나라들의 1차 에너지 소비 구성을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, (가)~(라)는 각각 석탄, 석유, 수력, 천연가스 중 하나이다.)',
       data: [
-        { t: 'map', view: 'world', w: 430, h: 205, width: 100, rivers: false, lakes: false,
+        // 지도 글씨를 키우려고 그림 좌표 폭을 줄이고(430 → 300, 인쇄 크기는 같음) A~D는 큰 글씨 이름표로(검수 2026-12-15)
+        { t: 'map', view: 'world', w: 300, h: 143, width: 100, rivers: false, lakes: false,
           highlight: [
-            { country: 'CAN', fill: '#b3aa9b', label: 'A', at: [-105, 60] },
-            { country: 'RUS', fill: '#7f776b', label: 'B', at: [95, 62] },
-            { country: 'IND', fill: '#b3aa9b', label: 'C', at: [78, 22] },
-            { country: 'USA', fill: '#7f776b', label: 'D', at: [-100, 39] },
+            { country: 'CAN', fill: '#b3aa9b' }, { country: 'RUS', fill: '#7f776b' },
+            { country: 'IND', fill: '#b3aa9b' }, { country: 'USA', fill: '#7f776b' },
+          ],
+          labels: [
+            { at: [-105, 54], text: 'A', size: 16, cls: 'country' }, { at: [95, 56], text: 'B', size: 16, cls: 'country' },
+            { at: [78, 16], text: 'C', size: 16, cls: 'country' }, { at: [-100, 33], text: 'D', size: 16, cls: 'country' },
           ] },
         { t: 'chart', kind: 'stack100', w: 430, rowH: 21, width: 100,
           categories: ['A', 'B', 'C', 'D'],
@@ -76,7 +79,7 @@ export default {
             { name: '그 밖의 재생', values: [5.3, 0.3, 5.8, 9.8] },
           ],
           unit: '(단위: %) 2024년',
-          note: '그 밖의 재생은 수력을 뺀 재생 에너지(풍력·태양광·바이오 등)이다.',
+          note: '그 밖의 재생은 수력을 뺀 재생 에너지(풍력·태양광·바이오 등)이다. 좁은 칸의 값: A의 (가) 2.1, B의 그 밖의 재생 0.3, C의 원자력 1.2, D의 (다) 2.2',
           source: '자료: Our World in Data(Energy Institute 세계 에너지 통계 바탕)' },
       ],
       choices: [
@@ -245,7 +248,7 @@ export default {
             { name: '그 밖의 재생', values: [8.6, 4.5] },
           ],
           unit: '(단위: %) 2024년',
-          note: '2024년 1인당 이산화 탄소 배출량: 세계 평균 약 4.7톤, 대한민국 약 11톤',
+          note: '2024년 1인당 이산화 탄소 배출량: 세계 평균 약 4.7톤, 대한민국 약 11톤. 좁은 칸의 값: 대한민국의 수력 0.3',
           source: '자료: Our World in Data(Energy Institute 세계 에너지 통계, Global Carbon Project 바탕)' },
       ],
       bogi: [

@@ -125,7 +125,7 @@ export default {
       level: '상', est: 48, concept: '03', type: '그래프 해석',
       stem: '그래프는 (가)~(다) 나라의 A, B 인구 비율을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, A, B는 각각 도시 인구, 촌락 인구 중 하나이고, ( ) 안은 총인구이며, 도시화율 20% 미만은 초기 단계, 80% 이상은 종착 단계, 그 사이는 가속화 단계로 봄.)',
       data: [
-        { t: 'chart', kind: 'stack100', w: 380, rowH: 22,
+        { t: 'chart', kind: 'stack100', w: 290, rowH: 19,
           categories: ['(가) 1970년(3,000만 명)', '(가) 2020년(5,000만 명)', '(나) 1970년(5,000만 명)', '(나) 2020년(6,000만 명)', '(다) 1970년(2,000만 명)', '(다) 2020년(8,000만 명)'],
           series: [{ name: 'A', values: [60, 12, 25, 18, 88, 65] }, { name: 'B', values: [40, 88, 75, 82, 12, 35] }],
           source: '가상 자료' },
@@ -149,11 +149,11 @@ export default {
       level: '중', est: 42, concept: '03', type: '자료 해석',
       stem: '다음은 도시화에 대한 수업 장면이다. 옳게 말한 학생만을 고른 것은?',
       data: [
-        { t: 'chart', kind: 'line', schematic: true, legend: false, w: 400, h: 150,
+        { t: 'chart', kind: 'line', schematic: true, legend: false, w: 300, h: 115,
           x: { min: 0, max: 10, label: '시간' }, y: { min: 0, max: 10, label: '도시화율' },
           series: [
-            { name: '(가)', points: [[0, 1.2], [2.5, 2.8], [5, 5.2], [7, 7.2], [10, 8.4]], smooth: true, color: 2, end: '(가)' },
-            { name: '(나)', points: [[0, 0.6], [5, 1.0], [6.5, 2.2], [8, 4.4], [10, 6.4]], smooth: true, color: 3, end: '(나)' },
+            { name: '(가)', points: [[0, 1.2], [2.5, 2.8], [5, 5.2], [7, 7.2], [10, 8.4]], smooth: true, color: 2, end: '(가)', endDy: -3 },
+            { name: '(나)', points: [[0, 0.6], [5, 1.0], [6.5, 2.2], [8, 4.4], [10, 6.4]], smooth: true, color: 3, end: '(나)', endDy: 4 },
           ] },
         { t: 'dialog', rows: [
           ['교사', '(가), (나)는 선진국과 개발 도상국의 도시화 과정을 나타낸 것입니다. 무엇을 알 수 있을까요?'],
