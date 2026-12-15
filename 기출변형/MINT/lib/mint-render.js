@@ -36,7 +36,7 @@ function corePage(cls, u, info, pages) {
     return `<div class="sm-c st${st}"><div class="sm-ch"><b>${esc(c.no)}</b><span>${inl(c.title || short(cc.title))}</span>${freqTag(st)}${pg ? `<i class="mt-pg">${pg}쪽</i>` : ''}</div><ul>${c.lines
       .map((l) => `<li>${sentBreak(inl(l))}</li>`).join('')}</ul></div>`;
   }).join('');
-  const traps = u.core.traps?.length ? `<div class="sm-traps"><div class="sm-th">헷갈리는 짝</div><table><tbody>${u.core.traps
+  const traps = u.core.traps?.length ? `<div class="sm-traps"><div class="sm-th">헷갈리는 포인트</div><table><tbody>${u.core.traps
     .map(([a, b]) => `<tr><th>${inl(a)}</th><td>${sentBreak(inl(b))}</td></tr>`).join('')}</tbody></table></div>` : '';
   const top = `<div class="top" id="u${esc(u.unit)}"><div class="opener op-i mt-op" data-bubble="${esc(C.bubble)}">
       <div class="op-chapter"><span>${esc(info.chapter.no)}</span>${esc(info.chapter.title)}</div>
@@ -51,8 +51,8 @@ function corePage(cls, u, info, pages) {
 function examTop(cls, u, subject) {
   const C = CLASS[cls];
   const n = u.exam.length, lv = (x) => u.exam.filter((q) => q.level === x).length;
-  // 내신반(강사 2026-12-15): 띠 옆 문항 수·상중하 개수, 이름·푼 날·맞힌 개수 칸을 뺀다(제목 '실전 문제'는 그대로)
-  const plain = cls === '내신반';
+  // 두 반(강사 2026-12-15): 띠 옆 문항 수·상중하 개수, 이름·푼 날·맞힌 개수 칸을 뺀다(제목은 그대로)
+  const plain = true;
   return `<div class="top" id="e${esc(u.unit)}"><div class="band band-exam xp">
       <div class="xp-top"><span class="xp-src">MINT ${esc(C.label)} · ${esc(subject)}</span><span class="xp-unit"><b>${esc(u.unit)}</b>${esc(u.title)}</span></div>
       <div class="xp-mid"><span class="xp-title">${esc(C.examTitle)}</span>${plain ? '' : `<span class="xp-sub">${n}문항 · 중 ${lv('중')} · 상 ${lv('상')}</span>`}</div>
