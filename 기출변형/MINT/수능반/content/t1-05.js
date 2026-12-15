@@ -155,7 +155,7 @@ export default {
       level: '중', est: 32, concept: '04', type: '그래프 해석',
       stem: '그래프는 서울과 A~D 지역의 기온의 연교차와 여름 강수 집중률을 나타낸 것이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은? (단, A~D는 모두 북반구의 저지대이고, 건조 기후가 아니다.)',
       data: [
-        { t: 'chart', kind: 'scatter', w: 280, h: 170,
+        { t: 'chart', kind: 'scatter', w: 290, h: 166,
           x: { min: 0, max: 45, step: 15, label: '기온의 연교차(℃)' }, y: { min: 0, max: 80, step: 20, label: '여름 강수 집중률(%)' },
           groups: [{ name: '지역', points: [[28, 63], [2, 22], [12, 26], [15, 7], [40, 66]] }],
           labels: [
@@ -237,7 +237,7 @@ export default {
       data: [
         { t: 'p', text: '(가) 빗물과 지하수가 오랜 세월 바위를 녹여 땅속에 굴이 생겼고, 천장에는 돌이 고드름처럼 매달려 있다.' },
         { t: 'p', text: '(나) 땅속에서 데워진 물과 김이 곳곳에서 솟고, 비탈은 땅속에서 뿜어져 나온 물질이 쌓인 검은 흙으로 덮여 있다.' },
-        { t: 'venn', h: 100, w: 200, width: 80, left: { label: '(가)' }, right: { label: '(나)' }, both: {} },
+        { t: 'venn', h: 92, w: 240, width: 76, left: { label: '(가)' }, right: { label: '(나)' }, both: {} },
       ],
       bogi: [
         'A: 이 지형의 암석은 시멘트의 원료로 쓰인다.',

@@ -199,7 +199,7 @@ export default {
       stem: '그래프는 가상의 갑국 정부 지출의 구성을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, 갑국의 정부 지출 총액은 t년 80조 원, t+10년 160조 원이다.)',
       data: [
         { t: 'p', text: '갑국은 t년에 이웃 나라와 정전 협정을 맺었고, 그 뒤 두 나라 사이에 무력 충돌은 일어나지 않았다.' },
-        { t: 'chart', kind: 'stack100', w: 330, rowH: 38, categories: ['t년', 't+10년'],
+        { t: 'chart', kind: 'stack100', w: 250, rowH: 40, legendWrap: true, smallOut: true, categories: ['t년', 't+10년'],
           series: [
             { name: '국방', values: [45, 25] },
             { name: '보건·의료', values: [15, 25] },
