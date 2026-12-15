@@ -104,9 +104,9 @@ export default {
       level: '상', est: 48, concept: '02', type: '그래프 해석',
       stem: '그래프는 A, B 지역의 기후 값에서 서울의 기후 값을 뺀 차이를 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, A, B는 모두 해발 고도가 낮다.)',
       data: [
-        { t: 'chart', kind: 'climdiff', what: 'temp', label: '월평균 기온 차이', y: { min: -20, max: 30, step: 10 }, w: 360, h: 150,
+        { t: 'chart', kind: 'climdiff', what: 'temp', label: '월평균 기온 차이', y: { min: -20, max: 30, step: 10 }, w: 270, h: 128,
           series: [{ name: 'A', values: minus(MED.temp, SEOUL.temp) }, { name: 'B', values: minus(SOUTH.temp, SEOUL.temp), color: 3 }] },
-        { t: 'chart', kind: 'climdiff', what: 'precip', label: '월 강수량 차이', y: { min: -450, max: 150, step: 150 }, w: 360, h: 150,
+        { t: 'chart', kind: 'climdiff', what: 'precip', label: '월 강수량 차이', y: { min: -450, max: 150, step: 150 }, w: 270, h: 128,
           series: [{ name: 'A', values: minus(MED.precip, SEOUL.precip) }, { name: 'B', values: minus(SOUTH.precip, SEOUL.precip), color: 3 }],
           source: 'A·B: 가상 자료, 서울: 기상청 평년값(1991~2020) 근삿값' },
       ],
@@ -155,7 +155,7 @@ export default {
       level: '중', est: 32, concept: '04', type: '그래프 해석',
       stem: '그래프는 서울과 A~D 지역의 기온의 연교차와 여름 강수 집중률을 나타낸 것이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은? (단, A~D는 모두 북반구의 저지대이고, 건조 기후가 아니다.)',
       data: [
-        { t: 'chart', kind: 'scatter', w: 360, h: 210,
+        { t: 'chart', kind: 'scatter', w: 280, h: 170,
           x: { min: 0, max: 45, step: 15, label: '기온의 연교차(℃)' }, y: { min: 0, max: 80, step: 20, label: '여름 강수 집중률(%)' },
           groups: [{ name: '지역', points: [[28, 63], [2, 22], [12, 26], [15, 7], [40, 66]] }],
           labels: [
@@ -237,7 +237,7 @@ export default {
       data: [
         { t: 'p', text: '(가) 빗물과 지하수가 오랜 세월 바위를 녹여 땅속에 굴이 생겼고, 천장에는 돌이 고드름처럼 매달려 있다.' },
         { t: 'p', text: '(나) 땅속에서 데워진 물과 김이 곳곳에서 솟고, 비탈은 땅속에서 뿜어져 나온 물질이 쌓인 검은 흙으로 덮여 있다.' },
-        { t: 'venn', h: 112, w: 400, left: { label: '(가)' }, right: { label: '(나)' }, both: {} },
+        { t: 'venn', h: 100, w: 200, width: 80, left: { label: '(가)' }, right: { label: '(나)' }, both: {} },
       ],
       bogi: [
         'A: 이 지형의 암석은 시멘트의 원료로 쓰인다.',
