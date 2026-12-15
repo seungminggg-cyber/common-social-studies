@@ -174,6 +174,10 @@
 .mint.skin .q2-foot { display: flex; flex-wrap: wrap; gap: 0; margin-top: 1.8mm; font-family: var(--sans-i); font-size: 7pt; color: #666; line-height: 1.4; }
 .mint.skin .q2-foot > span { background: none !important; border: 0; border-radius: 0; padding: 0; font-size: 7pt; font-weight: 400; color: #666; }
 .mint.skin .q2-foot > span + span::before { content: '|'; color: #bbb; margin: 0 1.6mm; }
+/* 끝 줄은 한 덩어리 글줄로(검수 2026-12-15): 난이도·유형·쪽은 끊지 않고, 길면 개념 제목 안에서 줄이 바뀜 */
+.mint.skin .q2-foot { display: block; }
+.mint.skin .q2-foot > span { display: inline; }
+.mint.skin .q2-lvt, .mint.skin .q2-type, .mint.skin .q2-pg { white-space: nowrap; }
 .mint.skin .q2-lvt b { font-weight: 700; color: #222; }
 .mint.skin .q2-cc::before { content: '관련 '; background: none; color: inherit; padding: 0; margin: 0; border-radius: 0; font-size: inherit; font-weight: 400; }
 .mint.skin .q2-type::before { content: '유형 '; opacity: 1; font-weight: 400; }
