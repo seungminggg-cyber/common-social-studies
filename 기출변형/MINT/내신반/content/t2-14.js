@@ -244,8 +244,8 @@ export default {
         {
           t: 'table',
           head: ['구분', '0~14세', '15~64세', '65세 이상'],
-          widths: [19, 26, 28, 27],
-          align: [null, 'center', 'center', 'center'],
+          widths: [25, 23, 27, 25],
+          align: ['center', 'center', 'center', 'center'],
           rows: [
             ['2000년', '300', '600', '100'],
             ['2030년', '150', '600', '250'],
