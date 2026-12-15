@@ -11,7 +11,7 @@ import { calmFigure } from './calm.js';
 // 시안 R: 지도·그래프 색을 책 색에 맞춰 차분하게(lib/calm.js)
 const fig = (b, inl) => (STYLE === 'r' && b.t !== 'photo' ? calmFigure(figure(b, inl)) : figure(b, inl));
 import { icon } from './icons.js';
-import { hasPhoto, photoUrl, hasFace, faceUrl, isDrawnFace, collectPhotos, credits, creditsData, shortCredit } from './photos.js';
+import { hasPhoto, photoUrl, hasFace, faceUrl, isDrawnFace, collectPhotos, collectDrawn, credits, creditsData, shortCredit } from './photos.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -326,8 +326,9 @@ function thinkerRows(b) {
   const keys = (b.keywords || []).map((k) => `<span class="tk-key">${inl(k)}</span>`).join('');
   const terms = b.terms
     ? `<dl class="tk-terms">${b.terms.map(([k, v]) => `<div><dt>${inl(k)}</dt><dd>${inl(v)}</dd></div>`).join('')}</dl>` : '';
-  const face = !hasPhoto(b.photo) ? '' : isR() && hasFace(b.photo) ? `<img class="tk-photo tk-face${isDrawnFace(b.photo) ? ' tk-drawn' : ''}" src="${faceUrl(b.photo)}" alt="">`
-    : `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">`;
+  // 2026-12-15: 그림 AI로 새로 그린 초상(FACEDIR=ai)은 원본 사진이 없는 사람(마르크스 등)도 쓴다
+  const face = isR() && hasFace(b.photo) ? `<img class="tk-photo tk-face${isDrawnFace(b.photo) ? ' tk-drawn' : ''}" src="${faceUrl(b.photo)}" alt="">`
+    : !hasPhoto(b.photo) ? '' : `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">`;
   parts.push(`<div class="tk tk-head${face ? ' has-photo' : ''}" data-initial="${esc([...String(b.name)][0])}">${face}<div class="tk-top"><span class="tk-name">${inl(b.name)}</span>${
     b.era ? `<span class="tk-era">${esc(b.era)}</span>` : ''}</div>${keys ? `<div class="tk-keys">${keys}</div>` : ''}</div>`
     + `<div class="tk tk-body"><div class="tk-label">핵심 주장</div><ol class="tk-claims">${b.claims
@@ -601,6 +602,8 @@ function creditsSection(root, attrs) {
   };
   // 쪽 나눔(paginate.js)은 .row 단위로 옮기므로, 목록을 몇 줄씩 .row로 나눠 담는다
   const rows = [];
+  // 그림 AI로 그린 사상가 초상은 사진 출처 대신 한 줄로 알림
+  if (collectDrawn(root).length) rows.push(`<div class="row"><p class="credits">${esc(D.drawnIntro || '사상가 초상은 각 인물의 널리 알려진 초상화·흉상·사진을 참고해 그림 AI(Google Gemini)로 새로 그린 그림임.')}</p></div>`);
   if (ids.length) {
     rows.push(`<div class="row"><p class="credits">${esc(D.photoIntro)}</p></div>`);
     for (let i = 0; i < ids.length; i += 4) rows.push(`<div class="row"><ol class="cr-list" start="${i + 1}">${ids.slice(i, i + 4).map(item).join('')}</ol></div>`);

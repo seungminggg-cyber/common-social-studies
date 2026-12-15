@@ -43,7 +43,20 @@ export function collectPhotos(root) {
     if (Array.isArray(x)) return x.forEach(walk);
     if (!x || typeof x !== 'object') return;
     if (x.t === 'photo') for (const it of x.items || []) if (hasPhoto(it.src)) used.add(it.src);
-    if (typeof x.photo === 'string' && hasPhoto(x.photo)) used.add(x.photo); // 사상가 초상·날개 사진
+    // 사상가 초상·날개 사진 (그림 AI로 새로 그린 사상가 초상은 원본 사진을 쓰지 않으므로 빼고 collectDrawn에서 모음)
+    if (typeof x.photo === 'string' && hasPhoto(x.photo) && !(x.t === 'thinker' && isDrawnFace(x.photo))) used.add(x.photo);
+    Object.values(x).forEach(walk);
+  };
+  walk(root);
+  return [...used];
+}
+// 책 안에서 쓴, 그림 AI로 그린 사상가 초상 id
+export function collectDrawn(root) {
+  const used = new Set();
+  const walk = (x) => {
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (!x || typeof x !== 'object') return;
+    if (x.t === 'thinker' && typeof x.photo === 'string' && isDrawnFace(x.photo)) used.add(x.photo);
     Object.values(x).forEach(walk);
   };
   walk(root);
