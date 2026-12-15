@@ -112,6 +112,7 @@ export const setFlatWorld = (v) => { FLAT = !!v; };
 // 바다·땅·선 색은 속성 대신 class(m-sea, m-land …)로 붙여 themes/r-map.css가 정한다.
 let MS = '';
 export const setMapStyle = (v) => { MS = v || ''; };
+export const getMapStyle = () => MS;
 const millerRaw = (l, p) => [l, 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * p))];
 millerRaw.invert = (x, y) => [x, 2.5 * Math.atan(Math.exp(0.8 * y)) - 0.625 * Math.PI];
 export const FLAT_M = { l: 25, r: 3, t: 3, b: 14 }; // 틀 둘레 여백(경위도 숫자 자리)

@@ -4,14 +4,14 @@
 // 색·배치·글꼴은 themes/*.css가 정하고, 쪽 나누기는 lib/paginate.js가 브라우저에서 합니다.
 
 import { figure, FIGURE_TYPES } from './figures.js';
-import { setFlatWorld, setMapStyle } from './maps.js';
+import { setFlatWorld, setMapStyle, getMapStyle } from './maps.js';
 // 지도 모양 시안(MAPSTYLE=a|b|c, 2026-12-15) — 시안 R에서만
 const mapStyle = (t) => setMapStyle(t === 'r' ? process.env.MAPSTYLE || '' : '');
 import { calmFigure } from './calm.js';
 // 시안 R: 지도·그래프 색을 책 색에 맞춰 차분하게(lib/calm.js)
 const fig = (b, inl) => (STYLE === 'r' && b.t !== 'photo' ? calmFigure(figure(b, inl)) : figure(b, inl));
 import { icon } from './icons.js';
-import { hasPhoto, photoUrl, hasFace, faceUrl, collectPhotos, credits, creditsData, shortCredit } from './photos.js';
+import { hasPhoto, photoUrl, hasFace, faceUrl, isDrawnFace, collectPhotos, credits, creditsData, shortCredit } from './photos.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -229,6 +229,12 @@ export function block(b) {
     case 'map':
     case 'diagram':
     case 'photo':
+      // 지도 하나만 다른 모양으로: b.ms = 'a'|'b'|'c' (시안 R에서만, 2026-12-15 강사: 세계의 문화권 = B)
+      if (b.t === 'map' && b.ms && isR()) {
+        const prev = getMapStyle();
+        setMapStyle(b.ms);
+        try { return fig(b, inl); } finally { setMapStyle(prev); }
+      }
       return fig(b, inl);
     case 'figrow': {
       // 그림 여러 개를 가로로 나란히 (기후 그래프 비교 등). 한글 파일에는 줄 전체를 한 장의 그림으로 넣는다.
@@ -304,11 +310,14 @@ function note(side) {
   // 날개 사진: side.photo (+ caption). 설명 글이 없으면 사진만 날개에 놓는다
   const ph = side.photo && hasPhoto(side.photo) && !(STYLE === 'k' && OP_PHOTOS.has(side.photo))
     ? `<figure class="side-ph"><img src="${photoUrl(side.photo)}" alt=""><figcaption>${inl(side.caption || credits()[side.photo]?.caption || '')}<span class="side-cr">사진: ${esc(shortCredit(side.photo))}</span></figcaption></figure>` : '';
-  if (!side.title && !side.text && !side.items) return ph ? `<aside class="side">${ph}</aside>` : '<aside class="side empty"></aside>';
+  // 날개 '용어' 칸: side.terms [[용어, 뜻], …] — 본문 속 괄호 뜻풀이를 날개로 뺀 것(2026-12-15 강사)
+  const terms = side.terms?.length
+    ? `<div class="note note-terms"><div class="note-head"><span class="note-tag">용어</span></div><dl>${side.terms.map(([k, v]) => `<dt>${inl(k)}</dt><dd>${inl(v)}</dd>`).join('')}</dl></div>` : '';
+  if (!side.title && !side.text && !side.items) return ph || terms ? `<aside class="side">${ph}${terms}</aside>` : '<aside class="side empty"></aside>';
   const body = side.items
     ? `<ul>${side.items.map((x) => `<li>${inl(x)}</li>`).join('')}</ul>`
     : `<p>${inl(side.text)}</p>`;
-  return `<aside class="side">${ph}<div class="note"><div class="note-head"><span class="note-tag">개념 더하기</span><span class="note-title">${inl(side.title)}</span></div>${body}</div></aside>`;
+  return `<aside class="side">${ph}<div class="note"><div class="note-head"><span class="note-tag">개념 더하기</span><span class="note-title">${inl(side.title)}</span></div>${body}</div>${terms}</aside>`;
 }
 
 // 사상가 카드 — 머리+핵심 주장 / 원전 읽기 / 기출 선지 를 따로 줄(row)로 만들어 쪽을 넘겨도 이어지게
@@ -317,7 +326,7 @@ function thinkerRows(b) {
   const keys = (b.keywords || []).map((k) => `<span class="tk-key">${inl(k)}</span>`).join('');
   const terms = b.terms
     ? `<dl class="tk-terms">${b.terms.map(([k, v]) => `<div><dt>${inl(k)}</dt><dd>${inl(v)}</dd></div>`).join('')}</dl>` : '';
-  const face = !hasPhoto(b.photo) ? '' : isR() && hasFace(b.photo) ? `<img class="tk-photo tk-face" src="${faceUrl(b.photo)}" alt="">`
+  const face = !hasPhoto(b.photo) ? '' : isR() && hasFace(b.photo) ? `<img class="tk-photo tk-face${isDrawnFace(b.photo) ? ' tk-drawn' : ''}" src="${faceUrl(b.photo)}" alt="">`
     : `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">`;
   parts.push(`<div class="tk tk-head${face ? ' has-photo' : ''}" data-initial="${esc([...String(b.name)][0])}">${face}<div class="tk-top"><span class="tk-name">${inl(b.name)}</span>${
     b.era ? `<span class="tk-era">${esc(b.era)}</span>` : ''}</div>${keys ? `<div class="tk-keys">${keys}</div>` : ''}</div>`

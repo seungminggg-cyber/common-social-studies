@@ -326,7 +326,7 @@ export default {
     // ── D ──
     { t: 'sec', mark: 'D', title: '세계의 문화권' },
     {
-      t: 'map', view: 'world', title: '세계의 문화권 (개념도)', h: 300,
+      t: 'map', view: 'world', title: '세계의 문화권 (개념도)', h: 300, ms: 'b',
       highlight: REGIONS,
       labels: [
         { at: [-40, 72], text: '북극', size: 12 },

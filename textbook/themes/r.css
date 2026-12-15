@@ -165,3 +165,31 @@ body.subj-2.theme-r { --night1: #160F33; --night2: #33205E; }   /* 통합사회2
 /* 2026-12-15 강사: 원전 읽기의 큰 따옴표 그림 빼기 */
 .theme-r .tk-q { padding-left: 4mm; }
 .theme-r .tk-q::before { content: none; display: none; }
+
+/* ── 2026-12-15 강사 2차 ──────────────────────────────────────────── */
+/* O/X는 괄호형 ( O ) — 기출 선지로 확인하기·기출 선지 O/X 공통 */
+body.theme-r.theme-r.theme-r.theme-r .tk-a span, body.theme-r.theme-r.theme-r.theme-r .pat-a i { background: none !important; width: auto !important; height: auto !important; border: 0 !important; border-radius: 0 !important; font: 700 9.4pt 'R Sans', sans-serif !important; color: var(--night1) !important; white-space: nowrap; display: inline-block !important; min-width: 0 !important; max-width: none !important; line-height: 1.2 !important; }
+body.theme-r.theme-r.theme-r.theme-r .tk-a span::before, body.theme-r.theme-r.theme-r.theme-r .pat-a i::before { content: '( '; color: #8a93a6; font-weight: 400; }
+body.theme-r.theme-r.theme-r.theme-r .tk-a span::after, body.theme-r.theme-r.theme-r.theme-r .pat-a i::after { content: ' )'; color: #8a93a6; font-weight: 400; }
+body.theme-r.theme-r.theme-r.theme-r .tk-a .x, body.theme-r.theme-r.theme-r.theme-r .pat-a i.x { color: var(--red) !important; }
+body.theme-r.theme-r.theme-r.theme-r .tk-a, body.theme-r.theme-r.theme-r.theme-r .pat-a { white-space: nowrap; min-width: 10mm; }
+
+/* 상자 줄이기: 본문은 상자 없이, 상자는 사상가 카드와 자료(자료 읽기·자료 해석)만 */
+body.theme-r.theme-r .pat { background: none; border: 0; border-top: .9pt solid var(--night1); border-bottom: .5pt solid var(--t28); border-radius: 0; box-shadow: none; padding: 1.6mm 0 .4mm; }
+body.theme-r.theme-r .tk-q { background: none; border-radius: 0; border-left: 1pt solid var(--gold); padding: .3mm 0 .3mm 4mm; }
+body.theme-r.theme-r .tk-vs { background: none; border-radius: 0; border-top: .5pt dashed var(--t28); padding: 1.8mm .4mm 0; }
+body.theme-r.theme-r .tk-terms > div { background: none; border-radius: 0; border-top: .4pt dotted var(--t28); padding-left: .4mm; padding-right: .4mm; }
+
+/* 날개 '용어' 칸(괄호 뜻풀이를 본문에서 빼서 날개로) */
+.theme-r .note.note-terms { margin-top: 3mm; }
+.theme-r .note.note-terms:first-child { margin-top: 0; }
+.theme-r .note-terms .note-tag { background: none; color: var(--night1); border: .6pt solid var(--night1); }
+.theme-r .note-terms dl { margin: 1mm 0 0; }
+.theme-r .note-terms dt { font-weight: 700; color: var(--ink); margin-top: 1.2mm; }
+.theme-r .note-terms dt:first-child { margin-top: 0; }
+.theme-r .note-terms dd { margin: .2mm 0 0; }
+/* 펜으로 다시 그린 사상가 얼굴: 흑백 필터 없이 남색 선 그대로 */
+body.theme-r.theme-r .tk-photo.tk-face.tk-drawn { filter: none; background: var(--cream); }
+/* 괄호형 O/X가 오른쪽 끝에서 잘리지 않게 답 칸을 넓힘 */
+body.theme-r.theme-r.theme-r.theme-r .pat li { grid-template-columns: 1fr 13mm; }
+body.theme-r.theme-r.theme-r.theme-r .pat-a { justify-self: end; text-align: right; min-width: 0; }
