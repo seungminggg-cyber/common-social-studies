@@ -7,7 +7,7 @@
 
 // 도시화 곡선 (개념도)
 const URBAN_CURVE = (w, names = ['초기 단계', '가속화 단계', '종착 단계']) => ({
-  t: 'chart', kind: 'line', title: '도시화 곡선 (개념도)', schematic: true, h: w ? 230 : 250, w,
+  t: 'chart', kind: 'line', title: '도시화 곡선', schematic: true, h: w ? 230 : 250, w,
   notes: [{ x: 1.7, y: 9.4, text: names[0] }, { x: 5, y: 9.4, text: names[1] }, { x: 8.3, y: 9.4, text: names[2] }],
   x: { min: 0, max: 10, label: '시간' }, y: { min: 0, max: 10, label: '도시 인구 비율' },
   series: [{ name: '도시화율', points: [[0, 1.2], [2, 1.8], [3.3, 2.8], [4.3, 4.6], [5.3, 6.8], [6.3, 8.1], [8, 8.7], [10, 8.9]], smooth: true, color: 1 }],
@@ -17,7 +17,7 @@ const URBAN_CURVE = (w, names = ['초기 단계', '가속화 단계', '종착 �
 
 // 선진국과 개발 도상국의 도시화 (개념도)
 const TWO_PATHS = {
-  t: 'chart', kind: 'line', title: '선진국과 개발 도상국의 도시화 (개념도)', schematic: true, h: 240,
+  t: 'chart', kind: 'line', title: '선진국과 개발 도상국의 도시화', schematic: true, h: 240,
   x: { min: 0, max: 10, label: '시간 (산업 혁명 → 현재)' }, y: { min: 0, max: 10, label: '도시 인구 비율' },
   series: [
     { name: '선진국', points: [[0, 1.5], [2, 2.6], [4, 4.4], [6, 6.6], [8, 7.8], [10, 8.2]], smooth: true, color: 2, end: '선진국' },
@@ -55,7 +55,7 @@ const BY_INCOME = {
 };
 const TWO_ROW = {
   t: 'figrow', title: '선진국과 개발 도상국의 도시화',
-  items: [{ ...TWO_PATHS, title: '개념도', note: '', h: 240, w: 320 }, BY_INCOME],
+  items: [{ ...TWO_PATHS, note: '', h: 240, w: 320 }, BY_INCOME],
   note: '선진국은 산업 혁명 이후 오랜 기간 서서히, 개발 도상국은 20세기 중반 이후 짧은 기간에 빠르게 도시화했음. 실제 자료에서도 소득 수준이 높은(산업화가 일찍 이루어진) 나라일수록 도시화율이 높음. 세계 평균은 2000년대 후반에 50%를 넘었고, 최근에는 중상위 소득 국가(중국 등)의 상승 폭이 가장 큼.',
   source: WB,
 };
@@ -89,7 +89,7 @@ const KOR_INDUSTRY = {
 
 // 산업화를 이끈 공업 도시와 인구 이동 (개념도)
 const KOR_INDUSTRY_MAP = {
-  t: 'map', view: [124.6, 33.0, 131.2, 38.7], title: '산업화와 인구 이동 (1960~1980년대, 개념도)', w: 420, h: 440, width: 52, style: 'terrain', provinces: true, krRivers: 600,
+  t: 'map', view: [124.6, 33.0, 131.2, 38.7], title: '산업화와 인구 이동 (1960~1980년대)', w: 420, h: 440, width: 52, style: 'terrain', provinces: true, krRivers: 600,
   seas: [['동 해', 130.4, 36.6, 12], ['황 해', 125.1, 37.05, 12], ['남 해', 128.0, 33.9, 11]],
   markers: [
     { lon: 126.98, lat: 37.56, label: '서울', pos: 'top', cls: 'k1' },
@@ -108,12 +108,12 @@ const KOR_INDUSTRY_MAP = {
   ],
   legend: [{ pin: 'k1', label: '수도권' }, { pin: 'k2', label: '남동 임해 공업 지역' }, { pin: 'k3', label: '내륙 공업 도시' }, { line: 'cold', label: '주요 인구 이동' }], legendV: true, legendAt: [6, 222],
   note: '공업이 발달한 수도권과 남동 임해 지역의 도시로 촌락 인구가 몰려듦. 산업화와 도시화가 이 지역을 중심으로 진행되면서 지역 간 격차도 커졌음.',
-  source: '지도 자료: Natural Earth, 통계청, 고도 AWS Terrain Tiles (위치는 대략, 이동은 개념도)',
+  source: '지도 자료: Natural Earth, 통계청, 고도 AWS Terrain Tiles (위치는 대략)',
 };
 
 // 도시 내부 구조 — 기능별 지대 지불 능력 (개념도)
 const BID_RENT = {
-  t: 'chart', kind: 'line', title: '도시 내부의 지역 분화 (개념도)', schematic: true, h: 250,
+  t: 'chart', kind: 'line', title: '도시 내부의 지역 분화', schematic: true, h: 250,
   x: { min: 0, max: 10, label: '도심으로부터의 거리' }, y: { min: 0, max: 10, label: '지대' },
   series: [
     { name: '상업·업무 기능', points: [[0, 9.2], [4.1, 0.4]], color: 1, end: '상업·업무' },
@@ -131,7 +131,7 @@ const BID_RENT = {
 
 // 도시화 전후의 하천 수위 (개념도)
 const HYDRO = {
-  t: 'chart', kind: 'line', title: '도시화 이전과 이후의 하천 수위 변화 (개념도)', schematic: true, h: 250,
+  t: 'chart', kind: 'line', title: '도시화 이전과 이후의 하천 수위 변화', schematic: true, h: 250,
   x: { min: 0, max: 10, label: '비가 내리기 시작한 뒤의 시간' }, y: { min: 0, max: 10, label: '하천 수위' },
   series: [
     { name: '강수', points: [[0.3, 0], [0.3, 2], [0.8, 2], [0.8, 3.6], [1.3, 3.6], [1.3, 2.8], [1.8, 2.8], [1.8, 1.2], [2.3, 1.2], [2.3, 0]], color: 4 },
@@ -266,7 +266,7 @@ export default {
     // (예전 '서울 내부의 다양한 모습' 글은 아래 '서울 지도로 읽는 도시 내부 구조'로 합쳤다 — 2026-11-07)
     // 강사 2026-11-07: 도심·부도심·주거 지역 + 공업 지역 추가, 서울 지도를 넣고 지도를 바탕으로 개념 설명
     {
-      t: 'diagram', kind: 'citymodel', title: '도시 내부 구조 모식도 (개념도)', width: 92, label: '도심에서 멀어질수록 접근성과 땅값이 낮아짐',
+      t: 'diagram', kind: 'citymodel', title: '도시 내부 구조 모식도', width: 92, label: '도심에서 멀어질수록 접근성과 땅값이 낮아짐',
       items: [
         { key: 'cbd', title: '도심', text: '접근성·땅값 최고. 중심 업무·상업 기능, 고층 건물. 상주인구가 적어 밤에 텅 빔(인구 공동화)' },
         { key: 'sub', title: '부도심', text: '교통이 편리한 곳(교차로·환승역)에 생겨 도심 기능을 나누어 맡음. 업무·상업 + 주거' },

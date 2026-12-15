@@ -747,7 +747,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         <div class="sch-hw">${inl(sc.homework)}</div>
       </div>
       <div class="ow-note">이 책의 설명·자료·문제는 승민T 통합사회 수업을 위해 새로 쓴 것입니다. 사상가의 글은 원전을 새로 옮기거나 요지만 정리했고,
-      그래프와 지도의 출처는 각 그림 아래에 적었습니다. "개념도"는 원리를 보여 주려고 단순하게 그린 그림, "가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
+      그래프와 지도의 출처는 각 그림 아래에 적었습니다. ${isR() ? '' : '"개념도"는 원리를 보여 주려고 단순하게 그린 그림, '}"가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
     </div></div>`);
     else add('owner', '', `<div class="top"><div class="owner">
       <div class="ow-box"><div class="ow-title">이 책의 주인</div>
@@ -757,7 +757,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         <div class="ow-line"><span>공부 시작한 날</span><i></i></div>
       </div>
       <div class="ow-note">이 책의 설명·자료·문제는 승민T 통합사회 수업을 위해 새로 쓴 것입니다. 사상가의 글은 원전을 새로 옮기거나 요지만 정리했고,
-      그래프와 지도의 출처는 각 그림 아래에 적었습니다. "개념도"는 원리를 보여 주려고 단순하게 그린 그림, "가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
+      그래프와 지도의 출처는 각 그림 아래에 적었습니다. ${isR() ? '' : '"개념도"는 원리를 보여 주려고 단순하게 그린 그림, '}"가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
     </div></div>`);
     // 이 책의 구성 (차례보다 앞, 2026-11-07 강사)
     const GUIDE = [
@@ -794,6 +794,8 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       at('수능형 문제')[1] = (SN ? '"예시문항 쌍둥이" 표시는 예시문항과 출제 의도·형식이 같은 문항임. ' : '실제 시험지와 같은 글꼴과 짜임. ')
         + '문제 끝 줄에 난이도, 관련 개념과 쪽 번호, 유형을 적음. 틀리면 그 쪽으로 돌아감. 해설은 별책.';
       if (isR()) at('수능형 문제')[0] = EXAM_T();
+      // 2026-12-15 강사: 그림 제목·출처의 '(개념도)' 표시를 모두 뺌 → 설명에서도 뺌
+      if (isR() && !SN) at('그래프')[1] = '수능 자료와 같은 모양으로 그림. 그림 아래의 설명과 출처, "가상 자료" 표시를 함께 읽음.';
     }
     if (!S0) add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
       <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>

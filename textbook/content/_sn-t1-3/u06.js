@@ -174,7 +174,7 @@ export default {
       side: { title: '시험의 다른 표현', items: ['전일론 = 전체론, 전체론적 관점', '온전함 = 통합성, 온전성', '대지 = 흙·물·식물·동물을 아우르는 생태계 전체'] },
     },
     {
-      t: 'diagram', kind: 'layers', shape: 'pyramid', title: '레오폴드의 대지 피라미드 (개념도)', width: 74,
+      t: 'diagram', kind: 'layers', shape: 'pyramid', title: '레오폴드의 대지 피라미드', width: 74,
       layers: [
         { title: '흙(토양)', text: '맨 아래층. 생명이 없는 흙도 공동체의 바탕' },
         { title: '식물', text: '햇빛 에너지를 받아 위층으로 보냄' },

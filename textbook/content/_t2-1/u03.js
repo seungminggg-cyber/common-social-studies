@@ -25,7 +25,7 @@ const DISPLACED = {
 
 // 주요 난민 발생 국가 (개념도)
 const REFUGEE_MAP = {
-  t: 'map', view: 'world', title: '난민이 많이 발생한 나라 (개념도)', h: 280,
+  t: 'map', view: 'world', title: '난민이 많이 발생한 나라', h: 280,
   highlight: [
     { country: 'Syria', cls: 'hl k3' }, { country: 'Afghanistan', cls: 'hl k3' }, { country: 'Ukraine', cls: 'hl k3' },
     { country: 'Sudan', cls: 'hl k3' }, { country: 'S. Sudan', cls: 'hl k3' }, { country: 'Myanmar', cls: 'hl k3' },
@@ -40,7 +40,7 @@ const REFUGEE_MAP = {
     { lon: -66, lat: 7, label: '베네수엘라', pos: 'left', cls: 'k3' },
   ],
   note: '내전·전쟁, 독재와 박해, 극심한 빈곤이 겹친 나라에서 난민이 많이 발생함. 난민 대부분은 멀리 가지 못하고 이웃 나라에 머물러, 튀르키예·이란·콜롬비아·독일 같은 나라가 많은 난민을 받아들이고 있음.',
-  source: '지도 자료: Natural Earth (색칠은 개념도)',
+  source: '지도 자료: Natural Earth',
 };
 
 export default {

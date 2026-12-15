@@ -75,7 +75,7 @@ export default {
 
     // ── 개념 02 도시화의 세 단계 — 도시 인구 증가율 (A) ──
     {
-      t: 'chart', kind: 'line', title: '도시화 곡선 (개념도)', schematic: true, h: 215, legend: false,
+      t: 'chart', kind: 'line', title: '도시화 곡선', schematic: true, h: 215, legend: false,
       notes: [{ x: 1.9, y: 9.8, text: '초기 단계' }, { x: 5, y: 9.8, text: '가속화 단계' }, { x: 8.3, y: 9.8, text: '종착 단계' }],
       x: { min: 0, max: 10, label: '시간' }, y: { min: 0, max: 11, label: '도시화율' },
       vlines: [{ x: 3.4 }, { x: 6.6 }],
@@ -123,7 +123,7 @@ export default {
       t: 'figrow', title: '선진국과 개발 도상국의 도시화',
       items: [
         {
-          t: 'chart', kind: 'line', title: '개념도', schematic: true, h: 240, w: 320,
+          t: 'chart', kind: 'line', schematic: true, h: 240, w: 320,
           x: { min: 0, max: 10, label: '시간 (산업 혁명 → 현재)' }, y: { min: 0, max: 10, label: '도시화율' },
           series: [
             { name: '선진국', points: [[0, 1.5], [2, 2.6], [4, 4.4], [6, 6.6], [8, 7.8], [10, 8.2]], smooth: true, color: 2, end: '선진국' },
@@ -185,7 +185,7 @@ export default {
       ] }],
     },
     {
-      t: 'chart', kind: 'line', title: '산업화에 따른 산업 구조의 변화 (개념도)', schematic: true, h: 240, w: 480, width: 72, legend: false,
+      t: 'chart', kind: 'line', title: '산업화에 따른 산업 구조의 변화', schematic: true, h: 240, w: 480, width: 72, legend: false,
       x: { min: 0, max: 10, label: '산업화 진행' }, y: { min: 0, max: 10, label: '산업별 비율' },
       series: [
         { name: '1차', points: [[0, 7.4], [2.5, 6.2], [5, 3.2], [7.5, 1.2], [10, 0.6]], smooth: true, color: 3, end: '1차 산업' },

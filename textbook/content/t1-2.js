@@ -19,7 +19,7 @@ const WHR2024 = {
 // 강사 2026-11-07: "이스털린의 역설 그래프 보기 힘듦, 더 직관적으로" → 출렁이는 단기 변동선을 빼고,
 //   소득은 꾸준히 오르는데 행복은 거의 그대로인 모습만 두 선으로 보여 준다(이스털린이 1974년에 제시한 미국 자료의 모양을 단순화).
 const EASTERLIN = {
-  t: 'chart', kind: 'line', title: '이스털린의 역설 (개념도)', schematic: true, h: 230,
+  t: 'chart', kind: 'line', title: '이스털린의 역설', schematic: true, h: 230,
   x: { min: 0, max: 10, label: '시간(경제 성장)' }, y: { min: 0, max: 10, label: '처음보다 늘어난 정도' },
   // 같은 출발점에서 시작: 소득은 쭉 오르고 행복은 거의 그대로
   series: [
@@ -32,7 +32,7 @@ const EASTERLIN = {
 };
 
 const INCOME_CURVE = (ticks, w) => ({
-  t: 'chart', kind: 'line', title: '연간 소득과 행복의 관계 (개념도)', h: w ? 250 : 270, w, schematic: true,
+  t: 'chart', kind: 'line', title: '연간 소득과 행복의 관계', h: w ? 250 : 270, w, schematic: true,
   x: { min: 0, max: 160, label: '연간 소득', ticks },
   y: { min: 0, max: 10, label: '높음' },
   series: [
@@ -40,7 +40,7 @@ const INCOME_CURVE = (ticks, w) => ({
     { name: '삶의 만족도', points: [[0, 0.6], [30, 4], [60, 6.4], [95, 7.9], [130, 7.7], [160, 7.4]], smooth: true, color: 3, end: '삶의 만족도' },
   ],
   vlines: [{ x: 75 }, { x: 95 }],
-  source: '미국 퍼듀대 연구팀(2018)의 분석을 바탕으로 그린 개념도',
+  source: '미국 퍼듀대 연구팀(2018)의 분석을 바탕으로 그림',
 });
 
 import { withCC } from './_cc/apply.js';

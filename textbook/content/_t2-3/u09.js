@@ -6,7 +6,7 @@
 
 // 금융 상품의 안전성과 수익성 (개념도)
 const RISK_RETURN = {
-  t: 'chart', kind: 'scatter', title: '금융 상품의 안전성과 수익성 (개념도)', schematic: true, h: 250, w: 340,
+  t: 'chart', kind: 'scatter', title: '금융 상품의 안전성과 수익성', schematic: true, h: 250, w: 340,
   x: { min: 0, max: 10, label: '안전성 →' }, y: { min: 0, max: 10, label: '수익성' },
   groups: [{ name: '금융 상품', points: [[9, 1.2], [8, 2.6], [5.6, 4.6], [3.6, 6.6], [1.6, 8.6]] }],
   labels: [
@@ -33,12 +33,12 @@ const ASSET_ROW = {
   t: 'figrow', title: '금융 상품 고르기의 두 가지 기준',
   items: [RISK_RETURN, COMPOUND],
   note: '왼쪽: 안전성이 높은 상품일수록 수익성은 낮고, 수익성이 높을수록 원금을 잃을 위험이 큼(상충 관계). 오른쪽: 복리는 이자에도 이자가 붙어 기간이 길수록 단리와 차이가 크게 벌어짐. 10년 뒤 단리 200만 원, 복리 약 259만 원.',
-  source: '왼쪽은 개념도(상품 안에서도 차이가 큼), 오른쪽은 계산값',
+  source: '오른쪽은 계산값',
 };
 
 // 생애 주기에 따른 소득과 소비 (개념도)
 const LIFE_CYCLE = {
-  t: 'chart', kind: 'line', title: '생애 주기에 따른 소득과 소비 (개념도)', schematic: true, h: 250,
+  t: 'chart', kind: 'line', title: '생애 주기에 따른 소득과 소비', schematic: true, h: 250,
   x: { min: 0, max: 10, ticks: [{ v: 1, label: '유소년기' }, { v: 3.4, label: '청년기' }, { v: 5.9, label: '중장년기' }, { v: 8.8, label: '노년기' }] },
   y: { min: 0, max: 10, label: '금액' },
   series: [
@@ -51,7 +51,6 @@ const LIFE_CYCLE = {
     { x: 8.8, y: 6.2, text: '은퇴 후 (소득 < 소비)', size: 11 },
   ],
   note: '소득을 버는 기간은 한정되어 있지만 소비는 평생 이어짐. 소득이 소비보다 적은 유소년기와 노년기에는 **음(-)의 저축**, 소득이 많은 청장년기에는 **양(+)의 저축**이 나타남. 양의 저축이 음의 저축보다 충분히 커야 안정적인 노후를 보낼 수 있음.',
-  source: '개념도',
 };
 
 // 한국은행 기준 금리 (연말 기준)

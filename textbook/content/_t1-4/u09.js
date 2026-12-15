@@ -53,7 +53,7 @@ export default {
       ],
     },
     {
-      t: 'map', view: 'world', title: '고추가 우리나라에 전해진 길 (개념도)', h: 280,
+      t: 'map', view: 'world', title: '고추가 우리나라에 전해진 길', h: 280,
       arrows: [
         { from: [-80, 5], to: [-9, 39], bend: -0.12, cls: 'k2', label: '15세기 말' },
         { from: [-9, 37], to: [73, 15], bend: 0.25, cls: 'k2', label: '16세기' },
@@ -63,7 +63,7 @@ export default {
       markers: [{ lon: -75, lat: 0, label: '원산지 아메리카', pos: 'bottom' }, { lon: 127, lat: 37.5, label: '조선', pos: 'top' }],
       labels: [{ at: [156, 22], text: '16세기 말 무렵', size: 11 }],
       note: '아메리카가 원산지인 고추는 유럽 상인을 통해 아시아로 퍼졌고, 일본을 거쳐 조선에 들어온 것으로 알려져 있음(여러 설이 있음). 전해진 뒤 김치에 쓰이며 우리 음식 문화가 크게 바뀜.',
-      source: '지도 자료: Natural Earth (경로는 개념도)',
+      source: '지도 자료: Natural Earth',
     },
     {
       t: 'item', no: '2', title: '문화 접변',

@@ -119,7 +119,7 @@ export default {
           '그래프에서 소득이 소비보다 **많은 구간의 넓이 = 쌓은 저축**, 소득이 소비보다 **적은 구간의 넓이 = 메워야 할 부족분**임. 노후를 버티려면 앞의 넓이가 뒤의 넓이보다 충분히 커야 함.',
         ] },
         {
-          t: 'chart', kind: 'line', title: '생애 주기에 따른 소득과 소비 (개념도)', schematic: true, h: 200, width: 72,
+          t: 'chart', kind: 'line', title: '생애 주기에 따른 소득과 소비', schematic: true, h: 200, width: 72,
           x: { min: 0, max: 10, ticks: [{ v: 1, label: '유소년기' }, { v: 3.4, label: '청년기' }, { v: 5.9, label: '중장년기' }, { v: 8.8, label: '노년기' }] },
           y: { min: 0, max: 10, label: '금액' },
           series: [
@@ -131,7 +131,6 @@ export default {
             { x: 1.2, y: 3.4, text: '부양받음', size: 11, weight: 600 },
             { x: 8.8, y: 6.2, text: '은퇴 후 (소득 < 소비)', size: 11 },
           ],
-          source: '개념도',
         },
       ],
       side: { title: '시기에 따라 달라지는 원칙', text: '은퇴가 가까울수록 모아 둔 돈을 지키는 **안전성**과 바로 꺼내 쓰는 **유동성**을 더 중시함. 소득이 생기기 시작한 젊은 시기에는 **수익성**의 비중을 조금 더 둘 수 있음.' },

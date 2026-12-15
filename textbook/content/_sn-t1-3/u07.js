@@ -121,7 +121,7 @@ export default {
       ] },
     },
     {
-      t: 'map', view: 'world', title: '바다의 5대 쓰레기 지대와 북태평양의 해류 (개념도)', h: 265, width: 88,
+      t: 'map', view: 'world', title: '바다의 5대 쓰레기 지대와 북태평양의 해류', h: 265, width: 88,
       style: 'terrain', center: -150, rivers: false,
       seas: [['태 평 양', -165, -6, 14], ['대 서 양', -32, 8, 12], ['인 도 양', 70, -8, 12]],
       legend: [{ ring: 'k4', label: '쓰레기 지대' }, { line: 'warm', label: '난류' }, { line: 'cold', label: '한류' }],
@@ -139,10 +139,10 @@ export default {
       ],
       equator: true,
       note: '북태평양에서는 해류가 시계 방향으로 크게 돎. 그 **안쪽**은 흐름이 약해 물에 뜬 쓰레기가 빠져나가지 못하고 모임. 그래서 쓰레기 지대는 해안이 아니라 **육지에서 먼 대양 한가운데**에 있음.',
-      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (위치·흐름은 개념도)',
+      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     {
-      t: 'map', view: 'world', title: '세계의 주요 환경 문제가 나타나는 곳 (개념도)', h: 250, width: 92,
+      t: 'map', view: 'world', title: '세계의 주요 환경 문제가 나타나는 곳', h: 250, width: 92,
       style: 'terrain', palette: 'soft', rivers: false,
       seas: [['태 평 양', -140, -12, 13], ['대 서 양', -38, 22, 12], ['인 도 양', 80, -12, 12]],
       legend: [
@@ -163,7 +163,7 @@ export default {
       labels: [{ at: [163, -66], text: '남극 상공 오존 구멍', size: 10 }],
       equator: true,
       note: '자리를 보면 문제가 보임. **사막 둘레의 띠**는 사막화, **적도 부근 대륙의 숲**은 열대림 파괴, **대양 한가운데**는 쓰레기 지대, **공업 지역과 그 바람이 불어 가는 쪽**은 산성비, **남극 상공**은 오존층 파괴, **산호섬 나라·큰 강 하구의 저지대**는 해수면 상승 피해임.',
-      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (위치는 개념도)',
+      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     {
       t: 'table', title: '환경 문제 한 줄 정리',
@@ -279,7 +279,7 @@ export default {
           { at: [110, 31], text: '중국', size: 13, cls: 'country' },
           { at: [139, 37.5], text: '일본', size: 11, cls: 'country' },
         ],
-        source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (위치·바람은 개념도)',
+        source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
       },
       steps: [
         '단서로 문제 알아보기: (가)는 "오랜 가뭄 + 가축 떼가 풀을 뜯어 맨땅이 넓어짐", 자리는 몽골·중국 내륙의 사막 둘레임. (나)는 "석탄을 태우는 공장·발전소 + 물질이 물방울에 녹아듦", 자리는 공업 지역임. 각각 어떤 문제이고, 화살표를 따라 우리나라에 오면 무엇으로 나타나는지 정함.',

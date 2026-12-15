@@ -17,7 +17,7 @@ const POLAR = {
 
 // 로렌츠 곡선 (개념도)
 const LORENZ = {
-  t: 'chart', kind: 'line', title: '로렌츠 곡선 (개념도)', h: 250, w: 320,
+  t: 'chart', kind: 'line', title: '로렌츠 곡선', h: 250, w: 320,
   x: { min: 0, max: 100, ticks: [0, 50, 100], label: '누적 인구 비율(%)' },
   y: { min: 0, max: 100, step: 50, label: '(%)' },
   series: [
@@ -31,7 +31,7 @@ const POLAR_ROW = {
   t: 'figrow', title: '양극화와 소득 불평등을 보여 주는 그림',
   items: [POLAR, LORENZ],
   note: '왼쪽: 중층이 줄고 상층과 하층이 늘어나면 양극화가 심해진 것임. 오른쪽: 소득이 완전히 평등하면 로렌츠 곡선은 대각선(완전 평등선)과 겹침. 곡선이 대각선에서 멀어질수록(A가 넓을수록) 불평등함. **지니 계수** = A ÷ (A + B)로, 0이면 완전 평등, 1이면 완전 불평등임.',
-  source: '왼쪽은 가상 자료, 오른쪽은 개념도',
+  source: '왼쪽은 가상 자료',
 };
 
 // 수도권 집중 (교재 재인용)

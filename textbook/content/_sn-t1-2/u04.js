@@ -78,7 +78,7 @@ export default {
       side: { title: '이스털린의 역설', text: '미국 경제학자 이스털린이 1974년에 제기함. 한 시점에서 보면 소득이 많은 사람이 대체로 더 행복하고, 짧은 경기 변동에서는 소득과 행복이 같은 방향으로 움직임. 그러나 **장기적으로는** 경제가 성장해도 행복이 크게 늘지 않음.' },
     },
     {
-      t: 'chart', kind: 'line', title: '이스털린의 역설 (개념도)', schematic: true, h: 170, width: 62,
+      t: 'chart', kind: 'line', title: '이스털린의 역설', schematic: true, h: 170, width: 62,
       x: { min: 0, max: 10, label: '시간(경제 성장)' }, y: { min: 0, max: 10, label: '처음보다 늘어난 정도' },
       series: [
         { name: '1인당 소득', points: [[0, 1.8], [2.5, 3.5], [5, 5.3], [7.5, 7.2], [10, 9.1]], smooth: true, color: 2, end: '1인당 소득' },

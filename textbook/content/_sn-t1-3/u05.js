@@ -74,7 +74,7 @@ export default {
       ],
       markers: [{ lon: -0.1, lat: 51.5, label: '런던', pos: 'right', cls: 'k3' }, { lon: 37.6, lat: 55.8, label: '모스크바', pos: 'top', cls: 'k4' }, { lon: 12.5, lat: 41.9, label: '로마', pos: 'bottom', cls: 'k3' }],
       note: '편서풍이 난류의 열기를 실어 와 서유럽은 위도가 높아도 겨울이 온화함. 동쪽(대륙 안쪽)으로 갈수록 겨울이 추워짐.',
-      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (흐름은 개념도)',
+      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
 
     // ── 개념 02 기후 구분과 기후 그래프 읽기 ──

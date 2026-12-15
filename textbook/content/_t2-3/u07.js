@@ -6,7 +6,7 @@
 
 // 수요와 공급 (개념도)
 const SUPPLY_DEMAND = {
-  t: 'chart', kind: 'line', title: '시장 가격이 정해지는 원리 (개념도)', schematic: true, h: 250, w: 360,
+  t: 'chart', kind: 'line', title: '시장 가격이 정해지는 원리', schematic: true, h: 250, w: 360,
   x: { min: 0, max: 10, label: '수량' }, y: { min: 0, max: 10, label: '가격' },
   series: [
     { name: '수요', points: [[1, 9], [9, 1]], color: 1, end: '수요' },
@@ -31,7 +31,7 @@ const SD_ROW = {
   t: 'figrow', title: '시장의 가격 기능과 시장의 실패',
   items: [SUPPLY_DEMAND, DEPRESSION],
   note: '왼쪽: 사려는 양(수요)과 팔려는 양(공급)이 같아지는 곳에서 가격이 정해짐. 가격이 너무 높으면 물건이 남고, 너무 낮으면 모자라므로 가격은 저절로 균형점으로 움직임(보이지 않는 손). 오른쪽: 그러나 1929년 대공황 때는 시장이 스스로 회복하지 못해 미국 노동자 네 명 중 한 명꼴로 일자리를 잃었음.',
-  source: '왼쪽은 개념도, 오른쪽은 미국 역사 통계(레버곳 추정치)의 근삿값',
+  source: '오른쪽은 미국 역사 통계(레버곳 추정치)의 근삿값',
 };
 
 export default {

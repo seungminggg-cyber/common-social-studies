@@ -99,7 +99,7 @@ export default {
       source: '자료: 미국 항공 우주국(NASA), 2022',
     },
     {
-      t: 'map', view: 'world', title: '바다의 5대 쓰레기 지대와 해류 (개념도)', h: 300, style: 'terrain', center: -150, rivers: false,
+      t: 'map', view: 'world', title: '바다의 5대 쓰레기 지대와 해류', h: 300, style: 'terrain', center: -150, rivers: false,
       seas: [['태 평 양', -165, -6, 14], ['대 서 양', -32, 8, 12], ['인 도 양', 70, -8, 12]],
       legend: [{ line: 'warm', label: '난류' }, { line: 'cold', label: '한류' }],
       markers: [
@@ -116,7 +116,7 @@ export default {
       ],
       equator: true,
       note: '큰 바다에서는 해류가 큰 원을 그리며 돎(환류). 그 가운데에 물에 뜬 쓰레기가 모임. 북태평양에는 태평양 연안 여러 나라에서 흘러온 플라스틱이 모여 세계 최대의 쓰레기 섬을 이룸.',
-      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (위치·흐름은 개념도)',
+      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     {
       t: 'map', view: 'world', title: '세계의 주요 환경 문제가 나타나는 곳', h: 300, style: 'terrain', palette: 'soft', rivers: false,
@@ -132,7 +132,7 @@ export default {
       ],
       labels: [{ at: [0, -72], text: '남극 상공 오존 구멍', size: 11.5 }],
       equator: true,
-      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (위치는 개념도)',
+      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     {
       t: 'table', title: '환경 문제 한 줄 정리',

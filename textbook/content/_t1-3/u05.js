@@ -40,7 +40,7 @@ export default {
         { at: [84, 28.2], text: '히말라야산맥', cls: 'terr', size: 9.5, rot: 18 },
       ],
       seas: [['지중해', 24, 34.2, 11], ['홍해', 37.6, 20.2, 10, 60], ['아라비아해', 63, 17, 11], ['벵골만', 89, 17.5, 11], ['황해', 123, 35.5, 10.5], ['페르시아만', 51.5, 27.0, 9.5, -35]],
-      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (위치는 개념도)',
+      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
 
     // ── B ──
@@ -69,7 +69,7 @@ export default {
       ],
     },
     {
-      t: 'chart', kind: 'line', title: '위도에 따른 강수량 (개념도)', schematic: true, h: 230,
+      t: 'chart', kind: 'line', title: '위도에 따른 강수량', schematic: true, h: 230,
       categories: ['북위 90°', '60°', '30°', '적도', '30°', '60°', '남위 90°'],
       y: { min: 0, max: 10, label: '강수량' },
       series: [{ name: '강수량', values: [0.8, 6.8, 2.2, 9.6, 2.2, 6.8, 0.8], smooth: true, color: 1 }],
@@ -96,7 +96,7 @@ export default {
         { lon: 12.5, lat: 41.9, label: '로마', pos: 'bottom', cls: 'k3' },
       ],
       note: '바다에서 육지로 부는 편서풍이 따뜻한 해류의 열기를 실어 와, 서유럽은 위도가 높은데도 겨울이 온화함. 대륙 안쪽(동쪽)으로 갈수록 바다의 영향이 줄어 겨울이 추워짐(모스크바).',
-      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles (흐름은 개념도)',
+      source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     pair(
       CITYCL('포르투', { title: '대륙 서안 (포르투갈 포르투, 북위 41°)', tMin: -10, tMax: 40, pMax: 500 }),
@@ -475,7 +475,7 @@ export default {
       ] }],
     },
     {
-      t: 'map', view: 'world', title: '수에즈 운하 항로와 북극 항로 (개념도)', h: 300, center: 70,
+      t: 'map', view: 'world', title: '수에즈 운하 항로와 북극 항로', h: 300, center: 70,
       seas: [['대 서 양', -38, 22, 13], ['인 도 양', 70, -28, 13], ['태 평 양', 168, 10, 13]],
       // 강사 2026-11-07: "경로가 이상하다, 정확한 경로로" → 실제 항로처럼 바다·해협 경유점을 차례로 지나는 선(routes)으로 다시 그림
       routes: [
@@ -492,7 +492,7 @@ export default {
         { lon: 32.5, lat: 30.6, label: '수에즈 운하', pos: 'right', city: true }, { lon: -169, lat: 65.6, label: '베링 해협', pos: 'right', city: true }],
       labels: [{ at: [100, 62], text: '북극 항로 약 1만 5천 km', size: 11, cls: 'strong' }, { at: [74, -6], text: '기존 항로(수에즈 운하) 약 2만 2천 km', size: 11, cls: 'strong' }],
       legend: [{ line: 'warm', label: '북극 항로' }, { line: 'cold', label: '수에즈 운하 항로' }],
-      note: '거리는 해양수산부(2023) 자료를 바탕으로 한 대략적인 값임. 북극 항로는 베링 해협을 지나 시베리아 북쪽 바다로 가고, 기존 항로는 인도양·수에즈 운하·지중해를 지남. 실제 항로를 단순화한 개념도임.',
+      note: '거리는 해양수산부(2023) 자료를 바탕으로 한 대략적인 값임. 북극 항로는 베링 해협을 지나 시베리아 북쪽 바다로 가고, 기존 항로는 인도양·수에즈 운하·지중해를 지남. 실제 항로를 단순화한 그림임.',
       source: '지도 자료: Natural Earth',
     },
     {
@@ -599,7 +599,7 @@ export default {
       note: '태풍은 주로 7~9월에 찾아옴. 봄의 황사는 중국·몽골 내륙의 건조 지역에서 편서풍을 타고 날아옴.',
     },
     {
-      t: 'map', view: [108, 5, 150, 46], title: '태풍의 진로와 위험 반원 (개념도)', w: 440, h: 420, width: 46, style: 'terrain', palette: 'soft', rivers: false,
+      t: 'map', view: [108, 5, 150, 46], title: '태풍의 진로와 위험 반원', w: 440, h: 420, width: 46, style: 'terrain', palette: 'soft', rivers: false,
       seas: [['태 평 양', 143, 31, 13], ['동중국해', 124.5, 27.5, 10.5], ['동해', 134.5, 40.5, 11]],
       arrows: [
         { from: [141, 11], to: [126.5, 29.5], bend: -0.12, label: '태풍의 진로' },
