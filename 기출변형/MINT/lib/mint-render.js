@@ -12,6 +12,9 @@ const THEME = 'n';
 const FREQ = { 3: '최다 빈출', 2: '빈출', 1: '기본 개념' };
 const freqTag = (st) => `<span class="cc-tag st${st}">${[1, 2, 3].map((k) => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}<em>${FREQ[st]}</em></span>`;
 const short = (t) => String(t || '').split(' — ')[0];
+// 한 문장이 끝나면 줄을 바꿈(강사 2026-12-15, MINIMAP과 같은 규칙 — 핵심 개념 쪽·정답과 해설·보충 설명).
+// 한글·닫는 괄호·따옴표·% 뒤 마침표 다음 빈칸에서만 바꾼다('ㄱ.' 같은 기호, '2.6%p' 같은 숫자는 그대로)
+const sentBreak = (html) => String(html).replace(/([가-힣)\]”’"%]\.)\s+(?=\S)/g, '$1<br>');
 
 // 반마다 다른 말
 export const CLASS = {
@@ -31,10 +34,10 @@ function corePage(cls, u, info, pages) {
     const st = Math.max(1, Math.min(3, cc.stars || 1));
     const pg = pgOf(c.no);
     return `<div class="sm-c st${st}"><div class="sm-ch"><b>${esc(c.no)}</b><span>${inl(c.title || short(cc.title))}</span>${freqTag(st)}${pg ? `<i class="mt-pg">${pg}쪽</i>` : ''}</div><ul>${c.lines
-      .map((l) => `<li>${inl(l)}</li>`).join('')}</ul></div>`;
+      .map((l) => `<li>${sentBreak(inl(l))}</li>`).join('')}</ul></div>`;
   }).join('');
   const traps = u.core.traps?.length ? `<div class="sm-traps"><div class="sm-th">헷갈리는 짝</div><table><tbody>${u.core.traps
-    .map(([a, b]) => `<tr><th>${inl(a)}</th><td>${inl(b)}</td></tr>`).join('')}</tbody></table></div>` : '';
+    .map(([a, b]) => `<tr><th>${inl(a)}</th><td>${sentBreak(inl(b))}</td></tr>`).join('')}</tbody></table></div>` : '';
   const top = `<div class="top" id="u${esc(u.unit)}"><div class="opener op-i mt-op" data-bubble="${esc(C.bubble)}">
       <div class="op-chapter"><span>${esc(info.chapter.no)}</span>${esc(info.chapter.title)}</div>
       <div class="op-row"><div class="op-no">${esc(u.unit)}</div><h1 class="op-title">${esc(u.title || info.unit.title)}</h1></div>
@@ -96,7 +99,7 @@ function questions(u, info, pages, cls) {
 function answerRows(u) {
   const out = [`<div class="row row-ah" data-keep="next"><div class="main"><div class="ans-unit"><b>${esc(u.unit)}</b> ${esc(u.title)}<span class="mt-ans-key">${u.exam.map((q, i) => `<i>${two(i + 1)} ${CIRCLED[q.answer - 1]}</i>`).join('')}</span></div></div></div>`];
   u.exam.forEach((q, i) => {
-    out.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(i + 1)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="mt-aq-tag">${esc(q.level)} · 개념 ${esc(String(q.concept).padStart(2, '0'))} · ${esc(q.type || '')}</span></div><p>${inl(q.explain)}</p>${q.note ? `<div class="mt-note"><b>보충 설명</b> ${inl(q.note)}</div>` : ''}</div></div></div>`);
+    out.push(`<div class="row row-ae"><div class="main"><div class="ans-q"><div class="aq-h"><span class="aq-no">${two(i + 1)}</span><span class="aq-a">${CIRCLED[q.answer - 1]}</span><span class="mt-aq-tag">${esc(q.level)} · 개념 ${esc(String(q.concept).padStart(2, '0'))} · ${esc(q.type || '')}</span></div><p>${sentBreak(inl(q.explain))}</p>${q.note ? `<div class="mt-note"><b>보충 설명</b> ${sentBreak(inl(q.note))}</div>` : ''}</div></div></div>`);
   });
   return out.join('\n');
 }
