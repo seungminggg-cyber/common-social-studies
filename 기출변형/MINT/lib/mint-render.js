@@ -48,10 +48,12 @@ function corePage(cls, u, info, pages) {
 function examTop(cls, u, subject) {
   const C = CLASS[cls];
   const n = u.exam.length, lv = (x) => u.exam.filter((q) => q.level === x).length;
+  // 내신반(강사 2026-12-15): 띠 옆 문항 수·상중하 개수, 이름·푼 날·맞힌 개수 칸을 뺀다(제목 '실전 문제'는 그대로)
+  const plain = cls === '내신반';
   return `<div class="top" id="e${esc(u.unit)}"><div class="band band-exam xp">
       <div class="xp-top"><span class="xp-src">MINT ${esc(C.label)} · ${esc(subject)}</span><span class="xp-unit"><b>${esc(u.unit)}</b>${esc(u.title)}</span></div>
-      <div class="xp-mid"><span class="xp-title">${esc(C.examTitle)}</span><span class="xp-sub">${n}문항 · 중 ${lv('중')} · 상 ${lv('상')}</span></div>
-      <div class="xp-fill"><span class="xp-name">이름<i></i></span><span class="xp-date">푼 날<i class="s"></i>월<i class="s"></i>일</span><span class="xp-score">맞힌 개수<i class="s"></i>/ ${n}</span></div>
+      <div class="xp-mid"><span class="xp-title">${esc(C.examTitle)}</span>${plain ? '' : `<span class="xp-sub">${n}문항 · 중 ${lv('중')} · 상 ${lv('상')}</span>`}</div>
+      ${plain ? '' : `<div class="xp-fill"><span class="xp-name">이름<i></i></span><span class="xp-date">푼 날<i class="s"></i>월<i class="s"></i>일</span><span class="xp-score">맞힌 개수<i class="s"></i>/ ${n}</span></div>`}
     </div></div>`;
 }
 
