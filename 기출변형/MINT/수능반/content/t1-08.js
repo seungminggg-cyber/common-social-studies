@@ -94,8 +94,8 @@ export default {
       level: '상', est: 44, concept: '01', type: '지도 해석',
       stem: '지도의 A~D 지역에 대한 옳은 설명만을 <보기>에서 있는 대로 고른 것은?',
       data: [
-        { t: 'map', view: [108, -11, 152, 8], w: 240, h: 109, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
-          markers: [PIN('A', 116.1, 5.98, 'right'), PIN('B', 114.6, -3.3, 'left'), PIN('C', 137.8, -4.0, 'top'), PIN('D', 147.2, -9.4, 'left')],
+        { t: 'map', view: [108, -11, 152, 8], w: 215, h: 98, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
+          markers: [PIN('A', 116.1, 5.98, 'left'), PIN('B', 114.6, -3.3, 'left'), PIN('C', 137.8, -4.0, 'top'), PIN('D', 147.2, -9.4, 'left')],
           source: MAPSRC },
       ],
       bogi: [

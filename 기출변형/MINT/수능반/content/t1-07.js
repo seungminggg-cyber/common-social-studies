@@ -96,7 +96,7 @@ export default {
       level: '상', est: 50, concept: '01', type: '지도 해석',
       stem: '(가), (나)는 지도의 A, B가 속한 두 나라에 대한 글이다. 이에 대한 옳은 설명만을 <보기>에서 있는 대로 고른 것은? (단, 두 나라는 모두 산업화가 늦어 지금까지 내보낸 온실가스가 매우 적다.)',
       data: [
-        { t: 'map', view: [67, 0, 95, 26], w: 240, h: 223, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
+        { t: 'map', view: [68, 0, 96, 26], w: 210, h: 195, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
           markers: [{ ...PIN('A', 90.3, 22.3, 'bottom'), size: 14 }, { ...PIN('B', 73.5, 3.2, 'right'), size: 14 }],
           source: MAPSRC },
         { t: 'p', text: '(가) 큰 강 여러 줄기가 바다로 드는 넓고 낮은 평야에 많은 사람이 산다. 바닷물 높이가 오르며 논에 짠물이 스미고, ㉠ 강한 저기압이 몰려오면 넓은 땅이 잠긴다.' },
@@ -176,7 +176,7 @@ export default {
       level: '중', est: 38, concept: '03', type: '지도 해석',
       stem: '지도는 어느 대양의 표층 해류이다. 플라스틱이 모여 생긴 쓰레기 지대 (가)가 A~D 중 한 곳에 있을 때, 이에 대한 옳은 설명만을 <보기>에서 고른 것은?',
       data: [
-        { t: 'map', view: [-62, -47, 22, 9], w: 240, h: 154, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true, borders: false,
+        { t: 'map', view: [-62, -47, 22, 8], w: 220, h: 141, grat: 30, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true, borders: false,
           legend: [{ line: 'warm', label: '난류' }, { line: 'cold', label: '한류' }], legendV: true, legendAt: [4, 4], legendSize: 11,
           arrows: [
             { from: [6, -6], to: [-29, -6], bend: 0.05, cls: 'warm' },

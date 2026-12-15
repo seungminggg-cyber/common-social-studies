@@ -55,7 +55,7 @@ export default {
           ['(나)', '큰 자동차 공장이 들어선 곳'],
           ['(다)', '젊은 층이 빠져나간 산간의 면'],
         ] },
-        { t: 'chart', kind: 'scatter', w: 265, h: 140,
+        { t: 'chart', kind: 'scatter', w: 258, h: 152,
           x: { min: 0, max: 350, step: 50, label: '2025년 총인구(2005년 = 100)' },
           y: { min: 0, max: 250, step: 50, label: '2025년 65세 이상 인구(2005년 = 100)' },
           groups: [{ name: '지역', points: [[330, 165], [150, 180], [60, 105]] }],

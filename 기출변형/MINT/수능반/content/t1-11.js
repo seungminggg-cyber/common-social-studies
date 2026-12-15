@@ -104,7 +104,7 @@ export default {
       level: '중', est: 42, concept: '02', type: '자료 해석',
       stem: '그림은 가상의 나라 갑국, 을국의 이주민 정책이 바뀐 모습을 두 기준에 따라 나타낸 것이다. 이에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'chart', kind: 'scatter', schematic: true, w: 280, h: 178,
+        { t: 'chart', kind: 'scatter', schematic: true, w: 270, h: 172,
           x: { min: 0, max: 10, label: '이주민 문화를 공적으로 인정·지원하는 정도 →' },
           y: { min: 0, max: 10, label: '이주민에게 주류 문화에 맞추라고 요구하는 정도 ↑' },
           groups: [{ name: '정책', points: [[2, 8.5], [7, 3.6], [9, 1.2], [4.5, 5.8]] }],

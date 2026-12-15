@@ -149,7 +149,7 @@ export default {
       level: '중', est: 42, concept: '03', type: '자료 해석',
       stem: '다음은 도시화에 대한 수업 장면이다. 옳게 말한 학생만을 고른 것은?',
       data: [
-        { t: 'chart', kind: 'line', schematic: true, legend: false, w: 300, h: 115,
+        { t: 'chart', kind: 'line', schematic: true, legend: false, w: 260, h: 150,
           x: { min: 0, max: 10, label: '시간' }, y: { min: 0, max: 10, label: '도시화율' },
           series: [
             { name: '(가)', points: [[0, 1.2], [2.5, 2.8], [5, 5.2], [7, 7.2], [10, 8.4]], smooth: true, color: 2, end: '(가)', endDy: -3 },
@@ -176,7 +176,7 @@ export default {
       level: '중', est: 42, concept: '04', type: '그래프 해석',
       stem: '그래프는 갑~정국의 산업별 취업자 비율을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, A~D는 각각 갑~정국 중 하나이고, 네 나라의 도시화율은 갑국 > 을국 > 병국 > 정국 순이며, 1차~3차 산업 밖의 취업자는 없음.)',
       data: [
-        { t: 'chart', kind: 'scatter', w: 290, h: 160,
+        { t: 'chart', kind: 'scatter', w: 260, h: 190,
           x: { min: 0, max: 50, step: 10, label: '2차 산업 취업자 비율(%)' }, y: { min: 0, max: 100, step: 20, label: '3차 산업 취업자 비율(%)' },
           groups: [{ name: '나라', points: [[34, 58], [20, 77], [14, 46], [30, 42]] }],
           labels: [
