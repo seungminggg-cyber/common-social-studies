@@ -21,10 +21,11 @@ export function hasPhoto(id) {
 export const photoUrl = (id) => pathToFileURL(`${DIR}${id}.jpg`).href;
 // 사상가 초상: 얼굴을 정중앙에 맞춰 자른 정사각형(tools/photos/face-crop.py → assets/photos/face/). 출처·라이선스는 원본과 같다
 // 2026-12-15 강사 2차: 사상가 얼굴을 같은 펜 그림 모양으로 다시 그린 것(assets/photos/draw/). FACEDIR=draw일 때 먼저 쓰고, 없으면 face/의 사진
-const drawOn = () => process.env.FACEDIR === 'draw';
-export const isDrawnFace = (id) => drawOn() && existsSync(`${DIR}draw/${id}.jpg`);
+// FACEDIR=draw(펜 그림) 또는 FACEDIR=ai(그림 AI로 만든 컬러 일러스트) — 그 폴더에 있는 사람만 바꿔 씀
+const faceDir = () => (/^[a-z]+$/.test(process.env.FACEDIR || '') ? process.env.FACEDIR : '');
+export const isDrawnFace = (id) => !!faceDir() && existsSync(`${DIR}${faceDir()}/${id}.jpg`);
 export const hasFace = (id) => isDrawnFace(id) || existsSync(`${DIR}face/${id}.jpg`);
-export const faceUrl = (id) => pathToFileURL(`${DIR}${isDrawnFace(id) ? 'draw' : 'face'}/${id}.jpg`).href;
+export const faceUrl = (id) => pathToFileURL(`${DIR}${isDrawnFace(id) ? faceDir() : 'face'}/${id}.jpg`).href;
 // 짧은 출처 (그림 아래): "작가 / CC BY-SA 4.0"
 export function shortCredit(id) {
   const c = credits()[id];
