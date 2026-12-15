@@ -65,3 +65,5 @@
 /* 문제 속 표 칸: 낱말 안에서 끊지 않음('2019/년', '학/생' — 검수 2026-12-15). 칸보다 긴 낱말만 어쩔 수 없이 끊김 */
 .mint .q-data .tbl :is(th, td) { word-break: keep-all; overflow-wrap: break-word; }
 .mint .q-data .tbl :is(th, td) { padding-left: 1.4mm; padding-right: 1.4mm; }
+/* 제시문 뒤 <사례> 앞에 점선(검수 2026-12-15) */
+.mint .q-data .p + .dl-case { border-top: .5pt dashed #9aa6a2; margin-top: 1.4mm; padding-top: 1.4mm; }
