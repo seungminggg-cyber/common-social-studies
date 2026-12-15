@@ -52,6 +52,7 @@ function collect(mod, file) {
         else if (isExam && ['stem', 'choices', 'bogi'].includes(k)) m = 'keep';
         else if (x.t === 'source' && k === 'text') m = 'keep';
         else if (x.t === 'dialog' && k === 'rows') m = 'keep';
+        else if (k === 'dialog') m = 'keep'; // 자료 블록 속 대화(source.dialog 등)도 그대로
         else if (k === 'text' && 'from' in x) m = 'keep'; // 원전 읽기 본문
         else if (k === 'from') m = 'keep';
         else if (k === 'title') m = 'title';
