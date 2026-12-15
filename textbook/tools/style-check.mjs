@@ -12,9 +12,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
+// --plain: 2026-12-15 '담백한 서술' 작업(참고/담백-작업지시.md) — 'A가 아니라 B'와 괄호 뜻풀이 후보를 보여 줌. 기준 커밋은 참고/담백-기준커밋.txt
+const PLAIN = args.includes('--plain');
+if (PLAIN) args.splice(args.indexOf('--plain'), 1);
 const bi = args.indexOf('--base');
 // 기준 커밋: --base 가 없으면 참고/문체-기준커밋.txt(문체 바꾸기 시작 전 커밋). 자동 저장이 중간 상태를 커밋해도 원래 글과 비교하게.
-const BASEFILE = join(dirname(fileURLToPath(import.meta.url)), '..', '참고', '문체-기준커밋.txt');
+const BASEFILE = join(dirname(fileURLToPath(import.meta.url)), '..', '참고', PLAIN ? '담백-기준커밋.txt' : '문체-기준커밋.txt');
 const base = bi >= 0 ? args.splice(bi, 2)[1] : (existsSync(BASEFILE) ? readFileSync(BASEFILE, 'utf8').trim() : 'HEAD');
 const [book, unit] = args;
 if (!book) { console.error('사용법: node tools/style-check.mjs <책(sn-t2-2|t1-4…)> [중단원]'); process.exit(1); }
@@ -109,6 +112,27 @@ for (const [p, s, m] of cur) {
 }
 const curKeep = new Set(cur.filter((r) => r[2] === 'keep').map((r) => r[0]));
 for (const p of oldKeep.keys()) if (!curKeep.has(p)) { console.log(`✗ 그대로 둘 곳이 사라짐: ${p}`); err++; }
+
+if (PLAIN) {
+  // ⑤ 담백한 서술 후보: 'A가 아니라 B' 꼴, 괄호 뜻풀이(한자·영어·연도·숫자·예시·다른 이름은 그대로 두므로 빼고 보여 줌)
+  let neg = 0, par = 0;
+  const unq = (t) => t.replace(/"[^"]*"|“[^”]*”|‘[^’]*’|'[^']*'|「[^」]*」|『[^』]*』/g, '“”');
+  for (const [p, s, m] of cur) {
+    if (m !== 'conv') continue;
+    if (/-q\.js:|\.explain|\.answers?\b|\.exam\b/.test(p)) continue; // 문제·해설은 이번 작업 밖
+    const t = unq(s.replace(/\*\*|==|\[\[|\]\]/g, ''));
+    if (/아니라|아닌\s|아니고|아니며|아니다/.test(t)) { neg++; console.log(`· 아니라: ${p}\n    ${s.slice(0, 160)}`); }
+    for (const mm of t.matchAll(/\(([^()]{5,})\)/g)) {
+      const inner = mm[1].trim();
+      if (/^[\d\s~·,.\-–%년월일세기약\/a-zA-Z一-龥()]+$/.test(inner)) continue; // 숫자·연도·영어·한자
+      if (/^(예|예를 들어|보기|출처|단위|자료|그림|표|→|=|≈|약 |곧 )/.test(inner)) continue;
+      if (!/\s/.test(inner) && inner.length < 8) continue; // 짧은 다른 이름(산파술 등)
+      par++; console.log(`· 괄호: ${p}\n    (${inner.slice(0, 80)})  …${t.slice(Math.max(0, mm.index - 30), mm.index).trim()}`);
+    }
+  }
+  console.log(`\n${book}${unit ? ' ' + unit : ''}: 그대로 둘 곳 바뀜 ${err} · 아니라 후보 ${neg} · 괄호 후보 ${par}`);
+  process.exit(err ? 1 : 0);
+}
 
 let left = 0;
 for (const [p, s, m] of cur) {
