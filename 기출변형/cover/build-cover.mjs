@@ -381,6 +381,25 @@ if (args.includes('mintfantasy2')) {
   const pick = args.filter((x) => /^I\d$/.test(x)); // 예: mintfantasy2 I1 → 고른 안만
   for (const [k, d] of Object.entries(MINT_FANTASY2)) if (!pick.length || pick.includes(k)) for (const cls of classes) await emit(`MINT-${k}-${cls}-앞표지`, doc([d.face(cls)], { css: MINT_FANTASY2_CSS }));
 }
+// MINT 문제집 펼침 표지·뒷표지(2026-12-15 강사: "펼침표지 만들어줘"): node cover/build-cover.mjs mintpaffy [수능반|내신반]
+//   책등은 본문(학생용) 쪽수로 계산 — 먼저 node MINT/build.mjs 수능반(내신반) → python3 cover/paffy.py mint
+if (args.includes('mintpaffy')) {
+  const { mintSpread, mintBack } = await import('./mint-cover.js');
+  const { MINT_FANTASY2_CSS } = await import('./mint-fantasy2.js');
+  const THICK = 0.11;
+  const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
+  const only = args.filter((a) => a === '수능반' || a === '내신반');
+  for (const cls of only.length ? only : ['수능반', '내신반']) {
+    await emit(`MINT-${cls}-뒷표지`, doc([mintBack(cls)], { css: MINT_FANTASY2_CSS }));
+    const pdf = join(ROOT, `../MINT/out/MINT-${cls}-통합사회1·2-학생용.pdf`);
+    if (!existsSync(pdf)) { console.error(`본문 PDF가 없습니다: ${pdf}`); continue; }
+    const n = +execFileSync('pdfinfo', [pdf], { encoding: 'utf8' }).match(/Pages:\s+(\d+)/)[1];
+    const pages = n % 2 ? n + 1 : n;
+    const S = spineOf(pages);
+    console.log(`MINT ${cls}: 본문 ${n}쪽 → ${pages}쪽 기준, 책등 ${S}mm, 표지 ${213 * 2 + S} × 303mm`);
+    await emit(`MINT-${cls}-펼침표지-${S}mm`, doc([mintSpread(cls, S)], { w: 420 + S, css: MINT_FANTASY2_CSS }).replace('<body>', `<body data-spine="${S}">`), { scale: 1 });
+  }
+}
 if (args.includes('mmapsn')) {
   const THICK = 0.11;
   const spineOf = (pages) => { const a = (THICK * pages) / 2; return a - Math.floor(a) <= 0.5 ? Math.floor(a) + 0.5 : Math.ceil(a); };
