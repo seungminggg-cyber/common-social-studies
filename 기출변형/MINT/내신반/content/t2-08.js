@@ -157,7 +157,7 @@ export default {
         {
           t: 'table',
           head: ['구분', '사례'],
-          widths: [16, 84],
+          widths: [20, 80],
           align: ['center', null],
           rows: [
             ['(가)', '헬스장이 평생 회원권을 누구에게나 같은 값에 팔자, 매일 오래 운동할 생각인 사람들이 주로 가입해 헬스장이 손해를 보았다.'],
@@ -305,7 +305,7 @@ export default {
         {
           t: 'table',
           head: ['구분', '사례'],
-          widths: [16, 84],
+          widths: [20, 80],
           align: ['center', null],
           rows: [
             ['(가)', '어린이 물병에서 유해 물질이 나오자 한 부모가 피해 보상과 환불을 요구하였다.'],
@@ -361,7 +361,7 @@ export default {
         {
           t: 'table',
           head: ['정책', '내용'],
-          widths: [16, 84],
+          widths: [20, 80],
           align: ['center', null],
           rows: [
             ['(가)', '소득이 많을수록 더 높은 세율을 적용한다.'],
