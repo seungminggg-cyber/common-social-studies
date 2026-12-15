@@ -254,7 +254,7 @@ export default {
       level: '중', est: 42, concept: '05', type: '질문 분류표',
       stem: '표는 무역 관련 사례 A~D를 질문에 따라 구분한 것이다. 이에 대한 설명으로 옳은 것은? (단, A~D는 각각 공정 무역 상품 거래, 책임 광물 사용, 폐기물 수출, 탄소 국경세 중 하나이다.)',
       data: [
-        { t: 'table', head: ['질문', 'A', 'B', 'C', 'D'], widths: [48, 13, 13, 13, 13], align: [null, 'center', 'center', 'center', 'center'],
+        { t: 'table', head: ['질문', 'A', 'B', 'C', 'D'], widths: [40, 15, 15, 15, 15], align: [null, 'center', 'center', 'center', 'center'],
           rows: [
             ['생산자·노동자의 인권을 지키려 하는가?', '예', '아니요', '예', '아니요'],
             ['(가)', '예', '아니요', '아니요', '아니요'],
