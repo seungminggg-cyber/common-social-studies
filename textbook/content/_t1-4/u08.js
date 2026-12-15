@@ -45,7 +45,7 @@ export default {
       ] }],
     },
     {
-      t: 'map', view: 'world', title: '세계의 주식 문화권 (개념도)', h: 290,
+      t: 'map', view: 'world', title: '세계의 주식 문화권', h: 290,
       highlight: STAPLE,
       labels: [{ at: [79, 22], text: '북부 밀·남부 쌀', size: 10.5 }],
       legend: [{ cls: 'k1', label: '쌀' }, { cls: 'k2', label: '밀' }, { cls: 'k3', label: '옥수수' }, { cls: 'k6', label: '감자·옥수수(고산)' }, { cls: 'k5', label: '카사바·얌 등 뿌리 작물' }, { cls: 'k4', label: '고기·유제품' }],
@@ -72,7 +72,7 @@ export default {
       interp: '식사 도구도 그 지역에서 주로 먹는 음식과 생활 방식에 맞게 발달함. 어느 쪽이 더 "문명적"인 것은 아님(10 단원 문화 상대주의와 연결).',
     },
     {
-      t: 'map', view: 'world', title: '식사 도구로 구분한 문화권 (개념도)', h: 270,
+      t: 'map', view: 'world', title: '식사 도구로 구분한 문화권', h: 270,
       highlight: UTENSIL,
       legend: [{ cls: 'k1', label: '젓가락' }, { cls: 'k4', label: '나이프·포크' }, { cls: 'k2', label: '손' }],
       note: '실제로는 한 나라 안에서도 여러 식사 도구가 함께 쓰임(예: 타이·인도네시아는 숟가락과 포크도 많이 씀).',
@@ -125,7 +125,7 @@ export default {
       ],
     },
     {
-      t: 'map', view: 'world', title: '주요 언어로 구분한 문화권 (개념도)', h: 290,
+      t: 'map', view: 'world', title: '주요 언어로 구분한 문화권', h: 290,
       highlight: LANGUAGE,
       legend: [{ cls: 'k4', label: '영어' }, { cls: 'k2', label: '에스파냐어' }, { cls: 'k3', label: '포르투갈어' }, { cls: 'k5', label: '프랑스어' }, { cls: 'k6', label: '아랍어' }, { cls: 'k1', label: '러시아어' }, { cls: 'k8', label: '중국어' }],
       note: '모국어로 쓰는 사람이 가장 많은 언어는 **중국어**이고, 세계에서 가장 널리 쓰이는 언어는 **영어**임. 아프리카에서는 식민 지배의 영향으로 프랑스어·영어·포르투갈어를 공용어로 쓰는 나라가 많음. 캐나다 퀘벡주는 프랑스어를 씀.',
@@ -139,7 +139,7 @@ export default {
       source: '자료: 『신상 지리 자료』(2023)',
     },
     {
-      t: 'map', view: 'world', title: '나라별 주요 종교 분포 (개념도)', h: 300,
+      t: 'map', view: 'world', title: '나라별 주요 종교 분포', h: 300,
       highlight: RELIGION,
       labels: [{ at: [35, 31.5], text: '유대교(이스라엘)', size: 10 }, { at: [8, 6], text: '혼재', size: 10 }],
       legend: [{ cls: 'k4', label: '가톨릭' }, { cls: 'k5', label: '개신교' }, { cls: 'k6', label: '정교' }, { cls: 'k3', label: '이슬람교' }, { cls: 'k2', label: '힌두교' }, { cls: 'k1', label: '불교(동아시아는 유교·민간 신앙과 혼재)' }],
@@ -148,7 +148,7 @@ export default {
       source: '지도 자료: Natural Earth',
     },
     {
-      t: 'map', view: 'world', title: '세계 주요 종교의 발상지와 전파 경로 (개념도)', h: 300,
+      t: 'map', view: 'world', title: '세계 주요 종교의 발상지와 전파 경로', h: 300,
       // 강사 2026-11-07: 발상지와 성지를 분명히 구분 → 이 지도는 발상지(★)만, 성지는 아래 '발상지와 성지' 지도에서 ●로
       markers: [
         { lon: 35.2, lat: 31.8, shape: 'star', cls: 'k4', label: '팔레스타인', pos: 'top', size: 10.5, dx: 30 },
@@ -326,7 +326,7 @@ export default {
     // ── D ──
     { t: 'sec', mark: 'D', title: '세계의 문화권' },
     {
-      t: 'map', view: 'world', title: '세계의 문화권 (개념도)', h: 300, ms: 'b',
+      t: 'map', view: 'world', title: '세계의 문화권', h: 300, ms: 'b',
       highlight: REGIONS,
       labels: [
         { at: [-40, 72], text: '북극', size: 12 },

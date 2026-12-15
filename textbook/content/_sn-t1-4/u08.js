@@ -121,7 +121,7 @@ export default {
       ] }],
     },
     {
-      t: 'map', view: 'world', title: '나라별로 신자가 가장 많은 종교 (개념도)', h: 280, width: 88,
+      t: 'map', view: 'world', title: '나라별로 신자가 가장 많은 종교', h: 280, width: 88,
       highlight: [
         ...hl('k4', ['Mexico', 'Guatemala', 'Belize', 'Honduras', 'El Salvador', 'Nicaragua', 'Costa Rica', 'Panama', 'Cuba', 'Haiti', 'Dominican Rep.', 'Puerto Rico', 'Colombia', 'Venezuela', 'Ecuador', 'Peru', 'Bolivia', 'Brazil', 'Paraguay', 'Uruguay', 'Argentina', 'Chile', 'Spain', 'Portugal', 'France', 'Italy', 'Belgium', 'Luxembourg', 'Austria', 'Ireland', 'Poland', 'Slovakia', 'Hungary', 'Croatia', 'Slovenia', 'Lithuania', 'Philippines', 'Timor-Leste', 'Dem. Rep. Congo', 'Angola', 'Rwanda', 'Burundi', 'Congo', 'Gabon']),
         ...hl('k5', ['United States of America', 'Canada', 'United Kingdom', 'Iceland', 'Norway', 'Sweden', 'Finland', 'Denmark', 'Latvia', 'Estonia', 'Germany', 'Netherlands', 'Australia', 'New Zealand', 'Papua New Guinea', 'Namibia', 'South Africa', 'Botswana', 'Zambia', 'Zimbabwe', 'Kenya', 'Uganda', 'Ghana', 'Liberia', 'Jamaica', 'Bahamas']),
@@ -156,7 +156,7 @@ export default {
         { t: 'chart', kind: 'pie', donut: true, title: '세계의 종교별 신자 비율', w: 380, h: 240, center: '세계\n종교 구성', unit: '%',
           slices: [{ label: '크리스트교', value: 32.3 }, { label: '이슬람교', value: 24.3 }, { label: '힌두교', value: 13.6 }, { label: '불교', value: 7 }, { label: '기타·무교 등', value: 22.8 }],
           source: '자료: 『신상 지리 자료』(2023)' },
-        { t: 'map', view: [-20, -12, 150, 58], title: '발상지와 퍼진 길 (개념도)', w: 700, h: 300,
+        { t: 'map', view: [-20, -12, 150, 58], title: '발상지와 퍼진 길', w: 700, h: 300,
           markers: [
             { lon: 35.2, lat: 31.8, shape: 'star', cls: 'k4', label: '팔레스타인', pos: 'right', size: 10.5 },
             { lon: 39.8, lat: 21.4, shape: 'star', cls: 'k3', label: '메카', pos: 'bottom', size: 10.5 },
@@ -216,7 +216,7 @@ export default {
       ] }],
     },
     {
-      t: 'map', view: 'world', title: '세계의 문화권 (개념도)', h: 300, ms: 'b',
+      t: 'map', view: 'world', title: '세계의 문화권', h: 300, ms: 'b',
       highlight: [
         ...hl('k4', ['United Kingdom', 'Ireland', 'France', 'Belgium', 'Netherlands', 'Luxembourg', 'Germany', 'Switzerland', 'Austria', 'Denmark', 'Norway', 'Sweden', 'Finland', 'Iceland', 'Spain', 'Portugal', 'Italy', 'Greece', 'Slovenia', 'Croatia', 'Bosnia and Herz.', 'Montenegro', 'Albania', 'Macedonia', 'Kosovo', 'Cyprus', 'N. Cyprus', 'Poland', 'Czechia', 'Slovakia', 'Hungary', 'Romania', 'Bulgaria', 'Serbia', 'Moldova', 'Ukraine', 'Belarus', 'Lithuania', 'Latvia', 'Estonia', 'Russia', 'Georgia', 'Armenia']),
         ...hl('k2', ['Morocco', 'W. Sahara', 'Algeria', 'Tunisia', 'Libya', 'Egypt', 'Mauritania', 'Mali', 'Niger', 'Chad', 'Sudan', 'Saudi Arabia', 'Yemen', 'Oman', 'United Arab Emirates', 'Qatar', 'Kuwait', 'Iraq', 'Syria', 'Jordan', 'Lebanon', 'Israel', 'Palestine', 'Iran', 'Turkey', 'Kazakhstan', 'Uzbekistan', 'Turkmenistan', 'Kyrgyzstan', 'Tajikistan', 'Afghanistan', 'Azerbaijan']),

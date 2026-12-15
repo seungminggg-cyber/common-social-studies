@@ -79,7 +79,8 @@ function sentBr(h) {
   return out;
 }
 // 줄바꿈 없이 그릴 것(원전·사료 원문, 대화 자료)
-const noBr = (f) => { const was = SBR; SBR = false; try { return f(); } finally { SBR = was; } };
+// 2026-12-15 강사 3차: 원전·사료·대화 자료도 문장마다 줄을 바꿈 → 지금은 그대로 부름(예전 시안 결과와 같게 하려면 SBR을 끔)
+const noBr = (f) => (isR() ? f() : (() => { const was = SBR; SBR = false; try { return f(); } finally { SBR = was; } })());
 
 // 시안 I: 곧은 따옴표를 둥근 따옴표로(인쇄 교재 표기). 태그 밖 글자에서만, 여는·닫는 따옴표를 번갈아 바꾼다.
 function curlyQuotes(h) {
@@ -254,7 +255,6 @@ export function block(b) {
         .map((c) => `<div class="cmp-col"><div class="cmp-h">${inl(c.title)}</div><ul>${c.items.map((x) => `<li>${inl(x)}</li>`).join('')}</ul></div>`)
         .join('<div class="cmp-vs"><span>VS</span></div>')}</div></div>`;
     case 'dialog':
-      if (SBR) return noBr(() => block(b));
       return `<div class="dialog">${b.rows
         // 시안 P·Q·R: 실제 시험지처럼 사람 이름 뒤에 쌍점('갑:'), (가)·㉠ 같은 기호 뒤에는 붙이지 않음
         .map(([who, text]) => `<div class="dl-row"><span class="dl-who">${inl(who)}${isPQ() && /^[가-힣A-Z][가-힣A-Z ]{0,5}$/.test(who) ? ':' : ''}</span><span class="dl-text">${inl(text)}</span></div>`)
@@ -344,7 +344,8 @@ function thinkerRows(b) {
       .join('')}</tbody></table>${b.vs ? `<div class="tk-vs"><b>헷갈리지 말자</b> ${inl(b.vs)}</div>` : ''}</div>`);
   // 카드 조각은 data-keep="card"로 묶여 한 쪽에 통째로 들어간다(쪽보다 클 때만 조각 경계에서 나뉨).
   // 나뉜 경우 다음 쪽 맨 위 조각에 "(이어서)" 이름표가 보인다.
-  const cont = `<div class="tk-cont">${inl(b.name)} <span>(이어서)</span></div>`;
+  // 2026-12-15 강사: 시안 R은 '(이어서)' 글씨를 빼고 이름만
+  const cont = `<div class="tk-cont">${inl(b.name)}${isR() ? '' : ' <span>(이어서)</span>'}</div>`;
   return parts
     .map((h, i) => `<div${i === 0 && b._tid ? ` id="${esc(b._tid)}"` : ''} class="row row-tk${i === 0 ? ' tk-first' : ''}${i === parts.length - 1 ? ' tk-last' : ''}${b._inc ? ' in-cc' : ''}"${
       i < parts.length - 1 ? ' data-keep="card"' : ''} data-tk="${esc(b.name)}"><div class="main">${i ? cont : ''}${h}</div></div>`)
