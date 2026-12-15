@@ -157,3 +157,6 @@ body.subj-2.theme-r { --night1: #160F33; --night2: #33205E; }   /* 통합사회2
 .theme-r .fig-svg text.msea { fill: #5b7f9f; font-style: normal; font-weight: 700; }
 /* 단원 첫머리(번호·제목만) 아래 간격 */
 .theme-r .opener.op-i { margin-bottom: 5mm; }
+/* 번호 없는 소제목: 번호 칸과 '.'을 숨김(q.css의 .item-no 표시가 h.css의 :empty 숨김을 덮어써 제목 앞에 '.'만 찍히던 것, 2026-12-15) */
+.theme-r .item-no:empty { display: none; }
+.theme-r .item:has(.item-no:empty) { gap: 0; }
