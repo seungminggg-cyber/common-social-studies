@@ -96,8 +96,8 @@ export default {
       level: '상', est: 50, concept: '01', type: '지도 해석',
       stem: '(가), (나)는 지도의 A, B가 속한 두 나라에 대한 글이다. 이에 대한 옳은 설명만을 <보기>에서 있는 대로 고른 것은? (단, 두 나라는 모두 산업화가 늦어 지금까지 내보낸 온실가스가 매우 적다.)',
       data: [
-        { t: 'map', view: [68, 0, 96, 26], w: 280, h: 260, width: 46, style: 'thematic', rivers: false, lakes: false, equator: true,
-          markers: [{ ...PIN('A', 90.3, 22.3, 'right'), size: 17 }, { ...PIN('B', 73.5, 3.2, 'right'), size: 17 }],
+        { t: 'map', view: [67, 0, 95, 26], w: 240, h: 223, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
+          markers: [{ ...PIN('A', 90.3, 22.3, 'bottom'), size: 14 }, { ...PIN('B', 73.5, 3.2, 'right'), size: 14 }],
           source: MAPSRC + ' (위치는 개념도)' },
         { t: 'p', text: '(가) 큰 강 여러 줄기가 바다로 드는 넓고 낮은 평야에 많은 사람이 산다. 바닷물 높이가 오르며 논에 짠물이 스미고, ㉠ 강한 저기압이 몰려오면 넓은 땅이 잠긴다.' },
         { t: 'p', text: '(나) 산호초 위의 작은 섬들로 이루어진 나라로, 땅 대부분이 바다보다 1~2m 높을 뿐이다.' },
@@ -149,7 +149,7 @@ export default {
       stem: '다음은 중앙아시아의 (가) 호수 둘레에서 일어난 변화를 조사한 자료이다. 이에 대한 옳은 설명만을 <보기>에서 있는 대로 고른 것은?',
       data: [
         { t: 'p', text: '(가) 호수로 흘러들던 두 강의 물을 상류 목화밭에 끌어다 쓰면서 호수가 줄었고, 드러난 바닥의 소금 먼지가 날려 둘레의 풀밭과 밭이 메말라 간다.' },
-        { t: 'chart', kind: 'bar', w: 280, h: 120, width: 72,
+        { t: 'chart', kind: 'bar', w: 250, h: 122, width: 85,
           categories: ['1960년', '1980년', '2000년', '2020년'],
           y: { min: 0, max: 100, step: 20, label: '(지수)' },
           series: [{ name: '호수 면적', values: [100, 76, 36, 12] }], legend: false,
@@ -176,15 +176,15 @@ export default {
       level: '중', est: 38, concept: '03', type: '지도 해석',
       stem: '지도는 어느 대양의 표층 해류이다. 플라스틱이 모여 생긴 쓰레기 지대 (가)가 A~D 중 한 곳에 있을 때, 이에 대한 옳은 설명만을 <보기>에서 고른 것은?',
       data: [
-        { t: 'map', view: [-62, -47, 22, 3], w: 420, h: 250, width: 72, style: 'thematic', rivers: false, lakes: false, equator: true,
-          legend: [{ line: 'warm', label: '난류' }, { line: 'cold', label: '한류' }],
+        { t: 'map', view: [-62, -47, 22, 3], w: 240, h: 143, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
+          legend: [{ line: 'warm', label: '난류' }, { line: 'cold', label: '한류' }], legendV: true, legendAt: [4, 4], legendSize: 11,
           arrows: [
             { from: [6, -6], to: [-29, -6], bend: 0.05, cls: 'warm' },
             { from: [-33, -10], to: [-49, -36], bend: 0.12, cls: 'warm' },
             { from: [-46, -42], to: [15, -40], bend: -0.06, cls: 'cold' },
             { from: [14, -34], to: [8, -13], bend: 0.1, cls: 'cold' },
           ],
-          markers: [PIN('A', -15, -24, 'top'), PIN('B', -40, -22, 'right'), PIN('C', 10.5, -22, 'left'), PIN('D', -14, -41, 'top')],
+          markers: [PIN('A', -15, -24, 'top'), PIN('B', -37.5, -22.5, 'right'), PIN('C', 10.5, -22, 'left'), PIN('D', -14, -41, 'top')],
           source: MAPSRC + ' (해류는 개념도)' },
       ],
       bogi: [

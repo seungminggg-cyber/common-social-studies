@@ -54,7 +54,7 @@ export default {
       level: '상', est: 50, concept: '02', type: '그래프 해석',
       stem: '그래프는 갑국의 가구 소득 구간별 삶의 만족도 평균을 바로 아래 구간과의 차이로 나타낸 것이다. 이에 대한 옳은 분석만을 <보기>에서 있는 대로 고른 것은?',
       data: [
-        { t: 'chart', kind: 'bar', h: 130, w: 340,
+        { t: 'chart', kind: 'bar', h: 130, w: 270,
           categories: ['Ⅱ − Ⅰ', 'Ⅲ − Ⅱ', 'Ⅳ − Ⅲ', 'Ⅴ − Ⅳ'],
           series: [{ name: '만족도 평균의 차이', values: [0.9, 0.6, 0.3, 0.1] }],
           y: { min: 0, max: 1, step: 0.2, label: '(점)' },

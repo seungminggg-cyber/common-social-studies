@@ -305,15 +305,15 @@ export default {
       level: '상', est: 45, concept: '04', type: '지도 해석',
       stem: '그래프의 (가), (나)는 지도에 표시된 A~D 중 두 지역의 기후를 나타낸 것이다. 이에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'map', view: [-135, 22, -60, 74], w: 320, h: 170, rivers: false, lakes: false, scale: false, borders: false,
+        { t: 'map', view: [-135, 22, -60, 74], w: 240, h: 128, grat: 30, rivers: false, lakes: false, scale: false, borders: false,
           markers: [
             { lon: -122.4, lat: 37.8, label: 'A', pos: 'left', size: 13 }, { lon: -112, lat: 33.5, label: 'B', pos: 'right', size: 13 },
             { lon: -106.5, lat: 55, label: 'C', pos: 'right', size: 13 }, { lon: -105, lat: 69, label: 'D', pos: 'right', size: 13 },
           ], source: '지도 자료: Natural Earth' },
         { t: 'figrow', items: [
-          { t: 'chart', kind: 'climate', compact: true, label: '(가)', w: 165, h: 140, tMin: -40, tMax: 20, tStep: 10, pMax: 120,
+          { t: 'chart', kind: 'climate', compact: true, label: '(가)', w: 136, h: 122, tMin: -40, tMax: 20, tStep: 10, pMax: 120,
             temp: [10.5, 12, 13, 13.5, 14.5, 15.5, 15.5, 16, 17.5, 16.5, 13.5, 10.5], precip: [110, 105, 75, 35, 15, 4, 0, 1, 5, 25, 70, 105] },
-          { t: 'chart', kind: 'climate', compact: true, label: '(나)', w: 165, h: 140, tMin: -40, tMax: 20, tStep: 10, pMax: 120,
+          { t: 'chart', kind: 'climate', compact: true, label: '(나)', w: 136, h: 122, tMin: -40, tMax: 20, tStep: 10, pMax: 120,
             temp: [-32, -33, -30, -21, -9, 2, 7, 5, -1, -12, -23, -29], precip: [6, 5, 6, 7, 9, 14, 25, 30, 20, 13, 8, 7] },
         ], source: GA },
       ],
