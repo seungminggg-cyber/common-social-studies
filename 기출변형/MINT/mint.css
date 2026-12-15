@@ -62,3 +62,6 @@
 .mint .region-summary .mt-core::after { content: '메모'; flex: 1; min-height: 0; margin-top: 5mm; padding: 1.6mm 3mm 0; font-size: 8pt; font-weight: 700; color: var(--c1, #555);
   border: 1.2px dashed var(--c1-line, #c9d3d8); border-radius: 2.4mm;
   background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(8mm - 1px), #dfe5e8 calc(8mm - 1px), #dfe5e8 8mm) 0 7mm / 100% calc(100% - 9mm) no-repeat; background-origin: content-box; }
+/* 문제 속 표 칸: 낱말 안에서 끊지 않음('2019/년', '학/생' — 검수 2026-12-15). 칸보다 긴 낱말만 어쩔 수 없이 끊김 */
+.mint .q-data .tbl :is(th, td) { word-break: keep-all; overflow-wrap: break-word; }
+.mint .q-data .tbl :is(th, td) { padding-left: 1.4mm; padding-right: 1.4mm; }

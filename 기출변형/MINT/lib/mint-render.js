@@ -74,7 +74,10 @@ function questions(u, info, pages, cls) {
       // 시험지 모양(2026-12-14 강사, MINIMAP 시안 R과 같은 규칙): 번호 '1.', 별 난이도 대신 끝 줄 '난이도 중', 대화 이름 뒤 쌍점
       h = h.replace(/<span class="q-no">(\d+)<\/span>/, (m, n) => `<span class="q-no">${+n}.</span>`);
       h = h.replace(/<span class="q2-lv[^"]*">[\s\S]*?<\/em><\/span>/, '');
-      h = h.replace('<div class="q2-foot">', `<div class="q2-foot"><span class="q2-lvt">난이도 <b>${esc(q.level)}</b></span>`);
+      // 끝 줄 순서: 난이도 | 유형 | 개념 NN 제목 · 개념서 NN쪽 — 길면 개념 제목 안에서 자연스럽게 줄이 바뀌게(검수 2026-12-15: '| 사례 적용' 조각만 떨어지던 것)
+      const ty = (h.match(/<span class="q2-type">[^<]*<\/span>/) || [''])[0];
+      if (ty) h = h.replace(ty, '');
+      h = h.replace('<div class="q2-foot">', `<div class="q2-foot"><span class="q2-lvt">난이도 <b>${esc(q.level)}</b></span>${ty}`);
       h = h.replace(/<span class="dl-who">([^<]*)<\/span>/g, (m, w) => (/^[가-힣A-Z][가-힣A-Z ]{0,5}$/.test(w) ? `<span class="dl-who">${w}:</span>` : m));
     }
     // 발문 속 '<보기>'가 줄 끝에서 갈라지지 않게(문제집 wb-render의 keepBogi와 같음) — 두 반 채팅이 한 방식으로 맞춤(2026-12-13)
