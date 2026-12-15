@@ -151,6 +151,17 @@ PDF와 다른 점:
 - 글꼴은 맑은 고딕(Windows 기본). Pretendard를 설치했다면 파일 위쪽 `FONT`를 바꿉니다.
 - 표 안에 표를 넣지 않습니다(한글에서 깨질 수 있어서).
 - 그래프·지도는 PDF와 같은 그림을 PNG로 찍어 넣습니다(제목·출처는 글자로).
+**시안 R(2026-12-15~, 지금 쓰는 디자인)**: 끝에 `r`을 붙인다. 책 PDF와 같은 밤하늘·금빛·대단원 색, 단원 첫머리는 번호·제목만,
+개념 머리는 번호 칸 + 출제 빈도 점(●○○), 굵은 핵심어는 금빛 형광펜, '기출 선지 O/X', 사상가 사진은 흑백 동그라미(`assets/photos/face/`),
+문제는 시험지 모양(번호 '1.', 보통 굵기 발문, 〈보 기〉, 끝 줄에 난이도·개념·유형). 문제·개념 확인 글꼴은 한글에 딸린 실제 시험지 글꼴 이름을 적는다
+(수능판 한양신명조, 내신판 한컴바탕 — PDF에는 못 넣는 글꼴이지만 한글 파일은 강사 PC의 한글이 그린다). 내신판은 책과 같은 문항 순서(`content/_book/order-r-t1|t2.json`).
+```bash
+node build.mjs r nopdf            # 내신판 10개 대단원: out/<책>.json + 시안 R 그림(out/fig/<책>/) — PDF는 건너뜀
+node build.mjs sn r nopdf         # 수능판 10개 대단원
+python3 hwpx_build.py out/t1-3.json "out/한글/MINIMAP-통합사회1-Ⅲ-학생용.hwpx" student r
+python3 hwpx_build.py out/sn-t1-3.json "out/한글/수능MINIMAP-통합사회1-Ⅲ-교사용.hwpx" teacher r
+```
+예전 시안 B 모양:
 ```bash
 pip install python-hwpx==6.11.0
 node build.mjs t1-2 b        # out/t1-2.json 과 그림(out/fig/t1-2/*.png)을 먼저 만든다
