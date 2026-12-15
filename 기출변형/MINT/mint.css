@@ -69,3 +69,5 @@
 .mint .q-data .p + .dl-case { border-top: .5pt dashed #9aa6a2; margin-top: 1.4mm; padding-top: 1.4mm; }
 /* 그림·표 출처 줄 5.8 → 7.2pt(검수 2026-12-15) */
 .mint .q2 .fig-src, .mint .q2 .tbl-src { font-size: 7.2pt; }
+/* 문제 속 그림 바로 뒤에 글·대화가 오면 띄움(검수 2026-12-15: 출처 줄과 다음 글이 붙어 보임) */
+.mint .q2 .q-data figure + :is(p, .dialog, .tbl-wrap, table) { margin-top: 1.6mm; }
