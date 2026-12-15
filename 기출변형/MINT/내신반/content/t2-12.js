@@ -164,7 +164,7 @@ export default {
       stem: '지도의 A~C는 국제 분쟁 지역이다. 이에 대한 옳은 설명만을 <보기>에서 고른 것은?',
       data: [
         {
-          t: 'map', view: [18, 0, 125, 56], w: 440, h: 190, width: 86, style: 'thematic', rivers: false, lakes: false,
+          t: 'map', view: [18, 0, 125, 56], w: 440, h: 190, width: 94, style: 'thematic', rivers: false, lakes: false,
           markers: [
             { lon: 46.7, lat: 39.9, label: 'A', pos: 'right', cls: 'k3' },
             { lon: 114.0, lat: 12.0, label: 'B', pos: 'right', cls: 'k3' },
@@ -284,7 +284,7 @@ export default {
       data: [
         { t: 'p', text: '(가) 갑국이 강을 막은 을국을 국제 연합 재판 기관에 제소했으나 을국이 응하지 않아 무산되었다.' },
         { t: 'p', text: '(나) 모든 회원국이 참여하는 기관에서 을국에 물길을 되돌리라는 결의가 채택되었다.' },
-        { t: 'p', text: '(다) 회원국을 구속하는 결정을 내리자는 안은 이사국 대다수가 찬성했는데도 채택되지 않았다.' },
+        { t: 'p', text: '(다) 회원국을 구속하는 결정을 내리자는 안은 이사국 15개국 가운데 13개국이 찬성했는데도 채택되지 않았다.' },
       ],
       bogi: [
         '(가)에서 재판이 열리려면 당사국의 동의가 필요하다.',
