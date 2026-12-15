@@ -65,7 +65,7 @@ export default {
       level: '중', est: 38, concept: '01', type: '지도 해석',
       stem: '다음은 지도의 (가) 국가에 대한 탐구 노트이다. 이에 대한 옳은 설명만을 <보기>에서 고른 것은?',
       data: [
-        { t: 'map', view: [-6, 3, 20, 20], w: 240, h: 138, width: 100, style: 'thematic', rivers: false, lakes: false,
+        { t: 'map', view: [-6, 3, 20, 20], w: 215, h: 124, width: 100, style: 'thematic', rivers: false, lakes: false,
           highlight: [{ country: 'Nigeria', fill: '#e9c98f', label: '(가)', at: [10.2, 8.6] }],
           markers: [PIN('A', 7.6, 13.0, 'right'), PIN('B', 7.0, 4.8, 'right')],
           labels: [{ at: [7, 17.0], text: '사 하 라 사 막', size: 11, cls: 'terr' }],
@@ -94,8 +94,8 @@ export default {
       level: '상', est: 44, concept: '01', type: '지도 해석',
       stem: '지도의 A~D 지역에 대한 옳은 설명만을 <보기>에서 있는 대로 고른 것은?',
       data: [
-        { t: 'map', view: [108, -11, 152, 8], w: 240, h: 109, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
-          markers: [PIN('A', 116.1, 5.98, 'right'), PIN('B', 114.6, -3.3, 'left'), PIN('C', 137.8, -4.0, 'top'), PIN('D', 147.2, -9.4, 'left')],
+        { t: 'map', view: [108, -11, 152, 8], w: 215, h: 98, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
+          markers: [PIN('A', 116.1, 5.98, 'left'), PIN('B', 114.6, -3.3, 'left'), PIN('C', 137.8, -4.0, 'top'), PIN('D', 147.2, -9.4, 'left')],
           source: MAPSRC },
       ],
       bogi: [
@@ -191,8 +191,8 @@ export default {
       level: '상', est: 48, concept: '04', type: '지도 해석',
       stem: '표는 지도의 A~D 도시에 있는 모스크 (가)~(라)에서 미흐랍이 가리키는 방향을 나타낸 것이다. 이에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'map', view: [-20, -14, 115, 50], w: 240, h: 115, width: 100, grat: 30, style: 'thematic', rivers: false, lakes: false,
-          markers: [PIN('A', -6.84, 34.02, 'top'), PIN('B', 61.83, 38.3, 'right'), PIN('C', 45.34, 2.04, 'right'), PIN('D', 106.85, -6.21, 'left')],
+        { t: 'map', view: [-20, -14, 115, 50], w: 215, h: 103, width: 100, grat: 40, style: 'thematic', rivers: false, lakes: false,
+          markers: [PIN('A', -6.84, 34.02, 'right'), PIN('B', 61.83, 38.3, 'right'), PIN('C', 45.34, 2.04, 'right'), PIN('D', 106.85, -6.21, 'left')],
           source: MAPSRC },
         { t: 'table', head: ['모스크', '(가)', '(나)', '(다)', '(라)'], widths: [28, 18, 18, 18, 18], align: ['center', 'center', 'center', 'center', 'center'],
           rows: [['미흐랍 방향', '북북서쪽', '동쪽', '남서쪽', '서북서쪽']] },
@@ -266,8 +266,8 @@ export default {
       level: '중', est: 32, concept: '05', type: '지도 해석',
       stem: '지도의 A~D 국가에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'map', view: [-90, -38, -34, 27], w: 170, h: 190, width: 70, style: 'thematic', rivers: false, lakes: false,
-          markers: [{ ...PIN('A', -76.8, 18.0, 'left'), r: 2.8 }, { ...PIN('B', -72.3, 18.6, 'right'), r: 2.8 }, PIN('C', -68.15, -16.5, 'left'), PIN('D', -58.4, -34.6, 'right')],
+        { t: 'map', view: [-90, -38, -34, 27], w: 170, h: 190, width: 76, style: 'thematic', rivers: false, lakes: false,
+          markers: [{ ...PIN('A', -76.8, 18.0, 'bottom'), r: 2.8 }, { ...PIN('B', -72.3, 18.6, 'right'), r: 2.8 }, PIN('C', -68.15, -16.5, 'left'), PIN('D', -58.4, -34.6, 'right')],
           source: MAPSRC },
       ],
       choices: [
@@ -290,12 +290,12 @@ export default {
       level: '상', est: 47, concept: '05', type: '지도 해석',
       stem: '지도의 ㉠~㉣은 사막화 또는 열대림 파괴가 심하게 나타나는 지역이다. 이에 대한 옳은 설명만을 <보기>에서 있는 대로 고른 것은?',
       data: [
-        { t: 'map', view: [-85, -22, 125, 50], w: 240, h: 104, width: 100, grat: 30, style: 'thematic', rivers: false, lakes: false, equator: true,
+        { t: 'map', view: [-85, -22, 125, 50], w: 215, h: 93, width: 100, grat: 30, deg: false, style: 'thematic', rivers: false, lakes: false, equator: true,
           markers: [
-            { lon: 2, lat: 14.5, ring: 7.5, cls: 'k2', dot: false, label: '㉠', pos: 'top', size: 13 },
-            { lon: 60, lat: 45, ring: 5.5, cls: 'k2', dot: false, label: '㉡', pos: 'bottom', size: 13 },
-            { lon: -62, lat: -5, ring: 8.5, cls: 'k2', dot: false, label: '㉢', pos: 'left', size: 13 },
-            { lon: 114, lat: 0.5, ring: 6.5, cls: 'k2', dot: false, label: '㉣', pos: 'bottom', size: 13 },
+            { lon: 2, lat: 14.5, ring: 6.7, cls: 'k2', dot: false, label: '㉠', pos: 'top', size: 13 },
+            { lon: 60, lat: 45, ring: 4.9, cls: 'k2', dot: false, label: '㉡', pos: 'bottom', size: 13 },
+            { lon: -62, lat: -5, ring: 7.6, cls: 'k2', dot: false, label: '㉢', pos: 'left', size: 13 },
+            { lon: 114, lat: 0.5, ring: 5.8, cls: 'k2', dot: false, label: '㉣', pos: 'bottom', size: 13 },
           ],
           source: MAPSRC },
       ],

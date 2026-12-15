@@ -196,7 +196,7 @@ export default {
       level: '상', est: 47, concept: '04', type: '계산',
       stem: '표는 가상의 홍차 한 상자 값이 나뉘는 비율이다. 이에 대한 옳은 설명만을 <보기>에서 고른 것은? (단, 농민은 개발 도상국의 찻잎 농민이다.)',
       data: [
-        { t: 'table', head: ['구분', '농민', '기업', '유통', '세금 등'], widths: [28, 18, 18, 18, 18], align: ['center', 'center', 'center', 'center', 'center'],
+        { t: 'table', head: ['구분', '농민', '기업', '유통', '세금 등'], widths: [28, 17, 17, 17, 21], align: ['center', 'center', 'center', 'center', 'center'],
           rows: [['일반 (2,000원)', '5', '45', '40', '10'], ['공정 무역 (2,500원)', '16', '36', '38', '10']],
           note: '단위: %', source: '가상 자료' },
       ],

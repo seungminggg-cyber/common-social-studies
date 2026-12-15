@@ -57,15 +57,15 @@ export default {
       stem: '다음 자료에 대한 옳은 설명만을 <보기>에서 고른 것은?',
       data: [
         { t: 'p', text: '1914년 두 대륙 사이의 좁은 땅을 가로지르는 운하가 열려 X에서 Y로 가는 뱃길이 1만 km 넘게 짧아졌다. 그전까지 배들은 남쪽 대륙의 끝을 돌며 항구 C에 들러 석탄과 물을 채웠다.' },
-        { t: 'map', view: [-128, -58, -30, 52], w: 240, h: 232, width: 100, grat: 30, style: 'thematic', rivers: false, lakes: false,
+        { t: 'map', view: [-128, -62, -30, 60], w: 220, h: 250, width: 100, grat: 30, style: 'thematic', rivers: false, lakes: false,
           routes: [
             { arrow: false, cls: 'cold', label: 'A', at: [-40, -30], size: 14, path: [[-73.5, 40.3], [-66, 30], [-52, 14], [-36, 1], [-34, -8], [-39, -22], [-48, -30], [-58, -42], [-68.4, -52.4], [-70.9, -53.2], [-72.5, -53.9], [-74.5, -52.6], [-77, -45], [-75, -30], [-80, -12], [-88, 0], [-100, 12], [-112, 22], [-121.5, 36.5]] },
             { arrow: false, cls: 'warm', label: 'B', at: [-98, 22], size: 14, path: [[-73.5, 40.3], [-72, 31], [-73.5, 22], [-77, 14], [-79.6, 9.3], [-80, 6.5], [-88, 10], [-102, 16], [-114, 26], [-121.5, 36.5]] },
           ],
           markers: [
             { lon: -74.0, lat: 40.7, label: 'X', pos: 'right', size: 13 },
-            { lon: -122.4, lat: 37.8, label: 'Y', pos: 'left', size: 13 },
-            { lon: -70.9, lat: -53.2, label: 'C', pos: 'right', size: 13 },
+            { lon: -122.4, lat: 37.8, label: 'Y', pos: 'top', size: 13 },
+            { lon: -70.9, lat: -53.2, label: 'C', pos: 'bottom', size: 13 },
           ],
           legend: [{ line: 'cold', label: 'A 항로' }, { line: 'warm', label: 'B 항로' }], legendV: true,
           source: '지도 자료: Natural Earth' },
