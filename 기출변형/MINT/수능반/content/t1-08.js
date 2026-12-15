@@ -192,7 +192,7 @@ export default {
       stem: '표는 지도의 A~D 도시에 있는 모스크 (가)~(라)에서 미흐랍이 가리키는 방향을 나타낸 것이다. 이에 대한 설명으로 옳은 것은?',
       data: [
         { t: 'map', view: [-20, -14, 115, 50], w: 240, h: 115, width: 100, grat: 30, style: 'thematic', rivers: false, lakes: false,
-          markers: [PIN('A', -6.84, 34.02, 'top'), PIN('B', 61.83, 37.60, 'right'), PIN('C', 45.34, 2.04, 'right'), PIN('D', 106.85, -6.21, 'left')],
+          markers: [PIN('A', -6.84, 34.02, 'top'), PIN('B', 61.83, 38.3, 'right'), PIN('C', 45.34, 2.04, 'right'), PIN('D', 106.85, -6.21, 'left')],
           source: MAPSRC },
         { t: 'table', head: ['모스크', '(가)', '(나)', '(다)', '(라)'], widths: [28, 18, 18, 18, 18], align: ['center', 'center', 'center', 'center', 'center'],
           rows: [['미흐랍 방향', '북북서쪽', '동쪽', '남서쪽', '서북서쪽']] },
