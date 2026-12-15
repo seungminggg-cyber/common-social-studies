@@ -54,3 +54,20 @@
 .mint .q-data .tbl:has(colgroup) { table-layout: fixed; width: 100%; }
 .mint .q-data .tbl:has(colgroup) th, .mint .q-data .tbl:has(colgroup) td { word-break: keep-all; }
 .mint .q-data .tbl:has(colgroup) td.al-center { white-space: nowrap; padding-left: .6mm; padding-right: .6mm; }
+
+/* 핵심 개념 카드가 적은 단원(4~6장): 카드를 쪽 높이만큼 늘리지 않고 내용 높이대로 두고,
+   헷갈리는 짝 아래 남는 자리는 줄 친 '메모' 칸으로(2026-12-14, 큰 빈 상자가 생기던 것) */
+.mint .region-summary .mt-core { display: flex; flex-direction: column; }
+.mint .region-summary .mt-core .sm-grid { flex: none; }
+.mint .region-summary .mt-core::after { content: '메모'; flex: 1; min-height: 0; margin-top: 5mm; padding: 1.6mm 3mm 0; font-size: 8pt; font-weight: 700; color: var(--c1, #555);
+  border: 1.2px dashed var(--c1-line, #c9d3d8); border-radius: 2.4mm;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(8mm - 1px), #dfe5e8 calc(8mm - 1px), #dfe5e8 8mm) 0 7mm / 100% calc(100% - 9mm) no-repeat; background-origin: content-box; }
+/* 문제 속 표 칸: 낱말 안에서 끊지 않음('2019/년', '학/생' — 검수 2026-12-15). 칸보다 긴 낱말만 어쩔 수 없이 끊김 */
+.mint .q-data .tbl :is(th, td) { word-break: keep-all; overflow-wrap: break-word; }
+.mint .q-data .tbl :is(th, td) { padding-left: 1.4mm; padding-right: 1.4mm; }
+/* 제시문 뒤 <사례> 앞에 점선(검수 2026-12-15) */
+.mint .q-data .p + .dl-case { border-top: .5pt dashed #9aa6a2; margin-top: 1.4mm; padding-top: 1.4mm; }
+/* 그림·표 출처 줄 5.8 → 7.2pt(검수 2026-12-15) */
+.mint .q2 .fig-src, .mint .q2 .tbl-src { font-size: 7.2pt; }
+/* 문제 속 그림 바로 뒤에 글·대화가 오면 띄움(검수 2026-12-15: 출처 줄과 다음 글이 붙어 보임) */
+.mint .q2 .q-data figure + :is(p, .dialog, .tbl-wrap, table) { margin-top: 1.6mm; }

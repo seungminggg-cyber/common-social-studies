@@ -56,7 +56,7 @@ function examTop(cls, u, subject) {
 }
 
 // 문항: 개념서의 문제 짜임 그대로 + 문제 끝 '다시 보기 개념 NN 제목 · 개념서 NN쪽'
-function questions(u, info, pages) {
+function questions(u, info, pages, cls) {
   const pu = { no: u.unit, concept: info.unit.concept };
   return u.exam.map((q, i) => {
     const qq = { ...q, concept: q.concept ? String(q.concept).padStart(2, '0') : null, _i: null, twin: null };
@@ -65,8 +65,27 @@ function questions(u, info, pages) {
       const p = pages[`k${a}-${b}`];
       return p ? `<i class="q2-pg">개념서 ${p}</i>` : '';
     });
+    if (cls === '내신반') {
+      // 내신반(강사 2026-12-15): 개념 이름·유형이 답 힌트가 되므로 문제 끝에는 '개념서 NN쪽'만 남긴다
+      h = h.replace(/<span class="q2-cc">[\s\S]*?(<i class="q2-pg">[^<]*<\/i>)?<\/span>/, (m, pg) => (pg ? `<span class="q2-cc">${pg.replace(/<[^>]+>/g, '')}쪽</span>` : ''));
+      h = h.replace(/<span class="q2-type">[^<]*<\/span>/, '');
+    }
+    if (EXAM) {
+      // 시험지 모양(2026-12-14 강사, MINIMAP 시안 R과 같은 규칙): 번호 '1.', 별 난이도 대신 끝 줄 '난이도 중', 대화 이름 뒤 쌍점
+      h = h.replace(/<span class="q-no">(\d+)<\/span>/, (m, n) => `<span class="q-no">${+n}.</span>`);
+      h = h.replace(/<span class="q2-lv[^"]*">[\s\S]*?<\/em><\/span>/, '');
+      // 끝 줄 순서: 난이도 | 유형 | 개념 NN 제목 · 개념서 NN쪽 — 길면 개념 제목 안에서 자연스럽게 줄이 바뀌게(검수 2026-12-15: '| 사례 적용' 조각만 떨어지던 것)
+      const ty = (h.match(/<span class="q2-type">[^<]*<\/span>/) || [''])[0];
+      if (ty) h = h.replace(ty, '');
+      h = h.replace('<div class="q2-foot">', `<div class="q2-foot"><span class="q2-lvt">난이도 <b>${esc(q.level)}</b></span>${ty}`);
+      h = h.replace(/<span class="dl-who">([^<]*)<\/span>/g, (m, w) => (/^[가-힣A-Z][가-힣A-Z ]{0,5}$/.test(w) ? `<span class="dl-who">${w}:</span>` : m));
+    }
     // 발문 속 '<보기>'가 줄 끝에서 갈라지지 않게(문제집 wb-render의 keepBogi와 같음) — 두 반 채팅이 한 방식으로 맞춤(2026-12-13)
     h = h.replace(/<div class="q-stem">([\s\S]*?)<\/div>/, (m, t) => `<div class="q-stem">${t.replace(/(&lt;보기&gt;|〈보기〉)/g, '<span style="white-space:nowrap">$1</span>')}</div>`);
+    // 개념 이름 속 가운뎃점(·) 앞뒤에서 줄이 갈리지 않게(검수 2026-12-15: '시· / 도 백지도')
+    h = h.replace(/<span class="q2-cc">([\s\S]*?)<\/span>/, (m, t) => `<span class="q2-cc">${t.replace(/·/g, '\u2060·\u2060')}</span>`);
+    // 사상가 글 바로 뒤의 <사례>는 점선으로 나눔(검수 2026-12-15: 글과 사례가 한 상자 안에서 이어져 보임)
+    h = h.replace(/<div class="dialog">(<div class="dl-row"><span class="dl-who">(?:&lt;사례&gt;|〈사례〉))/g, '<div class="dialog dl-case">$1');
     return h.replace(/data-qid="[^"]*"/, `data-qid="${esc(q.id)}"`);
   }).join('\n');
 }
@@ -82,9 +101,11 @@ function answerRows(u) {
 
 // units: [{ unit, title, book, core, exam, info, pages }] (같은 반·같은 과목), mode: student|teacher, part: book|answers
 // 내지 겉모습 시안(2026-12-13): dark·light = 크리스털(표지 장식을 내지에), lec·wb = 시중 교재형(괘선·네모 번호, 장식 뺌)
+let EXAM = false; // 겉모습(skin)이 있을 때 문제 파트를 시험지 모양으로
 const SKIN_CSS = { dark: 'skin-crystal.css', light: 'skin-crystal.css', lec: 'skin-book.css', wb: 'skin-book.css' };
 export function renderMint({ cls, subject, units, mode = 'student', part = 'book', layout, paginateJs, TB, MINT, fontHead = '', skin = '' }) {
   setRenderContext({ theme: THEME, subject, sn: true }); // sn: 문제 아래 해설을 싣지 않음(해설은 정답과 해설에, 교사용은 정답 선지만 빨간 글씨)
+  EXAM = !!skin;
   const C = CLASS[cls];
   const sections = [];
   const add = (kind, attrs, inner) => sections.push(`<section class="flow" data-kind="${kind}" ${attrs || ''}>${inner}</section>`);
@@ -101,11 +122,11 @@ export function renderMint({ cls, subject, units, mode = 'student', part = 'book
     const core = corePage(cls, u, u.info, u.pages);
     // 여러 단원을 한 권으로 묶을 때: 단원은 늘 왼쪽(짝수) 쪽에서 시작 → 핵심 개념 쪽과 첫 문제 쪽이 마주 본다
     add('summary', `${attrs}${units.length > 1 ? ' data-even="1"' : ''}`, `${core.top}${core.rows}`);
-    add('exam', attrs, `${examTop(cls, u, subject)}${questions(u, u.info, u.pages)}`);
+    add('exam', attrs, `${examTop(cls, u, subject)}${questions(u, u.info, u.pages, cls)}`);
   }
   const f = (p) => pathToFileURL(join(TB, p)).href;
   const css = ['themes/base.css', `themes/${THEME}.css`, 'themes/book.css', 'themes/d-book.css', 'themes/h-book.css'].map((p) => `<link rel="stylesheet" href="${f(p)}">`).join('\n');
-  const fonts = ['@fontsource/noto-serif-kr/400.css', '@fontsource/noto-serif-kr/600.css', '@fontsource/nanum-pen-script/400.css', 'font-kopubworld/css.local/all.css', '@fontsource/jua/400.css']
+  const fonts = ['@fontsource/noto-serif-kr/400.css', '@fontsource/noto-serif-kr/600.css', '@fontsource/nanum-pen-script/400.css', 'font-kopubworld/css.local/all.css', '@fontsource/jua/400.css', ...(skin ? ['@noonnu/han-batang/index.css'] : [])]
     .map((p) => `<link rel="stylesheet" href="${f(`node_modules/${p}`)}">`).join('\n');
   const title = `MINT ${C.label} ${subject}${part === 'answers' ? ' 정답과 해설' : mode === 'teacher' ? ' (교사용)' : ''}`;
   return `<!doctype html>

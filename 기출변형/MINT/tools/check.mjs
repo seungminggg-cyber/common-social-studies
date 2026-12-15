@@ -17,7 +17,7 @@ for (const k of keys) {
   if (!existsSync(f)) { console.log(`${k}: 파일 없음`); bad++; continue; }
   const d = (await import(pathToFileURL(f).href)).default;
   const info = await unitInfo(cls, k);
-  const errs = [];
+  const errs = [], warns = [];
   const ex = d.exam || [];
   if (ex.length !== 10) errs.push(`문항 수 ${ex.length}(10이어야 함)`);
   const lv = { 중: 0, 상: 0 };
@@ -47,9 +47,15 @@ for (const k of keys) {
     for (const l of c.lines || []) if (/(한다|이다|있다|없다|된다|않다)\.?$/.test(l.replace(/\*\*/g, '').trim())) errs.push(`핵심 개념 ${c.no} 줄이 '~다'로 끝남: ${l.slice(0, 30)}…`);
   }
   for (const [a, b] of core.traps || []) if (/(한다|이다|있다|없다|된다|않다)\.?$/.test(String(b).replace(/\*\*/g, '').trim())) errs.push(`헷갈리는 짝 '${a}'이 '~다'로 끝남`);
+  // 문체(개조식, 강사 2026-12-14 — textbook/참고/문체.md): 해설·보충 설명·함정 설명은 '~함/~임/~음.' 또는 단어 끝.
+  //   따옴표 안(선지·제시문 인용)은 빼고 '~다.'로 끝나는 문장을 센다. 지금은 알림만(--style이면 오류로 셈)
+  const unq = (t) => String(t || '').replace(/“[^”]*”|"[^"]*"|‘[^’]*’|'[^']*'|「[^」]*」|『[^』]*』/g, '');
+  const daN = ex.reduce((n, q) => n + ['explain', 'note', 'trap'].reduce((m, f) => m + (unq(q[f]).match(/[가-힣]다[.)]/g) || []).length, 0), 0);
+  if (daN) (process.argv.includes('--style') ? errs : warns).push(`문체: 해설·보충 설명·함정 설명에 '~다.'로 끝나는 문장 ${daN}개(개조식 '~함/~임.'으로)`);
   const avg = nEst ? (est / nEst).toFixed(1) : '-';
   console.log(`${cls} ${k} ${d.title || ''}: ${ex.length}문항 · 중 ${lv.중} · 상 ${lv.상} · 정답 ${ex.map((q) => '①②③④⑤'[q.answer - 1] || '?').join('')} · 예상 오답률 평균 ${avg}% ${errs.length ? '' : '· 통과'}`);
   errs.forEach((e) => console.log(`  - ${e}`));
+  warns.forEach((e) => console.log(`  · (알림) ${e}`));
   bad += errs.length;
 }
 process.exit(bad ? 1 : 0);

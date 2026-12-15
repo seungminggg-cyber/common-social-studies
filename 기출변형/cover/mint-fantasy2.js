@@ -13,10 +13,10 @@ export { MMAP_FANTASY_CSS as MINT_FANTASY2_CSS } from './mmap-fantasy.js';
 const bg = (id, stops, { x1 = 0, y1 = 0, x2 = 0, y2 = 1 } = {}) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join('')}</linearGradient>`;
 const radial = (id, cx, cy, r, stops) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}" gradientUnits="userSpaceOnUse">${stops.map(([o, col, op = 1]) => `<stop offset="${o}" stop-color="${col}" stop-opacity="${op}"/>`).join('')}</radialGradient>`;
 const full = (fill) => `<rect x="${R0}" y="${R0}" width="${RW}" height="${RH}" fill="${fill}"/>`;
-const PRISM = ['#FF8FB8', '#FFC86B', '#FFF27A', '#86F0A8', '#7FD0FF', '#B49CFF'];
+export const PRISM = ['#FF8FB8', '#FFC86B', '#FFF27A', '#86F0A8', '#7FD0FF', '#B49CFF'];
 
 // 보석 잎: 가운데 잎맥 점과 가장자리 점을 이은 삼각 면, 면마다 밝기 차이 + 흰 모서리
-function crystalLeaf(id, cx, by, L, Wd, deg, c, { n = 10, dark = false } = {}) {
+export function crystalLeaf(id, cx, by, L, Wd, deg, c, { n = 10, dark = false } = {}) {
   const a = (deg * Math.PI) / 180, loc = (p) => add(rot(p, a), [cx, by]);
   const mid = Array.from({ length: n + 1 }, (_, i) => [0, -(i / n) * L]);
   const edge = (s) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [s * Wd * Math.sin(Math.PI * Math.pow(t, 0.72)) * (1 - 0.18 * t), -t * L + (i % 2 ? -L * 0.03 : 0)]; });
@@ -35,9 +35,11 @@ function crystalLeaf(id, cx, by, L, Wd, deg, c, { n = 10, dark = false } = {}) {
 }
 
 // ───────── I1 어둠 속 크리스털 잎 ─────────
-function i1(cls) {
+// 바탕 세 색(가장자리 → 가운데): 뒷표지·책등(mint-cover.js)도 같이 씀
+export const I1_DARK = { 수능반: ['#04201C', '#0B4A40', '#178A72'], 내신반: ['#0A1A33', '#123F5E', '#1D7E92'] };
+export function i1Inner(cls) {
   const c = PAL[cls]; setSeed(401);
-  const dk = cls === '수능반' ? ['#04201C', '#0B4A40', '#178A72'] : ['#0A1A33', '#123F5E', '#1D7E92'];
+  const dk = I1_DARK[cls];
   const C = crystalLeaf('i1', 104, 206, 172, 66, 16, c, { n: 11, dark: true });
   const beams = PRISM.map((col, i) => `<path d="M${f(C.tip[0] - 14)} ${f(C.tip[1] + 40)} L230 ${f(170 + i * 10)} L230 ${f(178 + i * 10)} Z" fill="${col}" opacity=".26"/>`).join('');
   const beamsL = PRISM.map((col, i) => `<path d="M${f(C.tip[0] - 40)} ${f(C.tip[1] + 92)} L-20 ${f(120 + i * 9)} L-20 ${f(127 + i * 9)} Z" fill="${col}" opacity=".16"/>`).join('');
@@ -46,8 +48,9 @@ function i1(cls) {
     <g filter="url(#soft)">${beams}${beamsL}</g>${C.svg}
     ${sparkle(f(C.tip[0]), f(C.tip[1]), 7)}${sparkle(132, 102, 3)}${sparkle(80, 150, 2.4)}${sparkle(150, 176, 1.8)}${sparkle(40, 80, 1.6)}${sparkle(176, 60, 1.4)}
     ${motes(26, { x: 10, y: 40, w: 190, h: 190 }, '#9FFFD8', 0.8)}${grain}`, defs);
-  return sheet(dk[0], svg + titleMint(c, { dark: true }));
+  return svg + titleMint(c, { dark: true });
 }
+function i1(cls) { return sheet(I1_DARK[cls][0], i1Inner(cls)); }
 
 // ───────── I2 유리 구슬 속 민트 ─────────
 function i2(cls) {
