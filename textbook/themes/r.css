@@ -11,6 +11,7 @@
  */
 @import url('q.css');
 @import url('r-fig.css'); /* 그림 색(자동 생성: node tools/calm-css.mjs) */
+@import url('r-map.css'); /* 지도 모양 시안 A·B·C(MAPSTYLE로 빌드할 때만 쓰임) */
 
 /* 에스코어 드림을 TrueType으로 바꾼 것(tools/otf2ttf-ext.py) — WOFF(CFF) 그대로면 PDF에 글자가 그림(Type 3)으로 들어간다 */
 @font-face { font-family: 'R Sans'; font-weight: 100 500; font-style: normal; font-display: block; src: url('../fonts-ext/S-CoreDream-4Regular.ttf') format('truetype'); }
@@ -160,3 +161,7 @@ body.subj-2.theme-r { --night1: #160F33; --night2: #33205E; }   /* 통합사회2
 /* 번호 없는 소제목: 번호 칸과 '.'을 숨김(q.css의 .item-no 표시가 h.css의 :empty 숨김을 덮어써 제목 앞에 '.'만 찍히던 것, 2026-12-15) */
 .theme-r .item-no:empty { display: none; }
 .theme-r .item:has(.item-no:empty) { gap: 0; }
+
+/* 2026-12-15 강사: 원전 읽기의 큰 따옴표 그림 빼기 */
+.theme-r .tk-q { padding-left: 4mm; }
+.theme-r .tk-q::before { content: none; display: none; }

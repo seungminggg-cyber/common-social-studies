@@ -107,6 +107,11 @@ const metaOf = (f) => ({ c7: f.properties.c7, iso3: f.properties.iso });
 // 남극·북극 가까운 곳은 잘라 내며, 경위도 숫자는 틀 밖에 적는다. setFlatWorld(true)일 때만 (다른 시안은 그대로)
 let FLAT = false;
 export const setFlatWorld = (v) => { FLAT = !!v; };
+// 지도 모양 시안(2026-12-15 강사: "지도가 아직 어색하다, 시중 문제집처럼") — '' = 지금 모양,
+// 'a' 수능 시험지형(흑백) | 'b' 교과서 컬러형 | 'c' 책 색 2도형. 켜면 지형 음영 사진 없이 평면으로 그리고,
+// 바다·땅·선 색은 속성 대신 class(m-sea, m-land …)로 붙여 themes/r-map.css가 정한다.
+let MS = '';
+export const setMapStyle = (v) => { MS = v || ''; };
 const millerRaw = (l, p) => [l, 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * p))];
 millerRaw.invert = (x, y) => [x, 2.5 * Math.atan(Math.exp(0.8 * y)) - 0.625 * Math.PI];
 export const FLAT_M = { l: 25, r: 3, t: 3, b: 14 }; // 틀 둘레 여백(경위도 숫자 자리)
@@ -225,11 +230,19 @@ export function drawMap(b, h) {
   for (const f of A.countries.features) for (const k of [f.properties.name, f.properties.long, f.properties.ko, f.properties.iso, f.id]) if (k && !byKey.has(k)) byKey.set(k, f);
   const find = (k) => byKey.get(ALIAS[k] ?? k);
   const uid = (b._fig || 'm') + terrainKey(b).slice(0, 4);
-  const terrain = style === 'terrain';
+  const terrain0 = style === 'terrain';
+  const terrain = terrain0 && !MS;
+  const st2 = MS && terrain0 ? 'thematic' : style;
+  const at = (cls, attrs) => (MS ? `class="${cls}"` : attrs); // 시안 지도: 색 속성 대신 class
   let s = '';
 
   // ── 1. 바탕 (바다·지형) ──
   const fr = flat ? `x="${r1(flat.x)}" y="${r1(flat.y)}" width="${r1(flat.w)}" height="${r1(flat.h)}"` : '';
+  // 시안 A(흑백): 구분 색 대신 빗금·점 무늬(시험지 지도처럼)
+  if (MS === 'a') s += `<defs><pattern id="msa-h1" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" fill="#efefef"/><path d="M0,0V4" stroke="#6b6b6b" stroke-width=".7"/></pattern>`
+    + `<pattern id="msa-h2" patternUnits="userSpaceOnUse" width="3.6" height="3.6"><rect width="3.6" height="3.6" fill="#f2f2f2"/><circle cx="1.8" cy="1.8" r=".65" fill="#555"/></pattern>`
+    + `<pattern id="msa-h3" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(-45)"><rect width="4" height="4" fill="#fafafa"/><path d="M0,0V4" stroke="#8a8a8a" stroke-width=".6"/></pattern>`
+    + `<pattern id="msa-h4" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" fill="#f4f4f4"/><path d="M0,2.5H5M2.5,0V5" stroke="#8a8a8a" stroke-width=".5"/></pattern></defs>`;
   if (flat) s += `<clipPath id="sp-${uid}"><rect ${fr}/></clipPath>`;
   else if (world) s += `<clipPath id="sp-${uid}"><path d="${gpath({ type: 'Sphere' })}"/></clipPath>`;
   const clip = world ? ` clip-path="url(#sp-${uid})"` : '';
@@ -238,7 +251,7 @@ export function drawMap(b, h) {
     s += `<image x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" href="data:image/jpeg;base64,${b64}"${clip}/>`;
   } else {
     if (terrain) console.warn(`  ! 지형 바탕이 없어 기본 모양으로 그림: ${b.title || b._fig}`);
-    s += flat ? `<rect ${fr} fill="#d7eaf7"/>` : world ? `<path d="${gpath({ type: 'Sphere' })}" fill="#d7eaf7"/>` : `<rect x="0" y="0" width="${W}" height="${H}" fill="#d3e8f6"/>`;
+    s += flat ? `<rect ${fr} ${at('m-sea', 'fill="#d7eaf7"')}/>` : world ? `<path d="${gpath({ type: 'Sphere' })}" ${at('m-sea', 'fill="#d7eaf7"')}/>` : `<rect x="0" y="0" width="${W}" height="${H}" ${at('m-sea', 'fill="#d3e8f6"')}/>`;
   }
   // ── 2. 경위선 ──
   const step = b.grat || (world ? 30 : span > 60 ? 20 : span > 25 ? 10 : span > 8 ? 5 : span > 3 ? 2 : 1);
@@ -246,13 +259,18 @@ export function drawMap(b, h) {
   if (!world) g.extent([[Math.floor(vb[0] / step) * step, Math.floor(vb[1] / step) * step], [Math.ceil(vb[2] / step) * step + 0.001, Math.ceil(vb[3] / step) * step + 0.001]]);
   else g.extent([[-180, -80], [180, 80.001]]);
   const gratD = b.graticule === false || (flat && !b.graticule) ? '' : gpath(g());
-  if (gratD && !terrain) s += `<path d="${gratD}" fill="none" stroke="#bad6ec" stroke-width=".55"/>`;
+  if (gratD && !terrain) s += `<path d="${gratD}" fill="none" ${at('m-grat', 'stroke="#bad6ec" stroke-width=".55"')}/>`;
 
   // ── 3. 땅 색 ──
   if (style === 'political') {
-    for (const f of countries) s += `<path d="${path(f)}" fill="${POL[metaOf(f).c7] || '#efe9dc'}"/>`;
-  } else if (style === 'thematic' || b.choro) {
-    s += `<path d="${path(A.land)}" fill="#f4f0e6"/>`;
+    for (const f of countries) s += `<path d="${path(f)}" ${at(`m-pol p${metaOf(f).c7 || 0}`, `fill="${POL[metaOf(f).c7] || '#efe9dc'}"`)}/>`;
+  } else if (st2 === 'thematic' || b.choro) {
+    s += `<path d="${path(A.land)}" ${at('m-land', 'fill="#f4f0e6"')}/>`;
+    // 시안 B: 지형도는 땅 위에만 옅은 음영(교과서 지도처럼 산지가 보이게)
+    if (MS === 'b' && terrain0 && existsSync(terrainFile(b))) {
+      const b64 = readFileSync(terrainFile(b)).toString('base64');
+      s += `<clipPath id="ld-${uid}"><path d="${path(A.land)}"/></clipPath><image class="m-relief" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" href="data:image/jpeg;base64,${b64}" clip-path="url(#ld-${uid})"/>`;
+    }
   }
   if (b.choro) {
     const { data, breaks, colors, nodata = '#e2e2e2' } = b.choro;
@@ -281,18 +299,18 @@ export function drawMap(b, h) {
   if (b.provinces) {
     const ps = path(krProvBorders()); // 해안선은 빼고 시·도 사이 경계만
     if (terrain) s += `<path d="${ps}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linejoin="round"/>`;
-    s += `<path d="${ps}" fill="none" stroke="${terrain ? '#4e3b63' : '#7d6d92'}" stroke-width="${terrain ? 1 : .9}" stroke-dasharray="4 1.8" stroke-linejoin="round"/>`;
+    s += `<path d="${ps}" fill="none" ${at('m-prov', `stroke="${terrain ? '#4e3b63' : '#7d6d92'}" stroke-width="${terrain ? 1 : .9}" stroke-dasharray="4 1.8"`)} stroke-linejoin="round"/>`;
   }
 
   // ── 4. 호수·강 ──
-  const riverRank = b.rivers ?? (world ? (terrain ? 3 : false) : span > 90 ? 4 : span > 40 ? 5 : span > 15 ? 7 : 9);
-  const lakeRank = b.lakes ?? (world ? (style === 'thematic' && !terrain ? 2 : 3) : riverRank === false ? 4 : Math.min(9, riverRank));
+  const riverRank = b.rivers ?? (world ? (terrain0 ? 3 : false) : span > 90 ? 4 : span > 40 ? 5 : span > 15 ? 7 : 9);
+  const lakeRank = b.lakes ?? (world ? (style === 'thematic' && !terrain0 ? 2 : 3) : riverRank === false ? 4 : Math.min(9, riverRank));
   const water = '#2f7fcf';
   const korea = !world && !(vb[2] < KOREA[0] || vb[0] > KOREA[2] || vb[3] < KOREA[1] || vb[1] > KOREA[3]);
   if (lakeRank !== false && !b.choro) {
     let ls = '';
     for (const f of geo('ne-lakes.json').features) if (f.properties.r <= lakeRank && inView(f)) ls += path(f);
-    if (ls) s += `<path d="${ls}" fill="#b6d8f2" stroke="#4f93d2" stroke-width=".4"/>`;
+    if (ls) s += `<path d="${ls}" ${at('m-lake', 'fill="#b6d8f2" stroke="#4f93d2" stroke-width=".4"')}/>`;
   }
   if (riverRank !== false && !b.choro) {
     const krOn = korea && b.krRivers !== false;
@@ -302,12 +320,13 @@ export function drawMap(b, h) {
       const w = r1(Math.max(0.45, (terrain ? 1.75 : 1.5) - f.properties.r * 0.16) * (world ? 0.8 : 1));
       byW.set(w, (byW.get(w) || '') + path(f));
     }
-    for (const [w, d] of byW) s += `<path d="${d}" fill="none" stroke="${water}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for (const [w, d] of byW) s += `<path d="${d}" fill="none" ${at('m-river', `stroke="${water}"`)} stroke-width="${MS ? r1(w * 0.75) : w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     // 강조할 강 (예: riverEmph: ['Mekong'])
     if (b.riverEmph) {
       let d = '';
       for (const f of geo('ne-rivers.json').features) if (b.riverEmph.includes(f.properties.n) && inView(f)) d += path(f);
-      if (d) s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="4.6" stroke-opacity=".7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#1864ab" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (d) s += MS ? `<path d="${d}" fill="none" class="m-river-em" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+        : `<path d="${d}" fill="none" stroke="#fff" stroke-width="4.6" stroke-opacity=".7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#1864ab" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
     if (krOn) {
       // 우리나라 하천: 유역이 넓을수록 굵게 (상류 → 하류)
@@ -325,30 +344,33 @@ export function drawMap(b, h) {
         if (p.length < 2) continue;
         rs += `<path d="${taper(chaikin(p, 3))}"/>`;
       }
-      s += `<g fill="${water}">${rs}</g>`;
+      s += `<g ${at('m-rfill', `fill="${water}"`)}>${rs}</g>`;
     }
   }
 
   // ── 5. 해안선·국경 ──
-  if (b.choro) s += `<path d="${path(A.borders)}" fill="none" stroke="#fff" stroke-width=".45"/>`;
+  if (b.choro) s += `<path d="${path(A.borders)}" fill="none" ${at('m-bd-ch', 'stroke="#fff" stroke-width=".45"')}/>`;
   else if (b.borders === false) { /* 국경선 없음 (역사 지도 등) */ }
   else if (world && style !== 'political') {
-    s += `<path d="${path(A.borders)}" fill="none" stroke="${terrain ? 'rgba(120,70,130,.75)' : flat ? '#ffffff' : '#c9c1b2'}" stroke-width="${terrain ? 0.5 : flat ? 0.6 : 0.45}"${terrain ? ' stroke-dasharray="2.5 1.2"' : ''}/>`;
+    s += `<path d="${path(A.borders)}" fill="none" ${at('m-bd', `stroke="${terrain ? 'rgba(120,70,130,.75)' : flat ? '#ffffff' : '#c9c1b2'}" stroke-width="${terrain ? 0.5 : flat ? 0.6 : 0.45}"${terrain ? ' stroke-dasharray="2.5 1.2"' : ''}`)}/>`;
   } else {
     // 국경선: 나라 경계 자료에서 이웃끼리 맞닿은 선(한국 관점), 특별한 선(군사 분계선·실질 통제선)은 따로
     const bd = { i: path(A.borders), d: '', c: '' };
     for (const f of geo('ne-special-lines.json').features) if (inView(f)) bd.c += path(f);
     const col = '#8a4f8f';
-    if (bd.i) s += `<path d="${bd.i}" fill="none" stroke="#fff" stroke-width="2.4" stroke-opacity=".65"/><path d="${bd.i}" fill="none" stroke="${col}" stroke-width="${world ? 0.6 : 1}" stroke-dasharray="${world ? '3 1.2' : '5 2 1.5 2'}"/>`;
+    if (bd.i) s += MS ? `<path d="${bd.i}" fill="none" class="m-bd2"/>`
+      : `<path d="${bd.i}" fill="none" stroke="#fff" stroke-width="2.4" stroke-opacity=".65"/><path d="${bd.i}" fill="none" stroke="${col}" stroke-width="${world ? 0.6 : 1}" stroke-dasharray="${world ? '3 1.2' : '5 2 1.5 2'}"/>`;
     if (bd.d) s += `<path d="${bd.d}" fill="none" stroke="${col}" stroke-width=".9" stroke-dasharray="1.6 1.8"/>`;
-    if (bd.c) s += `<path d="${bd.c}" fill="none" stroke="#fff" stroke-width="2.4" stroke-opacity=".65"/><path d="${bd.c}" fill="none" stroke="#a61e4d" stroke-width="1.1" stroke-dasharray="6 2 1.5 2"/>`;
+    if (bd.c) s += MS ? `<path d="${bd.c}" fill="none" class="m-mdl"/>`
+      : `<path d="${bd.c}" fill="none" stroke="#fff" stroke-width="2.4" stroke-opacity=".65"/><path d="${bd.c}" fill="none" stroke="#a61e4d" stroke-width="1.1" stroke-dasharray="6 2 1.5 2"/>`;
   }
-  if (!b.choro) s += `<path d="${path(A.land)}" fill="none" stroke="${terrain ? '#4a7fae' : '#79a5c9'}" stroke-width="${world ? 0.45 : 0.55}"/>`;
+  if (!b.choro) s += `<path d="${path(A.land)}" fill="none" ${at('m-coast', `stroke="${terrain ? '#4a7fae' : '#79a5c9'}"`)} stroke-width="${world ? 0.45 : 0.55}"/>`;
   if (terrain && gratD) s += `<path d="${gratD}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".55"/>`;
   // 판의 경계 (Bird 2003)
   if (b.plates) {
     let d = ''; for (const f of geo('plates.json').features) d += path(f);
-    s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#c92a2a" stroke-width="1.4" stroke-linejoin="round"/>`;
+    s += MS ? `<path d="${d}" fill="none" class="m-plate" stroke-linejoin="round"/>`
+      : `<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#c92a2a" stroke-width="1.4" stroke-linejoin="round"/>`;
   }
 
   // 위도선·적도
@@ -452,11 +474,12 @@ export function drawMap(b, h) {
       tk += `M${r1(fx)},${r1(y)}h-2.6M${r1(x1)},${r1(y)}h2.2`;
       if (y > fy + 5 && y < y1 - 3) s += text(fx - 4, y + 3, la === 0 ? '0°' : la < 0 ? `${-la}°S` : `${la}°N`, { size: 8, anchor: 'end', cls: 'mdeg' });
     }
-    s += `<path d="${tk}" fill="none" stroke="#7d8791" stroke-width=".6"/>`;
+    s += `<path d="${tk}" fill="none" ${at('m-tick', 'stroke="#7d8791" stroke-width=".6"')}/>`;
   }
   if (!world && b.north !== false) {
     const x = W - 19, y = 31;
-    s += `<circle cx="${x}" cy="${y - 7}" r="12.5" fill="#fff" fill-opacity=".82"/><path d="M${x},${y - 17} L${x + 5.2},${y + 0.5} L${x},${y - 3.2} L${x - 5.2},${y + 0.5}Z" fill="#2b333b"/>`;
+    s += MS ? `<path d="M${x},${y - 16} L${x + 4.2},${y - 1} L${x},${y - 4} L${x - 4.2},${y - 1}Z" class="m-north"/>`
+      : `<circle cx="${x}" cy="${y - 7}" r="12.5" fill="#fff" fill-opacity=".82"/><path d="M${x},${y - 17} L${x + 5.2},${y + 0.5} L${x},${y - 3.2} L${x - 5.2},${y + 0.5}Z" fill="#2b333b"/>`;
     s += text(x, y - 21.5, 'N', { size: 8.5, anchor: 'middle', cls: 'mnorth', weight: 800 });
   }
   if (!world && b.scale !== false && (b.scale || span < 30)) {
@@ -464,7 +487,7 @@ export function drawMap(b, h) {
     const target = kmPx * W * 0.2, nice = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
     const km = typeof b.scale === 'number' ? b.scale : nice.reduce((p, c) => (Math.abs(c - target) < Math.abs(p - target) ? c : p), nice[0]);
     const L = km / kmPx, bx = W - L - 17, by = H - 13;
-    s += `<rect x="${r1(bx - 9)}" y="${r1(by - 13)}" width="${r1(L + 26)}" height="21" rx="3" fill="#fff" fill-opacity=".86"/>`;
+    if (!MS) s += `<rect x="${r1(bx - 9)}" y="${r1(by - 13)}" width="${r1(L + 26)}" height="21" rx="3" fill="#fff" fill-opacity=".86"/>`;
     s += `<rect x="${r1(bx)}" y="${by}" width="${r1(L / 2)}" height="3.6" fill="#2b333b"/><rect x="${r1(bx)}" y="${by}" width="${r1(L)}" height="3.6" fill="none" stroke="#2b333b" stroke-width=".7"/>`;
     s += text(bx, by - 3, '0', { size: 8, anchor: 'middle', cls: 'mscale' }) + text(bx + L, by - 3, `${km}km`, { size: 8, anchor: 'middle', cls: 'mscale' });
   }
@@ -509,9 +532,10 @@ export function drawMap(b, h) {
       s += `<rect x="${r1(lx + 7)}" y="${r1(y)}" width="13" height="10" fill="${colors[i]}" stroke="#a0a0a0" stroke-width=".4"/>` + text(lx + 25, y + 9, l, { size: sz, cls: 'lg' });
     });
   }
-  if (!world && b.frame !== false) s += `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" fill="none" stroke="#8796a5" stroke-width="1"/>`;
-  if (flat) s += `<rect ${fr} fill="none" stroke="#7d8791" stroke-width=".9"/>`;
-  else if (world) s += `<path d="${gpath({ type: 'Sphere' })}" fill="none" stroke="#9fb6c8" stroke-width=".8"/>`;
+  if (!world && b.frame !== false) s += `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" fill="none" ${at('m-frame', 'stroke="#8796a5" stroke-width="1"')}/>`;
+  if (flat) s += `<rect ${fr} fill="none" ${at('m-frame', 'stroke="#7d8791" stroke-width=".9"')}/>`;
+  else if (world) s += `<path d="${gpath({ type: 'Sphere' })}" fill="none" ${at('m-frame', 'stroke="#9fb6c8" stroke-width=".8"')}/>`;
+  if (MS) s = `<g class="ms ms-${MS}">${s}</g>`;
   return { W, H, s };
 }
 
