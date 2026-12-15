@@ -129,22 +129,51 @@ function stack100(b) {
   const cats = b.categories, series = b.series;
   const rowH = b.rowH || 30;
   const labW = Math.max(...cats.map((c) => tw(c, 12))) + 16;
-  const W = b.w || 600, T = 34, H = T + rowH * cats.length + 22;
-  const L = labW, R = 12, pw = W - L - R;
-  let s = legend(series, W - R - legendWidth(series), 16);
+  // 선택(2026-12-15, MINT 수능반 검수 — 좁은 그림에서 글씨를 키우려고): 기본값이면 예전과 똑같이 그림
+  //   legendWrap: true → 범례가 그림 폭보다 넓으면 여러 줄로(줄마다 오른쪽 맞춤)
+  //   smallOut: true → 좁은 칸(폭 26 이하)의 값은 막대 바로 위에 적음(막대 위에 자리를 둠, 겹치면 옆으로 밂)
+  const W = b.w || 600, R = 12;
+  const items = series.map((ser, j) => ({ ...ser, cls: ser.cls || `s${j + 1}` }));
+  const lrows = [[]];
+  if (b.legendWrap) {
+    for (const it of items) {
+      const cur = lrows[lrows.length - 1];
+      if (cur.length && legendWidth([...cur, it]) > W - 2 * R) lrows.push([it]); else cur.push(it);
+    }
+  } else lrows[0] = items;
+  const T = 34 + (lrows.length - 1) * 18, H = T + rowH * cats.length + 22;
+  const L = labW, pw = W - L - R;
+  const pt = b.smallOut ? 15 : 0; // 막대 위 여백(좁은 칸 값 자리)
+  let s = lrows.map((row, k) => legend(row, W - R - legendWidth(row), 16 + k * 18)).join('');
   cats.forEach((c, i) => {
     const yy = T + rowH * i;
-    s += text(L - 10, yy + rowH / 2 + 4, c, { size: 12, anchor: 'end', cls: 'cat' });
+    const mid = yy + pt + (rowH - pt) / 2;
+    s += text(L - 10, mid + 4, c, { size: 12, anchor: 'end', cls: 'cat' });
     let acc = 0;
+    const smalls = []; // smallOut: 좁은 칸 값(막대 위에 이끌림선과 함께)
     const total = series.reduce((t, ser) => t + ser.values[i], 0);
     series.forEach((ser, j) => {
       const v = ser.values[i], w = (v / total) * pw;
       const x0 = L + (acc / total) * pw;
-      s += `<rect x="${r1(x0)}" y="${r1(yy + 3)}" width="${r1(w)}" height="${rowH - 6}" class="fl s${j + 1}"/>`;
-      if (w > 26) s += text(x0 + w / 2, yy + rowH / 2 + 4, `${fmt(v)}`, { size: 11, anchor: 'middle', cls: `in s${j + 1}` });
+      s += `<rect x="${r1(x0)}" y="${r1(yy + 3 + pt)}" width="${r1(w)}" height="${rowH - 6 - pt}" class="fl s${j + 1}"/>`;
+      if (w > 26) s += text(x0 + w / 2, mid + 4, `${fmt(v)}`, { size: 11, anchor: 'middle', cls: `in s${j + 1}` });
+      else if (b.smallOut && v) smalls.push({ seg: x0 + w / 2, lw: tw(fmt(v), 10.5) + 2, t: fmt(v) });
       else if (w > 13 && v) s += text(x0 + w / 2, yy + rowH / 2 + 3.5, `${fmt(v)}`, { size: 9, anchor: 'middle', cls: `in s${j + 1}` }); // 좁은 칸도 숫자를 작게라도
       acc += v;
     });
+    if (smalls.length) {
+      // 겹치지 않게 벌리고(앞에서 뒤로), 막대 끝을 넘으면 뒤에서 앞으로 당김. 값과 칸은 가는 선으로 잇는다
+      const c = smalls.map((x) => x.seg);
+      for (let k = 1; k < c.length; k++) c[k] = Math.max(c[k], c[k - 1] + (smalls[k - 1].lw + smalls[k].lw) / 2 + 3);
+      const n = c.length - 1;
+      c[n] = Math.min(c[n], L + pw - smalls[n].lw / 2);
+      for (let k = n - 1; k >= 0; k--) c[k] = Math.min(c[k], c[k + 1] - (smalls[k].lw + smalls[k + 1].lw) / 2 - 3);
+      c[0] = Math.max(c[0], L + smalls[0].lw / 2);
+      smalls.forEach((x, k) => {
+        s += `<line x1="${r1(c[k])}" y1="${r1(yy + pt - 2)}" x2="${r1(x.seg)}" y2="${r1(yy + pt + 4)}" stroke="#8a8a8a" stroke-width="0.8"/>`;
+        s += text(c[k], yy + pt - 4, x.t, { size: 10.5, anchor: 'middle', cls: 'val' });
+      });
+    }
   });
   s += text(W - R, H - 4, b.unit || '(단위: %)', { size: 10.5, anchor: 'end', cls: 'axl' });
   return { W, H, s };
