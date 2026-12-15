@@ -56,7 +56,7 @@ function examTop(cls, u, subject) {
 }
 
 // 문항: 개념서의 문제 짜임 그대로 + 문제 끝 '다시 보기 개념 NN 제목 · 개념서 NN쪽'
-function questions(u, info, pages) {
+function questions(u, info, pages, cls) {
   const pu = { no: u.unit, concept: info.unit.concept };
   return u.exam.map((q, i) => {
     const qq = { ...q, concept: q.concept ? String(q.concept).padStart(2, '0') : null, _i: null, twin: null };
@@ -65,6 +65,11 @@ function questions(u, info, pages) {
       const p = pages[`k${a}-${b}`];
       return p ? `<i class="q2-pg">개념서 ${p}</i>` : '';
     });
+    if (cls === '내신반') {
+      // 내신반(강사 2026-12-15): 개념 이름·유형이 답 힌트가 되므로 문제 끝에는 '개념서 NN쪽'만 남긴다
+      h = h.replace(/<span class="q2-cc">[\s\S]*?(<i class="q2-pg">[^<]*<\/i>)?<\/span>/, (m, pg) => (pg ? `<span class="q2-cc">${pg.replace(/<[^>]+>/g, '')}쪽</span>` : ''));
+      h = h.replace(/<span class="q2-type">[^<]*<\/span>/, '');
+    }
     if (EXAM) {
       // 시험지 모양(2026-12-14 강사, MINIMAP 시안 R과 같은 규칙): 번호 '1.', 별 난이도 대신 끝 줄 '난이도 중', 대화 이름 뒤 쌍점
       h = h.replace(/<span class="q-no">(\d+)<\/span>/, (m, n) => `<span class="q-no">${+n}.</span>`);
@@ -110,7 +115,7 @@ export function renderMint({ cls, subject, units, mode = 'student', part = 'book
     const core = corePage(cls, u, u.info, u.pages);
     // 여러 단원을 한 권으로 묶을 때: 단원은 늘 왼쪽(짝수) 쪽에서 시작 → 핵심 개념 쪽과 첫 문제 쪽이 마주 본다
     add('summary', `${attrs}${units.length > 1 ? ' data-even="1"' : ''}`, `${core.top}${core.rows}`);
-    add('exam', attrs, `${examTop(cls, u, subject)}${questions(u, u.info, u.pages)}`);
+    add('exam', attrs, `${examTop(cls, u, subject)}${questions(u, u.info, u.pages, cls)}`);
   }
   const f = (p) => pathToFileURL(join(TB, p)).href;
   const css = ['themes/base.css', `themes/${THEME}.css`, 'themes/book.css', 'themes/d-book.css', 'themes/h-book.css'].map((p) => `<link rel="stylesheet" href="${f(p)}">`).join('\n');
