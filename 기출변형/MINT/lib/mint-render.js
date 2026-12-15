@@ -82,6 +82,8 @@ function questions(u, info, pages, cls) {
     }
     // 발문 속 '<보기>'가 줄 끝에서 갈라지지 않게(문제집 wb-render의 keepBogi와 같음) — 두 반 채팅이 한 방식으로 맞춤(2026-12-13)
     h = h.replace(/<div class="q-stem">([\s\S]*?)<\/div>/, (m, t) => `<div class="q-stem">${t.replace(/(&lt;보기&gt;|〈보기〉)/g, '<span style="white-space:nowrap">$1</span>')}</div>`);
+    // 개념 이름 속 가운뎃점(·) 앞뒤에서 줄이 갈리지 않게(검수 2026-12-15: '시· / 도 백지도')
+    h = h.replace(/<span class="q2-cc">([\s\S]*?)<\/span>/, (m, t) => `<span class="q2-cc">${t.replace(/·/g, '\u2060·\u2060')}</span>`);
     // 사상가 글 바로 뒤의 <사례>는 점선으로 나눔(검수 2026-12-15: 글과 사례가 한 상자 안에서 이어져 보임)
     h = h.replace(/<div class="dialog">(<div class="dl-row"><span class="dl-who">(?:&lt;사례&gt;|〈사례〉))/g, '<div class="dialog dl-case">$1');
     return h.replace(/data-qid="[^"]*"/, `data-qid="${esc(q.id)}"`);

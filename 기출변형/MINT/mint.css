@@ -67,3 +67,5 @@
 .mint .q-data .tbl :is(th, td) { padding-left: 1.4mm; padding-right: 1.4mm; }
 /* 제시문 뒤 <사례> 앞에 점선(검수 2026-12-15) */
 .mint .q-data .p + .dl-case { border-top: .5pt dashed #9aa6a2; margin-top: 1.4mm; padding-top: 1.4mm; }
+/* 그림·표 출처 줄 5.8 → 7.2pt(검수 2026-12-15) */
+.mint .q2 .fig-src, .mint .q2 .tbl-src { font-size: 7.2pt; }

@@ -70,7 +70,7 @@ export default {
             { at: [-105, 54], text: 'A', size: 16, cls: 'country' }, { at: [95, 56], text: 'B', size: 16, cls: 'country' },
             { at: [78, 16], text: 'C', size: 16, cls: 'country' }, { at: [-100, 33], text: 'D', size: 16, cls: 'country' },
           ] },
-        { t: 'chart', kind: 'stack100', w: 260, rowH: 33, width: 100, legendWrap: true, smallOut: true,
+        { t: 'chart', kind: 'stack100', w: 260, rowH: 35, width: 100, legendWrap: true, smallOut: true,
           categories: ['A', 'B', 'C', 'D'],
           series: [
             { name: '(가)', values: [2.1, 11.6, 56.6, 8.3] },
@@ -81,8 +81,8 @@ export default {
             { name: '그 밖의 재생', values: [5.3, 0.3, 5.8, 9.8] },
           ],
           unit: '(단위: %) 2024년',
-          note: '그 밖의 재생은 수력을 뺀 재생 에너지(풍력·태양광·바이오 등)이다. 좁은 칸의 값: A의 (가) 2.1, B의 그 밖의 재생 0.3, C의 원자력 1.2, D의 (다) 2.2',
-          source: '자료: Our World in Data(Energy Institute 세계 에너지 통계 바탕)' },
+          note: '그 밖의 재생은 수력을 뺀 재생 에너지(풍력·태양광·바이오 등)이다.',
+          source: '자료: Energy Institute(Our World in Data 정리)' },
       ],
       choices: [
         'A에서는 (다)의 소비량이 (나)의 소비량보다 많다.',
@@ -112,7 +112,7 @@ export default {
             ['수력', '5.9', '5.5', '6.3', '6.2'],
           ],
           note: '나머지는 원자력과 그 밖의 재생 에너지이다.',
-          source: '자료: Our World in Data(Energy Institute 세계 에너지 통계 바탕)' },
+          source: '자료: Energy Institute(Our World in Data 정리)' },
       ],
       bogi: [
         '(가)는 1973년 이후 비율이 낮아졌지만, 2024년 소비량은 1965년보다 많다.',
@@ -135,7 +135,7 @@ export default {
       level: '상', est: 47, concept: '03', type: '계산',
       stem: '그래프는 갑~병국의 1차 에너지 소비량과 에너지원별 소비 비율을 나타낸 것이다. 이에 대한 옳은 설명만을 <보기>에서 고른 것은?',
       data: [
-        { t: 'chart', kind: 'stack100', w: 260, rowH: 33, width: 100, legendWrap: true, smallOut: true,
+        { t: 'chart', kind: 'stack100', w: 260, rowH: 31, width: 100, legendWrap: true, smallOut: true,
           categories: ['갑국(100)', '을국(25)', '병국(300)'],
           series: [
             { name: '석유', values: [40, 20, 15] },
@@ -242,7 +242,7 @@ export default {
       level: '상', est: 45, concept: '03', type: '그래프 해석',
       stem: '다음은 A국과 B국의 1차 에너지 소비 구성과 1인당 이산화 탄소 배출량이다. 이에 대한 옳은 설명만을 <보기>에서 고른 것은?',
       data: [
-        { t: 'chart', kind: 'stack100', w: 260, rowH: 33, width: 100, legendWrap: true, smallOut: true,
+        { t: 'chart', kind: 'stack100', w: 260, rowH: 35, width: 100, legendWrap: true, smallOut: true,
           categories: ['A국', 'B국'],
           series: [
             { name: '석유', values: [38, 30] },
