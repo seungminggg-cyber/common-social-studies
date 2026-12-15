@@ -60,10 +60,10 @@ export default {
       data: [
         { t: 'map', view: 'world', w: 430, h: 205, width: 100, rivers: false, lakes: false,
           highlight: [
-            { country: 'CAN', fill: '#d6cbb8', label: 'A', at: [-105, 60] },
-            { country: 'RUS', fill: '#a39a8c', label: 'B', at: [95, 62] },
-            { country: 'IND', fill: '#d6cbb8', label: 'C', at: [78, 22] },
-            { country: 'USA', fill: '#a39a8c', label: 'D', at: [-100, 39] },
+            { country: 'CAN', fill: '#b3aa9b', label: 'A', at: [-105, 60] },
+            { country: 'RUS', fill: '#7f776b', label: 'B', at: [95, 62] },
+            { country: 'IND', fill: '#b3aa9b', label: 'C', at: [78, 22] },
+            { country: 'USA', fill: '#7f776b', label: 'D', at: [-100, 39] },
           ] },
         { t: 'chart', kind: 'stack100', w: 430, rowH: 21, width: 100,
           categories: ['A', 'B', 'C', 'D'],
