@@ -426,7 +426,7 @@
     '400 10pt "Noto Sans KR Variable"', '700 10pt "Noto Sans KR Variable"', '900 10pt "Noto Sans KR Variable"', // 시안 I
     '600 10pt "Barlow Semi Condensed"', '700 10pt "Barlow Semi Condensed"',
     // 디자인 후보 J·K·L(2026-12-12)
-    '400 10pt "SCDream"', '700 10pt "SCDream"', '700 10pt "GmarketSans"', '400 10pt "Paperlogy"', '800 10pt "Paperlogy"',
+    '400 10pt "SCDream"', '700 10pt "SCDream"', '700 10pt "GmarketSans"', '400 10pt "Paperlogy"', '700 10pt "Paperlogy"', '800 10pt "Paperlogy"', // 700 = MINT 크리스털 겉모습 제목(2026-12-15: 안 불러오면 빌드마다 핵심 개념 쪽 줄바꿈이 달라짐)
     '400 10pt "Gothic A1"', '700 10pt "Gothic A1"', '800 10pt "Nanum Myeongjo"', '400 10pt "Jua"',
     // 문제 글꼴 후보(qf=, 2026-12-12)
     '300 10pt "KoPubWorld Batang"', // 시험지 글자(수능판·MINT 수능반 문제 = KoPub 바탕 Light, 2026-12-14) — 미리 안 불러오면 쪽 나눌 때 높이를 크게 잼
