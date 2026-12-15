@@ -104,9 +104,9 @@ export default {
       level: '상', est: 48, concept: '02', type: '그래프 해석',
       stem: '그래프는 A, B 지역의 기후 값에서 서울의 기후 값을 뺀 차이를 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, A, B는 모두 해발 고도가 낮다.)',
       data: [
-        { t: 'chart', kind: 'climdiff', what: 'temp', label: '월평균 기온 차이', y: { min: -20, max: 30, step: 10 }, w: 270, h: 128,
+        { t: 'chart', kind: 'climdiff', what: 'temp', label: '월평균 기온 차이', y: { min: -20, max: 30, step: 10 }, w: 250, h: 122,
           series: [{ name: 'A', values: minus(MED.temp, SEOUL.temp) }, { name: 'B', values: minus(SOUTH.temp, SEOUL.temp), color: 3 }] },
-        { t: 'chart', kind: 'climdiff', what: 'precip', label: '월 강수량 차이', y: { min: -450, max: 150, step: 150 }, w: 270, h: 128,
+        { t: 'chart', kind: 'climdiff', what: 'precip', label: '월 강수량 차이', y: { min: -450, max: 150, step: 150 }, w: 250, h: 122,
           series: [{ name: 'A', values: minus(MED.precip, SEOUL.precip) }, { name: 'B', values: minus(SOUTH.precip, SEOUL.precip), color: 3 }],
           source: 'A·B: 가상 자료, 서울: 기상청 평년값(1991~2020) 근삿값' },
       ],
@@ -156,7 +156,7 @@ export default {
       level: '중', est: 32, concept: '04', type: '그래프 해석',
       stem: '그래프는 서울과 A~D 지역의 기온의 연교차와 여름 강수 집중률을 나타낸 것이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은? (단, A~D는 모두 북반구의 저지대이고, 건조 기후가 아니다.)',
       data: [
-        { t: 'chart', kind: 'scatter', w: 290, h: 166,
+        { t: 'chart', kind: 'scatter', w: 270, h: 155,
           x: { min: 0, max: 45, step: 15, label: '기온의 연교차(℃)' }, y: { min: 0, max: 80, step: 20, label: '여름 강수 집중률(%)' },
           groups: [{ name: '지역', points: [[28, 63], [2, 22], [12, 26], [15, 7], [40, 66]] }],
           labels: [
@@ -210,7 +210,7 @@ export default {
       stem: '표는 (가)~(다) 지역의 1월과 7월의 기온 편차와 강수 편차이다. 이에 대한 진술 ㉠~㉣에 모두 옳게 답한 학생만을 고른 것은? (단, 학생은 진술이 옳으면 O, 틀리면 X로 답하였다.)',
       data: [
         { t: 'p', text: '※ 기온 편차 = 월평균 기온 − 연평균 기온, 강수 편차 = 월 강수량 − (연 강수량 ÷ 12)' },
-        { t: 'table', head: ['지역', '기온 편차(℃) 1월 / 7월', '강수 편차(mm) 1월 / 7월'], widths: [20, 40, 40], align: ['center', 'center', 'center'],
+        { t: 'table', head: ['지역', '기온 편차(℃) 1월 / 7월', '강수 편차(mm) 1월 / 7월'], widths: [28, 36, 36], align: ['center', 'center', 'center'],
           rows: [
             ['(가)', '−7 / +7', '+15 / −10'],
             ['(나)', '+6 / −6', '+55 / −35'],
@@ -312,15 +312,15 @@ export default {
       level: '상', est: 45, concept: '04', type: '지도 해석',
       stem: '그래프의 (가), (나)는 지도에 표시된 A~D 중 두 지역의 기후를 나타낸 것이다. 이에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'map', view: [-135, 22, -60, 74], w: 240, h: 128, grat: 30, rivers: false, lakes: false, scale: false, borders: false,
+        { t: 'map', view: [-135, 22, -60, 77], w: 215, h: 140, grat: 40, rivers: false, lakes: false, scale: false, borders: false,
           markers: [
             { lon: -122.4, lat: 37.8, label: 'A', pos: 'left', size: 13 }, { lon: -112, lat: 33.5, label: 'B', pos: 'right', size: 13 },
             { lon: -106.5, lat: 55, label: 'C', pos: 'right', size: 13 }, { lon: -105, lat: 69, label: 'D', pos: 'right', size: 13 },
           ], source: '지도 자료: Natural Earth' },
         // 기후 그래프 두 개는 반 칸씩 나란히 놓으면 눈금 글씨가 5pt 아래로 작아져서 위아래로 쌓음(검수 2026-12-15)
-        { t: 'chart', kind: 'climate', compact: true, label: '(가)', w: 220, h: 122, width: 80, tMin: -40, tMax: 20, tStep: 10, pMax: 120,
+        { t: 'chart', kind: 'climate', compact: true, label: '(가)', w: 200, h: 120, width: 80, tMin: -40, tMax: 20, tStep: 10, pMax: 120,
           temp: [10.5, 12, 13, 13.5, 14.5, 15.5, 15.5, 16, 17.5, 16.5, 13.5, 10.5], precip: [110, 105, 75, 35, 15, 4, 0, 1, 5, 25, 70, 105] },
-        { t: 'chart', kind: 'climate', compact: true, label: '(나)', w: 220, h: 122, width: 80, tMin: -40, tMax: 20, tStep: 10, pMax: 120,
+        { t: 'chart', kind: 'climate', compact: true, label: '(나)', w: 200, h: 120, width: 80, tMin: -40, tMax: 20, tStep: 10, pMax: 120,
           temp: [-32, -33, -30, -21, -9, 2, 7, 5, -1, -12, -23, -29], precip: [6, 5, 6, 7, 9, 14, 25, 30, 20, 13, 8, 7], source: GA },
       ],
       choices: [

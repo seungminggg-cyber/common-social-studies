@@ -149,7 +149,7 @@ export default {
       stem: '다음은 중앙아시아의 (가) 호수 둘레에서 일어난 변화를 조사한 자료이다. 이에 대한 옳은 설명만을 <보기>에서 있는 대로 고른 것은?',
       data: [
         { t: 'p', text: '(가) 호수로 흘러들던 두 강의 물을 상류 목화밭에 끌어다 쓰면서 호수가 줄었고, 드러난 바닥의 소금 먼지가 날려 둘레의 풀밭과 밭이 메말라 간다.' },
-        { t: 'chart', kind: 'bar', w: 250, h: 122, width: 85,
+        { t: 'chart', kind: 'bar', w: 245, h: 118, width: 92,
           categories: ['1960년', '1980년', '2000년', '2020년'],
           y: { min: 0, max: 100, step: 20, label: '(지수)' },
           series: [{ name: '호수 면적', values: [100, 76, 36, 12] }], legend: false,
@@ -176,7 +176,7 @@ export default {
       level: '중', est: 38, concept: '03', type: '지도 해석',
       stem: '지도는 어느 대양의 표층 해류이다. 플라스틱이 모여 생긴 쓰레기 지대 (가)가 A~D 중 한 곳에 있을 때, 이에 대한 옳은 설명만을 <보기>에서 고른 것은?',
       data: [
-        { t: 'map', view: [-62, -47, 22, 3], w: 240, h: 143, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true,
+        { t: 'map', view: [-62, -47, 22, 9], w: 240, h: 154, width: 100, style: 'thematic', rivers: false, lakes: false, equator: true, borders: false,
           legend: [{ line: 'warm', label: '난류' }, { line: 'cold', label: '한류' }], legendV: true, legendAt: [4, 4], legendSize: 11,
           arrows: [
             { from: [6, -6], to: [-29, -6], bend: 0.05, cls: 'warm' },

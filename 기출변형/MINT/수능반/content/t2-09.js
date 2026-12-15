@@ -62,7 +62,7 @@ export default {
       level: '중', est: 44, concept: '01', type: '계산',
       stem: '그래프는 갑이 같은 날 상품 A, B에 1,000만 원씩 맡긴 뒤 해마다 말의 원리금을 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, A, B는 각각 연 이자율 10%의 단리, 복리 상품 중 하나이며, 세금과 수수료는 없고 중간에 돈을 찾지 않는다.)',
       data: [
-        { t: 'chart', kind: 'line', w: 260, h: 190, legend: false,
+        { t: 'chart', kind: 'line', w: 240, h: 180, legend: false,
           x: { min: 0, max: 10, ticks: [0, 2, 4, 6, 8, 10], label: '(년)' },
           y: { min: 1000, max: 2800, step: 300, label: '(만 원)' },
           series: [
@@ -94,7 +94,7 @@ export default {
       level: '상', est: 48, concept: '02', type: '자료 해석',
       stem: '그림은 금융 자산 A~C를 기준 (가), (나)에 해당하는지에 따라 나타낸 것이다. 이에 대한 설명으로 옳은 것은? (단, A~C는 각각 일반적인 특징을 가진 정기 예금, 채권, 주식 중 하나이며, (가), (나)는 각각 \'이자를 받을 수 있다.\', \'시세 차익을 얻을 수 있다.\' 중 하나이다.)',
       data: [
-        { t: 'venn', h: 170, w: 400, left: { label: '(가)' }, both: {}, right: { label: '(나)' } },
+        { t: 'venn', h: 100, w: 200, width: 80, left: { label: '(가)' }, both: {}, right: { label: '(나)' } },
       ],
       choices: [
         'B를 가진 사람은 B를 발행한 회사의 주인으로서 주주 총회에서 의결권을 행사할 수 있다.',
@@ -118,7 +118,7 @@ export default {
       level: '상', est: 47, concept: '03', type: '계산',
       stem: '다음은 을이 세 곳에 가입해 둔 예금 내역이다. 2026년에 세 곳이 모두 문을 닫아 예금을 돌려주지 못하게 되었을 때, 이에 대한 설명으로 옳은 것은? (단, 내역의 상품은 모두 예금자 보호 대상이다.)',
       data: [
-        { t: 'table', head: ['금융 회사', '상품', '원금(만 원)', '이자(만 원)'], widths: [30, 26, 22, 22], align: ['center', 'center', 'center', 'center'],
+        { t: 'table', head: ['금융 회사', '상품', '원금(만 원)', '이자(만 원)'], widths: [26, 21, 26.5, 26.5], align: ['center', 'center', 'center', 'center'], rowHeader: false,
           rows: [
             ['A 은행', '정기 예금', '7,000', '400'],
             ['A 은행', '정기 적금', '2,400', '300'],
@@ -169,7 +169,7 @@ export default {
       level: '상', est: 46, concept: '05', type: '그래프 해석',
       stem: '그림은 갑의 나이에 따른 쌓인 저축액을 나타낸 것이다. 이에 대한 분석으로 옳은 것은? (단, 쌓인 저축액은 그해까지 해마다의 저축(소득 − 소비)을 모두 더한 값이며, 갑에게 빚은 없고 저축한 돈에는 이자가 붙지 않는다. 쌓인 저축액은 R 시점에 가장 많다.)',
       data: [
-        { t: 'chart', kind: 'line', schematic: true, h: 170, w: 250,
+        { t: 'chart', kind: 'line', schematic: true, h: 160, w: 220,
           x: { min: 12, max: 90, label: '나이', ticks: [{ v: 30, label: 'P' }, { v: 45, label: 'Q' }, { v: 60, label: 'R' }, { v: 68, label: 'S' }] },
           y: { min: 0, max: 10, label: '쌓인 저축액' },
           vlines: [{ x: 30 }, { x: 45 }, { x: 60 }, { x: 68 }],

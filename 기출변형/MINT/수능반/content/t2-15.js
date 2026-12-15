@@ -67,8 +67,8 @@ export default {
             { country: 'IND', fill: '#b3aa9b' }, { country: 'USA', fill: '#7f776b' },
           ],
           labels: [
-            { at: [-105, 54], text: 'A', size: 16, cls: 'country' }, { at: [95, 56], text: 'B', size: 16, cls: 'country' },
-            { at: [78, 16], text: 'C', size: 16, cls: 'country' }, { at: [-100, 33], text: 'D', size: 16, cls: 'country' },
+            { at: [-106, 58], text: 'A', size: 16, cls: 'country' }, { at: [95, 56], text: 'B', size: 16, cls: 'country' },
+            { at: [78, 16], text: 'C', size: 16, cls: 'country' }, { at: [-90, 33], text: 'D', size: 16, cls: 'country' },
           ] },
         { t: 'chart', kind: 'stack100', w: 260, rowH: 35, width: 100, legendWrap: true, smallOut: true,
           categories: ['A', 'B', 'C', 'D'],
@@ -276,15 +276,15 @@ export default {
       level: '중', est: 42, concept: '04', type: '그래프 해석',
       stem: '그래프는 갑~정국의 1인당 에너지 소비량과 1인당 이산화 탄소 배출량을 나타낸 것이다. 이에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'chart', kind: 'scatter', w: 320, h: 150,
+        { t: 'chart', kind: 'scatter', w: 270, h: 126.5, // 글씨를 키우려고 좌표 폭만 줄임(인쇄 높이는 그대로 — 단이 꽉 차 있음)
           x: { min: 0, max: 100, step: 20, label: '1인당 에너지 소비량(MWh)' },
           y: { min: 0, max: 15, step: 5, label: '1인당 배출량(t)' },
           groups: [{ name: '나라', points: [[80, 5], [40, 9], [20, 1], [60, 12]] }],
           labels: [
-            { x: 80, y: 5, text: '갑(80, 5)', pos: 'top' },
-            { x: 40, y: 9, text: '을(40, 9)', pos: 'top' },
-            { x: 20, y: 1, text: '병(20, 1)', pos: 'top' },
-            { x: 60, y: 12, text: '정(60, 12)', pos: 'right' },
+            { x: 80, y: 5, text: '갑(80, 5)', pos: 'left', size: 13 },
+            { x: 40, y: 9, text: '을(40, 9)', pos: 'top', size: 13 },
+            { x: 20, y: 1, text: '병(20, 1)', pos: 'top', size: 13 },
+            { x: 60, y: 12, text: '정(60, 12)', pos: 'right', size: 13 },
           ],
           source: '가상 자료' },
       ],

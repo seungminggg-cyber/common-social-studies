@@ -189,7 +189,7 @@ export default {
       level: '상', est: 50, concept: '04', type: '그래프 해석',
       stem: '그래프는 갑~무국의 인구 10만 명당 국내 실향민 수를 나타낸 것이다. 이에 대한 옳은 설명만을 <보기>에서 고른 것은? (단, 2025년 인구는 갑국 3,000만 명, 무국 400만 명이다.)',
       data: [
-        { t: 'chart', kind: 'line', w: 262, h: 206, legend: false, area: false,
+        { t: 'chart', kind: 'line', w: 262, h: 206, legend: false, area: false, // x축 눈금 글씨 6개(10,000)가 붙지 않는 가장 좁은 폭
           title: '인구 10만 명당 국내 실향민 수',
           x: { min: 0, max: 10000, ticks: [0, 2000, 4000, 6000, 8000, 10000], label: '2015년(명)' },
           y: { min: 0, max: 10000, step: 2000, label: '2025년(명)' },
