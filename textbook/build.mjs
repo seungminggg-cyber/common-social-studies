@@ -51,6 +51,7 @@ const bookArg = args.find((a) => allBooks.includes(a) || a.split(',').every((x) 
 const books = bookArg ? bookArg.split(',') : allBooks.filter((b) => !b.startsWith('z-') && (args.includes('sn') ? b.startsWith('sn-') : !b.startsWith('sn-')));
 const themeArg = args.find((a) => /^(all|[a-ir](,[a-ir])*)$/.test(a)) || 'h'; // 기본 디자인: 시안 H(편집 디자인형, 강사 확정 2026-11), 예전은 d
 const themes = themeArg === 'all' ? Object.keys(THEMES) : themeArg.split(',');
+if (themes.includes('r') && !process.env.FACEDIR) process.env.FACEDIR = 'ai'; // 시안 R 사상가 초상 = 그림 AI 컬러 그림(2026-12-15)
 const modeArg = args.find((a) => ['student', 'teacher', 'both'].includes(a)) || 'student';
 const modes = modeArg === 'both' ? ['student', 'teacher'] : [modeArg];
 const wantPng = args.includes('png');
