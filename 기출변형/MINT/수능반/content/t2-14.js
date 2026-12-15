@@ -95,7 +95,7 @@ export default {
       level: '상', est: 46, concept: '02', type: '자료 해석',
       stem: '표는 A~C국의 인구 특성을 나타낸 것이다. 이에 대한 설명으로 옳은 것은?',
       data: [
-        { t: 'table', head: ['나라', '인구', '1인당 국내 총생산', '합계 출산율', '노년층 비율'], widths: [12, 18, 26, 22, 22], align: ['center', 'center', 'center', 'center', 'center'],
+        { t: 'table', head: ['나라', '인구', '1인당 국내 총생산', '합계 출산율', '노년층 비율'], widths: [15, 18, 25, 21, 21], align: ['center', 'center', 'center', 'center', 'center'],
           rows: [['A', '1억 명', '4만 달러', '1.2명', '28%'], ['B', '10억 명', '5천 달러', '2.0명', '8%'], ['C', '2억 명', '2천 달러', '4.8명', '3%']],
           note: '노년층은 65세 이상이다.', source: '가상 자료' },
       ],
