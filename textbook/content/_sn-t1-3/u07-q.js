@@ -104,7 +104,7 @@ export default {
             RING('k4', 12, 55, 9), RING('k4', -77, 43, 9), RING('k4', 118, 32, 7),
           ],
           legend: [{ ring: 'k3', label: 'A' }, { ring: 'k2', label: 'B' }, { ring: 'k4', label: 'C' }],
-          source: MAPSRC + ' (위치는 개념도)' },
+          source: MAPSRC },
       ],
       bogi: [
         '(가)에는 "가축을 기를 풀밭과 농사지을 밭을 넓히려는 개간"이 들어갈 수 있다.',

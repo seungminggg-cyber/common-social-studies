@@ -199,3 +199,5 @@
 .mint.skin.mint-sn .q2 .q-stem, .mint.skin.mint-sn .q2 .bogi, .mint.skin.mint-sn .q2 .choices, .mint.skin.mint-sn .q2 .bogi-t span { font-size: 9pt; }
 .mint.skin.mint-sn .q2 .q-data { font-size: 8.8pt; }
 .mint.skin { --ex-lh: 1.45; } /* 줄 간격 145%(시험지 148%보다 조금 좁게 — 단원 4쪽 유지) */
+/* 문제 끝 줄 글자 조금 좁게(2026-12-16: 개념서 개념 제목이 길어져 두 줄로 넘어가는 문항이 늘어 쪽이 늘던 것) */
+.mint.skin .q2-foot, .mint.skin .q2-foot > span { font-size: 6.7pt; letter-spacing: -0.015em; }

@@ -20,8 +20,12 @@ export function hasPhoto(id) {
 }
 export const photoUrl = (id) => pathToFileURL(`${DIR}${id}.jpg`).href;
 // 사상가 초상: 얼굴을 정중앙에 맞춰 자른 정사각형(tools/photos/face-crop.py → assets/photos/face/). 출처·라이선스는 원본과 같다
-export const hasFace = (id) => existsSync(`${DIR}face/${id}.jpg`);
-export const faceUrl = (id) => pathToFileURL(`${DIR}face/${id}.jpg`).href;
+// 2026-12-15 강사 2차: 사상가 얼굴을 같은 펜 그림 모양으로 다시 그린 것(assets/photos/draw/). FACEDIR=draw일 때 먼저 쓰고, 없으면 face/의 사진
+// FACEDIR=draw(펜 그림) 또는 FACEDIR=ai(그림 AI로 만든 컬러 일러스트) — 그 폴더에 있는 사람만 바꿔 씀
+const faceDir = () => (/^[a-z]+$/.test(process.env.FACEDIR || '') ? process.env.FACEDIR : '');
+export const isDrawnFace = (id) => !!faceDir() && existsSync(`${DIR}${faceDir()}/${id}.jpg`);
+export const hasFace = (id) => isDrawnFace(id) || existsSync(`${DIR}face/${id}.jpg`);
+export const faceUrl = (id) => pathToFileURL(`${DIR}${isDrawnFace(id) ? faceDir() : 'face'}/${id}.jpg`).href;
 // 짧은 출처 (그림 아래): "작가 / CC BY-SA 4.0"
 export function shortCredit(id) {
   const c = credits()[id];
@@ -39,7 +43,20 @@ export function collectPhotos(root) {
     if (Array.isArray(x)) return x.forEach(walk);
     if (!x || typeof x !== 'object') return;
     if (x.t === 'photo') for (const it of x.items || []) if (hasPhoto(it.src)) used.add(it.src);
-    if (typeof x.photo === 'string' && hasPhoto(x.photo)) used.add(x.photo); // 사상가 초상·날개 사진
+    // 사상가 초상·날개 사진 (그림 AI로 새로 그린 사상가 초상은 원본 사진을 쓰지 않으므로 빼고 collectDrawn에서 모음)
+    if (typeof x.photo === 'string' && hasPhoto(x.photo) && !(x.t === 'thinker' && isDrawnFace(x.photo))) used.add(x.photo);
+    Object.values(x).forEach(walk);
+  };
+  walk(root);
+  return [...used];
+}
+// 책 안에서 쓴, 그림 AI로 그린 사상가 초상 id
+export function collectDrawn(root) {
+  const used = new Set();
+  const walk = (x) => {
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (!x || typeof x !== 'object') return;
+    if (x.t === 'thinker' && typeof x.photo === 'string' && isDrawnFace(x.photo)) used.add(x.photo);
     Object.values(x).forEach(walk);
   };
   walk(root);

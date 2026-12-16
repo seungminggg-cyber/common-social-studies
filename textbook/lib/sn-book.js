@@ -94,17 +94,17 @@ function sn39(full, prep) {
 // ── 뒤쪽 ①: 사상가 한눈에 ──
 function thinkersPage(full, prep) {
   if (!full.thinkers?.length) return null;
-  const rows = [row(`<div class="snx-intro"><p>이 권의 사상가를 단원 순서로 모았다. 사상가 문제는 <b>핵심 주장</b>으로 누구인지 가려내고, <b>헷갈리는 짝</b>과 무엇이 다른지로 선지를 지운다. 자세한 내용은 나오는 쪽의 사상가 카드를 다시 본다.</p></div>`)];
+  const rows = [row(`<div class="snx-intro"><p>이 권의 사상가를 단원 순서로 모았다. 사상가 문제는 <b>핵심 주장</b>으로 누구인지 가려내고, <b>비교할 사상가</b>와 무엇이 다른지로 선지를 지운다. 자세한 내용은 나오는 쪽의 사상가 카드를 다시 본다.</p></div>`)];
   for (const g of full.thinkers) {
     rows.push(groupHead(g.unit, g.group, ''));
     rows.push(row(`<table class="snx-t snx-tk"><colgroup><col style="width:15%"><col><col style="width:31%"><col style="width:11%"></colgroup>
-      <thead><tr><th>사상가</th><th>핵심 주장</th><th>헷갈리는 짝 · 함정</th><th>나오는 곳</th></tr></thead><tbody>${g.items.map((t) => {
+      <thead><tr><th>사상가</th><th>핵심 주장</th><th>비교</th><th>나오는 곳</th></tr></thead><tbody>${g.items.map((t) => {
         const unit = t.unit || g.unit;
         const f = prep.thinkers[`${unit}|${t.name}`];
         return `<tr><th>${esc(t.show || t.name)}</th><td>${inl(t.claim)}</td><td class="snx-vs">${inl(t.vs)}</td><td class="snx-where">${esc(unit)}${f?.concept ? ` · 개념 ${esc(f.concept)}` : ''}${f ? `<span class="snx-pg"><i data-pg="${f.id}"></i>쪽</span>` : ''}</td></tr>`;
       }).join('')}</tbody></table>`));
   }
-  return { kind: 'snback', id: 'snthink', toc: '사상가 한눈에', head: '사상가 한눈에', html: head('snthink', '사상가 한눈에', `${esc(full.subject)} · 단원 순서`) + rows.join('') };
+  return { kind: 'snback', id: 'snthink', toc: '주요 사상가 정리', head: '주요 사상가 정리', html: head('snthink', '주요 사상가 정리', `${esc(full.subject)} · 단원 순서`) + rows.join('') };
 }
 
 // ── 뒤쪽 ②: 자료 읽기 기술 모음 ──
@@ -118,13 +118,13 @@ function skillsPage(full) {
       <div class="snx-sk-b"><p>${inl(s.rule)}</p><p class="snx-sk-ex"><span>예</span>${inl(ex)}</p></div></div>`));
   });
   const C = COUNTRY;
-  rows.push(groupHead('표', C.title, '자료에 전체 규모가 없을 때'), row(`<table class="snx-t snx-ct"><colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col></colgroup>
+  rows.push(groupHead('표', C.title, ''), row(`<table class="snx-t snx-ct"><colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col></colgroup>
     <thead><tr>${C.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${C.rows.map((r) => `<tr>${r.map((c, k) => {
       const o = c && typeof c === 'object' ? c : { text: c };
       return `<${k ? 'td' : 'th'}${o.cls ? ` class="${o.cls}"` : ''}>${inl(o.text)}</${k ? 'td' : 'th'}>`;
     }).join('')}</tr>`).join('')}</tbody></table>
     <p class="snx-note">${inl(C.note)}</p><p class="snx-src2">${esc(C.src)}</p>`));
-  return { kind: 'snback', id: 'snskill', toc: '자료 읽기 기술 모음', head: '자료 읽기 기술 모음', html: head('snskill', '자료 읽기 기술 모음', `${list.length}가지 규칙 · 나라 규모 표`) + rows.join('') };
+  return { kind: 'snback', id: 'snskill', toc: '자료 분석 방법', head: '자료 분석 방법', html: head('snskill', '자료 분석 방법', '') + rows.join('') };
 }
 
 // 통합본 앞뒤에 넣을 부분: { front: [...], back: [...] } (각각 { kind, id, toc, head, html })

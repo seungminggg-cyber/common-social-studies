@@ -40,7 +40,7 @@ export default {
 
         { t: 'sec', mark: '2', title: '꺾은선 · 개념 그래프' },
         {
-          t: 'chart', kind: 'line', title: '이스털린의 역설 (개념도)', schematic: true, h: 270,
+          t: 'chart', kind: 'line', title: '이스털린의 역설', schematic: true, h: 270,
           x: { min: 0, max: 10, label: '시간' }, y: { min: 0, max: 10, label: '소득·행복' },
           series: [
             { name: '소득(단기)', points: [[0, 2.2], [1.5, 3.4], [3, 2.8], [4.5, 4.6], [6, 4], [7.5, 7], [9, 6.8], [10, 8.2]], smooth: true, color: 2 },
@@ -52,7 +52,7 @@ export default {
           note: '실선: 단기적인 변동, 점선: 장기적인 추세',
         },
         {
-          t: 'chart', kind: 'line', title: '연간 소득과 행복의 관계 (개념도)', h: 280, schematic: true,
+          t: 'chart', kind: 'line', title: '연간 소득과 행복의 관계', h: 280, schematic: true,
           x: { min: 0, max: 160, label: '연간 소득(천 달러)', ticks: [{ v: 75, label: '7.5만' }, { v: 95, label: '9.5만' }] },
           y: { min: 0, max: 10, label: '높음' },
           series: [
@@ -61,7 +61,7 @@ export default {
           ],
           vlines: [{ x: 75 }, { x: 95 }],
           note: '일정 소득을 넘으면 더 이상 늘지 않거나 조금 줄어든다.',
-          source: '미국 퍼듀대 연구(2018)를 바탕으로 그린 개념도',
+          source: '미국 퍼듀대 연구(2018)를 바탕으로 그림',
         },
 
         { t: 'sec', mark: '3', title: '산점도 · 원그래프 · 기후 그래프' },
