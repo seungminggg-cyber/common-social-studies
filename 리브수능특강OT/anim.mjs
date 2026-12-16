@@ -4,6 +4,8 @@
 //   항목 = { names: [도형 이름...], fx, dir, dur, at }   at = 그 단계 시작부터 몇 ms 뒤에 시작
 //   fx: fade(서서히) · float(살짝 떠오르며) · zoom(작게→원래 크기) · wipe(닦아내기, dir l·r·t·b = 그쪽에서 시작) · flicker(네온 깜빡이며 켜짐) · breathe(은은하게 계속 깜빡임)
 //       flash(잠깐 보였다 사라짐 — 숫자 올라가기의 중간 숫자) · pulse(강조: 한 번 쿵 커졌다 돌아옴, 이미 보이는 도형에)
+//       drop(살짝 위에서 내려오며) · wheel(시계 방향으로 그려지듯 — 동그라미 치기) · out(서서히 사라짐)
+//       dim(강조: 흐려지기, to = 남는 불투명도) · teeter(강조: 좌우로 흔들림, deg = 각도)
 // 모든 슬라이드에 '서서히' 화면 전환을 넣는다(transition).
 // 도형은 이름(cNvPr name)으로 찾는다. 같은 그림 파일이 여러 번 들어가면 하나로 합친다(파일 크기 줄이기).
 import { createRequire } from 'node:module';
@@ -17,7 +19,8 @@ const JSZip = require(require.resolve('jszip', { paths: [require.resolve('pptxge
 const WIPE = { l: [8, 'wipe(right)'], r: [2, 'wipe(left)'], t: [1, 'wipe(down)'], b: [4, 'wipe(up)'] };
 
 function builder() {
-  const emph = new Set(); // 강조 효과를 받은 도형
+  const emph = new Set(); // 강조 효과를 받은 도형(grpId 1)
+  const exit = new Set(); // 사라지기 효과를 받은 도형(grpId 2)
   let id = 2; // 1 = 뿌리, 2 = 주 순서
   const nid = () => ++id;
   const tgt = (sp) => `<p:tgtEl><p:spTgt spid="${sp}"/></p:tgtEl>`;
@@ -29,7 +32,7 @@ function builder() {
 
   // 효과 하나(도형 하나) → <p:par>
   function effect(it, sp, nodeType) {
-    const dur = it.dur || { fade: 450, float: 550, zoom: 450, wipe: 500, flicker: 700, breathe: 1400, flash: 70, pulse: 220 }[it.fx];
+    const dur = it.dur || { fade: 450, float: 550, zoom: 450, wipe: 500, flicker: 700, breathe: 1400, flash: 70, pulse: 220, drop: 500, wheel: 600, out: 300, dim: 400, teeter: 480 }[it.fx];
     const head = (preset, sub, cls = 'entr', extra = '') => `<p:par><p:cTn id="${nid()}" presetID="${preset}" presetClass="${cls}" presetSubtype="${sub}"${extra} fill="hold" grpId="0" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>`;
     const tail = '</p:childTnLst></p:cTn></p:par>';
     switch (it.fx) {
@@ -55,6 +58,24 @@ function builder() {
         const k = Math.round((it.by ?? 1.12) * 100000);
         emph.add(sp);
         return `<p:par><p:cTn id="${nid()}" presetID="6" presetClass="emph" presetSubtype="0" fill="hold" grpId="1" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animScale><p:cBhvr><p:cTn id="${nid()}" dur="${dur}" autoRev="1" fill="hold"/>${tgt(sp)}</p:cBhvr><p:by x="${k}" y="${k}"/></p:animScale>` + tail;
+      }
+      case 'drop': // 살짝 위에서 제자리로 + 서서히
+        return head(47, 0) + setVis(sp) + fadeIn(sp, dur) + animProp(sp, dur, 'ppt_x', '#ppt_x', '#ppt_x') + animProp(sp, dur, 'ppt_y', `#ppt_y-${it.by ?? 0.06}`, '#ppt_y') + tail;
+      case 'wheel': // 바퀴(살 1개): 시계 방향으로 그려지듯 나타남
+        return head(21, 1) + setVis(sp) + `<p:animEffect transition="in" filter="wheel(1)"><p:cBhvr><p:cTn id="${nid()}" dur="${dur}"/>${tgt(sp)}</p:cBhvr></p:animEffect>` + tail;
+      case 'out': // 서서히 사라짐(끝나면 숨김)
+        exit.add(sp);
+        return `<p:par><p:cTn id="${nid()}" presetID="10" presetClass="exit" presetSubtype="0" fill="hold" grpId="2" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animEffect transition="out" filter="fade"><p:cBhvr><p:cTn id="${nid()}" dur="${dur}"/>${tgt(sp)}</p:cBhvr></p:animEffect>` + setVis(sp, 'hidden', Math.max(0, dur - 1)) + tail;
+      case 'dim': { // 강조 '투명도': 지정한 불투명도로 흐려진 채 남음
+        const o = it.to ?? 0.25;
+        emph.add(sp);
+        return `<p:par><p:cTn id="${nid()}" presetID="9" presetClass="emph" presetSubtype="0" fill="hold" grpId="1" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${nid()}" dur="${dur}" fill="hold"/>${tgt(sp)}<p:attrNameLst><p:attrName>style.opacity</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="${o}"/></p:to></p:set><p:animEffect transition="out" filter="image" prLst="opacity: ${o}"><p:cBhvr rctx="IE"><p:cTn id="${nid()}" dur="${dur}" fill="hold"/>${tgt(sp)}</p:cBhvr></p:animEffect>` + tail;
+      }
+      case 'teeter': { // 강조 '흔들기': 좌우로 몇 번 기울었다 제자리
+        const a = Math.round((it.deg ?? 2) * 60000), q = Math.round(dur / 8);
+        emph.add(sp);
+        const rot = (by, delay, d) => `<p:animRot by="${by}"><p:cBhvr><p:cTn id="${nid()}" dur="${d}" fill="hold"><p:stCondLst><p:cond delay="${delay}"/></p:stCondLst></p:cTn>${tgt(sp)}<p:attrNameLst><p:attrName>r</p:attrName></p:attrNameLst></p:cBhvr></p:animRot>`;
+        return `<p:par><p:cTn id="${nid()}" presetID="32" presetClass="emph" presetSubtype="0" fill="hold" grpId="1" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>` + rot(a, 0, q) + rot(-2 * a, q, 2 * q) + rot(2 * a, 3 * q, 2 * q) + rot(-2 * a, 5 * q, 2 * q) + rot(a, 7 * q, q) + tail;
       }
       case 'breathe': // 은은하게 계속: 서서히 나타났다 사라지기를 슬라이드가 끝날 때까지 반복
         return `<p:par><p:cTn id="${nid()}" presetID="10" presetClass="entr" presetSubtype="0" repeatCount="indefinite" autoRev="1" fill="hold" grpId="0" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>` + setVis(sp) + fadeIn(sp, dur) + tail;
@@ -87,7 +108,7 @@ function builder() {
     });
     return x + '</p:childTnLst></p:cTn></p:par>';
   }
-  return { stage, emph };
+  return { stage, emph, exit };
 }
 
 function timingXml(spec, spOf, spIds) {
@@ -96,7 +117,7 @@ function timingXml(spec, spOf, spIds) {
   if (spec.auto?.length) body += b.stage(spec.auto, spOf, { auto: true });
   for (const c of spec.clicks || []) body += b.stage(c, spOf, { auto: false });
   if (!body) return '';
-  const bld = [...spIds].map((sp) => `<p:bldP spid="${sp}" grpId="0" animBg="1"/>` + (b.emph.has(sp) ? `<p:bldP spid="${sp}" grpId="1" animBg="1"/>` : '')).join('');
+  const bld = [...spIds].map((sp) => `<p:bldP spid="${sp}" grpId="0" animBg="1"/>` + (b.emph.has(sp) ? `<p:bldP spid="${sp}" grpId="1" animBg="1"/>` : '') + (b.exit.has(sp) ? `<p:bldP spid="${sp}" grpId="2" animBg="1"/>` : '')).join('');
   return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${body}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>${bld ? `<p:bldLst>${bld}</p:bldLst>` : ''}</p:timing>`;
 }
 

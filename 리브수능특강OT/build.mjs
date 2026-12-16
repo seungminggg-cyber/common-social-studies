@@ -86,6 +86,11 @@ const hl = (t, base = C.txt, acc = C.lime) => t.split(/(\[[^\]]+\])/).filter(Boo
 const hr = (s, x, y, w, o = {}) => s.addShape(S.line, { x, y, w, h: 0.0001, line: { color: o.color || C.line, width: o.w ?? 0.75 } });
 const vr = (s, x, y, h, o = {}) => s.addShape(S.line, { x, y, w: 0.0001, h, line: { color: o.color || C.line, width: o.w ?? 0.75 } });
 function img(s, path, x, y, w, h) { s.addImage({ path, x, y, w, h }); }
+// 연두 빛 번짐(그림자를 번지게 써서 빛나 보이게) — 부를 때마다 새 객체(pptxgenjs가 값을 바꿔 놓으므로)
+const GLOW = (color = C.lime, blur = 14, opacity = 0.85) => ({ type: 'outer', color, blur, offset: 0, angle: 0, opacity });
+const DARK = '1F4F37'; // 연두 칸 안의 진한 글자
+const NOLINE = { type: 'none' };
+// 이름에 TMP가 들어간 묶음 = 효과에만 쓰는 도형(PDF 예비본에서는 pdf.py가 지운다)
 
 let SECTION = '';
 function section(title) { SECTION = title; pres.addSection({ title }); }
@@ -219,13 +224,25 @@ section('시작');
   tx(s, '1년 동안 함께한 내신,', ML, 1.55, LW, 0.7, { size: 34 });
   mark(s, 'b');
   tx(s, '이제는 수능까지 가자!', ML, 2.3, LW, 0.9, { size: 50, color: C.lime });
-  table(s, {
-    y: 3.75, head: false, rh: 0.72, prefix: 't',
-    cols: [['', 2.6], ['', LW - 2.6]],
-    rows: [['2026', '고1 통합사회 내신'], ['2027 겨울', '수능 통합사회 특강 시작'], ['2028. 11. 16', '수능 (2029학년도)']],
-    style: (i, k) => (k === 1 ? { color: C.lime, size: i ? 22 : 20 } : { color: i ? C.txt : C.dim, size: i ? 22 : 20 }),
+  // 타임라인: 선이 왼쪽부터 그어지며 점 세 개가 차례로 켜지고, '지금(2027 겨울)' 점은 계속 반짝
+  const LY = 4.85, PX = [ML + 0.14, ML + LW / 2, ML + LW - 0.14];
+  mark(s, 'line');
+  hr(s, ML, LY, LW, { color: C.line, w: 2 });
+  const pts = [
+    { y: '2026', d: '고1\n통합사회 내신', c: C.dim, dc: C.sub, r: 0.2, al: 'left' },
+    { y: '2027 겨울', d: '수능 통합사회\n특강 시작', c: C.lime, dc: C.lime, r: 0.32, al: 'center' },
+    { y: '2028. 11. 16', d: '수능\n(2029학년도)', c: C.txt, dc: C.txt, r: 0.24, al: 'right' },
+  ];
+  pts.forEach((p, i) => {
+    const x = PX[i], bx = p.al === 'left' ? x - 0.1 : p.al === 'center' ? x - 1.6 : x + 0.12 - 3.2;
+    if (i === 1) { mark(s, 'halo'); s.addShape(S.ellipse, { x: x - 0.4, y: LY - 0.4, w: 0.8, h: 0.8, fill: { color: C.lime, transparency: 68 }, line: NOLINE }); }
+    mark(s, `p${i}`);
+    s.addShape(S.ellipse, { x: x - p.r / 2, y: LY - p.r / 2, w: p.r, h: p.r, fill: { color: p.c }, line: NOLINE, ...(i === 1 ? { shadow: GLOW() } : {}) });
+    tx(s, p.y, bx, LY - 0.9, 3.2, 0.45, { size: 22, color: p.c, align: p.al });
+    tx(s, p.d, bx, LY + 0.32, 3.2, 0.9, { size: 19, color: p.dc, align: p.al, bold: i > 0, lsm: 1.1 });
   });
-  plan(s, { auto: [['a', 'fade', 0], ['b', 'float', 500], ...seqs(range('t', 3), 'fade', 1100, 300)] });
+  plan(s, { auto: [['a', 'fade', 0], ['b', 'float', 500], ['line', 'wipe', 1100, { dur: 1300 }],
+    ['p0', 'zoom', 1100, { from: 0.4 }], ['p1', 'zoom', 1700, { from: 0.4 }], ['p2', 'zoom', 2300, { from: 0.4 }], ['halo', 'breathe', 2200, { dur: 900 }]] });
 }
 
 // ── PART 1 ──
@@ -249,13 +266,37 @@ divider(1, 0, '오늘 이야기는 네 가지야. 먼저 수능이 어떻게 바
 
 {
   const s = page({ nav: 0, code: '01 CSAT 2028', label: '탐구 변화', title: '탐구 영역의 변화', sub: '문과 · 이과 구분 없이, 전국 수험생 모두', notes: '지금까지 수능 탐구는 사회탐구 9과목, 과학탐구 8과목, 모두 17과목 중에서 2과목을 골라서 봤어.\n2028학년도부터는 고르는 게 없어. 문과든 이과든 모두 통합사회, 통합과학 두 과목을 다 봐.\n범위는 고1 때 배운 통합사회1·2, 통합과학1·2야. 너희가 올해 학교에서 배운 바로 그 과목이야.\n그러니까 통합사회는 \'사탐 고르는 애들만 하는 과목\'이 아니라, 전국 수험생 모두가 보는 과목이 된 거야.' });
-  table(s, {
-    y: 2.95, rh: 0.82,
-    cols: [['구분', 1.15], ['~ 2027학년도', 2.85], ['2028학년도 ~', LW - 4.0]],
-    rows: [['과목', '17과목 중 2개 골라서', '통합사회 + 통합과학'], ['고르기', '사회탐구 9 · 과학탐구 8', '고르는 것 없이 모두'], ['범위', '고2 · 고3 선택 과목', '고1 통합사회1·2, 통합과학1·2']],
-    style: (i, k) => (i === 0 ? { color: C.dim, size: 17 } : i === 1 ? { color: C.sub, size: 16, bold: false } : { color: k === 0 ? C.lime : C.txt, size: k === 0 ? 23 : k === 2 ? 16 : 19 }),
+  // 지금까지: 17과목(칸) 중 2개 → 클릭하면 17칸이 흐려지고 통합사회·통합과학 2칸이 켜짐
+  const SA = ['생윤', '윤사', '한지', '세지', '동아', '세계', '경제', '정법', '사문'], GW = ['물1', '화1', '생1', '지1', '물2', '화2', '생2', '지2'];
+  const BW = 0.62, BH = 0.42, BG = 0.1, BX = ML + 0.8, old = [];
+  mark(s, 'oh');
+  tx(s, '~ 2027학년도', ML, 2.85, 2.0, 0.4, { size: 16, color: C.dim, valign: 'middle' });
+  tx(s, '17과목 중 2개 골라서', ML + 2.0, 2.85, LW - 2.0, 0.4, { size: 20, valign: 'middle' });
+  [['사탐', SA, 3.42], ['과탐', GW, 3.94]].forEach(([lab, list, y], k) => {
+    mark(s, `ol${k}`);
+    tx(s, lab, ML, y, 0.75, BH, { size: 15, color: C.dim, valign: 'middle' });
+    list.forEach((t, c) => {
+      mark(s, `ob${k}_${c}`); old.push(`ob${k}_${c}`);
+      s.addText(t, { shape: S.rect, x: BX + c * (BW + BG), y, w: BW, h: BH, fill: { color: 'FFFFFF', transparency: 82 }, line: { color: C.line, width: 0.75 }, fontFace: FONT, bold: true, fontSize: 13, color: C.txt, align: 'center', valign: 'middle', margin: 0 });
+    });
   });
-  plan(s, { auto: [['head', 'fade', 0], ...seqs(range('row', 3), 'fade', 300, 350)] });
+  mark(s, 'nh');
+  tx(s, '2028학년도 ~', ML, 4.72, 2.0, 0.4, { size: 16, color: C.dim, valign: 'middle' });
+  tx(s, '고르는 것 없이 모두', ML + 2.0, 4.72, LW - 2.0, 0.4, { size: 20, color: C.lime, valign: 'middle' });
+  ['통합사회', '통합과학'].forEach((t, i) => {
+    mark(s, `nb${i}`);
+    s.addText(t, { shape: S.rect, x: ML + i * (LW / 2 + 0.08), y: 5.27, w: LW / 2 - 0.08, h: 0.85, fill: { color: C.lime }, line: NOLINE, shadow: GLOW(C.lime, 7, 0.5), fontFace: FONT, bold: true, fontSize: 28, color: DARK, align: 'center', valign: 'middle', margin: 0 });
+  });
+  mark(s, 'rng');
+  tx(s, hl('범위   고2 · 고3 선택 과목  →  [고1 통합사회1·2, 통합과학1·2]', C.sub), ML, 6.38, LW + 0.6, 0.4, { size: 16 });
+  const mix = old.map((g, k) => [g, (k * 7) % old.length]).sort((p, q) => p[1] - q[1]).map(([g]) => g); // 흐려지는 순서를 섞음
+  plan(s, {
+    auto: [['oh', 'fade', 0], ['ol0', 'fade', 200], ['ol1', 'fade', 200], ...old.map((g, k) => [g, 'zoom', 300 + k * 45, { from: 0.5, dur: 300 }])],
+    clicks: [{ cue: '17과목 → 통합사회 + 통합과학 2과목', steps: [
+      ...mix.map((g, k) => [g, 'dim', k * 30, { to: 0.22, dur: 300 }]), ['oh', 'dim', 0, { to: 0.4 }], ['ol0', 'dim', 0, { to: 0.4 }], ['ol1', 'dim', 0, { to: 0.4 }],
+      ['nh', 'fade', 700], ['nb0', 'zoom', 950, { from: 0.6 }], ['nb1', 'zoom', 1150, { from: 0.6 }], ['rng', 'fade', 1600],
+    ] }],
+  });
 }
 
 {
@@ -374,7 +415,11 @@ for (const g of GROUPS.filter((g) => g.rows.length)) {
       const pick = st.pick.includes(j);
       tx(s, t, x, y + 0.2, 1.1, 0.32, { size: 13, color: C.dim, align: 'center', bold: false });
       tx(s, String(st.g[j]), x, y + 0.55, 1.1, 0.85, { size: 44, color: pick ? (st.ok ? C.lime : C.txt) : C.faint, align: 'center', valign: 'middle' });
-      if (pick) hr(s, x + 0.3, y + 1.45, 0.5, { color: st.ok ? C.lime : C.txt, w: 2.5 });
+      if (pick) { // 고른 등급: 클릭하면 동그라미가 그려짐
+        mark(s, `c${i}_${j}`);
+        s.addShape(S.ellipse, { x: x + 0.1, y: y + 0.52, w: 0.9, h: 0.9, fill: { color: 'FFFFFF', transparency: 100 }, line: { color: st.ok ? C.lime : C.txt, width: 3 } });
+        mark(s, `s${i}`);
+      }
     });
     mark(s, `res${i}`);
     tx(s, st.calc, ML + 7.85, y + 0.35, FW - 7.85, 0.45, { size: 20, color: C.sub });
@@ -383,9 +428,10 @@ for (const g of GROUPS.filter((g) => g.rows.length)) {
   mark(s, null);
   hr(s, ML, 2.95 + 2 * 1.85, FW, { color: C.sub, w: 1 });
   SRC(s, CALC.src);
+  const circ = (i) => CALC.students[i].pick.map((j, k) => [`c${i}_${j}`, 'wheel', k * 350, { dur: 450 }]);
   plan(s, { auto: [['s0', 'fade', 0], ['s1', 'fade', 300]], clicks: [
-    { cue: '학생 A 결과', steps: [['res0', 'fade', 0]] },
-    { cue: '학생 B 결과', steps: [['res1', 'fade', 0]] },
+    { cue: '학생 A: 잘 본 두 개에 동그라미 → 결과', steps: [...circ(0), ['res0', 'fade', 850]] },
+    { cue: '학생 B: 잘 본 두 개에 동그라미 → 결과', steps: [...circ(1), ['res1', 'fade', 850]] },
   ] });
 }
 
@@ -399,7 +445,7 @@ divider(3, 1, '자, 여기까지 보면 이런 생각 들 수 있어. "통합사
   tx(s, '"통사 쉬워서 1등급 맞기 쉽다?"', ML, 2.0, LW, 0.8, { size: 36 });
   mark(s, 'a');
   tx(s, '절대. 네버.', ML, 3.05, LW, 1.7, { size: 96, color: C.lime });
-  plan(s, { auto: [['q', 'fade', 0]], clicks: [{ cue: '절대. 네버.', steps: [['a', 'zoom', 0, { from: 0.8 }]] }] });
+  plan(s, { auto: [['q', 'fade', 0]], clicks: [{ cue: '절대. 네버. (도장 쾅)', steps: [['a', 'zoom', 0, { from: 1.7, dur: 200 }], ['a', 'teeter', 230, { deg: 2.5, dur: 420 }]] }] });
 }
 {
   const s = page({ nav: 1, code: '03 GRADE', label: '상위 4%', title: '과목이 쉬운 것 ≠ 1등급이 쉬운 것', notes: '여기 네모 100개가 전국 수험생 100명이라고 해 보자.\n(클릭) 이 중에 1등급은 딱 4칸. 수능 1등급은 전국 상위 4%야. 100명 중에 4명.\n내신 1등급이 상위 10%였지? 수능은 그보다 훨씬 좁아. 거기다 같이 보는 사람이 전국 수험생 전부야.\n과목이 쉬운 거랑 1등급이 쉬운 건 완전히 다른 얘기야.' });
@@ -417,7 +463,7 @@ divider(3, 1, '자, 여기까지 보면 이런 생각 들 수 있어. "통합사
   for (let c = 0; c < 4; c++) s.addShape(S.rect, { x: cellX(c), y: cellY(0), w: CELL, h: CELL, fill: { color: C.lime }, line: { type: 'none' }, shadow: glow });
   // 반짝임: 켜진 칸 위에 밝은 칸이 나타났다 사라지기를 엇갈려 되풀이
   for (let c = 0; c < 4; c++) {
-    mark(s, `tw${c}`);
+    mark(s, `twTMP${c}`);
     s.addShape(S.rect, { x: cellX(c), y: cellY(0), w: CELL, h: CELL, fill: { color: 'FFFFFF', transparency: 45 }, line: { type: 'none' } });
   }
   const TX = GX + 10 * CELL + 9 * GAP + 0.55, TW = ML + LW - TX + 0.4;
@@ -431,7 +477,7 @@ divider(3, 1, '자, 여기까지 보면 이런 생각 들 수 있어. "통합사
     auto: wave,
     clicks: [{
       cue: '100칸 중 4칸만 반짝 → 전국 상위 4%',
-      steps: [['lit', 'flicker', 0], ...[0, 1, 2, 3].map((c) => [`tw${c}`, 'breathe', 500 + c * 260, { dur: 650 }]), ['b', 'float', 700]],
+      steps: [['lit', 'flicker', 0], ...[0, 1, 2, 3].map((c) => [`twTMP${c}`, 'breathe', 500 + c * 260, { dur: 650 }]), ['b', 'float', 700]],
     }],
   });
 }
@@ -451,30 +497,72 @@ divider(3, 1, '자, 여기까지 보면 이런 생각 들 수 있어. "통합사
 }
 {
   const s = page({ nav: 1, code: '03 GRADE', label: '등급컷', title: '모두가 보는 과목, 촘촘한 등급컷', sub: CUTS.lead, notes: CUTS.notesA });
-  table(s, {
-    y: 2.85, rh: 0.85,
-    cols: [['', 1.9], ['1등급', 1.375], ['2등급', 1.375], ['3등급', 1.375], ['4등급', 1.375]],
-    rows: [['통합사회', ...CUTS.sa.map(String)], ['통합과학', ...CUTS.gw.map(String)]],
-    style: (i, k) => (i === 0 ? { size: 22, color: k ? C.dim : C.txt } : { size: 36, align: 'center', color: k ? C.dim : i <= 2 ? C.lime : C.txt }),
+  // 점수 자(25~50점) 위에 등급컷 핀이 떨어지고, 클릭하면 통합사회 1·2등급 사이 '단 2점' 칸이 반짝
+  const RX = ML + 1.55, RW = LW - 1.55, X = (v) => RX + ((v - 25) / 25) * RW;
+  mark(s, 'leg');
+  tx(s, '동그라미 숫자 = 등급 · 아래 숫자 = 그 등급 컷(원점수)', ML, 2.72, LW, 0.3, { size: 12, color: C.dim, bold: false });
+  const rulers = [['통합사회', CUTS.sa, 3.9, C.lime], ['통합과학', CUTS.gw, 5.25, C.txt]];
+  rulers.forEach(([name, cuts, ly, col], k) => {
+    mark(s, `rl${k}`);
+    tx(s, name, ML, ly - 0.3, 1.45, 0.5, { size: 22, color: col, valign: 'middle' });
+    hr(s, RX, ly, RW, { color: C.sub, w: 1.5 });
+    for (let v = 25; v <= 50; v++) { const big = v % 5 === 0; vr(s, X(v), ly - (big ? 0.13 : 0.06), big ? 0.13 : 0.06, { color: big ? C.line : C.faint, w: big ? 1 : 0.5 }); }
+    [25, 50].forEach((v) => tx(s, String(v), X(v) - 0.3, ly + 0.1, 0.6, 0.28, { size: 11, color: C.dim, align: 'center', bold: false }));
+    if (k === 0) { // 1·2등급 사이 칸(핀보다 아래에 그림)
+      mark(s, 'band');
+      s.addShape(S.rect, { x: X(45), y: ly - 0.58, w: X(47) - X(45), h: 0.58, fill: { color: C.lime, transparency: 62 }, line: NOLINE });
+      tx(s, '단 2점', X(46) - 0.6, ly - 1.3, 1.2, 0.32, { size: 15, color: C.lime, align: 'center' });
+      mark(s, 'bandTMP');
+      s.addShape(S.rect, { x: X(45), y: ly - 0.58, w: X(47) - X(45), h: 0.58, fill: { color: C.lime, transparency: 30 }, line: NOLINE, shadow: GLOW() });
+    }
+    cuts.forEach((v, g) => {
+      mark(s, `pin${k}_${g}`);
+      vr(s, X(v), ly - 0.56, 0.56, { color: col, w: 2.25 });
+      s.addText(String(g + 1), { shape: S.ellipse, x: X(v) - 0.18, y: ly - 0.92, w: 0.36, h: 0.36, fill: { color: col }, line: NOLINE, fontFace: FONT, bold: true, fontSize: 14, color: DARK, align: 'center', valign: 'middle', margin: 0 });
+      tx(s, String(v), X(v) - 0.35, ly + 0.08, 0.7, 0.34, { size: 16, color: col, align: 'center' });
+    });
   });
   mark(s, 'k');
-  tx(s, hl('1등급 47 · 2등급 45 → [단 2점, 한 문제 차이]'), ML, 5.1, LW, 0.55, { size: 26 });
-  tx(s, CUTS.more, ML, 5.7, LW, 0.65, { size: 14, color: C.dim, bold: false });
+  tx(s, hl('1등급 47 · 2등급 45 → [단 2점, 한 문제 차이]'), ML, 5.85, LW, 0.5, { size: 24 });
+  tx(s, CUTS.more, ML, 6.36, LW, 0.6, { size: 13, color: C.dim, bold: false });
   SRC(s, CUTS.src);
-  plan(s, { auto: [['head', 'fade', 0], ['row0', 'fade', 300], ['row1', 'fade', 700]], clicks: [{ cue: '단 2점, 한 문제 차이', steps: [['k', 'float', 0]] }] });
+  plan(s, {
+    auto: [['leg', 'fade', 0], ['rl0', 'fade', 0], ['rl1', 'fade', 250],
+      ...[0, 1, 2, 3].map((g) => [`pin0_${g}`, 'drop', 600 + g * 220, { by: 0.08 }]), ...[0, 1, 2, 3].map((g) => [`pin1_${g}`, 'drop', 1500 + g * 220, { by: 0.08 }])],
+    clicks: [{ cue: '1·2등급 사이 단 2점 칸 반짝', steps: [['band', 'flicker', 0], ['bandTMP', 'breathe', 550, { dur: 700 }], ['k', 'float', 700]] }],
+  });
 }
 {
   const s = page({ nav: 1, code: '03 GRADE', label: '잡아 줄 사람', notes: CUTS.notesB });
   mark(s, 'a');
-  tx(s, '"이 정도면 괜찮겠지…?"', ML, 1.75, LW, 0.6, { size: 28, color: C.dim });
-  tx(s, '"킬러는 나중에 하지 뭐…"', ML, 2.35, LW, 0.6, { size: 28, color: C.dim });
+  tx(s, '"이 정도면 괜찮겠지…?"', ML, 1.55, LW, 0.5, { size: 24, color: C.dim });
+  tx(s, '"킬러는 나중에 하지 뭐…"', ML, 2.05, LW, 0.5, { size: 24, color: C.dim });
+  // 등급 사다리(1~5등급)
+  const gy = (g) => 3.1 + (g - 1) * 0.82, DX = ML + 1.3, R = 0.34, TX2 = ML + 2.55;
+  mark(s, 'lad');
+  vr(s, DX, gy(1), gy(5) - gy(1), { color: C.faint, w: 1 });
+  for (let g = 1; g <= 5; g++) {
+    tx(s, `${g}등급`, ML, gy(g) - 0.2, 0.8, 0.4, { size: 16, color: g === 1 ? C.lime : g >= 4 ? C.faint : C.dim, valign: 'middle' });
+    hr(s, ML + 0.9, gy(g), 0.8, { color: g >= 4 ? C.faint : C.line, w: 1.5 });
+  }
+  const dot = (y, o = {}) => s.addShape(S.ellipse, { x: DX - R / 2, y: y - R / 2, w: R, h: R, fill: { color: o.c || C.txt, transparency: o.t || 0 }, line: NOLINE, ...(o.glow ? { shadow: GLOW(o.c || C.txt, 10) } : {}) });
+  mark(s, 'meTMP'); dot(gy(2), { glow: true });            // 처음: 2등급
+  const fall = []; // 미끄러지는 중간 자리(효과 전용)
+  for (let k = 1; k <= 9; k++) { mark(s, `fTMP${k}`); dot(gy(2) + (k / 10) * (gy(5) - gy(2)), { t: 20 }); fall.push([`fTMP${k}`, 'flash', 60 + (k - 1) * 70, { dur: 75 }]); }
+  mark(s, 'down'); dot(gy(5), { glow: true });              // 끝: 4등급 아래
   mark(s, 'b');
-  tx(s, '자칫하면 4등급 아래로.', ML, 3.45, LW, 0.9, { size: 46 });
+  tx(s, '자칫하면\n4등급 아래로.', TX2, 3.0, ML + LW + 0.4 - TX2, 1.4, { size: 40, lsm: 1.08 });
+  // 잡아 주면: 연두 화살표가 위로 → 1등급에 연두 점
+  mark(s, 'up');
+  s.addShape(S.line, { x: DX + 0.42, y: gy(1) + 0.05, w: 0.0001, h: gy(5) - gy(1) - 0.1, line: { color: C.lime, width: 3, beginArrowType: 'triangle' } });
+  mark(s, 'haloTMP');
+  s.addShape(S.ellipse, { x: DX - 0.38, y: gy(1) - 0.38, w: 0.76, h: 0.76, fill: { color: C.lime, transparency: 60 }, line: NOLINE });
+  mark(s, 'top'); dot(gy(1), { c: C.lime, glow: true });
   mark(s, 'c');
-  tx(s, '그래서, 꼭 필요한 건\n잡아 줄 사람.', ML, 4.45, LW + 0.6, 1.6, { size: 44, color: C.lime, lsm: 1.1 });
-  plan(s, { auto: [['a', 'fade', 0]], clicks: [
-    { cue: '자칫하면 4등급 아래로', steps: [['b', 'float', 0]] },
-    { cue: '꼭 필요한 건 잡아 줄 사람', steps: [['c', 'float', 0]] },
+  tx(s, '그래서, 꼭 필요한 건\n잡아 줄 사람.', TX2, 4.75, ML + LW + 0.4 - TX2, 1.4, { size: 36, color: C.lime, lsm: 1.1 });
+  plan(s, { auto: [['a', 'fade', 0], ['lad', 'fade', 300], ['meTMP', 'zoom', 600, { from: 0.3 }]], clicks: [
+    { cue: '점이 2등급 → 4등급 아래로 미끄러짐', steps: [['meTMP', 'out', 0, { dur: 60 }], ...fall, ['down', 'fade', 690, { dur: 150 }], ['b', 'float', 900]] },
+    { cue: '잡아 주면 다시 위로 (1등급)', steps: [['down', 'dim', 0, { to: 0.35 }], ['up', 'wipe', 0, { dir: 'b', dur: 700 }], ['top', 'zoom', 650, { from: 0.3 }], ['haloTMP', 'breathe', 950, { dur: 800 }], ['c', 'float', 700]] },
   ] });
 }
 
@@ -504,9 +592,15 @@ divider(4, 2, '그래서 이번 겨울에 같이 할 수능 특강 안내할게.
     rows,
     style: (i) => (i === 0 ? { size: 14, color: C.dim } : i === 1 ? { size: 15, color: C.txt } : { size: 16, color: C.lime }),
   });
+  // 진행 막대(표 왼쪽): 회색 길 위로 연두 막대가 위에서 아래로 차오르며 주차가 하나씩 켜짐
+  const BT = 2.8 + 0.42, BH8 = 8 * 0.42, STEP = 330;
+  mark(s, 'head');
+  s.addShape(S.rect, { x: ML - 0.32, y: BT, w: 0.08, h: BH8, fill: { color: 'FFFFFF', transparency: 80 }, line: NOLINE });
+  mark(s, 'bar');
+  s.addShape(S.rect, { x: ML - 0.32, y: BT, w: 0.08, h: BH8, fill: { color: C.lime }, line: NOLINE, shadow: GLOW(C.lime, 8) });
   mark(s, 'e');
   tx(s, [r('+ 9주  ', { color: C.lime }), r('실전 모의고사', { color: C.txt }), r('   설 연휴에도 수업하게 되면', { color: C.dim, size: 14, bold: false })], ML, 6.66, LW, 0.4, { size: 17 });
-  plan(s, { auto: [['head', 'fade', 0], ...seqs(range('row', 8), 'fade', 200, 120), ['e', 'fade', 1300]] });
+  plan(s, { auto: [['head', 'fade', 0], ['bar', 'wipe', 250, { dir: 't', dur: 8 * STEP }], ...seqs(range('row', 8), 'fade', 250, STEP), ['e', 'fade', 250 + 8 * STEP + 200]] });
 }
 {
   const s = page({ nav: 2, code: '04 CURRICULUM', label: '교재', title: '교재', sub: 'MINIMAP 통합사회1 · 2 + 주간지 MINT', notes: 'MINIMAP 통합사회1·2와 주간지 MINT 쓸 거야.\nMINIMAP은 내가 2028 수능 예시문항이랑 고1·고2 학력평가를 분석해서 만든 수능 개념서야. 개념마다 얼마나 자주 나오는지 표시해 뒀고, 실제 시험 선지를 O/X로 바꾼 문제, 사상가 정리, 실제 지도랑 통계, 중단원 끝 한 장 정리랑 수능형 문제까지 들어 있어.\nMINT는 매주 받는 주간지야. 하루 30분씩 매일 풀어. 빈칸 채우기로 개념 확인하고, O/X 변형, 사료 분석, 그다음 실전문제 순서야.' });
@@ -529,8 +623,19 @@ divider(4, 2, '그래서 이번 겨울에 같이 할 수능 특강 안내할게.
 }
 {
   const s = page({ nav: 2, code: '04 CURRICULUM', label: '수업 방식', title: '3시간 수업은 이렇게', notes: '수업은 세 시간이야.\n시작하면 지난주 개념 쪽지 시험으로 확인하고, 수능 개념 강의, 그다음 수능형 문제를 풀고 해설해. 마지막에 정리하고 숙제 안내.\n숙제는 MINT 매일 30분. 그리고 틀린 문제는 내가 1:1로 왜 틀렸는지 봐 줄 거야. 개념을 몰라서인지, 자료를 잘못 읽어서인지, 실수인지.\n혼자 하면 \'이 정도면 됐겠지\' 하고 넘어가는 그 부분을 내가 잡아 주는 거야.' });
+  // 3시간 막대: 칸 너비 = 시간 비율, 왼쪽부터 차례로 채워짐
+  const SEG = [[20, '20분', 0], [110, '110분 · 수능 개념 강의', 35], [40, '40분 · 문제', 0], [10, '10분', 35]], SG = 0.05, UW = LW - SG * 3;
+  let sx = ML, st = 0; const segFx = [];
+  SEG.forEach(([m, t, tr], i) => {
+    const w = (UW * m) / 180, d = Math.round((1700 * m) / 180);
+    mark(s, `seg${i}`);
+    s.addText(t, { shape: S.rect, x: sx, y: 2.38, w, h: 0.48, fill: { color: C.lime, transparency: tr }, line: NOLINE, fontFace: FONT, bold: true, fontSize: i === 3 ? 11 : 15, color: DARK, align: 'center', valign: 'middle', margin: 0 });
+    segFx.push([`seg${i}`, 'wipe', st, { dir: 'l', dur: d }], [`row${i}`, 'fade', st]);
+    sx += w + SG; st += d;
+  });
+  mark(s, null);
   table(s, {
-    y: 2.55, rh: 0.55,
+    y: 3.05, rh: 0.5,
     cols: [['시간', 1.3], ['구성', 2.3], ['내용', LW - 3.6]],
     rows: [['20분', '쪽지 시험', '지난주 개념 확인'], ['110분', '수능 개념 강의', 'MINIMAP'], ['40분', '수능형 문제', '풀이와 해설'], ['10분', '정리', '숙제 안내']],
     style: (i) => (i === 0 ? { size: 21, color: C.lime } : i === 1 ? { size: 18 } : { size: 15, color: C.dim, bold: false }),
@@ -539,8 +644,8 @@ divider(4, 2, '그래서 이번 겨울에 같이 할 수능 특강 안내할게.
     ['[숙제]  MINT 하루 30분, 매일', null],
     ['[1:1 오답 관리]  왜 틀렸는지 진단 → 교정', null],
     ['[킬러 대비]  1등급을 가르는 자료 · 사상가 문제', null],
-  ], { y: 5.35, gap: 0.5, size: 18, prefix: 'k' });
-  plan(s, { auto: [['head', 'fade', 0], ...seqs(range('row', 4), 'fade', 200, 250), ...seqs(range('k', 3), 'fade', 1400, 300)] });
+  ], { y: 5.75, gap: 0.42, size: 18, prefix: 'k' });
+  plan(s, { auto: [['head', 'fade', 0], ...segFx.map(([g, fx, at, o]) => [g, fx, at + 250, o]), ...seqs(range('k', 3), 'fade', 2200, 300)] });
 }
 
 // ── 마무리 ──
