@@ -4,26 +4,28 @@
 학생들은 **2029학년도 수능(2028-11-16)** 을 본다. 바뀐 수능의 두 번째 학년이다.
 
 - 발표 환경: 학생만 참석, 치킨·피자를 먹으며 듣는 자리. 빔으로 **화이트보드**에 쏜다.
-- 디자인(2차, 강사 요청 "디자인이 너무 많아, 1타 강사 설명회처럼 완전 심플하게"): 흰 바탕 + 검은 굵은 글자 + 포인트 색 **파랑 한 가지**(1E50FF). 아이콘·색 상자·알약·막대그래프·형광펜 없이 큰 글자와 가는 선만 쓴다. 한 장에 한 메시지. 검은 바탕은 화이트보드에 쏘면 회색으로 떠서 쓰지 않는다.
-  - 1차(색 덩어리·아이콘·막대 디자인)는 git 기록에 남아 있다.
+- 디자인(3차, 2026-12-16 강사가 1타 강사 OT 영상 캡처를 보내며 "저런 느낌으로"): 초록 칠판 바탕(옅은 격자, `board-bg.py`) + 흰 글자 + 연두 강조.
+  - 위쪽 메뉴 `Intro · Analysis · Curriculum · Outro`(지금 부분만 연두) + 연두 진행선(발표가 진행될수록 길어짐) + 오른쪽 '번호 · 쪽 이름'.
+  - 쪽마다 작은 영어 머리말(예: 02 UNIVERSITY) → 흰 큰 제목 → 연두 부제. 번호 목록(01 02 …)과 얇은 선 표.
+  - 글은 화면 왼쪽(약 60%)에만 둔다 — 오른쪽은 강사가 서서 설명하는 자리(강사 답). 대학별 표·한눈에 보기·달라진 점·계산 쪽만 화면 전체.
+  - 파트 첫 화면은 '오늘 이야기' 목차(지금 파트만 연두). 오른쪽 위 로고 자리는 비움(강사 답). 화면 비율 16:9(강사 답).
+  - 화이트보드에 쏘면 색이 연해지므로 영상보다 조금 진한 초록을 쓴다.
+  - 1차(색 덩어리·아이콘)·2차(흰 바탕 + 파랑 한 가지) 디자인은 git 기록에 남아 있다.
 - 말할 내용: 슬라이드 노트에 반말(학생에게 하는 말투)로 적었다. 노트 맨 위에는 클릭 안내(▶ 클릭 N번)가 있다.
 
 ## 만드는 순서
 ```bash
 cd 리브수능특강OT
 npm install
-(cd ../기출변형 && node cover/build-cover.mjs mmapfinal)   # MINIMAP 표지 PNG (art.mjs가 씀)
-node art.mjs        # MINT 카드 → out/art/ (아이콘도 만들지만 2차 디자인에서는 안 씀)
-python3 - <<'EOF'   # MINIMAP 앞표지 → out/art/cover-mmap1.jpg, cover-mmap2.jpg
-from PIL import Image
-for k, f in [('mmap1', 'MINIMAP-통합사회1-앞표지.png'), ('mmap2', 'MINIMAP-통합사회2-앞표지.png')]:
-    im = Image.open('../기출변형/out/cover/png/' + f).convert('RGB')
-    im.resize((900, round(im.size[1] * 900 / im.size[0]))).save(f'out/art/cover-{k}.jpg', quality=90)
-EOF
-node build.mjs      # → out/승민T-리브-수능통합사회-설명회-겨울특강OT.pptx (16:9)
+python3 board-bg.py   # 초록 칠판 배경 → out/art/board.jpg
+node build.mjs        # → out/승민T-리브-수능통합사회-설명회-겨울특강OT.pptx (16:9)
 OT_1610=1 node build.mjs   # 빔 화면이 16:10이면 → …-16대10.pptx
-python3 pdf.py      # PDF 예비본(PowerPoint·글꼴이 없는 PC용)
+python3 pdf.py        # PDF 예비본(PowerPoint·글꼴이 없는 PC용)
 ```
+- 교재 표지(`out/art/cover-sn1.jpg`·`cover-sn2.jpg`·`cover-mint.jpg`)는 최종 표지 코드가 있는 브랜치에서 만든 앞표지 PNG를 900px 폭으로 줄여 넣는다.
+  - MINIMAP 수능판(유성우 G3, 빨간 '수능' 이름표): 브랜치 `claude/serene-feynman-60r11q`의 `기출변형`에서 `node cover/build-cover.mjs mmapnight2 G3` → `out/cover/png/MINIMAP-G3-통합사회1-수능-앞표지.png`(2).
+  - MINT 수능반(I1 어둠 속 크리스털 잎): 브랜치 `claude/mint-workbook`의 `기출변형`에서 `node cover/build-cover.mjs mintfantasy2 I1` → `out/cover/png/MINT-I1-수능반-앞표지.png`.
+  - 표지 글꼴: 그 브랜치의 `textbook`에서 `npm install`(마루 부리) + `bash tools/get-fonts.sh`(페이퍼로지, cdn.jsdelivr.net 필요). 2026-12-16 판은 페이퍼로지를 받지 못해 표지의 작은 글씨(이름표·부제·저자)가 대신 글꼴로 나왔다.
 - 글꼴은 Pretendard다. 발표 PC에 없으면 맑은 고딕으로 바뀐다. 굵기는 bold로 넣어서 굵게 나온다.
 
 ## 구성
