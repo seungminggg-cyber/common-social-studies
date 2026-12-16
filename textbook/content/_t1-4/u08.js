@@ -120,7 +120,7 @@ export default {
     {
       t: 'photo', h: 42,
       items: [
-        { src: 'ph-alpine', caption: '스위스 알프스의 이목' },
+        { src: 'ph-alpine', caption: '스위스 알프스의 이목 — 가을에 소 떼를 마을로 데려옴' },
         { src: 'ph-hani', caption: '중국 윈난성의 계단식 논' },
       ],
     },
