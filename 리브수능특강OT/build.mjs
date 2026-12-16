@@ -323,7 +323,7 @@ divider(2, '대학은 두 과목을\n어떻게 쓸까', '정시 · 수시 최저
   const s = content(2, '먼저 단어 세 개만', '대학 얘기 전에 단어 세 개만 정리하자.\n정시는 수능 점수로 뽑는 거야. 대학마다 국어, 수학, 영어, 탐구를 몇 %씩 반영하는지가 달라.\n수시는 학생부, 그러니까 내신이랑 활동으로 뽑는 건데, 많은 대학이 \'수능 최저\'를 걸어. 수시에 합격해도 수능에서 이 등급을 못 맞추면 떨어져.\n예를 들어 \'2개 합 5\'는 국어·수학·영어·탐구 중 잘 본 두 영역 등급을 더해서 5 이하면 된다는 뜻이야. 2등급이랑 3등급이면 딱 5.\n그리고 탐구를 어떻게 세는지가 대학마다 달라. 통합사회·통합과학 중 잘 본 1과목만 보는 곳, 두 과목 평균을 보는 곳, 두 과목을 각각 한 영역으로 쳐 주는 곳이 있어.');
   const cards = [
     { t: '정시', ic: 'chart-bar', c: K.blue, a: '수능 점수로 뽑기', b: '대학마다 국·수·영·탐\n반영 비율이 다르다' },
-    { t: '수능 최저', ic: 'target-arrow', c: K.red, a: '수시에 붙어도 넘어야 할 선', b: '\'2개 합 5\' = 잘 본 두 영역\n등급 합이 5 이하 (예: 2+3)' },
+    { t: '수능 최저', ic: 'target-arrow', c: K.red, a: '수시 합격의 마지막 관문', b: '\'2개 합 5\' = 잘 본 두 영역\n등급 합이 5 이하 (예: 2+3)' },
     { t: '탐구 세는 법', ic: 'puzzle', c: K.purple, a: '대학마다 다르다', b: '잘 본 1과목 · 2과목 평균 ·\n두 과목을 각각 한 영역' },
   ];
   cards.forEach((c, i) => {
@@ -387,13 +387,15 @@ function bar(s, x, y, maxW, v, scale) {
   return `통사 ${v.sa} · 통과 ${v.gw}`;
 }
 for (const g of GROUPS.filter((g) => g.rows.length)) {
-  for (let p = 0; p < g.rows.length; p += g.per || 6) {
-    const rows = g.rows.slice(p, p + (g.per || 6));
-    const pageNo = g.rows.length > (g.per || 6) ? ` (${p / (g.per || 6) + 1}/${Math.ceil(g.rows.length / (g.per || 6))})` : '';
+  // 쪽 수는 per 기준, 한 쪽에 들어가는 줄 수는 고르게 (8개 → 4+4)
+  const pages = Math.ceil(g.rows.length / (g.per || 6)), per = Math.ceil(g.rows.length / pages);
+  for (let p = 0; p < g.rows.length; p += per) {
+    const rows = g.rows.slice(p, p + per);
+    const pageNo = pages > 1 ? ` (${p / per + 1}/${pages})` : '';
     const s = content(2, `${g.title}${pageNo}`, rows.map((u) => `${u.n}: ${u.say}`).join('\n') + (g.notes ? '\n\n' + g.notes : ''), { tag: g.tag });
     const cols = [['대학', 1.45], ['정시 · 인문계 탐구', 2.78], ['정시 · 자연계 탐구', 2.78], ['수시 최저 (대표 전형)', 3.22], ['최저 탐구', 1.7]];
     const xs = []; cols.reduce((x, [, w]) => { xs.push(x); return x + w; }, ML);
-    const y0 = 1.95, rh = Math.min(0.78, (6.5 - (y0 + 0.56)) / rows.length);
+    const y0 = 1.95, rh = Math.min(0.9, (6.5 - (y0 + 0.56)) / rows.length);
     mark(s, 'head');
     cols.forEach(([t, w], i) => tx(s, t, xs[i], y0, w - 0.08, 0.46, { size: 16, color: K.white, fill: K.navy, align: 'center', valign: 'middle' }));
     const scale = 1.9 / 35; // 35% = 1.9인치
@@ -675,7 +677,7 @@ divider(4, '겨울 수능 특강\n안내', '1월 3일부터, 매주 일요일 �
 // ── 마무리 ──
 section('마무리');
 {
-  const s = content(0, 'AI 시대에 공부가 무슨 소용?', '요즘 이런 말 많이 하지? AI가 다 하는데 공부가 무슨 소용이냐, 나중에 나 뭐 먹고 사냐.\n근데 얘들아, 너희 아직 대학도 안 간 미성년자야. 왜 벌써 그런 걱정을 해?\n현실을 살자. 지금 너희 앞에 있는 현실은 대학 입시야.\n일단 대학을 가자. 그 고민은 대학 가고 나서 해도 늦지 않아.');
+  const s = content(0, '요즘 이런 생각, 하지?', '요즘 이런 말 많이 하지? AI가 다 하는데 공부가 무슨 소용이냐, 나중에 나 뭐 먹고 사냐.\n근데 얘들아, 너희 아직 대학도 안 간 미성년자야. 왜 벌써 그런 걱정을 해?\n현실을 살자. 지금 너희 앞에 있는 현실은 대학 입시야.\n일단 대학을 가자. 그 고민은 대학 가고 나서 해도 늦지 않아.');
   mark(s, 'q1');
   tx(s, '“AI 시대에 공부가 무슨 소용?”', ML, 1.98, 6.6, 0.78, { size: 26, color: K.sub, fill: K.white, line: K.line, lw: 2, radius: 0.39, align: 'center', valign: 'middle' });
   mark(s, 'q2');
