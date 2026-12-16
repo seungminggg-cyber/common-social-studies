@@ -100,6 +100,8 @@ const isL = () => ['l', 'm', 'n', 'o', 'p', 'q', 'r'].includes(STYLE);
 const isPQ = () => ['p', 'q', 'r'].includes(STYLE);
 // 시안 R(2026-12-14, Q 바탕 + 표지 판타지 밤하늘 색): 단원 첫머리 핵심 질문·수능 포인트 없음, 사상가 얼굴 가운데 사진, 차분한 그림 색
 const isR = () => STYLE === 'r';
+// 2026-12-16 강사: 지어낸 이름표 대신 담백한 낱말 — '헷갈리지 말자' → '비교'(시안 R만, 다른 시안은 그대로)
+const VS_T = () => (isR() ? '비교' : '헷갈리지 말자');
 let LAST_CC = ''; // 바로 앞 개념 머리의 제목(문제집형 계열에서 같은 제목의 표 제목을 뺄 때 쓴다)
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
@@ -334,15 +336,15 @@ function thinkerRows(b) {
     + `<div class="tk tk-body"><div class="tk-label">핵심 주장</div><ol class="tk-claims">${b.claims
       .map((c, i) => `<li><span class="tk-n">${i + 1}</span><span>${inl(c)}</span></li>`).join('')}</ol>${terms}${
       // 짧은 카드(기출 선지 없음, 수능판 B 사상가): '헷갈리지 말자'를 핵심 주장 바로 아래에
-      b.vs && !b.ox?.length ? `<div class="tk-vs"><b>헷갈리지 말자</b> ${inl(b.vs)}</div>` : ''}</div>`);
+      b.vs && !b.ox?.length ? `<div class="tk-vs"><b>${VS_T()}</b> ${inl(b.vs)}</div>` : ''}</div>`);
   if (b.quotes?.length)
     parts.push(`<div class="tk tk-quote"><div class="tk-label">원전 읽기</div>${b.quotes
       .map((q) => `<div class="tk-q"><p class="serif">${noBr(() => inl(q.text))}</p><div class="tk-from">— ${esc(isR() ? dropTr(q.from) : q.from)}</div>${
         q.note ? `<div class="tk-qnote"><span class="tk-ql">풀이</span> ${inl(q.note)}</div>` : ''}</div>`).join('')}</div>`);
   if (b.ox?.length)
-    parts.push(`<div class="tk tk-ox"><div class="tk-label">기출 선지로 확인하기</div><table class="tk-oxt"><tbody>${b.ox
+    parts.push(`<div class="tk tk-ox"><div class="tk-label">${isR() ? '기출 선지 O/X' : '기출 선지로 확인하기'}</div><table class="tk-oxt"><tbody>${b.ox
       .map(([st, a, why]) => `<tr><td class="tk-s">${inl(st)}</td><td class="tk-a"><span class="${a === 'O' ? 'o' : 'x'}">${a}</span></td><td class="tk-why">${why ? inl(why) : ''}</td></tr>`)
-      .join('')}</tbody></table>${b.vs ? `<div class="tk-vs"><b>헷갈리지 말자</b> ${inl(b.vs)}</div>` : ''}</div>`);
+      .join('')}</tbody></table>${b.vs ? `<div class="tk-vs"><b>${VS_T()}</b> ${inl(b.vs)}</div>` : ''}</div>`);
   // 카드 조각은 data-keep="card"로 묶여 한 쪽에 통째로 들어간다(쪽보다 클 때만 조각 경계에서 나뉨).
   // 나뉜 경우 다음 쪽 맨 위 조각에 "(이어서)" 이름표가 보인다.
   // 2026-12-15 강사: 시안 R은 '(이어서)' 글씨를 빼고 이름만
@@ -391,7 +393,7 @@ function summaryHtml(u) {
       return `<div class="sm-c st${st}"><div class="sm-ch"><b>개념 ${esc(c.no)}</b><span>${inl(c.title || cc.title || '')}</span><i>${star(st)}</i></div><ul>${c.lines
         .map((l) => `<li>${inl(l)}</li>`).join('')}</ul></div>`;
     }).join('')}</div>`).join('');
-  const traps = S.traps ? `<div class="sm-traps"><div class="sm-th">헷갈리지 말자</div><table><tbody>${S.traps
+  const traps = S.traps ? `<div class="sm-traps"><div class="sm-th">${VS_T()}</div><table><tbody>${S.traps
     .map(([a, b2]) => `<tr><th>${inl(a)}</th><td>${inl(b2)}</td></tr>`).join('')}</tbody></table></div>` : '';
   const checks = S.checks ? `<div class="sm-checks"><div class="sm-kh">${isI() ? '시험 전 체크<span>말로 설명할 수 있으면 칸에 <i class="ck-mark"></i></span>' : '시험 전 체크 — 말로 설명할 수 있으면 칸에 표시'}</div><ul>${S.checks
     .map((x) => `<li><i></i><span>${inl(x)}</span></li>`).join('')}</ul></div>` : '';
@@ -799,6 +801,12 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
       if (isR()) at('수능형 문제')[0] = EXAM_T();
       // 2026-12-15 강사: 그림 제목·출처의 '(개념도)' 표시를 모두 뺌 → 설명에서도 뺌
       if (isR() && !SN) at('그래프')[1] = '수능 자료와 같은 모양으로 그림. 그림 아래의 설명과 출처, "가상 자료" 표시를 함께 읽음.';
+    }
+    // 2026-12-16 강사: 이름표를 담백한 낱말로 바꾼 것을 설명에도 맞춘다
+    if (isR()) for (const g of GUIDE) {
+      g[0] = g[0].replace('사상가 한눈에', '주요 사상가 정리');
+      g[1] = g[1].replace(/헷갈리지 말자/g, '비교').replace(/기출 선지로 확인하기/g, '기출 선지 O/X')
+        .replace(/자료 읽기 기술 모음/g, '자료 분석 방법').replace(/헷갈리는 짝/g, '비교할 사상가');
     }
     if (!S0) add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
       <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
