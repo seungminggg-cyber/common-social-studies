@@ -31,7 +31,9 @@ function builder() {
     `<p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="${nid()}" dur="${dur}" fill="hold"/>${tgt(sp)}<p:attrNameLst><p:attrName>${attr}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="${from}"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="${to}"/></p:val></p:tav></p:tavLst></p:anim>`;
 
   // 효과 하나(도형 하나) → <p:par>
-  function effect(it, sp, nodeType) {
+  function effect(it0, sp, nodeType) {
+    const OLD = { drop: 'float', wheel: 'fade', teeter: 'pulse' };
+    const it = process.env.OT_ANIM === 'old' && OLD[it0.fx] ? { ...it0, fx: OLD[it0.fx], dur: undefined } : it0;
     const dur = it.dur || { fade: 450, float: 550, zoom: 450, wipe: 500, flicker: 700, breathe: 1400, flash: 70, pulse: 220, drop: 500, wheel: 600, out: 300, dim: 400, teeter: 480 }[it.fx];
     const head = (preset, sub, cls = 'entr', extra = '') => `<p:par><p:cTn id="${nid()}" presetID="${preset}" presetClass="${cls}" presetSubtype="${sub}"${extra} fill="hold" grpId="0" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>`;
     const tail = '</p:childTnLst></p:cTn></p:par>';
@@ -69,7 +71,7 @@ function builder() {
       case 'dim': { // 강조 '투명도': 지정한 불투명도로 흐려진 채 남음
         const o = it.to ?? 0.25;
         emph.add(sp);
-        return `<p:par><p:cTn id="${nid()}" presetID="9" presetClass="emph" presetSubtype="0" fill="hold" grpId="1" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${nid()}" dur="${dur}" fill="hold"/>${tgt(sp)}<p:attrNameLst><p:attrName>style.opacity</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="${o}"/></p:to></p:set><p:animEffect transition="out" filter="image" prLst="opacity: ${o}"><p:cBhvr rctx="IE"><p:cTn id="${nid()}" dur="${dur}" fill="hold"/>${tgt(sp)}</p:cBhvr></p:animEffect>` + tail;
+        return `<p:par><p:cTn id="${nid()}" presetID="9" presetClass="emph" presetSubtype="0" fill="hold" grpId="1" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${nid()}" dur="${dur}" fill="hold"/>${tgt(sp)}<p:attrNameLst><p:attrName>style.opacity</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="${o}"/></p:to></p:set><p:animEffect filter="image" prLst="opacity: ${o}"><p:cBhvr rctx="IE"><p:cTn id="${nid()}" dur="${dur}" fill="hold"/>${tgt(sp)}</p:cBhvr></p:animEffect>` + tail;
       }
       case 'teeter': { // 강조 '흔들기': 좌우로 몇 번 기울었다 제자리
         const a = Math.round((it.deg ?? 2) * 60000), q = Math.round(dur / 8);
@@ -90,6 +92,7 @@ function builder() {
     for (const it of items) {
       const sps = it.names.map(spOf).filter(Boolean);
       if (!sps.length) continue;
+      if (process.env.OT_ANIM === 'old' && (it.fx === 'dim' || it.fx === 'out')) continue;
       const t = Math.round(it.at || 0);
       if (!slots.has(t)) slots.set(t, []);
       slots.get(t).push(...sps.map((sp) => [it, sp]));
@@ -130,6 +133,11 @@ export async function applyAnimations(file, specs) {
     const spec = specs[i];
     const part = `ppt/slides/slide${i + 1}.xml`;
     let xml = await zip.file(part).async('string');
+    const xml0 = xml;
+    xml = xml.replace(/<p:sp>([\s\S]*?)<\/p:sp>/g, (m, inner) => (inner.includes('<p:txBody') || inner.includes('<p:extLst') ? m
+      : `<p:sp>${inner}<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ko-KR"/></a:p></p:txBody></p:sp>`));
+    if (xml !== xml0) zip.file(part, xml);
+    if (process.env.OT_ANIM === 'none') continue;
     if (!xml.includes('<p:transition')) { xml = xml.replace('</p:clrMapOvr>', '</p:clrMapOvr>' + TRANS); zip.file(part, xml); }
     if (!spec) continue;
     // 이름 → 도형 번호, 그리고 글상자·도형(p:sp)인지 그림(p:pic)인지

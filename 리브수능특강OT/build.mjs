@@ -27,7 +27,8 @@ const OUT = join(ROOT, 'out');
 const ART = join(OUT, 'art');
 mkdirSync(OUT, { recursive: true });
 const WIDE = process.env.OT_1610 === '1';
-const FILE = join(OUT, `승민T-리브-수능통합사회-설명회-겨울특강OT${WIDE ? '-16대10' : ''}.pptx`);
+const TEST = process.env.OT_ANIM ? `-시험-${process.env.OT_ANIM === 'none' ? '효과없음' : '예전효과'}` : ''; // 복구 메시지 원인 찾기용
+const FILE = join(OUT, `승민T-리브-수능통합사회-설명회-겨울특강OT${WIDE ? '-16대10' : ''}${TEST}.pptx`);
 const BOARD = join(ART, 'board.jpg');
 if (!existsSync(BOARD)) throw new Error('배경 그림이 없음 → 먼저 python3 board-bg.py');
 
