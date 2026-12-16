@@ -1,0 +1,8 @@
+{
+  "name": "live-suneung-ot-deck",
+  "private": true,
+  "description": "리브 아카데미 수능 통합사회 겨울 특강 OT(설명회 겸) PPT 만들기 (pptxgenjs)",
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  }
+}
