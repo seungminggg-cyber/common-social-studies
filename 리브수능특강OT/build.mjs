@@ -402,12 +402,38 @@ divider(3, 1, '자, 여기까지 보면 이런 생각 들 수 있어. "통합사
   plan(s, { auto: [['q', 'fade', 0]], clicks: [{ cue: '절대. 네버.', steps: [['a', 'zoom', 0, { from: 0.8 }]] }] });
 }
 {
-  const s = page({ nav: 1, code: '03 GRADE', label: '상위 4%', title: '과목이 쉬운 것 ≠ 1등급이 쉬운 것', notes: '수능 1등급은 전국 상위 4%야. 100명 중에 4명.\n내신 1등급이 상위 10%였지? 수능은 그보다 훨씬 좁아. 거기다 같이 보는 사람이 전국 수험생 전부야.\n과목이 쉬운 거랑 1등급이 쉬운 건 완전히 다른 얘기야.' });
+  const s = page({ nav: 1, code: '03 GRADE', label: '상위 4%', title: '과목이 쉬운 것 ≠ 1등급이 쉬운 것', notes: '여기 네모 100개가 전국 수험생 100명이라고 해 보자.\n(클릭) 이 중에 1등급은 딱 4칸. 수능 1등급은 전국 상위 4%야. 100명 중에 4명.\n내신 1등급이 상위 10%였지? 수능은 그보다 훨씬 좁아. 거기다 같이 보는 사람이 전국 수험생 전부야.\n과목이 쉬운 거랑 1등급이 쉬운 건 완전히 다른 얘기야.' });
+  // 100칸(10 × 10) = 전국 수험생 100명. 처음에 칸이 물결처럼 깔리고, 클릭하면 맨 윗줄 4칸만 연두로 켜져 반짝인다.
+  const CELL = 0.33, GAP = 0.07, GX = ML, GY = 2.55;
+  const cellX = (c) => GX + c * (CELL + GAP), cellY = (r0) => GY + r0 * (CELL + GAP);
+  const glow = { type: 'outer', color: C.lime, blur: 16, offset: 0, angle: 0, opacity: 0.9 };
+  const wave = [];
+  for (let r0 = 0; r0 < 10; r0++) for (let c = 0; c < 10; c++) {
+    mark(s, `g${r0}_${c}`);
+    s.addShape(S.rect, { x: cellX(c), y: cellY(r0), w: CELL, h: CELL, fill: { color: 'FFFFFF', transparency: 76 }, line: { type: 'none' } });
+    wave.push([`g${r0}_${c}`, 'fade', (r0 + c) * 45, { dur: 260 }]);
+  }
+  mark(s, 'lit');
+  for (let c = 0; c < 4; c++) s.addShape(S.rect, { x: cellX(c), y: cellY(0), w: CELL, h: CELL, fill: { color: C.lime }, line: { type: 'none' }, shadow: glow });
+  // 반짝임: 켜진 칸 위에 밝은 칸이 나타났다 사라지기를 엇갈려 되풀이
+  for (let c = 0; c < 4; c++) {
+    mark(s, `tw${c}`);
+    s.addShape(S.rect, { x: cellX(c), y: cellY(0), w: CELL, h: CELL, fill: { color: 'FFFFFF', transparency: 45 }, line: { type: 'none' } });
+  }
+  const TX = GX + 10 * CELL + 9 * GAP + 0.55, TW = ML + LW - TX + 0.4;
   mark(s, 'b');
-  tx(s, '수능 1등급', ML, 2.75, LW, 0.5, { size: 26, color: C.dim });
-  tx(s, '전국 상위 4%', ML, 3.25, LW, 1.5, { size: 80, color: C.lime });
-  tx(s, '100명 중 4명 · 내신 1등급은 상위 10%', ML, 4.85, LW, 0.5, { size: 20, color: C.sub, bold: false });
-  plan(s, { clicks: [{ cue: '전국 상위 4%', steps: [['b', 'float', 0]] }] });
+  tx(s, '수능 1등급', TX, 2.7, TW, 0.45, { size: 24, color: C.dim });
+  tx(s, '전국 상위', TX, 3.2, TW, 0.55, { size: 34 });
+  tx(s, '4%', TX, 3.3, TW, 2.2, { size: 132, color: C.lime });
+  tx(s, '100명 중 단 4명', TX, 5.75, TW, 0.45, { size: 22, color: C.sub });
+  tx(s, '내신 1등급은 상위 10%', TX, 6.2, TW, 0.4, { size: 16, color: C.dim, bold: false });
+  plan(s, {
+    auto: wave,
+    clicks: [{
+      cue: '100칸 중 4칸만 반짝 → 전국 상위 4%',
+      steps: [['lit', 'flicker', 0], ...[0, 1, 2, 3].map((c) => [`tw${c}`, 'breathe', 500 + c * 260, { dur: 650 }]), ['b', 'float', 700]],
+    }],
+  });
 }
 {
   const s = page({ nav: 1, code: '03 GRADE', label: '어렵게 내는 방식', title: '컷을 내야 하니까, 어떻게든 어렵게', notes: '시험은 결국 등급을 나눠야 해. 다 맞히면 1등급을 못 가르잖아.\n그래서 과목이 쉬우면 문제를 어떻게든 어렵게 만들어. 선지에서 말장난을 하거나, 지문을 극단적으로 길게 쓰거나, 자료를 읽고 해석하는 독해형으로 내거나.\n실제로 평가원이 낸 2028 수능 예시문항을 내가 하나하나 분석해 봤는데, 25문항 중에 지도·그래프·표 같은 자료가 들어간 문제가 12문항쯤이야. 사상가 문제도 6문항이나 되고.\n이걸 혼자서 감당할 수 있을까? 솔직히 어려워.' });
