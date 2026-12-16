@@ -46,7 +46,7 @@ export default {
     // ── B ──
     { t: 'sec', mark: 'B', title: '기후와 기후 구분' },
     {
-      t: 'item', no: '2', title: '기후, 기후 요소, 기후 요인',
+      t: 'item', no: '2', title: '기후 요소와 기후 요인',
       body: [
         { t: 'kv', rows: [
           ['날씨', '그날그날 나타나는 대기의 상태 (비가 온다, 오늘 덥다)'],
@@ -58,8 +58,8 @@ export default {
       side: { terms: [['수륙 분포', '육지와 바다의 분포']] },
     },
     {
-      t: 'table', title: '기후 요인이 기후를 바꾸는 방식',
-      head: ['기후 요인', '어떻게 영향을 주나', '대표 사례'], widths: [16, 52, 32],
+      t: 'table', title: '기후 요인이 기후에 미치는 영향',
+      head: ['기후 요인', '영향', '대표 사례'], widths: [16, 52, 32],
       rows: [
         [{ text: '위도', cls: 'em' }, '고위도로 갈수록 받는 태양 에너지가 줄어 **기온이 낮아지고 연교차가 커짐**.', '적도 부근은 1년 내내 더움'],
         [{ text: '대기 대순환', cls: 'em' }, '적도 부근은 공기가 상승해 **비가 많고**, 남북 위도 30° 부근은 공기가 하강해 **건조**함(사막이 많음). 위도 60° 부근은 찬 공기와 따뜻한 공기가 만나 비가 비교적 많음.', '사하라·아라비아·오스트레일리아 사막'],
@@ -118,7 +118,7 @@ export default {
       note: '열대·온대·냉대 기후는 나무가 자랄 수 있어 **수목 기후**, 건조·한대 기후는 나무가 자라기 어려워 **무수목 기후**라고 함. 대체로 적도에서 극지방으로 가면서 열대 → 건조 → 온대 → 냉대 → 한대 기후가 나타남. 남반구에는 냉대 기후가 거의 없음(그 위도에 넓은 땅이 없기 때문).',
     },
     {
-      t: 'table', title: '세부 기후를 가르는 기준',
+      t: 'table', title: '세부 기후의 구분 기준',
       head: ['큰 기후대', '세부 기후', '구분 기준', '대표 도시'], widths: [12, 17, 49, 22],
       rows: [
         [{ text: '열대', rs: 3, cls: 'em' }, '열대 우림', '1년 내내 비가 많음 (건기 없음)', '싱가포르, 쿠알라룸푸르'],
@@ -138,7 +138,7 @@ export default {
       note: '동아시아처럼 계절풍의 영향을 크게 받는 온대 지역(온대 겨울 건조 기후와 온난 습윤 기후)을 묶어 **온대 계절풍 기후**라고도 부름.',
     },
     {
-      t: 'map', view: 'world', title: '이 단원에 나오는 기후 그래프 도시', h: 310, style: 'terrain', palette: 'soft', rivers: false,
+      t: 'map', view: 'world', title: '주요 도시의 기후 분포', h: 310, style: 'terrain', palette: 'soft', rivers: false,
       markers: [
         { lon: 103.8, lat: 1.4, label: '싱가포르', pos: 'bottom', cls: 'k1', size: 10.5 },
         { lon: 96.2, lat: 16.8, label: '양곤', pos: 'left', cls: 'k1', size: 10.5 },
@@ -165,7 +165,7 @@ export default {
       source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     {
-      t: 'item', no: '1', title: '기후 그래프 읽는 순서',
+      t: 'item', no: '1', title: '기후 그래프의 해석',
       body: [{ t: 'ol', items: [
         '**축 확인**: 꺾은선은 월평균 기온(왼쪽 축, ℃), 막대는 월 강수량(오른쪽 축, mm)임. 그래프마다 눈금이 다를 수 있으니 숫자를 꼭 봐야 함.',
         '**북반구·남반구**: 7월 무렵이 더우면 북반구, 1월 무렵이 더우면 **남반구**임. 남반구 그래프는 기온 곡선이 가운데가 움푹 들어간 U자 모양임.',
@@ -271,7 +271,7 @@ export default {
     },
 
     {
-      t: 'photo', title: '기후에 따라 다른 집과 생활', h: 34,
+      t: 'photo', title: '기후별 가옥과 생활 모습', h: 34,
       items: [
         { src: 'ph-stilt', caption: '열대: 캄보디아의 고상 가옥' },
         { src: 'ph-mudbrick', caption: '건조: 모로코의 흙벽돌집' },
@@ -436,7 +436,7 @@ export default {
     // ── E ──
     { t: 'sec', mark: 'E', title: '자연환경의 변화와 인간 생활' },
     {
-      t: 'item', no: '1', title: '기후 변화가 인간의 삶을 바꾸어 왔다',
+      t: 'item', no: '1', title: '기후 변화와 인간 생활',
       body: [{ t: 'ul', items: [
         '**빙기의 해수면 하강**: 빙기에는 바닷물이 얼음으로 육지에 쌓여 해수면이 낮아졌음. 그때 드러난 땅(베링 육교)을 통해 인류가 아시아에서 아메리카로 건너갔음.',
         '**강수량 감소와 문명의 쇠퇴**: 기후가 건조해지면서 농사가 어려워진 것이 인더스 문명이 쇠퇴한 원인 가운데 하나로 꼽힘.',
@@ -452,7 +452,7 @@ export default {
       ],
     },
     {
-      t: 'map', view: [-6, 2, 32, 26], title: '줄어든 차드호와 사헬 지대', w: 520, h: 320, width: 66, style: 'terrain', palette: 'soft',
+      t: 'map', view: [-6, 2, 32, 26], title: '차드호의 축소와 사헬 지대', w: 520, h: 320, width: 66, style: 'terrain', palette: 'soft',
       highlight: [
         { country: 'Chad', fill: '#efb34c', label: '차드', at: [19, 17] },
         { country: 'Niger', fill: '#e38a6b', label: '니제르', at: [9, 18] },
@@ -467,7 +467,7 @@ export default {
       source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     {
-      t: 'item', no: '2', title: '지구 온난화로 달라지는 삶',
+      t: 'item', no: '2', title: '지구 온난화에 따른 생활 변화',
       body: [{ t: 'ul', items: [
         '화석 연료 사용이 늘어 온실가스가 많아지면서 지구의 평균 기온이 오르고 있다 → 빙하 감소, 해수면 상승(투발루·키리바시·몰디브 등 낮은 섬나라의 침수 위기), 폭염·가뭄·집중 호우 같은 극한 기상 증가',
         '**한반도의 변화**: 기온과 바다의 수온이 오르면서 사과처럼 서늘한 곳을 좋아하는 작물의 재배지가 대구 주변에서 강원도 쪽으로 **북상**하고, 동해에서는 명태 같은 한류성 어종이 줄었음.',
@@ -497,7 +497,7 @@ export default {
       source: '지도 자료: Natural Earth',
     },
     {
-      t: 'item', no: '3', title: '지형의 변화가 인간의 삶을 바꾸다',
+      t: 'item', no: '3', title: '지형 변화와 인간 생활',
       body: [{ t: 'ul', items: [
         '**화산 활동**: 79년 이탈리아 베수비오 화산이 폭발해 고대 로마의 도시 **폼페이**가 화산재에 묻혔음.',
         '**댐 건설**: 전력 생산과 물 확보에 도움이 되지만, 호수가 생기면서 주변에 **안개가 끼는 날이 늘어** 일조량이 줄고 농작물 피해와 교통사고 위험이 생김. 상류에 댐을 지으면 하류로 흐르는 물과 흙이 줄어 수질이 나빠지고 삼각주가 침식되기도 함.',
@@ -648,7 +648,7 @@ export default {
     // ── H ──
     { t: 'sec', mark: 'H', title: '수능 자료 해석 연습' },
     {
-      t: 'example', title: '북반구와 남반구의 지중해성 기후 비교하기',
+      t: 'example', title: '북반구와 남반구의 지중해성 기후',
       stem: '(가), (나)는 두 지역의 기후 그래프임. 어느 기후인지 찾고, 같은 점과 다른 점을 정리함.',
       data: { t: 'figrow', items: [
         CL('(가)', CITY.로마.temp, CITY.로마.precip, { tMin: 0, tMax: 30, pMax: 150, h: 165 }),
@@ -662,7 +662,7 @@ export default {
       ],
     },
     {
-      t: 'example', title: '기온 편차·강수 편차 그래프 읽기 (2028 수능 예시문항형)',
+      t: 'example', title: '기온 편차와 강수 편차 그래프',
       stem: '월 기온 편차 = 월평균 기온 − 연평균 기온, 월 강수 편차 = 월 강수량 − (연 강수량 ÷ 12). 0보다 크면 "그 지역의 평균보다" 덥거나 비가 많은 달임.',
       data: { t: 'figrow', items: [
         { t: 'chart', kind: 'climdev', label: '(가)', temp: CITY.로마.temp, precip: CITY.로마.precip, tRange: 20, pRange: 100, h: 165 },
@@ -675,7 +675,7 @@ export default {
       ],
     },
     {
-      t: 'example', title: '기준 지역과의 차이 그래프 읽기 (학력평가형)',
+      t: 'example', title: '기준 지역과의 기후 차이 그래프',
       stem: '각 지역의 1월 평균 기온과 7월 강수량을 **런던과 비교한 차이**로 나타냄. (차이 = 해당 지역 값 − 런던 값)',
       data: {
         t: 'chart', kind: 'scatter', h: 215, zero: true,

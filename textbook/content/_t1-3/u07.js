@@ -52,7 +52,7 @@ export default {
         '온실가스는 공장·자동차만이 아니라 **가축 사육**(소의 소화 과정에서 나오는 메테인)과 **열대림 파괴**(나무가 흡수하던 이산화 탄소가 줄어듦)로도 늘어남.',
       ] }],
       side: {
-        title: '지구 온난화가 부른\u00a0이상\u00a0현상',
+        title: '지구 온난화에 따른\u00a0이상\u00a0현상',
         items: [
           '**북극해 얼음 감소**: 해빙이 줄어 북극곰의 서식지가 좁아지고 해수면이 오름.',
           '**영구 동토층이 녹음**: 땅이 꺼져 건물과 가스관이 부서지고, 땅속에 갇혀 있던 메테인이 나와 온난화를 더 부추김.',
@@ -72,7 +72,7 @@ export default {
       ],
     },
     {
-      t: 'item', no: '3', title: '산성비, 오존층 파괴, 해양 쓰레기',
+      t: 'item', no: '3', title: '산성비·오존층 파괴·해양 쓰레기',
       body: [
         { t: 'kv', rows: [
           ['산성비', '화석 연료를 태울 때 나오는 **황산화물·질소산화물**이 빗물에 녹아 산성이 강해진 비. 호수와 토양을 산성화하고 숲을 말라 죽게 하며 건물·문화재를 부식시킴. 바람(편서풍)을 타고 국경을 넘어 피해를 줌(유럽 서부의 오염 물질 → 북유럽).'],
@@ -120,7 +120,7 @@ export default {
       source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     {
-      t: 'map', view: 'world', title: '세계의 주요 환경 문제가 나타나는 곳', h: 300, style: 'terrain', palette: 'soft', rivers: false,
+      t: 'map', view: 'world', title: '세계의 주요 환경 문제 지역', h: 300, style: 'terrain', palette: 'soft', rivers: false,
       seas: [['태 평 양', -140, -12, 13], ['대 서 양', -38, 25, 12], ['인 도 양', 78, -25, 12]],
       markers: [
         { lon: 2, lat: 14, ring: 16, label: '사헬 지대(사막화)', pos: 'bottom' },
@@ -136,7 +136,7 @@ export default {
       source: '지도 자료: Natural Earth, 고도 AWS Terrain Tiles',
     },
     {
-      t: 'table', title: '환경 문제 한 줄 정리',
+      t: 'table', title: '주요 환경 문제의 원인과 영향',
       // 강사 2026-11-07: 국제 협약은 뒤 '국제 사회의 노력'에서만 다룬다(겹침 삭제) → 여기서는 원인 → 나타나는 곳 → 영향
       head: ['환경 문제', '주된 원인', '주로 나타나는 곳', '영향'], widths: [15, 31, 25, 29],
       rows: [
@@ -162,7 +162,7 @@ export default {
       ] }],
     },
     {
-      t: 'table', title: '정부의 노력 더 알아보기',
+      t: 'table', title: '정부의 환경 정책',
       head: ['구분', '내용'], widths: [24, 76],
       rows: [
         [{ text: '국제 협력 참여', cls: 'em' }, '국제기구·다른 나라와 해결 방안을 찾고 국제 환경 협약에 가입함. 온실가스 배출권 거래제에 참여함.'],
@@ -235,7 +235,7 @@ export default {
       ],
     },
     {
-      t: 'figrow', title: '국제 환경 협약이 맺어진 곳', sameHeight: true, // 강사 2026-11-07: 세계 지도가 유럽 지도보다 작아 보임 → 두 지도 높이를 같게
+      t: 'figrow', title: '국제 환경 협약의 체결 장소', sameHeight: true, // 강사 2026-11-07: 세계 지도가 유럽 지도보다 작아 보임 → 두 지도 높이를 같게
       items: [
         {
           t: 'map', view: 'world', w: 560, h: 300, style: 'political', seas: false,
@@ -263,7 +263,7 @@ export default {
       source: '지도 자료: Natural Earth',
     },
     {
-      t: 'compare', title: '헷갈리는 개념 · 교토 의정서와 파리 협정',
+      t: 'compare', title: '교토 의정서와 파리 협정',
       cols: [
         { title: '교토 의정서 (1997)', items: ['핵심 비교', '감축 의무: **선진국**(38개국)에만 부과', '목표: 국가별로 정해 준 감축량', '한계: 미국 탈퇴, 중국·인도 등 배출이 많은 개발 도상국은 의무가 없었음'] },
         { title: '파리 협정 (2015)', items: ['핵심 비교', '감축 대상: **모든 당사국**(개발 도상국 포함)', '목표: 산업화 이전보다 지구 평균 기온 상승을 2℃보다 훨씬 낮게, 1.5℃까지 제한하도록 노력', '방식: 각 나라가 스스로 감축 목표를 정해 제출'] },
@@ -307,7 +307,7 @@ export default {
     // ── F ──
     { t: 'sec', mark: 'F', title: '수능 자료 해석 연습' },
     {
-      t: 'example', title: '해결 주체 구분하기',
+      t: 'example', title: '환경 문제 해결 주체',
       stem: '다음 사례가 어느 주체의 노력인지 구분.',
       data: {
         t: 'table', head: ['사례', '주체'], widths: [76, 24], align: [null, 'center'],
@@ -324,7 +324,7 @@ export default {
       ],
     },
     {
-      t: 'example', title: '지도의 A~C 환경 문제 찾기',
+      t: 'example', title: '지도에 나타난 환경 문제',
       stem: '지도에 표시된 A~C 지역의 환경 문제와 원인, 대책을 연결.',
       data: {
         t: 'map', view: 'world', h: 250, style: 'terrain', palette: 'soft', rivers: false, seas: false,
