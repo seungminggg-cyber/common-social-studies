@@ -356,7 +356,7 @@ function ovSlide(ov) {
     box(s, x, y0, cw, 0.72, { fill: c.c, radius: 0.16 });
     box(s, x, y0 + 0.45, cw, 0.27, { fill: c.c });
     tx(s, c.k, x, y0, cw, 0.72, { size: 24, color: K.white, align: 'center', valign: 'middle' });
-    tx(s, c.d, x + 0.2, y0 + 0.85, cw - 0.4, 0.95, { size: 18, color: K.sub, lsm: 1.1 });
+    tx(s, c.d, x + 0.2, y0 + 0.85, cw - 0.4, 0.95, { size: n >= 4 ? 16 : 18, color: K.sub, lsm: 1.1 });
     tx(s, c.list, x + 0.2, y0 + 1.75, cw - 0.4, h - 1.9, { size: c.listSize || 20, lsm: 1.25 });
   });
   SRC(s);
@@ -371,11 +371,19 @@ const TAM = {
   each: ['두 과목 각각\n한 영역', K.purple],
   sci: ['이공계는\n통합과학만', K.red],
   none: ['최저 없음', K.dim],
+  eachKS: ['각각 한 영역\n국·수 꼭 포함', K.purple],
+  mix: ['전형마다\n다름', K.orange],
   pick: ['둘 중 1과목', K.green],
 };
 function bar(s, x, y, maxW, v, scale) {
-  // v: { sa, gw } 통합사회·통합과학 % / { one } 잘 본 1과목 %
+  // v: { sa, gw } 통합사회·통합과학 % / { one } 잘 본 1과목 % / { best: [잘 본 과목 %, 나머지 %] }
   if (v.txt) return null;
+  if (v.best) {
+    const [a, b] = v.best.map((n) => n * scale);
+    box(s, x, y, a, 0.26, { fill: K.orange });
+    box(s, x + a, y, b, 0.26, { fill: 'FFC58F' });
+    return `잘 본 과목 ${v.best[0]} + 나머지 ${v.best[1]}`;
+  }
   if (v.one != null) {
     const w = v.one * scale;
     tx(s, '', x, y, w, 0.26, { fill: K.orange });
