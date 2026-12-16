@@ -50,6 +50,47 @@ FIG_DIR = os.path.join(os.path.dirname(os.path.abspath(src)), 'fig', os.path.spl
 PHOTO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'photos')  # 사상가 초상
 FIGS = ('chart', 'venn', 'map', 'diagram', 'photo')
 
+# ── 시안 R(밤하늘, 2026-12-14 강사 확정) ─────────────
+#   python3 hwpx_build.py out/<책>.json out/….hwpx [teacher] r
+#   책 PDF와 같은 색(밤하늘·금빛·대단원 색), 단원 첫머리는 번호·제목만, 출제 빈도는 점, 문제는 시험지 모양.
+#   문제 글꼴은 실제 시험지 글꼴 이름을 적는다(한글에 딸려 있는 글꼴: 수능판 한양신명조, 내신판 한컴바탕).
+#   PDF에는 이 글꼴을 넣을 수 없어 비슷한 무료 글꼴을 썼지만, 한글 파일은 강사 PC의 한글이 직접 그린다.
+R = TEXTBOOK and 'r' in sys.argv[3:]
+SN = book.get('edition') == 'sn'
+QFONT = FONT
+HLB = False          # 시안 R: 개념 본문 굵은 핵심어에 금빛 형광펜(표·자료 상자·문제에는 없음)
+if R:
+    _two = str(book.get('subject', '')).strip().endswith('2')
+    NIGHT = '#160F33' if _two else '#0B1B3A'       # 표지 밤하늘(통합사회1 남색, 통합사회2 보라)
+    GOLD, GOLD_D, GOLD_L, CREAM, RED = '#B08634', '#876421', '#F0D597', '#FBF6EA', '#B8402F'
+    HLB_COLOR = '#F5E4B8'
+    _CH = {  # themes/h.css 대단원 색(c1, c1-dark, c1-soft, c1-pale)
+        'Ⅰ': ('#1D6C74', '#134A50', '#E3EEEF', '#F2F7F7'), 'Ⅱ': ('#7D3566', '#5A2449', '#F2E5EE', '#FAF4F8'),
+        'Ⅲ': ('#3C7A37', '#295626', '#E7F0E5', '#F4F8F3'), 'Ⅳ': ('#B5651D', '#844812', '#F6EBE0', '#FCF7F2'),
+        'Ⅴ': ('#234E8A', '#173562', '#E3E9F3', '#F3F6FA')}
+    TEAL, TEAL_DARK, TEAL_SOFT, CARD = _CH.get(book['chapter']['no'], _CH['Ⅰ'])
+    NAVY, MINT, HL = NIGHT, GOLD_L, '#F3DFAA'
+    ORANGE, WARM, WARM_BAR, NOTE = RED, CREAM, GOLD, CARD
+    LEVEL_COLOR = {'하': GRAY, '중': TEAL, '상': RED}
+    QFONT = '한양신명조' if SN else '한컴바탕'
+    # 내신판 책은 중단원 안 문항 순서를 쪽에 맞게 바꿔 실었다(content/_book/order-r-t1|t2.json) → 번호를 책과 같게
+    _of = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', '_book', f"order-r-{'t2' if _two else 't1'}.json")
+    if not SN and os.path.exists(_of):
+        _ord = json.load(open(_of, encoding='utf-8'))
+        for _u in book['units']:
+            _o = _ord.get(_u['no'])
+            if not _o:
+                continue
+            _pos = {k: i for i, k in enumerate(_o)}
+            for _i, _q in enumerate(_u['exam']):
+                _q.setdefault('_i', _i)
+            _u['exam'].sort(key=lambda q: _pos.get(q['_i'], 999 + q['_i']))
+CUR_U = None         # 지금 쓰는 중단원(문제 끝 '개념 NN 제목'에 씀)
+
+
+def freq_mark(st):
+    return ('●' * st + '○' * (3 - st)) if R else ('★' * st + '☆' * (3 - st))
+
 doc = document.HwpxDocument.new()
 doc.page.setup(paper_size='A4', margin_left_mm=M_LEFT, margin_right_mm=M_RIGHT, margin_top_mm=12, margin_bottom_mm=12)
 
@@ -64,13 +105,16 @@ def cs(size=10, color=INK, bold=False, font=FONT, **kw):
     return _cache[key]
 
 
-def pp(align=None, spacing=160, before=0, after=0, page_break=False, left=0):
-    """문단 모양 id"""
-    key = ('p', align, spacing, before, after, page_break, left)
+def pp(align=None, spacing=160, before=0, after=0, page_break=False, left=0, hang=0):
+    """문단 모양 id (hang: 내어쓰기 mm — 문제 번호 뒤 줄이 발문 첫 글자에 맞게)"""
+    key = ('p', align, spacing, before, after, page_break, left, hang)
     if key not in _cache:
+        m = {'prev': int(before * 100), 'next': int(after * 100), 'left': int((left + hang) * MM)}
+        if hang:
+            m['intent'] = -int(hang * MM)
         _cache[key] = doc.styles.ensure_paragraph_format(
             alignment=align, line_spacing_percent=spacing,
-            margins={'prev': int(before * 100), 'next': int(after * 100), 'left': int(left * MM)},
+            margins=m,
             break_setting={'page_break_before': page_break},
         )
     return _cache[key]
@@ -112,7 +156,10 @@ def rich(p, text, size=10, color=INK, bold=False, font=FONT):
             else:
                 run(p, ' ' * max(6, int(len(ans) * 2.6)), size=size, underline=True, underline_color=NAVY)
         elif part.startswith('**'):
-            run(p, part[2:-2], size=size, color=color, bold=True, font=font)
+            if HLB and font == FONT:
+                run(p, part[2:-2], size=size, color=color, bold=True, font=font, highlight=HLB_COLOR)
+            else:
+                run(p, part[2:-2], size=size, color=color, bold=True, font=font)
         elif part.startswith('=='):
             run(p, part[2:-2], size=size, color=color, bold=bold, font=font, highlight=HL)
         elif part.startswith('__'):
@@ -157,6 +204,15 @@ def cell_para(t, r, c, **fmt):
 
 # ── 블록 그리기 ───────────────────────────────────
 def opener(u):
+    if R:  # 시안 R: 밤하늘 판에 번호·제목만(핵심 질문·수능 포인트 없음)
+        t = table(1, 2, [17, 83])
+        p = cell(t, 0, 0, fill=NIGHT, pad=(6, 1, 7, 6))
+        run(p, u['no'], size=34, color=GOLD_L, bold=True)
+        p = cell(t, 0, 1, fill=NIGHT, pad=(2, 6, 8, 6))
+        run(p, f"{book['chapter']['no']}. {book['chapter']['title']}", size=9, color=GOLD_L)
+        run(cell_para(t, 0, 1, before=1), u['title'], size=20, color=WHITE, bold=True)
+        gap(8)
+        return
     t = table(1, 2, [16, 84])
     p = cell(t, 0, 0, fill=NAVY, pad=(6, 2, 7, 6))
     run(p, u['no'], size=34, color=WHITE, bold=True)
@@ -195,7 +251,7 @@ def side_note(s):
     p = cell(t, 0, 0, fill=NOTE, pad=(3.5, 1, 2.2, 2.2))
     # 개념서: 이름표와 제목의 글자 시작점을 맞추려고 형광펜 이름표(앞뒤 빈칸) 대신 색 글자로
     if TEXTBOOK:
-        run(p, '개념 더하기', size=7.5, color=TEAL, bold=True)
+        run(p, '개념 더하기', size=7.5, color=(GOLD_D if R else TEAL), bold=True)
     else:
         chip(p, '개념 더하기', NAVY, size=7)
     run(cell_para(t, 0, 0, before=1), s.get('title', ''), size=9, color=NAVY, bold=True)
@@ -252,7 +308,10 @@ def foot(b, width_mm=TEXT_W):
         run(para(align='RIGHT', after=2), b['source'], size=6.5 if TEXTBOOK else 7.8, color=GRAY)
 
 
-def plain_table(b, width_mm=TEXT_W, head_fill=TEAL_SOFT, head_color=TEAL_DARK, size=9.2, boxed=False):
+def plain_table(b, width_mm=TEXT_W, head_fill=None, head_color=None, size=9.2, boxed=False, font=None):
+    head_fill = head_fill or TEAL_SOFT
+    head_color = head_color or TEAL_DARK
+    font = font or FONT
     if b.get('title'):
         para(b['title'], size=9.5, color=NAVY, bold=True, after=2)
     head = b.get('head') or []
@@ -280,13 +339,37 @@ def plain_table(b, width_mm=TEXT_W, head_fill=TEAL_SOFT, head_color=TEAL_DARK, s
             p.para_pr_id_ref = pp(align='RIGHT')
         first = c == 0 and row_head and not boxed and not is_head
         rich(p, txt, size=size, color=head_color if is_head else (NAVY if first else INK),
-             bold=is_head or first or o.get('cls') == 'em')
+             bold=is_head or first or o.get('cls') == 'em', font=font)
     for r, c, o in cells:
         if o.get('rs', 1) > 1 or o.get('cs', 1) > 1:
             t.merge_cells(r, c, r + o.get('rs', 1) - 1, c + o.get('cs', 1) - 1)
     if b.get('note') or b.get('source'):
         foot(b, width_mm)
     return t
+
+
+def face_png(pid):
+    """시안 R 사상가 사진: assets/photos/face/<id>.jpg(얼굴 가운데로 자른 것) → 흑백 동그라미 + 크림색·금빛 테 PNG"""
+    src_ = os.path.join(PHOTO_DIR, 'face', f'{pid}.jpg')
+    if not os.path.exists(src_):
+        return None
+    out_dir = os.path.join(os.path.dirname(os.path.abspath(src)), 'fig', '_face')
+    dst = os.path.join(out_dir, f'{pid}.png')
+    if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src_):
+        from PIL import Image, ImageDraw, ImageOps
+        os.makedirs(out_dir, exist_ok=True)
+        n = 600
+        im = ImageOps.grayscale(Image.open(src_)).resize((n, n), Image.LANCZOS)
+        im = ImageOps.autocontrast(im, cutoff=1).convert('RGBA')
+        mask = Image.new('L', (n, n), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, n - 1, n - 1), fill=255)
+        out_im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+        out_im.paste(im, (0, 0), mask)
+        d = ImageDraw.Draw(out_im)
+        d.ellipse((6, 6, n - 7, n - 7), outline=(251, 246, 234, 255), width=22)   # 크림색 테
+        d.ellipse((2, 2, n - 3, n - 3), outline=(240, 213, 151, 255), width=5)    # 금빛 가는 선
+        out_im.save(dst)
+    return dst
 
 
 def png_size(path):
@@ -300,8 +383,9 @@ def figure(b, width_mm=TEXT_W):
     path = os.path.join(FIG_DIR, f"{b['_fig']}.png")
     if b.get('title'):
         p = para(align='CENTER', after=1.5)
-        run(p, '● ', size=7.5, color=TEAL)
-        run(p, b['title'], size=9.6, color=NAVY, bold=True)
+        if not R:
+            run(p, '● ', size=7.5, color=TEAL)
+        run(p, b['title'], size=9.6, color=INK if R else NAVY, bold=True)
     w = width_mm * (b.get('width') or 100) / 100
     pw, ph = png_size(path)
     with open(path, 'rb') as f:
@@ -490,8 +574,12 @@ def chain(b):
 
 def thinker(b):
     """사상가 카드: (초상) → 머리(남색) → 핵심 주장 → 용어 → 원전 읽기 → 기출 선지 O·X → 헷갈리지 말자"""
+    global HLB
     face = os.path.join(PHOTO_DIR, f"{b.get('photo', '')}.jpg")
-    if b.get('photo') and os.path.exists(face):
+    if R and b.get('photo') and face_png(b['photo']):  # 시안 R: 얼굴 가운데 흑백 동그라미(금빛 테)
+        with open(face_png(b['photo']), 'rb') as f:
+            doc.add_picture(f.read(), 'png', width_mm=22, height_mm=22, align='LEFT')
+    elif b.get('photo') and os.path.exists(face):
         with open(face, 'rb') as f:
             doc.add_picture(f.read(), 'jpg', width_mm=20, height_mm=20, align='LEFT')
     t = table(1, 1, [100])
@@ -501,16 +589,27 @@ def thinker(b):
         run(p, '    ' + b['era'], size=8.5, color=MINT)
     if b.get('keywords'):
         q = cell_para(t, 0, 0, before=1.5)
-        for k in b['keywords']:
-            chip(q, k, HL, NAVY, size=7.8)
-            run(q, ' ', size=7)
+        if R:  # 이름표 없이 금빛 글자를 가운뎃점으로
+            run(q, ' · '.join(re.sub(r'\*\*|==|__', '', k) for k in b['keywords']), size=8, color=GOLD_L)
+        else:
+            for k in b['keywords']:
+                chip(q, k, HL, NAVY, size=7.8)
+                run(q, ' ', size=7)
     p = para(before=3, after=1)
-    run(p, '▌핵심 주장', size=8.5, color=TEAL, bold=True)
+    if R:
+        chip(p, '핵심 주장', NIGHT, GOLD_L, size=8)
+    else:
+        run(p, '▌핵심 주장', size=8.5, color=TEAL, bold=True)
+    HLB = R
     for i, c in enumerate(b['claims']):
         q = para(after=1.2, left=2, spacing=165)
-        chip(q, str(i + 1), TEAL_SOFT, TEAL, size=7.5)
+        if R:
+            chip(q, str(i + 1), GOLD, WHITE, size=7.5)
+        else:
+            chip(q, str(i + 1), TEAL_SOFT, TEAL, size=7.5)
         run(q, '  ')
         rich(q, c, size=9.5)
+    HLB = False
     if b.get('terms'):
         tt = table(len(b['terms']), 2, [28, 72])
         for r, (k, v) in enumerate(b['terms']):
@@ -520,8 +619,8 @@ def thinker(b):
     for qt in b.get('quotes') or []:
         tq = table(1, 2, [1.2, 98.8])
         cell(tq, 0, 0, fill=NAVY, pad=(0, 0, 0, 0))
-        p = cell(tq, 0, 1, fill='#F6F7F9', pad=(3.5, 3.5, 2.2, 2.2))
-        run(p, '원전 읽기', size=7.8, color=TEAL, bold=True)
+        p = cell(tq, 0, 1, fill=(CREAM if R else '#F6F7F9'), pad=(3.5, 3.5, 2.2, 2.2))
+        run(p, '원전 읽기', size=7.8, color=(GOLD_D if R else TEAL), bold=True)
         rich(cell_para(tq, 0, 1, before=1, spacing=170), qt['text'], size=9.2, font=SERIF)
         x = cell_para(tq, 0, 1, align='RIGHT')
         run(x, '— ' + qt['from'], size=7.6, color=GRAY)
@@ -533,7 +632,10 @@ def thinker(b):
         gap(2)
     if b.get('ox'):
         p = para(before=2, after=1)
-        run(p, '▌기출 선지로 확인하기', size=8.5, color=TEAL, bold=True)
+        if R:
+            chip(p, '기출 선지로 확인하기', NIGHT, GOLD_L, size=8)
+        else:
+            run(p, '▌기출 선지로 확인하기', size=8.5, color=TEAL, bold=True)
         to = table(len(b['ox']), 3, [60, 7, 33])
         for r, (st, a, why) in enumerate(b['ox']):
             last = r == len(b['ox']) - 1
@@ -541,7 +643,7 @@ def thinker(b):
             rich(cell(to, r, 0, sides=sides, kind='DASH', pad=(1, 2, 1.2, 1.2)), st, size=8.8)
             q = cell(to, r, 1, sides=sides, kind='DASH', pad=(0, 0, 1.2, 1.2))
             q.para_pr_id_ref = pp(align='CENTER')
-            chip(q, a, TEAL if a == 'O' else ORANGE, size=8.5)
+            chip(q, a, (NIGHT if R else TEAL) if a == 'O' else ORANGE, size=8.5)
             rich(cell(to, r, 2, sides=sides, kind='DASH', pad=(2, 1, 1.2, 1.2)), why or '', size=8.2, color=GRAY)
     if b.get('vs'):
         tv = table(1, 1, [100])
@@ -552,6 +654,17 @@ def thinker(b):
 
 
 def block(b):
+    global HLB
+    keep = HLB
+    if b['t'] not in ('p', 'ul', 'ol', 'item', 'sec'):
+        HLB = False
+    try:
+        _block(b)
+    finally:
+        HLB = keep
+
+
+def _block(b):
     t = b['t']
     if t == 'thinker':
         thinker(b)
@@ -563,10 +676,41 @@ def block(b):
         return
     if t == 'concept':
         st = max(1, min(3, b.get('stars') or 1))
+        if R:  # 밤하늘 번호 칸(금빛 숫자) + 옅은 대단원 색 띠 + 오른쪽 출제 빈도 점
+            gap(6)
+            t3 = table(1, 3, [10, 68, 22])
+            p = cell(t3, 0, 0, fill=NIGHT, pad=(1, 1, 1.9, 1.9))
+            p.para_pr_id_ref = pp(align='CENTER')
+            run(p, b['no'], size=13, color=GOLD_L, bold=True)
+            p = cell(t3, 0, 1, fill=TEAL_SOFT, pad=(3, 1, 1.9, 1.9))
+            run(p, b['title'], size=13, color=INK, bold=True)
+            p = cell(t3, 0, 2, fill=TEAL_SOFT, pad=(1, 3, 1.9, 1.9))
+            p.para_pr_id_ref = pp(align='RIGHT')
+            run(p, freq_mark(st) + ' ', size=7.5, color=GOLD)
+            run(p, FREQ[st], size=8.4, color=(GOLD_D if st == 3 else TEAL_DARK if st == 2 else GRAY), bold=True)
+            gap(3)
+            return
         p = para(before=10, after=3)
         chip(p, f" 개념 {b['no']} ", TEAL, size=10)
         run(p, '  ' + b['title'], size=13, color=NAVY, bold=True)
-        run(p, '    ' + '★' * st + '☆' * (3 - st) + ' ' + FREQ[st], size=8.5, color=(ORANGE if st == 3 else TEAL if st == 2 else GRAY), bold=True)
+        run(p, '    ' + freq_mark(st) + ' ' + FREQ[st], size=8.5, color=(ORANGE if st == 3 else TEAL if st == 2 else GRAY), bold=True)
+        return
+    if t == 'pattern' and R:  # 금빛 막대 + 제목만, O는 밤하늘·X는 빨강
+        t2 = table(len(b['items']) + 1, 2, [90, 10])
+        p = cell(t2, 0, 0, sides=('bottom',), border=GOLD, pad=(1, 1, 1.4, 1.4))
+        run(p, '▌', size=9.5, color=GOLD, bold=True)
+        run(p, '기출 선지 O/X', size=9, color=NAVY, bold=True)
+        cell(t2, 0, 1, sides=('bottom',), border=GOLD)
+        for i, it in enumerate(b['items']):
+            st, a = it[0], it[1]
+            q = cell(t2, i + 1, 0, sides=('bottom',), kind='DASH', pad=(3, 1, 1.4, 1.4))
+            rich(q, st, size=9)
+            if len(it) > 2 and it[2]:
+                run(cell_para(t2, i + 1, 0), '→ ' + it[2], size=7.8, color=GRAY)
+            q2 = cell(t2, i + 1, 1, sides=('bottom',), kind='DASH', pad=(1, 1, 1.4, 1.4))
+            q2.para_pr_id_ref = pp(align='CENTER')
+            run(q2, a, size=10.5, color=(NIGHT if a == 'O' else RED), bold=True)
+        gap(6)
         return
     if t == 'pattern':
         t2 = table(len(b['items']) + 1, 2, [88, 12])
@@ -587,7 +731,9 @@ def block(b):
         return
     if t == 'item':
         p = para(before=6, after=3)
-        if b.get('no'):  # 개념 안 소항목은 번호 없이
+        if b.get('no') and R:  # 시안 R: 대단원 색 '1.'
+            run(p, f"{b['no']}. ", size=11.5, color=TEAL_DARK, bold=True)
+        elif b.get('no'):  # 개념 안 소항목은 번호 없이
             chip(p, b['no'], TEAL_SOFT, TEAL, size=9.5)
             run(p, '  ')
         run(p, b['title'], size=11.5, color=NAVY, bold=True)
@@ -648,6 +794,13 @@ def block(b):
 
 def band(title, sub='', color=NAVY, page_break=True):
     t = table(1, 1, [100], page_break=page_break)
+    if R:  # 밤하늘 띠 + 금빛 제목(점·아이콘 없음)
+        p = cell(t, 0, 0, fill=NIGHT, pad=(5, 5, 2.8, 2.8))
+        run(p, title, size=15, color=GOLD_L, bold=True)
+        if sub:
+            run(p, '      ' + sub, size=9, color='#D9D2E6')
+        gap(6)
+        return
     p = cell(t, 0, 0, fill=color, pad=(5, 5, 2.8, 2.8))
     run(p, '● ', size=12, color=HL, bold=True)
     run(p, title, size=15, color=WHITE, bold=True)
@@ -667,7 +820,7 @@ def columns(n):
 def check(u):
     band('개념 확인', f"{u['no']} {u['title']}", color=TEAL)
     p = para(after=3)
-    run(p, '▌', size=10, color=TEAL)
+    run(p, '▌', size=10, color=(GOLD if R else TEAL))
     run(p, '다음 문장이 맞으면 O, 틀리면 X에 표시하시오.', size=10, color=NAVY, bold=True)
     ox = u['check']['ox']
     t = table(len(ox), 3, [8, 80, 12])
@@ -675,7 +828,7 @@ def check(u):
         sides = ('bottom',)
         p = cell(t, r, 0, sides=sides, kind='DASH', pad=(1, 1, 1.8, 1.8))
         run(p, f'{r+1:02d}', size=9.5, color=TEAL, bold=True)
-        rich(cell(t, r, 1, sides=sides, kind='DASH', pad=(1, 2, 1.8, 1.8)), q, size=9.6)
+        rich(cell(t, r, 1, sides=sides, kind='DASH', pad=(1, 2, 1.8, 1.8)), q, size=9.6, font=QFONT)
         p = cell(t, r, 2, sides=sides, kind='DASH', pad=(1, 1, 1.8, 1.8))
         p.para_pr_id_ref = pp(align='CENTER')
         for k in 'OX':
@@ -684,18 +837,18 @@ def check(u):
             run(p, ' ', size=8)
     gap(8)
     p = para(after=3)
-    run(p, '▌', size=10, color=TEAL)
+    run(p, '▌', size=10, color=(GOLD if R else TEAL))
     run(p, '다음 빈칸에 알맞은 말을 쓰시오.', size=10, color=NAVY, bold=True)
     for i, (q, a) in enumerate(u['check']['blank']):
         p = para(after=4, spacing=170)
         run(p, f'{len(ox) + i + 1:02d}   ', size=9.5, color=TEAL, bold=True)
         before, _, after = q.partition('(    )')
-        rich(p, before, size=9.6)
+        rich(p, before, size=9.6, font=QFONT)
         if TEACHER:
             run(p, f'  {a}  ', size=9.6, color=ORANGE, bold=True, underline=True, underline_color=NAVY)
         else:
             run(p, ' ' * 22, size=9.6, underline=True, underline_color=NAVY)
-        rich(p, after, size=9.6)
+        rich(p, after, size=9.6, font=QFONT)
 
 
 # ── 수능형 문제 (2단) ─────────────────────────────
@@ -714,26 +867,80 @@ def data_box(items):
         if d['t'] == 'table':
             if d.get('title'):
                 rich(para(align='CENTER', after=1.5), d['title'], size=8.8, bold=True)
-            t = plain_table({**d, 'title': None}, width_mm=COL_W, size=8.4, head_fill='#EEF2F4', head_color=INK, boxed=True)
+            t = plain_table({**d, 'title': None}, width_mm=COL_W, size=8.4, head_fill='#EEF2F4', head_color=INK, boxed=True, font=QFONT)
             continue
         t = table(1, 1, [100], width_mm=COL_W)
         first = cell(t, 0, 0, sides=('left', 'right', 'top', 'bottom'), border='#C3CCD1', pad=(3, 3, 2.2, 2.2))
         if d['t'] == 'dialog':
             for i, (who, text) in enumerate(d['rows']):
                 p = first if i == 0 else t.cell(0, 0).add_paragraph('', para_pr_id_ref=pp(spacing=165, before=0.6))
-                run(p, f'{who}  ', size=9, color=NAVY, bold=True)
-                rich(p, text, size=9)
+                if R:  # 시험지처럼 '갑: …'
+                    colon = ':' if re.match(r'^[가-힣A-Z][가-힣A-Z ]{0,5}$', who) else ''
+                    run(p, f'{who}{colon} ', size=9, color=INK, bold=True, font=QFONT)
+                    rich(p, text, size=9, font=QFONT)
+                else:
+                    run(p, f'{who}  ', size=9, color=NAVY, bold=True)
+                    rich(p, text, size=9)
         elif d['t'] in ('ul', 'ol'):  # 목록 자료(수능판): 항목마다 한 문단
             for i, text in enumerate(d['items']):
                 p = first if i == 0 else t.cell(0, 0).add_paragraph('', para_pr_id_ref=pp(spacing=165, before=0.8))
-                run(p, (CIRCLED[i] if d['t'] == 'ol' else '•') + ' ', size=9, color=NAVY, bold=True)
-                rich(p, text, size=9)
+                run(p, (CIRCLED[i] if d['t'] == 'ol' else '•') + ' ', size=9, color=INK if R else NAVY, bold=not R, font=QFONT)
+                rich(p, text, size=9, font=QFONT)
         else:
-            rich(first, d['text'], size=9, font=SERIF if d.get('serif') else FONT)
+            rich(first, d['text'], size=9, font=QFONT if R else (SERIF if d.get('serif') else FONT))
     gap(3)
 
 
+def question_r(q, n):
+    """시안 R: 실제 시험지처럼 — 굵은 번호 + 발문(보통 굵기), 자료·보기·선지 같은 크기, 끝 줄에 난이도·개념·유형"""
+    if q.get('twin'):
+        run(para(after=0.5), f"예시문항 쌍둥이  {q['twin'].replace(' 쌍둥이', '')}", size=7.6, color=GOLD_D, bold=True)
+    p = para(before=1, after=3, spacing=160, hang=4.2)
+    run(p, f'{n}.', size=10, color=INK, bold=True, font=QFONT)
+    run(p, ' ', size=10, font=QFONT)
+    rich(p, q['stem'], size=9.8, font=QFONT)
+    if q.get('data'):
+        data_box(q['data'])
+    if q.get('bogi'):
+        t = table(1, 1, [100], width_mm=COL_W)
+        p = cell(t, 0, 0, sides=('left', 'right', 'top', 'bottom'), border='#8A9298', pad=(3, 3, 1.6, 2.2))
+        p.para_pr_id_ref = pp(align='CENTER', after=1)
+        run(p, '〈보 기〉', size=9, font=QFONT)
+        for i, x in enumerate(q['bogi']):
+            y = t.cell(0, 0).add_paragraph('', para_pr_id_ref=pp(spacing=160, before=0.6, hang=4))
+            run(y, f'{GANADA[i]}. ', size=9.4, font=QFONT)
+            rich(y, x, size=9.4, font=QFONT)
+        gap(3)
+    choices = q['choices']
+    mark = lambda i: TEACHER and q['answer'] == i + 1
+    if all(len(c) <= 9 for c in choices):
+        for line in (range(0, 3), range(3, len(choices))):
+            p = para(after=1)
+            for i in line:
+                run(p, f'{CIRCLED[i]} {choices[i]}' + ' ' * 8, size=9.6, font=QFONT,
+                    color=ORANGE if mark(i) else INK, bold=mark(i))
+    else:
+        for i, c in enumerate(choices):
+            p = para(after=1, spacing=160, hang=4.2)
+            run(p, CIRCLED[i] + ' ', size=9.6, font=QFONT, color=ORANGE if mark(i) else INK, bold=mark(i))
+            rich(p, c, size=9.6, font=QFONT, color=ORANGE if mark(i) else INK)
+    bits = [f"난이도 {q['level']}"]
+    if q.get('concept'):
+        ct = CONCEPT_TITLE.get(q['concept'], '')
+        bits.append(f"개념 {q['concept']}" + (f' {ct}' if ct else ''))
+    if q.get('type'):
+        bits.append(q['type'])
+    run(para(before=1.5), '  ·  '.join(bits), size=7.4, color=GRAY)
+    if TEACHER:
+        p = para(before=2)
+        run(p, f"정답 {CIRCLED[q['answer'] - 1]}  ", size=8.6, color=ORANGE, bold=True)
+        rich(p, q['explain'], size=8.6, color=ORANGE)
+    gap(14)
+
+
 def question(q, n):
+    if R:
+        return question_r(q, n)
     p = para(before=2, after=2)
     chip(p, f'{n:02d}', TEAL, size=10.5)
     run(p, '   ')
@@ -788,18 +995,19 @@ def summary_page(u):
     S = u['summary']
     C = {b['no']: b for b in u['concept'] if b['t'] == 'concept'}
     band('한 장 정리', f"{u['no']} {u['title']}", color=TEAL)
-    p = para(after=4, align='CENTER', spacing=170)
-    run(p, '한 줄 요약  ', size=8, color=TEAL, bold=True)
-    rich(p, S['core'], size=10.5)
+    if not R:  # 시안 R(책)은 한 줄 요약을 뺌(2026-12-01 강사)
+        p = para(after=4, align='CENTER', spacing=170)
+        run(p, '한 줄 요약  ', size=8, color=TEAL, bold=True)
+        rich(p, S['core'], size=10.5)
     rows = S.get('concepts') or [c for br in S.get('branches', []) for c in br['concepts']]
     t = table(len(rows), 2, [30, 70])
     for i, c in enumerate(rows):
         cc = C.get(c['no'], {})
         st = max(1, min(3, cc.get('stars') or 1))
         q = cell(t, i, 0, fill=NOTE, pad=(3, 1, 1.6, 1.6))
-        run(q, f"개념 {c['no']}", size=8, color=TEAL, bold=True)
+        run(q, f"개념 {c['no']}", size=8, color=(RED if R else TEAL), bold=True)
         run(cell_para(t, i, 0), c.get('title') or cc.get('title', ''), size=9, color=NAVY, bold=True)
-        run(cell_para(t, i, 0), '★' * st + '☆' * (3 - st) + ' ' + FREQ[st], size=7.6, color=(ORANGE if st == 3 else GRAY))
+        run(cell_para(t, i, 0), freq_mark(st) + ' ' + FREQ[st], size=7.6, color=((GOLD_D if R else ORANGE) if st == 3 else GRAY))
         q = cell(t, i, 1, pad=(2, 3, 1.6, 1.6))
         for k, line in enumerate(c['lines']):
             rich(q if k == 0 else cell_para(t, i, 1), '· ' + line, size=8.8)
@@ -826,13 +1034,17 @@ doc.page.set_page_number(position='BOTTOM_CENTER')
 
 q_no = 1
 starts = []
+CONCEPT_TITLE = {}
 for ui, u in enumerate(book['units']):
     blanks.clear()
+    CONCEPT_TITLE = {b['no']: b['title'] for b in u['concept'] if b.get('t') == 'concept'}
     if ui:
         doc.add_paragraph('', para_pr_id_ref=pp(page_break=True), inherit_style=False)
     opener(u)
+    HLB = R
     for b in u['concept']:
         block(b)
+    HLB = False
     if blanks and not TEACHER:
         p = para(before=4)
         run(p, '빈칸 정답   ', size=8.5, color=TEAL, bold=True)
@@ -867,7 +1079,10 @@ for ui, u in enumerate(book['units']):
     run(p, '  '.join(f'{len(ox)+i+1:02d} {a}' for i, (_, a) in enumerate(u['check']['blank'])), size=8.6)
     for i, q in enumerate(u['exam']):
         p = para(before=2)
-        chip(p, f'{starts[ui] + i:02d}', TEAL, size=8.5)
+        if R:
+            run(p, f'{starts[ui] + i}.', size=9.5, color=INK, bold=True)
+        else:
+            chip(p, f'{starts[ui] + i:02d}', TEAL, size=8.5)
         run(p, f"  정답 {CIRCLED[q['answer'] - 1]}", size=9, color=ORANGE, bold=True)
         rich(para(after=3, spacing=160), q['explain'], size=8.8)
 

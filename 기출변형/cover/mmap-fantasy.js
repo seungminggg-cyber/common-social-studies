@@ -90,11 +90,11 @@ function titleBlock(v, c, o = {}, dark = false) {
     <div class="abs" style="left:0;width:${W}mm;top:33mm;text-align:center">
       <div style="display:inline-block;position:relative;padding-top:8.5mm">
         <div style="position:absolute;right:-1mm;top:0;display:flex;gap:1.4mm">${o.sn ? box('수능', '#C8102E', '#fff', 13) : ''}${box(`통합사회${c.num}`, dark ? '#F3D9A0' : c.ink, dark ? c.night1 : '#fff', 13)}</div>
-        <div style="font-family:'MMaru';font-weight:700;font-size:66pt;line-height:1;letter-spacing:.02em;background:${grad};-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(${dark ? '0 .6mm 1.6mm rgba(5,8,25,.6)' : '0 0 1.4mm rgba(255,255,255,.95)'})">MINIMAP</div>
+        <div style="font-family:'MMaru';font-weight:700;font-size:82.5pt;line-height:1;letter-spacing:.02em;background:${grad};-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(${dark ? '0 .6mm 1.6mm rgba(5,8,25,.6)' : '0 0 1.4mm rgba(255,255,255,.95)'})">MINIMAP</div>
       </div>
-      <div style="margin-top:2.6mm;font-family:'MPaper';font-weight:700;font-size:17pt;color:${sub};letter-spacing:.02em;text-shadow:${glow}">${o.sn ? '수능 개념 완성' : '개념 완성'} <span style="font-family:'MMaru';font-weight:400;font-size:13pt">— 작은 지도에서 온 세상으로</span></div>
+      <div style="margin-top:2.6mm;font-family:'MPaper';font-weight:700;font-size:20.4pt;color:${sub};letter-spacing:.02em;text-shadow:${glow}">${o.sn ? '수능 개념 완성' : '개념 완성'} <span style="font-family:'MMaru';font-weight:400;font-size:15.6pt">— 작은 지도에서 온 세상으로</span></div>
     </div>
-    <div class="abs" style="left:0;width:${W}mm;top:${o.authorY || 276}mm;text-align:center;font-family:'MPaper';font-weight:600;font-size:10pt;color:${ink};letter-spacing:.06em;text-shadow:${glow}"><span style="font-weight:400;font-size:8.6pt;margin-right:2mm;opacity:.8">저자</span>승민T</div>`;
+    <div class="abs" style="left:0;width:${W}mm;top:${o.authorY || 276}mm;text-align:center;font-family:'MPaper';font-weight:600;font-size:10pt;color:${ink};letter-spacing:.06em;text-shadow:${glow}"><span style="font-weight:400;font-size:8.6pt;margin-right:2mm;opacity:.8">저자</span>이승민</div>`; // 2026-12-15 강사: MINIMAP 1.25배·부제 1.2배, 저자 승민T → 이승민(띠·책등의 '승민T 통합사회'는 브랜드라 그대로)
 }
 const sky = (c) => `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.top}"/><stop offset=".45" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.low}"/></linearGradient>`;
 const glowGrad = (id, col, op = 1) => `<radialGradient id="${id}"><stop offset="0" stop-color="#fff" stop-opacity="${op}"/><stop offset=".25" stop-color="${col}" stop-opacity="${f(op * 0.8)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;

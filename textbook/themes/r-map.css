@@ -1,0 +1,128 @@
+/* 지도 모양 시안 A·B·C (2026-12-15 강사: "지도 이미지가 아직 어색하다, 시중 문제집 방향으로")
+ * lib/maps.js setMapStyle — MAPSTYLE=a|b|c 로 빌드할 때만 지도에 .ms-a/.ms-b/.ms-c 가 붙는다(기본은 지금 모양 그대로).
+ * 셋 다: 지형 음영 사진 없이 평면, 선은 가늘게, 글자 흰 테두리는 얇게, 방위표·축척 바탕 상자 없음.
+ *   A 수능 시험지형: 흑백. 땅 옅은 회색, 바다 흰색, 검은 해안선, 구분은 회색·빗금, 글자는 시험지 명조.
+ *   B 교과서 컬러형: 바다 하늘색, 땅 상아색, 구분 색은 또렷한 파스텔, 글자는 본문 고딕.
+ *   C 책 색 2도형: 책의 밤하늘 남색(통합사회2는 보라)과 금색 두 가지만. 바다 아주 옅은 남색, 땅 흰색.
+ */
+.theme-r .fig-svg .ms text { stroke-width: 1.8px !important; }
+.theme-r .fig-svg .ms .lgbg { rx: 0; ry: 0; fill: #fff; fill-opacity: 1; }
+.theme-r .fig-svg .ms .eq { stroke-dasharray: 3 2; stroke-width: .6; }
+
+/* ── A 수능 시험지형 ── */
+.ms-a .m-sea { fill: #fff; }
+.ms-a .m-land, .ms-a .m-pol { fill: #e9e9e9; }
+.ms-a .m-grat { stroke: #dcdcdc; stroke-width: .4; }
+.ms-a .m-coast { stroke: #1a1a1a; }
+.ms-a .m-bd { stroke: #fff; stroke-width: .55; }
+.ms-a .m-bd2 { stroke: #3a3a3a; stroke-width: .6; stroke-dasharray: 3 1.4 1 1.4; }
+.ms-a .m-bd-ch { stroke: #fff; stroke-width: .45; }
+.ms-a .m-lake { fill: #fff; stroke: #1a1a1a; stroke-width: .4; }
+.ms-a .m-river, .ms-a .m-river-em { stroke: #4a4a4a; }
+.ms-a .m-rfill { fill: #4a4a4a; }
+.ms-a .m-mdl { stroke: #111; stroke-width: 1; stroke-dasharray: 6 2 1.5 2; }
+.ms-a .m-prov { stroke: #555; stroke-width: .6; stroke-dasharray: 3 1.5; }
+.ms-a .m-plate { stroke: #111; stroke-width: 1.3; }
+.ms-a .m-frame, .ms-a .m-tick { stroke: #111; stroke-width: .8; }
+.ms-a .m-north { fill: #111; }
+.ms-a .hl.k1, .ms-a .fl.k1 { fill: #a6a6a6 !important; }
+.ms-a .hl.k2, .ms-a .fl.k2 { fill: url(#msa-h1) !important; }
+.ms-a .hl.k3, .ms-a .fl.k3 { fill: #cfcfcf !important; }
+.ms-a .hl.k4, .ms-a .fl.k4 { fill: url(#msa-h2) !important; }
+.ms-a .hl.k5, .ms-a .fl.k5 { fill: #8a8a8a !important; }
+.ms-a .hl.k6, .ms-a .fl.k6 { fill: url(#msa-h3) !important; }
+.ms-a .hl.k7, .ms-a .fl.k7 { fill: #bcbcbc !important; }
+.ms-a .hl.k8, .ms-a .fl.k8 { fill: url(#msa-h4) !important; }
+.ms-a .fl { stroke: #555; stroke-width: .5; rx: 0; }
+.ms-a .pin { fill: #111 !important; stroke: #fff; stroke-width: 1; }
+.ms-a .ring { fill: none !important; stroke: #111 !important; stroke-width: 1 !important; stroke-dasharray: 2 1.6; }
+.ms-a .city { fill: #fff; stroke: #111; }
+.ms-a .arrow { stroke: #333 !important; }
+.ms-a [class^="ahd"] { fill: #333 !important; }
+.theme-r .fig-svg .ms-a text { font-family: var(--ex-body, 'HANBatang', serif) !important; font-weight: 400 !important; fill: #111 !important; letter-spacing: -.2px; }
+.theme-r .fig-svg .ms-a text.msea { fill: #333 !important; letter-spacing: 1.2px; }
+.theme-r .fig-svg .ms-a text.mdeg, .theme-r .fig-svg .ms-a text.lg { fill: #222 !important; }
+
+/* ── B 교과서 컬러형 ── */
+.ms-b .m-sea { fill: #d9ebf5; }
+.ms-b .m-land { fill: #f7f2e3; }
+.ms-b .m-pol.p1 { fill: #f5e3a6; } .ms-b .m-pol.p2 { fill: #cfe6bb; } .ms-b .m-pol.p3 { fill: #f3c9b9; } .ms-b .m-pol.p4 { fill: #f8db92; }
+.ms-b .m-pol.p5 { fill: #d7cdec; } .ms-b .m-pol.p6 { fill: #c6e3d5; } .ms-b .m-pol.p7 { fill: #f1cddb; } .ms-b .m-pol.p0 { fill: #ece5d4; }
+.ms-b .m-grat { stroke: #bcd7e8; stroke-width: .4; }
+.ms-b .m-coast { stroke: #5a8db3; }
+.ms-b .m-bd { stroke: #fff; stroke-width: .55; }
+.ms-b .m-bd2 { stroke: #8b6a9a; stroke-width: .7; stroke-dasharray: 3.5 1.4 1 1.4; }
+.ms-b .m-bd-ch { stroke: #fff; stroke-width: .45; }
+.ms-b .m-lake { fill: #d9ebf5; stroke: #5a8db3; stroke-width: .4; }
+.ms-b .m-river { stroke: #4a8bc4; }
+.ms-b .m-river-em { stroke: #1f68ad; }
+.ms-b .m-rfill { fill: #4a8bc4; }
+.ms-b .m-mdl { stroke: #a2304f; stroke-width: 1; stroke-dasharray: 6 2 1.5 2; }
+.ms-b .m-prov { stroke: #8b6a9a; stroke-width: .7; stroke-dasharray: 3 1.5; }
+.ms-b .m-plate { stroke: #c0392b; stroke-width: 1.3; }
+.ms-b .m-frame, .ms-b .m-tick { stroke: #4f5d6a; stroke-width: .7; }
+.ms-b .m-north { fill: #2b333b; }
+.ms-b .hl.k1, .ms-b .fl.k1 { fill: #f2a594 !important; }
+.ms-b .hl.k2, .ms-b .fl.k2 { fill: #f6d27c !important; }
+.ms-b .hl.k3, .ms-b .fl.k3 { fill: #a7d49e !important; }
+.ms-b .hl.k4, .ms-b .fl.k4 { fill: #9dc4e7 !important; }
+.ms-b .hl.k5, .ms-b .fl.k5 { fill: #c8b7e5 !important; }
+.ms-b .hl.k6, .ms-b .fl.k6 { fill: #f7c7a3 !important; }
+.ms-b .hl.k7, .ms-b .fl.k7 { fill: #98d3ca !important; }
+.ms-b .hl.k8, .ms-b .fl.k8 { fill: #edb0c8 !important; }
+.ms-b .fl { stroke: #8a96a3; stroke-width: .4; rx: 0; }
+.ms-b .pin { fill: #c6402c !important; stroke: #fff; stroke-width: 1; }
+.ms-b .pin.k4, .ms-b .pin.k3 { fill: #2e6fa8 !important; }
+.ms-b .ring { fill: #c6402c !important; fill-opacity: .12; stroke: #c6402c !important; stroke-width: 1 !important; }
+.theme-r .fig-svg .ms-b text { font-weight: 500 !important; fill: #222 !important; }
+.theme-r .fig-svg .ms-b text.mapl:not(.soft):not(.msea):not(.mterr):not(.mregion):not(.mriver) { font-weight: 600 !important; }
+.theme-r .fig-svg .ms-b text.msea { fill: #3a74a5 !important; font-weight: 400 !important; letter-spacing: 1.4px; }
+.theme-r .fig-svg .ms-b text.mriver { fill: #2e6fa8 !important; font-weight: 400 !important; }
+.theme-r .fig-svg .ms-b text.mterr { fill: #7a5230 !important; }
+.theme-r .fig-svg .ms-b text.mdeg { fill: #4f5d6a !important; font-weight: 400 !important; }
+
+/* ── C 책 색 2도형 ── */
+.ms-c { --m1: var(--night1, #0B1B3A); --m2: var(--night2, #1D2F63); --mg: var(--gold, #B08634); --mgd: var(--gold-d, #876421);
+  --t1: #c9cfe2; --t2: #9eaacd; --t3: #dfe3ee; --t4: #7f8fbd; --sea: #eef1f7; }
+.subj-2 .ms-c { --t1: #d3cae3; --t2: #ab9ccb; --t3: #e6e0ef; --t4: #8f7fb9; --sea: #f2eff7; }
+.ms-c .m-sea { fill: var(--sea); }
+.ms-c .m-land, .ms-c .m-pol { fill: #fff; }
+.ms-c .m-grat { stroke: var(--t3); stroke-width: .45; }
+.ms-c .m-coast { stroke: var(--m2); }
+.ms-c .m-bd { stroke: var(--t1); stroke-width: .45; }
+.ms-c .m-bd2 { stroke: var(--m2); stroke-width: .6; stroke-dasharray: 3.5 1.4 1 1.4; }
+.ms-c .m-bd-ch { stroke: #fff; stroke-width: .45; }
+.ms-c .m-lake { fill: var(--sea); stroke: var(--m2); stroke-width: .4; }
+.ms-c .m-river { stroke: var(--t4); }
+.ms-c .m-river-em { stroke: var(--m1); }
+.ms-c .m-rfill { fill: var(--t4); }
+.ms-c .m-mdl { stroke: var(--mgd); stroke-width: 1.1; stroke-dasharray: 6 2 1.5 2; }
+.ms-c .m-prov { stroke: var(--t4); stroke-width: .6; stroke-dasharray: 3 1.5; }
+.ms-c .m-plate { stroke: var(--mg); stroke-width: 1.4; }
+.ms-c .m-frame, .ms-c .m-tick { stroke: var(--m1); stroke-width: .8; }
+.ms-c .m-north { fill: var(--m1); }
+.ms-c .hl.k1, .ms-c .fl.k1 { fill: var(--t1) !important; }
+.ms-c .hl.k2, .ms-c .fl.k2 { fill: #ecdcad !important; }
+.ms-c .hl.k3, .ms-c .fl.k3 { fill: var(--t2) !important; }
+.ms-c .hl.k4, .ms-c .fl.k4 { fill: var(--t3) !important; }
+.ms-c .hl.k5, .ms-c .fl.k5 { fill: var(--t4) !important; }
+.ms-c .hl.k6, .ms-c .fl.k6 { fill: #f4e8c8 !important; }
+.ms-c .hl.k7, .ms-c .fl.k7 { fill: #b9c2dc !important; }
+.ms-c .hl.k8, .ms-c .fl.k8 { fill: #d8c088 !important; }
+.ms-c .m-bd { stroke: #fff; }
+.ms-c .fl { stroke: var(--t4); stroke-width: .4; rx: 0; }
+.ms-c .pin { fill: var(--mg) !important; stroke: #fff; stroke-width: 1; }
+.ms-c .ring { fill: var(--mg) !important; fill-opacity: .14; stroke: var(--mg) !important; stroke-width: 1 !important; }
+.ms-c .arrow { stroke: var(--mg) !important; }
+.ms-c [class^="ahd"] { fill: var(--mg) !important; }
+.theme-r .fig-svg .ms-c text { font-weight: 500 !important; fill: var(--m1) !important; }
+.theme-r .fig-svg .ms-c text.mapl:not(.soft):not(.msea):not(.mterr):not(.mregion):not(.mriver) { font-weight: 600 !important; }
+.theme-r .fig-svg .ms-c text.msea { fill: var(--t4) !important; font-weight: 400 !important; letter-spacing: 1.4px; }
+.theme-r .fig-svg .ms-c text.mriver { fill: var(--t4) !important; font-weight: 400 !important; }
+.theme-r .fig-svg .ms-c text.mdeg { fill: var(--m2) !important; font-weight: 400 !important; }
+.ms-b .m-relief { opacity: .5; mix-blend-mode: multiply; filter: saturate(.55) brightness(1.08) contrast(.9); }
+/* 범례 선 색도 지도 모양에 맞춘다 */
+.ms-a path[stroke="#2f7fcf"] { stroke: #4a4a4a; }
+.ms-c path[stroke="#2f7fcf"] { stroke: var(--t4); }
+/* 지도 틀: 모서리 각지게, 그림자 없음 */
+.theme-r .fig-map:has(.ms) :is(.fig-body, .fig-svg) { border-radius: 0 !important; box-shadow: none !important; }

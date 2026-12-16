@@ -61,6 +61,8 @@ const qf = (args.find((a) => a.startsWith('qf=')) || '').slice(3) || null;
 setFlatWorld(['r'].some((t) => args.includes(t))); // 시안 R: 네모 틀 세계 지도(지형도 바탕도 그 모양으로)
 ensureTerrain(full); // 지형도 바탕 그림이 없으면 만든다
 const theme = ['b', 'd', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r'].find((t) => args.includes(t)) || 'h'; // 디자인: 기본은 시안 H(편집 디자인형, 2026-11 강사 확정), d·b를 주면 예전 시안, i는 시중 교재형 견본(2026-11-30)
+// 2026-12-15 강사: 시안 R의 사상가 초상은 그림 AI로 같은 그림체로 그린 컬러 그림(assets/photos/ai/)이 기본. 옛 흑백 사진은 FACEDIR=face
+if (theme === 'r' && !process.env.FACEDIR) process.env.FACEDIR = 'ai';
 const picked = ['student', 'teacher', 'answers'].filter((k) => args.includes(k));
 const mmMode = args.includes('mm');
 // 완성본(mm)은 학생용 하나. teacher를 주면 같은 쪽 배치의 교사용 본문도 만든다(수능판 2026-12-13: 빈칸·정답 선지가 빨간 글씨, 쪽 번호는 학생용과 같음)

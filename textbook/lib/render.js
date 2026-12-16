@@ -4,12 +4,14 @@
 // 색·배치·글꼴은 themes/*.css가 정하고, 쪽 나누기는 lib/paginate.js가 브라우저에서 합니다.
 
 import { figure, FIGURE_TYPES } from './figures.js';
-import { setFlatWorld } from './maps.js';
+import { setFlatWorld, setMapStyle, getMapStyle } from './maps.js';
+// 지도 모양 시안(MAPSTYLE=a|b|c, 2026-12-15) — 시안 R에서만
+const mapStyle = (t) => setMapStyle(t === 'r' ? process.env.MAPSTYLE || '' : '');
 import { calmFigure } from './calm.js';
 // 시안 R: 지도·그래프 색을 책 색에 맞춰 차분하게(lib/calm.js)
 const fig = (b, inl) => (STYLE === 'r' && b.t !== 'photo' ? calmFigure(figure(b, inl)) : figure(b, inl));
 import { icon } from './icons.js';
-import { hasPhoto, photoUrl, hasFace, faceUrl, collectPhotos, credits, creditsData, shortCredit } from './photos.js';
+import { hasPhoto, photoUrl, hasFace, faceUrl, isDrawnFace, collectPhotos, collectDrawn, credits, creditsData, shortCredit } from './photos.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,13 +28,59 @@ function blank(ans) {
 // 짧은 굵은 글씨(핵심어, 공백 포함 14자 이하)에는 nw 표시 → 개념서 CSS가 한 줄로 묶는다(개념어가 두 줄로 쪼개지지 않게)
 const nwTerm = (t) => [...t.replace(/<[^>]+>/g, '').replace(/&\w+;/g, '_')].length <= 14 && /[\s·(]/.test(t);
 export function inl(s) {
+  if (isR()) s = dropTr(s);
   const h = esc(s)
     .replace(/\[\[(.+?)\]\]/g, (_, a) => blank(a))
     .replace(/\*\*(.+?)\*\*/g, (_, t) => `<b${nwTerm(t) ? ' class="nw"' : ''}>${t}</b>`)
     .replace(/==(.+?)==/g, '<mark>$1</mark>')
     .replace(/__(.+?)__/g, '<u>$1</u>');
-  return isI() ? curlyQuotes(h) : h;
+  const c = isI() ? curlyQuotes(h) : h;
+  return SBR && isR() ? sentBr(c) : c;
 }
+
+// 시안 R(2026-12-15 강사): 원전·사료 출처의 '~을 바탕으로 새로 옮김', '(새로 옮김)'은 싣지 않는다
+// 예: '아리스토텔레스, 『니코마코스 윤리학』을 바탕으로 새로 옮김' → '아리스토텔레스, 『니코마코스 윤리학』'
+export function dropTr(s) {
+  return String(s ?? '')
+    .replace(/\s*(?:을|를)\s*바탕으로\s*새로\s*옮(?:김|겨 씀)/g, '')
+    .replace(/\s*(?:을|를|에서)\s*새로\s*옮김(?=\s*$|\))/g, '')
+    .replace(/,\s*새로\s*옮김(?=\))/g, '')
+    .replace(/\s*\(새로\s*옮김\)/g, '');
+}
+
+// 시안 R 개념 파트(2026-12-15 강사): 한 문장이 끝나면 줄을 바꿔 다음 문장을 새 줄에서 시작한다.
+// 마침표 앞이 한글·닫는 괄호·낫표·따옴표·%이고 뒤에 글이 더 있을 때만, 괄호 안은 그대로.
+let SBR = false;
+// 문제 파트 이름(2026-12-15 강사: 시안 R은 '난이도별 기출 변형')
+const EXAM_T = () => (isR() ? '난이도별 기출 변형' : '수능형 문제');
+const SENT_END = /[가-힣)\]』」’”%]/;
+function sentBr(h) {
+  const parts = h.split(/(<[^>]*>)/);
+  const restHasText = (i) => parts.slice(i).some((p) => !p.startsWith('<') && p.trim());
+  let depth = 0, last = '', out = '';
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (part.startsWith('<')) { out += part; continue; }
+    for (let j = 0; j < part.length; j++) {
+      const c = part[j];
+      if (c === '(') depth++;
+      else if (c === ')') depth = Math.max(0, depth - 1);
+      if (c === '.' && depth === 0 && SENT_END.test(last) && /\s/.test(part[j + 1] ?? '')) {
+        let k = j + 1;
+        while (k < part.length && /\s/.test(part[k])) k++;
+        // 뒤가 괄호로 시작하면(예: '(윤리와 사상 기출)') 같은 줄에 둔다
+        const next = k < part.length ? part[k] : (parts.slice(i + 1).find((p) => !p.startsWith('<') && p.trim()) || '').trim()[0];
+        if (next && next !== '(') { out += '.<br>'; j = k - 1; last = '.'; continue; }
+      }
+      out += c;
+      if (!/\s/.test(c)) last = c;
+    }
+  }
+  return out;
+}
+// 줄바꿈 없이 그릴 것(원전·사료 원문, 대화 자료)
+// 2026-12-15 강사 3차: 원전·사료·대화 자료도 문장마다 줄을 바꿈 → 지금은 그대로 부름(예전 시안 결과와 같게 하려면 SBR을 끔)
+const noBr = (f) => (isR() ? f() : (() => { const was = SBR; SBR = false; try { return f(); } finally { SBR = was; } })());
 
 // 시안 I: 곧은 따옴표를 둥근 따옴표로(인쇄 교재 표기). 태그 밖 글자에서만, 여는·닫는 따옴표를 번갈아 바꾼다.
 function curlyQuotes(h) {
@@ -52,6 +100,8 @@ const isL = () => ['l', 'm', 'n', 'o', 'p', 'q', 'r'].includes(STYLE);
 const isPQ = () => ['p', 'q', 'r'].includes(STYLE);
 // 시안 R(2026-12-14, Q 바탕 + 표지 판타지 밤하늘 색): 단원 첫머리 핵심 질문·수능 포인트 없음, 사상가 얼굴 가운데 사진, 차분한 그림 색
 const isR = () => STYLE === 'r';
+// 2026-12-16 강사: 지어낸 이름표 대신 담백한 낱말 — '헷갈리지 말자' → '비교'(시안 R만, 다른 시안은 그대로)
+const VS_T = () => (isR() ? '비교' : '헷갈리지 말자');
 let LAST_CC = ''; // 바로 앞 개념 머리의 제목(문제집형 계열에서 같은 제목의 표 제목을 뺄 때 쓴다)
 const isI = () => NEWS.includes(STYLE);
 // 시안 K(정통 교과서형): 단원 첫머리에 올린 사진은 날개에서 다시 싣지 않는다
@@ -114,7 +164,7 @@ export function block(b) {
       return `<h3 class="item"><span class="item-no">${esc(b.no)}</span><span class="item-title">${inl(b.title)}</span></h3>`
         + (b.body || []).map(block).join('');
     case 'p':
-      return `<p class="p${b.serif ? ' serif' : ''}">${inl(b.text)}</p>`;
+      return `<p class="p${b.serif ? ' serif' : ''}">${b.serif ? noBr(() => inl(b.text)) : inl(b.text)}</p>`;
     case 'ul':
       return `<ul class="ul">${b.items.map((x) => `<li>${inl(x)}</li>`).join('')}</ul>`;
     case 'ol':
@@ -182,6 +232,12 @@ export function block(b) {
     case 'map':
     case 'diagram':
     case 'photo':
+      // 지도 하나만 다른 모양으로: b.ms = 'a'|'b'|'c' (시안 R에서만, 2026-12-15 강사: 세계의 문화권 = B)
+      if (b.t === 'map' && b.ms && isR()) {
+        const prev = getMapStyle();
+        setMapStyle(b.ms);
+        try { return fig(b, inl); } finally { setMapStyle(prev); }
+      }
       return fig(b, inl);
     case 'figrow': {
       // 그림 여러 개를 가로로 나란히 (기후 그래프 비교 등). 한글 파일에는 줄 전체를 한 장의 그림으로 넣는다.
@@ -208,7 +264,7 @@ export function block(b) {
     case 'source':
       return `<div class="source"><div class="src-tab"><span class="src-label">자료 읽기</span><span class="src-title">${inl(b.title)}</span></div>
         <div class="src-body">${b.caption ? `<div class="src-cap">${inl(b.caption)}</div>` : ''}${
-          b.dialog ? block({ t: 'dialog', rows: b.dialog }) : ''}${b.text ? `<p class="p serif">${inl(b.text)}</p>` : ''}</div>
+          b.dialog ? block({ t: 'dialog', rows: b.dialog }) : ''}${b.text ? `<p class="p serif">${noBr(() => inl(b.text))}</p>` : ''}</div>
         <div class="src-interp"><span class="interp-label">해석</span>${inl(b.interp)}</div></div>`;
     case 'concept': {
       // 개념 카드 머리: 번호 + 제목(+기출 표시) + 출제 빈도 별점·스티커 + 회독 체크
@@ -256,11 +312,14 @@ function note(side) {
   // 날개 사진: side.photo (+ caption). 설명 글이 없으면 사진만 날개에 놓는다
   const ph = side.photo && hasPhoto(side.photo) && !(STYLE === 'k' && OP_PHOTOS.has(side.photo))
     ? `<figure class="side-ph"><img src="${photoUrl(side.photo)}" alt=""><figcaption>${inl(side.caption || credits()[side.photo]?.caption || '')}<span class="side-cr">사진: ${esc(shortCredit(side.photo))}</span></figcaption></figure>` : '';
-  if (!side.title && !side.text && !side.items) return ph ? `<aside class="side">${ph}</aside>` : '<aside class="side empty"></aside>';
+  // 날개 '용어' 칸: side.terms [[용어, 뜻], …] — 본문 속 괄호 뜻풀이를 날개로 뺀 것(2026-12-15 강사)
+  const terms = side.terms?.length
+    ? `<div class="note note-terms"><div class="note-head"><span class="note-tag">용어</span></div><dl>${side.terms.map(([k, v]) => `<dt>${inl(k)}</dt><dd>${inl(v)}</dd>`).join('')}</dl></div>` : '';
+  if (!side.title && !side.text && !side.items) return ph || terms ? `<aside class="side">${ph}${terms}</aside>` : '<aside class="side empty"></aside>';
   const body = side.items
     ? `<ul>${side.items.map((x) => `<li>${inl(x)}</li>`).join('')}</ul>`
     : `<p>${inl(side.text)}</p>`;
-  return `<aside class="side">${ph}<div class="note"><div class="note-head"><span class="note-tag">개념 더하기</span><span class="note-title">${inl(side.title)}</span></div>${body}</div></aside>`;
+  return `<aside class="side">${ph}<div class="note"><div class="note-head"><span class="note-tag">개념 더하기</span><span class="note-title">${inl(side.title)}</span></div>${body}</div>${terms}</aside>`;
 }
 
 // 사상가 카드 — 머리+핵심 주장 / 원전 읽기 / 기출 선지 를 따로 줄(row)로 만들어 쪽을 넘겨도 이어지게
@@ -269,25 +328,27 @@ function thinkerRows(b) {
   const keys = (b.keywords || []).map((k) => `<span class="tk-key">${inl(k)}</span>`).join('');
   const terms = b.terms
     ? `<dl class="tk-terms">${b.terms.map(([k, v]) => `<div><dt>${inl(k)}</dt><dd>${inl(v)}</dd></div>`).join('')}</dl>` : '';
-  const face = !hasPhoto(b.photo) ? '' : isR() && hasFace(b.photo) ? `<img class="tk-photo tk-face" src="${faceUrl(b.photo)}" alt="">`
-    : `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">`;
+  // 2026-12-15: 그림 AI로 새로 그린 초상(FACEDIR=ai)은 원본 사진이 없는 사람(마르크스 등)도 쓴다
+  const face = isR() && hasFace(b.photo) ? `<img class="tk-photo tk-face${isDrawnFace(b.photo) ? ' tk-drawn' : ''}" src="${faceUrl(b.photo)}" alt="">`
+    : !hasPhoto(b.photo) ? '' : `<img class="tk-photo" src="${photoUrl(b.photo)}" alt="" style="object-position:${b.photoPos || '50% 22%'}">`;
   parts.push(`<div class="tk tk-head${face ? ' has-photo' : ''}" data-initial="${esc([...String(b.name)][0])}">${face}<div class="tk-top"><span class="tk-name">${inl(b.name)}</span>${
     b.era ? `<span class="tk-era">${esc(b.era)}</span>` : ''}</div>${keys ? `<div class="tk-keys">${keys}</div>` : ''}</div>`
     + `<div class="tk tk-body"><div class="tk-label">핵심 주장</div><ol class="tk-claims">${b.claims
       .map((c, i) => `<li><span class="tk-n">${i + 1}</span><span>${inl(c)}</span></li>`).join('')}</ol>${terms}${
       // 짧은 카드(기출 선지 없음, 수능판 B 사상가): '헷갈리지 말자'를 핵심 주장 바로 아래에
-      b.vs && !b.ox?.length ? `<div class="tk-vs"><b>헷갈리지 말자</b> ${inl(b.vs)}</div>` : ''}</div>`);
+      b.vs && !b.ox?.length ? `<div class="tk-vs"><b>${VS_T()}</b> ${inl(b.vs)}</div>` : ''}</div>`);
   if (b.quotes?.length)
     parts.push(`<div class="tk tk-quote"><div class="tk-label">원전 읽기</div>${b.quotes
-      .map((q) => `<div class="tk-q"><p class="serif">${inl(q.text)}</p><div class="tk-from">— ${esc(q.from)}</div>${
+      .map((q) => `<div class="tk-q"><p class="serif">${noBr(() => inl(q.text))}</p><div class="tk-from">— ${esc(isR() ? dropTr(q.from) : q.from)}</div>${
         q.note ? `<div class="tk-qnote"><span class="tk-ql">풀이</span> ${inl(q.note)}</div>` : ''}</div>`).join('')}</div>`);
   if (b.ox?.length)
-    parts.push(`<div class="tk tk-ox"><div class="tk-label">기출 선지로 확인하기</div><table class="tk-oxt"><tbody>${b.ox
+    parts.push(`<div class="tk tk-ox"><div class="tk-label">${isR() ? '기출 선지 O/X' : '기출 선지로 확인하기'}</div><table class="tk-oxt"><tbody>${b.ox
       .map(([st, a, why]) => `<tr><td class="tk-s">${inl(st)}</td><td class="tk-a"><span class="${a === 'O' ? 'o' : 'x'}">${a}</span></td><td class="tk-why">${why ? inl(why) : ''}</td></tr>`)
-      .join('')}</tbody></table>${b.vs ? `<div class="tk-vs"><b>헷갈리지 말자</b> ${inl(b.vs)}</div>` : ''}</div>`);
+      .join('')}</tbody></table>${b.vs ? `<div class="tk-vs"><b>${VS_T()}</b> ${inl(b.vs)}</div>` : ''}</div>`);
   // 카드 조각은 data-keep="card"로 묶여 한 쪽에 통째로 들어간다(쪽보다 클 때만 조각 경계에서 나뉨).
   // 나뉜 경우 다음 쪽 맨 위 조각에 "(이어서)" 이름표가 보인다.
-  const cont = `<div class="tk-cont">${inl(b.name)} <span>(이어서)</span></div>`;
+  // 2026-12-15 강사: 시안 R은 '(이어서)' 글씨를 빼고 이름만
+  const cont = `<div class="tk-cont">${inl(b.name)}${isR() ? '' : ' <span>(이어서)</span>'}</div>`;
   return parts
     .map((h, i) => `<div${i === 0 && b._tid ? ` id="${esc(b._tid)}"` : ''} class="row row-tk${i === 0 ? ' tk-first' : ''}${i === parts.length - 1 ? ' tk-last' : ''}${b._inc ? ' in-cc' : ''}"${
       i < parts.length - 1 ? ' data-keep="card"' : ''} data-tk="${esc(b.name)}"><div class="main">${i ? cont : ''}${h}</div></div>`)
@@ -299,6 +360,7 @@ const FREQ = { 3: '최다 빈출', 2: '빈출', 1: '기본 개념' }; // 최근 
 // 개념 머리 스티커: 이름 → [색 종류, 아이콘]
 const STICKER = { '자주 나옴': ['hot', 'flame'], '헷갈림 주의': ['warn', 'alert-triangle'], '자료 해석': ['data', 'chart-bar'], '계산': ['calc', 'calculator'] };
 function conceptHtml(list, uno) {
+  if (isR() && !SBR) { SBR = true; try { return conceptHtml(list, uno); } finally { SBR = false; } }
   let inC = false;
   return list.map((b) => {
     if (b.t === 'concept') inC = true;
@@ -331,7 +393,7 @@ function summaryHtml(u) {
       return `<div class="sm-c st${st}"><div class="sm-ch"><b>개념 ${esc(c.no)}</b><span>${inl(c.title || cc.title || '')}</span><i>${star(st)}</i></div><ul>${c.lines
         .map((l) => `<li>${inl(l)}</li>`).join('')}</ul></div>`;
     }).join('')}</div>`).join('');
-  const traps = S.traps ? `<div class="sm-traps"><div class="sm-th">헷갈리지 말자</div><table><tbody>${S.traps
+  const traps = S.traps ? `<div class="sm-traps"><div class="sm-th">${VS_T()}</div><table><tbody>${S.traps
     .map(([a, b2]) => `<tr><th>${inl(a)}</th><td>${inl(b2)}</td></tr>`).join('')}</tbody></table></div>` : '';
   const checks = S.checks ? `<div class="sm-checks"><div class="sm-kh">${isI() ? '시험 전 체크<span>말로 설명할 수 있으면 칸에 <i class="ck-mark"></i></span>' : '시험 전 체크 — 말로 설명할 수 있으면 칸에 표시'}</div><ul>${S.checks
     .map((x) => `<li><i></i><span>${inl(x)}</span></li>`).join('')}</ul></div>` : '';
@@ -422,8 +484,8 @@ function bandTop(kind, title, u) {
     const detail = kind === 'exam' ? `상 ${lv('상')} · 중 ${lv('중')} · 하 ${lv('하')}` : `O/X ${u.check?.ox?.length || 0} · 빈칸 ${u.check?.blank?.length || 0}`;
     return `<div class="top"${id}><div class="band band-${kind} xp">
       <div class="xp-top"><span class="xp-src">${SN ? '수능 대비 · ' : ''}MINIMAP ${esc(SUBJ)}</span><span class="xp-unit"><b>${esc(u.no)}</b>${esc(u.title)}</span></div>
-      <div class="xp-mid"><span class="xp-title">${esc(title)}</span><span class="xp-sub">${nQ}문항 · ${detail}</span></div>
-      <div class="xp-fill"><span class="xp-name">이름<i></i></span><span class="xp-date">푼 날<i class="s"></i>월<i class="s"></i>일</span><span class="xp-score">맞힌 개수<i class="s"></i>/ ${nQ}</span></div>
+      <div class="xp-mid"><span class="xp-title">${esc(title)}</span>${isR() ? '' : `<span class="xp-sub">${nQ}문항 · ${detail}</span>`}</div>
+      ${isR() ? '' : `<div class="xp-fill"><span class="xp-name">이름<i></i></span><span class="xp-date">푼 날<i class="s"></i>월<i class="s"></i>일</span><span class="xp-score">맞힌 개수<i class="s"></i>/ ${nQ}</span></div>`}
     </div></div>`;
   }
   const en = isI() ? (title === '사진·자료 출처' ? 'CREDITS' : { summary: 'SUMMARY', check: 'CHECK UP', exam: 'EXERCISE', answers: 'ANSWERS' }[kind]) : '';
@@ -542,6 +604,8 @@ function creditsSection(root, attrs) {
   };
   // 쪽 나눔(paginate.js)은 .row 단위로 옮기므로, 목록을 몇 줄씩 .row로 나눠 담는다
   const rows = [];
+  // 그림 AI로 그린 사상가 초상은 사진 출처 대신 한 줄로 알림
+  if (collectDrawn(root).length) rows.push(`<div class="row"><p class="credits">${esc(D.drawnIntro || '사상가 초상은 각 인물의 널리 알려진 초상화·흉상·사진을 참고해 그림 AI(Google Gemini)로 새로 그린 그림임.')}</p></div>`);
   if (ids.length) {
     rows.push(`<div class="row"><p class="credits">${esc(D.photoIntro)}</p></div>`);
     for (let i = 0; i < ids.length; i += 4) rows.push(`<div class="row"><ol class="cr-list" start="${i + 1}">${ids.slice(i, i + 4).map(item).join('')}</ol></div>`);
@@ -554,7 +618,7 @@ function creditsSection(root, attrs) {
 }
 
 export function renderBook(book, { theme, themeName, mode, layout, paginateJs }) {
-  STYLE = theme; setFlatWorld(theme === 'r');
+  STYLE = theme; setFlatWorld(theme === 'r'); mapStyle(theme);
   SUBJ = book.subject || '';
   SN = book.edition === 'sn';
   const headLeft = `${esc(book.subject)} <b>${esc(book.chapter.no)}. ${esc(book.chapter.title)}</b>`;
@@ -580,7 +644,7 @@ export function renderBook(book, { theme, themeName, mode, layout, paginateJs })
       sections.push(`<section class="flow" data-kind="check" ${attrs}>${bandTop('check', '개념 확인', u)}${checkRows(u)}</section>`);
     qStart.push(qNo);
     if (u.exam?.length)
-      sections.push(`<section class="flow" data-kind="exam" ${attrs}>${bandTop('exam', '수능형 문제', u)}${u.exam
+      sections.push(`<section class="flow" data-kind="exam" ${attrs}>${bandTop('exam', EXAM_T(), u)}${u.exam
         .map((q) => question(q, qNo++, u))
         .join('\n')}</section>`);
   }
@@ -640,7 +704,7 @@ const SN_GUIDE = () => [
 ];
 
 export function renderFull(full, { mode, layout, paginateJs, part = 'book', theme = 'b', mm = null, extra = null, qf = null }) {
-  STYLE = theme; setFlatWorld(theme === 'r');
+  STYLE = theme; setFlatWorld(theme === 'r'); mapStyle(theme);
   SUBJ = full.subject || '';
   SN = full.edition === 'sn';
   const { subject, chapters } = full;
@@ -688,7 +752,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         <div class="sch-hw">${inl(sc.homework)}</div>
       </div>
       <div class="ow-note">이 책의 설명·자료·문제는 승민T 통합사회 수업을 위해 새로 쓴 것입니다. 사상가의 글은 원전을 새로 옮기거나 요지만 정리했고,
-      그래프와 지도의 출처는 각 그림 아래에 적었습니다. "개념도"는 원리를 보여 주려고 단순하게 그린 그림, "가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
+      그래프와 지도의 출처는 각 그림 아래에 적었습니다. ${isR() ? '' : '"개념도"는 원리를 보여 주려고 단순하게 그린 그림, '}"가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
     </div></div>`);
     else add('owner', '', `<div class="top"><div class="owner">
       <div class="ow-box"><div class="ow-title">이 책의 주인</div>
@@ -698,7 +762,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         <div class="ow-line"><span>공부 시작한 날</span><i></i></div>
       </div>
       <div class="ow-note">이 책의 설명·자료·문제는 승민T 통합사회 수업을 위해 새로 쓴 것입니다. 사상가의 글은 원전을 새로 옮기거나 요지만 정리했고,
-      그래프와 지도의 출처는 각 그림 아래에 적었습니다. "개념도"는 원리를 보여 주려고 단순하게 그린 그림, "가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
+      그래프와 지도의 출처는 각 그림 아래에 적었습니다. ${isR() ? '' : '"개념도"는 원리를 보여 주려고 단순하게 그린 그림, '}"가상 자료"는 실제 값이 아닌 연습용 자료입니다.</div>
     </div></div>`);
     // 이 책의 구성 (차례보다 앞, 2026-11-07 강사)
     const GUIDE = [
@@ -734,6 +798,15 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         : '핵심 주장, 원전 읽기, 기출 선지 확인, 헷갈리지 말자를 한 카드에 담음. 사상가 문제는 카드 한 장으로 정리함.';
       at('수능형 문제')[1] = (SN ? '"예시문항 쌍둥이" 표시는 예시문항과 출제 의도·형식이 같은 문항임. ' : '실제 시험지와 같은 글꼴과 짜임. ')
         + '문제 끝 줄에 난이도, 관련 개념과 쪽 번호, 유형을 적음. 틀리면 그 쪽으로 돌아감. 해설은 별책.';
+      if (isR()) at('수능형 문제')[0] = EXAM_T();
+      // 2026-12-15 강사: 그림 제목·출처의 '(개념도)' 표시를 모두 뺌 → 설명에서도 뺌
+      if (isR() && !SN) at('그래프')[1] = '수능 자료와 같은 모양으로 그림. 그림 아래의 설명과 출처, "가상 자료" 표시를 함께 읽음.';
+    }
+    // 2026-12-16 강사: 이름표를 담백한 낱말로 바꾼 것을 설명에도 맞춘다
+    if (isR()) for (const g of GUIDE) {
+      g[0] = g[0].replace('사상가 한눈에', '주요 사상가 정리');
+      g[1] = g[1].replace(/헷갈리지 말자/g, '비교').replace(/기출 선지로 확인하기/g, '기출 선지 O/X')
+        .replace(/자료 읽기 기술 모음/g, '자료 분석 방법').replace(/헷갈리는 짝/g, '비교할 사상가');
     }
     if (!S0) add('guide', '', `<div class="top" id="guide"><div class="guide"><div class="band band-guide"><span class="band-title">이 책의 구성</span><span class="band-unit">이렇게 공부하세요</span></div>
       <ol class="guide-list">${GUIDE.map(([t, d], i) => `<li><span class="gd-n">${two(i + 1)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
@@ -790,7 +863,7 @@ export function renderFull(full, { mode, layout, paginateJs, part = 'book', them
         add('concept', attrs, `${opener(ch, u)}${conceptHtml(u.concept, u.no)}`);
         if (u.summary) add('summary', attrs, `${bandTop('summary', '한 장 정리', u)}<div class="row row-summary"><div class="main">${summaryHtml(u)}</div></div>`);
         if (u.check?.ox?.length || u.check?.blank?.length) add('check', attrs, `${bandTop('check', '개념 확인', u)}${checkRows(u)}`);
-        if (u.exam?.length) add('exam', attrs, `${bandTop('exam', '수능형 문제', u)}${u.exam.map((q) => question(q, qNo++, u)).join('\n')}`);
+        if (u.exam?.length) add('exam', attrs, `${bandTop('exam', EXAM_T(), u)}${u.exam.map((q) => question(q, qNo++, u)).join('\n')}`);
       }
     });
     // 수능판 뒤쪽(사상가 한눈에·자료 읽기 기술 모음): 마지막 대단원 뒤, 사진·자료 출처 앞
@@ -846,5 +919,5 @@ ${theme === 'h' || NEWS.includes(theme) ? '<link rel="stylesheet" href="../theme
 
 // ── 문제집 MINT(기출변형/MINT, 2026-12-13)가 개념서의 문제 짜임(시안 N)을 그대로 쓰도록 내보낸다 ──
 // 개념서 빌드에는 영향이 없다(부르지 않으면 아무것도 바뀌지 않음).
-export function setRenderContext({ theme, subject = '', sn = false }) { STYLE = theme; SUBJ = subject; SN = sn; setFlatWorld(theme === 'r'); }
+export function setRenderContext({ theme, subject = '', sn = false }) { STYLE = theme; SUBJ = subject; SN = sn; setFlatWorld(theme === 'r'); mapStyle(theme); }
 export { question as renderQuestion, CIRCLED, themeBodyClass };

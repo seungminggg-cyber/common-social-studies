@@ -40,6 +40,8 @@ export const THEMES = {
   h: { name: '시안 H · 편집 디자인형', layout: { concept: 1, summary: 1, check: 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], memoMin: 0.4, spreadMax: 9, memoPrompt: false, keepTerms: true } },
   // 시안 I: 시중 교재형(견본, 2026-11-30) — H의 짜임(개념 번호·날개 단)과 제본판 규칙 그대로, 겉모습만 시중 교재 문법으로
   i: { name: '시안 I · 시중 교재형', layout: { concept: 1, summary: 1, check: 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], memoMin: 0.4, spreadMax: 9, memoPrompt: false, keepTerms: true } },
+  // 시안 R(2026-12-14 강사 확정): 단원 빌드는 한글 파일용 내용(json)·그림(fig)을 시안 R 색으로 만들 때 쓴다(책은 build-book.mjs)
+  r: { name: '시안 R · 밤하늘', layout: { concept: 1, summary: 1, check: 1, exam: 2, answers: 2, credits: 2, soft: ['exam'], memoMin: 0.3, spreadMax: 9, memoPrompt: false, keepTerms: true } },
 };
 
 const args = process.argv.slice(2);
@@ -47,8 +49,9 @@ const allBooks = readdirSync(join(ROOT, 'content')).filter((f) => f.endsWith('.j
 const bookArg = args.find((a) => allBooks.includes(a) || a.split(',').every((x) => allBooks.includes(x)));
 // 수능 MINIMAP(수능판)은 content/sn-*.js — 책 이름 없이 돌리면 'sn'을 줄 때만 수능판, 아니면 내신판만
 const books = bookArg ? bookArg.split(',') : allBooks.filter((b) => !b.startsWith('z-') && (args.includes('sn') ? b.startsWith('sn-') : !b.startsWith('sn-')));
-const themeArg = args.find((a) => /^(all|[a-i](,[a-i])*)$/.test(a)) || 'h'; // 기본 디자인: 시안 H(편집 디자인형, 강사 확정 2026-11), 예전은 d
+const themeArg = args.find((a) => /^(all|[a-ir](,[a-ir])*)$/.test(a)) || 'h'; // 기본 디자인: 시안 H(편집 디자인형, 강사 확정 2026-11), 예전은 d
 const themes = themeArg === 'all' ? Object.keys(THEMES) : themeArg.split(',');
+if (themes.includes('r') && !process.env.FACEDIR) process.env.FACEDIR = 'ai'; // 시안 R 사상가 초상 = 그림 AI 컬러 그림(2026-12-15)
 const modeArg = args.find((a) => ['student', 'teacher', 'both'].includes(a)) || 'student';
 const modes = modeArg === 'both' ? ['student', 'teacher'] : [modeArg];
 const wantPng = args.includes('png');
@@ -154,7 +157,8 @@ for (const bookName of books) {
         await page.close();
         continue;
       }
-      await page.pdf({ path: join(OUT, `${name}.pdf`), preferCSSPageSize: true, printBackground: true });
+      // nopdf: 한글 파일용 json·그림만 필요할 때 PDF는 건너뛴다
+      if (!args.includes('nopdf')) await page.pdf({ path: join(OUT, `${name}.pdf`), preferCSSPageSize: true, printBackground: true });
       if (wantPng) {
         for (const f of readdirSync(join(OUT, 'png'))) if (f.startsWith(`${name}-`) && f.endsWith('.png')) unlinkSync(join(OUT, 'png', f));
         const els = await page.$$('.page');
@@ -162,8 +166,8 @@ for (const bookName of books) {
           await els[i].screenshot({ path: join(OUT, 'png', `${name}-${String(i + 1).padStart(2, '0')}.png`) });
         }
       }
-      // 한글 파일용 그림: 시안 b·d·h로 만들 때 한 번만 저장 (그래프 색은 세 시안이 같다)
-      if (nFig && ['b', 'd', 'h'].includes(theme) && !figsSaved) {
+      // 한글 파일용 그림: 시안 b·d·h·r로 만들 때 한 번만 저장 (b·d·h는 그래프 색이 같고, r은 차분한 색·네모 틀 세계 지도)
+      if (nFig && ['b', 'd', 'h', 'r'].includes(theme) && !figsSaved) {
         const dir = join(OUT, 'fig', outName);
         mkdirSync(dir, { recursive: true });
         for (const f of readdirSync(dir)) if (f.endsWith('.png')) unlinkSync(join(dir, f)); // 예전 번호의 그림이 남지 않게
@@ -177,7 +181,7 @@ for (const bookName of books) {
         }
         figsSaved = true;
       }
-      console.log(`${name}: ${pages}쪽 → out/${name}.pdf${nFig ? ` (그림 ${nFig}개)` : ''}`);
+      console.log(`${name}: ${pages}쪽${args.includes('nopdf') ? '' : ` → out/${name}.pdf`}${nFig ? ` (그림 ${nFig}개)` : ''}`);
       await page.close();
     }
   }
