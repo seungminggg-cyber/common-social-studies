@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { COLORS, ICONS, PORTRAITS, MAPS } from './palette.mjs';
+import { COLORS, ICONS, PORTRAITS, MAPS, CHARTS } from './palette.mjs';
 import { d3, world, pathOf } from '../기출변형/cover/mmap-geo.js';
 
 const require = createRequire(import.meta.url);
@@ -70,6 +70,33 @@ if (!only || only === 'maps') {
     add(`map-${name}`, svg, w * (m.scale || 2), h * (m.scale || 2));
     const pts = Object.fromEntries(Object.entries(m.points || {}).map(([k, ll]) => { const [x, y] = proj(ll); return [k, [+(x / w).toFixed(4), +(y / h).toFixed(4)]]; }));
     writeFileSync(join(OUT, `map-${name}.json`), JSON.stringify({ aspect: w / h, points: pts }, null, 1));
+  }
+}
+
+// ── 꺾은선 그래프: 축(글자 포함)과 선을 따로 PNG로(같은 크기) → PPT에서 선을 하나씩 닦아내기로 그린다 ──
+//   chart-<이름>.json: 그림 비율과 그림 안 그래프 칸 위치(0~1) → PPT에서 끝 이름표를 올림
+if (!only || only === 'charts') {
+  const smooth = (pts) => { // 지나가는 점을 부드럽게(Catmull-Rom → 베지어)
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C ${c1.map((v) => v.toFixed(1)).join(' ')} ${c2.map((v) => v.toFixed(1)).join(' ')} ${p2.map((v) => v.toFixed(1)).join(' ')}`;
+    }
+    return d;
+  };
+  for (const [name, c] of Object.entries(CHARTS)) {
+    const [w, h] = c.size, L = 90, R = 30, T = 30, B = 80;
+    const X = (v) => L + (v / c.xmax) * (w - L - R), Y = (v) => h - B - (v / c.ymax) * (h - T - B);
+    const font = `font-family="Pretendard" font-weight="700" fill="#${COLORS.sub}"`;
+    const vl = (c.vlines || []).map(([v, t]) => `<line x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${h - B}" stroke="#${COLORS.sub}" stroke-width="2" stroke-dasharray="7 7"/><text x="${X(v)}" y="${h - B + 32}" font-size="24" text-anchor="middle" ${font}>${t}</text>`).join('');
+    const axes = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><g stroke="#${COLORS.text}" stroke-width="3" fill="none"><path d="M ${L} ${T - 10} L ${L} ${h - B} L ${w - R + 10} ${h - B}"/></g>
+      <path d="M ${L - 9} ${T + 4} L ${L} ${T - 12} L ${L + 9} ${T + 4} Z M ${w - R - 4} ${h - B - 9} L ${w - R + 12} ${h - B} L ${w - R - 4} ${h - B + 9} Z" fill="#${COLORS.text}"/>
+      ${vl}<text x="${w - R}" y="${h - B + 64}" font-size="26" text-anchor="end" ${font}>${c.xlabel}</text>
+      <text x="${L - 14}" y="${T + 18}" font-size="26" text-anchor="end" ${font}>${c.ylabel}</text></svg>`;
+    add(`chart-${name}-axes`, axes, w, h);
+    c.series.forEach((sr, i) => add(`chart-${name}-s${i}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><path d="${smooth(sr.pts.map(([x, y]) => [X(x), Y(y)]))}" fill="none" stroke="#${COLORS[sr.color]}" stroke-width="7" stroke-linecap="round"/></svg>`, w, h));
+    writeFileSync(join(OUT, `chart-${name}.json`), JSON.stringify({ aspect: w / h, ends: c.series.map((sr) => { const [x, y] = sr.pts.at(-1); return [+(X(x) / w).toFixed(4), +(Y(y) / h).toFixed(4)]; }) }));
   }
 }
 

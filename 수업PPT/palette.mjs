@@ -33,4 +33,18 @@ export const MAPS = {
   dust: { bbox: [74, 22, 148, 52], size: [1000, 560], hot: ['KOR'], points: {
     taklamakan: [83, 39], gobi: [105, 43], beijing: [116.4, 39.9], seoul: [127, 37.5], tokyo: [139.7, 35.7], yellowsea: [123.5, 35.5],
   } },
+  world: { bbox: [-20, -5, 105, 70], size: [1100, 720], coast: 1.3, border: 0.7, points: {
+    sweden: [16, 63], sahara: [5, 23], turkiye: [36, 38.5], kashmir: [75.5, 34.6],
+  } },
+};
+// 꺾은선 그래프(개념도): 개념서 t1-2.js의 EASTERLIN·INCOME_CURVE와 같은 점
+export const CHARTS = {
+  easterlin: { size: [1100, 640], xmax: 10, ymax: 10, xlabel: '시간(경제 성장)', ylabel: '높음', series: [
+    { pts: [[0, 1.8], [2.5, 3.5], [5, 5.3], [7.5, 7.2], [10, 9.1]], color: 'text' },
+    { pts: [[0, 1.8], [2.5, 2.25], [5, 2.45], [7.5, 2.55], [10, 2.6]], color: 'yellow' },
+  ] },
+  income: { size: [1100, 640], xmax: 160, ymax: 10, xlabel: '연간 소득', ylabel: '높음', vlines: [[75, '7.5만 달러'], [95, '9.5만 달러']], series: [
+    { pts: [[0, 1], [25, 4.8], [50, 6.6], [75, 7.3], [110, 7.0], [160, 6.3]], color: 'text' },
+    { pts: [[0, 0.6], [30, 4], [60, 6.4], [95, 7.9], [130, 7.7], [160, 7.4]], color: 'yellow' },
+  ] },
 };

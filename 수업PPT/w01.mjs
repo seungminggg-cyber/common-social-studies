@@ -1,6 +1,7 @@
 // 1주차(2026-12-20) — MINIMAP 통합사회1 Ⅰ 통합적 관점(01·02) + Ⅱ 인간, 사회, 환경과 행복(03·04)
 // 수업 3시간(10:00~13:00, 강사 확정 2026-12-18):
-//   안내 10분 → Ⅰ단원 40분 → 쉬는 시간 10분 → 03 행복의 기준과 의미 50분 → 쉬는 시간 10분
+//   안내 10분 → Ⅰ단원 35분 → 쉬는 시간 10분 → 03 행복의 기준과 의미 55분 → 쉬는 시간 10분
+//   (사상가 썰을 넣으며 Ⅰ단원 5분을 03으로 옮김, 2026-12-18)
 //   → 04 행복한 삶을 실현하기 위한 조건 40분 → 문제 풀이·정리·숙제 20분
 // 디자인 2차(강사 2026-12-18): 흰 굵은 글씨 + 노란 굵은 글씨 두 가지로 간단하게, 애니메이션은 더 역동적으로.
 //   레퍼런스 = 강사가 보낸 윤성훈T PPT 강의 영상(이름표 + 가는 선, 큰 굵은 제목, 번호 목록에서 지금 항목만 밝게, 말풍선 비교).
@@ -8,6 +9,8 @@
 //   쪽 번호는 textbook/out/MINIMAP-통합사회1-쪽.json(251쪽 판), 문제 번호는 content/_book/order-r-t1.json 순서.
 // 화면 문장은 '~함/~임', 강사가 하는 말은 '~자!'. 노트는 강사가 학생에게 하는 말(반말).
 import { join } from 'node:path';
+import { divider, menu, breakSlide, oxSlide, problemSlide } from './parts.mjs';
+import partII from './w01b.mjs';
 import { C, W, H, ML, LW, FW, ART, tx, r, rich, box, card, line, icon, disc, face_, img, bubble, oxMark, ring, under, mark, plan, seqs, range, mapInfo, sizeOf } from './lib.mjs';
 
 export const TITLE = '승민T 통합사회 겨울 특강 1주차';
@@ -20,7 +23,8 @@ const PG = { u01: 6, k0101: 6, k0102: 6, k0103: 7, k0104: 7, k0105: 8, k0106: 8,
 const pg = (k) => `MINIMAP ${PG[k]}쪽`;
 const fx = (x) => +(x / W).toFixed(4), fy = (y) => +(y / H).toFixed(4); // 이동 경로용(화면 비율)
 
-export default function build(pres, { section, newSlide, content }) {
+export default function build(pres, T) {
+  const { section, newSlide, content } = T;
   // ════════════════════ 시작 ════════════════════
   section('시작');
   // 1. 표지 — 레퍼런스 첫 화면처럼 가운데 큰 글씨
@@ -39,8 +43,8 @@ export default function build(pres, { section, newSlide, content }) {
   // 2. 오늘의 3시간 — 번호 목록(레퍼런스 메뉴 짜임)
   {
     const s = content({ kicker: '오늘 수업', title: '오늘의 **3시간**',
-      notes: '오늘 3시간은 이렇게 가.\n처음 10분은 교재랑 공부법 안내, 그다음 Ⅰ단원 통합적 관점 40분.\n쉬고 나서 03 행복의 기준과 의미 50분, 여기가 사상가가 많아서 오늘 제일 중요해.\n한 번 더 쉬고 04 행복한 삶의 조건 40분, 마지막 20분은 기출 변형 문제 풀고 정리해.' });
-    const L = [['10:00', '안내 · 공부 방법', '10분'], ['10:10', 'Ⅰ 통합적 관점', '40분'], ['10:50', '쉬는 시간', '10분'], ['11:00', 'Ⅱ-03 행복의 기준과 의미', '50분'], ['11:50', '쉬는 시간', '10분'], ['12:00', 'Ⅱ-04 행복한 삶을 실현하기 위한 조건', '40분'], ['12:40', '문제 풀이 · 정리', '20분']];
+      notes: '오늘 3시간은 이렇게 가.\n처음 10분은 교재랑 공부법 안내, 그다음 Ⅰ단원 통합적 관점 35분.\n쉬고 나서 03 행복의 기준과 의미 55분, 여기가 사상가가 많아서 오늘 제일 중요해.\n한 번 더 쉬고 04 행복한 삶의 조건 40분, 마지막 20분은 기출 변형 문제 풀고 정리해.' });
+    const L = [['10:00', '안내 · 공부 방법', '10분'], ['10:10', 'Ⅰ 통합적 관점', '35분'], ['10:45', '쉬는 시간', '10분'], ['10:55', 'Ⅱ-03 행복의 기준과 의미', '55분'], ['11:50', '쉬는 시간', '10분'], ['12:00', 'Ⅱ-04 행복한 삶을 실현하기 위한 조건', '40분'], ['12:40', '문제 풀이 · 정리', '20분']];
     L.forEach(([t, n, m], i) => {
       const y = 2.3 + i * 0.75, brk = n === '쉬는 시간';
       mark(s, `l${i}`);
@@ -479,168 +483,6 @@ export default function build(pres, { section, newSlide, content }) {
     plan(s, { auto: seqs(range('l', 6), 'slideL', 500, 150) });
   }
 
-  breakSlide(newSlide, '10:50', 'Ⅱ단원  03 행복의 기준과 의미');
-
-  // ════════════════════ (견본) Ⅱ-03 사상가 ════════════════════
-  section('Ⅱ-03 행복의 기준과 의미 (견본)');
-  // 소크라테스와 아리스토텔레스 — 레퍼런스의 노직·롤스 화면 짜임(초상 + 말풍선 → 아래 두 칸)
-  {
-    const s = content({ kicker: '03  개념 02   ●●● 최다 빈출', page: pg('k0302'), full: true,
-      notes: '고대 그리스 두 사람. 소크라테스는 "검토하지 않는 삶은 살 가치가 없다." 참된 앎이 있으면 덕을 실천하고, 덕이 있으면 행복해. 앎, 덕, 행복이 하나야. 지덕복합일.\n아리스토텔레스는 행복을 최고선, 궁극적 목적이라고 했어. 인간만의 기능인 이성을 덕에 따라 평생 탁월하게 발휘하는 활동이 행복이야.\n차이점! 소크라테스는 알면 실천한다고 봤지만, 아리스토텔레스는 알기만 해선 부족하고 반복된 실천, 습관이 있어야 한다고 봤어.\n2028 수능 예시문항 1번이 아리스토텔레스였어.' });
-    const fs = 1.55;
-    mark(s, 'f0'); face_(s, 'socrates', ML, 1.35, fs); tx(s, '소크라테스', ML - 0.2, 1.35 + fs + 0.05, fs + 0.4, 0.45, { size: 20, color: C.yellow, align: 'center' });
-    mark(s, 'b0'); bubble(s, '날마다 덕을 이야기하고 나를 검토하는 것이 가장 큰 좋음이다.\n**검토하지 않는 삶은 살 가치가 없다.**', ML + fs + 0.4, 1.45, 7.6, 1.2, { size: 19, tail: 'l' });
-    mark(s, 'f1'); face_(s, 'aristotle', W - ML - fs, 2.95, fs); tx(s, '아리스토텔레스', W - ML - fs - 0.45, 2.95 + fs + 0.05, fs + 0.9, 0.45, { size: 20, color: C.yellow, align: 'center' });
-    mark(s, 'b1'); bubble(s, '행복은 이성을 덕에 따라 발휘하는 활동이다.\n**제비 한 마리가 봄을 만들지 못한다.**', W - ML - fs - 0.4 - 7.6, 3.05, 7.6, 1.2, { size: 19, tail: 'r' });
-    const cw = (FW - 0.3) / 2, cy = 5.2, ch = 2.2;
-    const K2 = [['소크라테스', ['지덕복합일: 앎 → 덕 → 행복', '무지의 자각, 성찰하는 삶', '부와 명예보다 영혼을 돌봄']], ['아리스토텔레스', ['행복 = 최고선(궁극적 목적)', '이성을 덕에 따라 평생 발휘', '품성적 덕은 습관 · 중용']]];
-    K2.forEach(([n, ks], i) => {
-      const x = ML + i * (cw + 0.3);
-      mark(s, `k${i}`);
-      card(s, x, cy, cw, ch);
-      ks.forEach((k, j) => { disc(s, x + 0.38, cy + 0.5 + j * 0.6, 0.16, C.yellow); tx(s, k, x + 0.6, cy + 0.28 + j * 0.6, cw - 0.8, 0.45, { size: 20 }); });
-    });
-    mark(s, 'vs'); tx(s, '차이  알면 실천함(소크라테스)  vs  **반복된 실천, 습관**이 필요함(아리스토텔레스)', ML, 7.6, FW, 0.45, { size: 19, color: C.sub });
-    plan(s, { auto: [['f0', 'pop', 300], ['f1', 'pop', 450]], clicks: [
-      { cue: '소크라테스', steps: [['b0', 'slideL', 0], ['k0', 'rise', 500]] },
-      { cue: '아리스토텔레스', steps: [['b1', 'slideR', 0], ['k1', 'rise', 500]] },
-      { cue: '차이', steps: [['vs', 'pop', 0]] },
-    ] });
-  }
-  // 아리스토텔레스의 중용 — 점이 비겁 → 만용 → 용기로 미끄러짐
-  {
-    const s = content({ kicker: '03  개념 02   아리스토텔레스', title: '아리스토텔레스의 **중용**', page: pg('k0302'),
-      notes: '아리스토텔레스의 중용. 용기를 예로 들면, 모자라면 비겁, 지나치면 만용이야. 그 사이 알맞은 게 용기.\n주의! 중용은 산술적인 한가운데가 아니야. 상황에 맞는 마땅한 때, 마땅한 방식이야.\n그리고 이런 품성적인 덕은 좋은 행동을 되풀이하는 습관으로 길러져. 지성적인 덕(지혜)은 교육으로 길러지고. 이 구분 시험에 나와.' });
-    const y = 3.55, x0 = ML + 0.35, x1 = ML + LW - 0.35;
-    mark(s, 'axis'); line(s, x0, y, x1, y, { color: C.white, w: 3, t: 35 });
-    const pts = [['비겁', '모자람', 0.08], ['용기', '중용', 0.5], ['만용', '지나침', 0.92]];
-    pts.forEach(([t, d, f], i) => {
-      mark(s, `p${i}`);
-      const cx = x0 + (x1 - x0) * f;
-      disc(s, cx, y, 0.2, C.white);
-      tx(s, t, cx - 1.0, y - 1.0, 2.0, 0.7, { size: i === 1 ? 38 : 30, align: 'center', color: i === 1 ? C.yellow : C.white });
-      tx(s, d, cx - 1.0, y + 0.3, 2.0, 0.45, { size: 19, color: C.sub, align: 'center' });
-    });
-    const span = (x1 - x0) * 0.84;
-    mark(s, 'mv'); disc(s, x0 + (x1 - x0) * 0.08, y, 0.42, C.yellow);
-    mark(s, 'note'); tx(s, '산술적 한가운데가 아니라, 상황에 **마땅한** 때·대상·방식', ML, 4.55, LW, 0.5, { size: 21, align: 'center' });
-    const D = [['품성적 덕', '용기·절제', '← **습관**(반복된 실천)'], ['지성적 덕', '지혜', '← **교육**과 오랜 경험']];
-    D.forEach(([t, e, how], i) => {
-      const x = ML + i * (LW / 2 + 0.1), w = LW / 2 - 0.1;
-      mark(s, `d${i}`);
-      card(s, x, 5.35, w, 1.75, { active: true });
-      tx(s, [r(t), r(`  ${e}`, { fontSize: 18, color: C.sub })], x + 0.3, 5.5, w - 0.6, 0.55, { size: 25 });
-      tx(s, how, x + 0.3, 6.2, w - 0.6, 0.6, { size: 22 });
-    });
-    plan(s, { auto: [['axis', 'wipe', 400, { dir: 'l', dur: 600 }], ['p0', 'fade', 700], ['p2', 'fade', 700]], clicks: [
-      { cue: '모자람 → 지나침', steps: [['mv', 'pop', 0], ['mv', 'move', 500, { dx: fx(span), dur: 1000 }]] },
-      { cue: '알맞은 곳 = 용기', steps: [['mv', 'move', 0, { dx: fx(-span / 2), dur: 700 }], ['p1', 'pop', 650, { from: 0.3 }], ['note', 'rise', 1100]] },
-      { cue: '덕 두 가지', steps: [['d0', 'rise', 0], ['d1', 'rise', 300]] },
-    ] });
-  }
-
-  // ════════════════════ (견본) 문제 풀이 ════════════════════
-  section('문제 풀이 (견본)');
-  problemSlide(content, {
-    kicker: 'Ⅰ단원  난이도별 기출 변형  5번   상', page: `MINIMAP ${PG.x01 + 1}쪽`,
-    stem: '다음은 "고령화"를 주제로 학생들이 모은 자료 (가)~(라)이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은?',
-    rows: [['(가)', '1990년 이후 우리나라 65세 이상 인구 비율이 해마다 어떻게 달라졌는지 보여 주는 그래프'], ['(나)', '도시와 농촌의 65세 이상 인구 비율을 비교한 지도'], ['(다)', '기초 연금 제도가 노인의 생활에 준 영향을 조사한 보고서'], ['(라)', '노부모 부양을 가족과 사회 중 누가 책임지는 것이 바람직한지 토론한 기록']],
-    tags: ['시간적', '공간적', '사회적', '윤리적'],
-    bogi: ['(가)는 현상의 시간적 변화에 주목한 자료이다.', '(나)를 통해 농촌의 고령화가 도시보다 심한 까닭이 부양 의식의 변화임을 알 수 있다.', '(다)는 사회 제도가 개인의 삶에 미치는 영향에 주목한 자료이다.', '(라)는 바람직한 부양 책임을 따지므로 윤리적 관점과 관련이 있다.'],
-    bogiOX: ['O', 'X', 'O', 'O'],
-    choices: ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄹ', 'ㄱ, ㄷ, ㄹ', 'ㄴ, ㄷ, ㄹ'], answer: 4,
-    why: 'ㄴ. 분포 지도 한 장으로는 까닭을 알 수 없음. 농촌 고령화의 주된 까닭은 젊은 층이 도시로 떠난 이촌향도.',
-    notes: '오늘 배운 거 그대로야. 먼저 (가)~(라)가 각각 어떤 관점인지부터 붙여 봐.\n시간적, 공간적, 사회적, 윤리적. 그다음 보기 하나씩.\nㄴ이 함정이야. 지도는 어디가 더 심한지는 보여 주지만 "왜"는 못 보여 줘. 그리고 농촌 고령화는 부양 의식 때문이 아니라 젊은 사람들이 도시로 떠나서야. 정답 ④.',
-  });
-}
-
-// ── 대단원 구분 화면: 가운데 큰 글씨 ──
-function divider(newSlide, no, title, pages, notes) {
-  const s = newSlide();
-  mark(s, 'no'); tx(s, `대단원 ${no}`, 0, 2.3, W, 0.7, { size: 30, color: C.yellow, align: 'center', cs: 2 });
-  mark(s, 'ti'); tx(s, title, 0, 3.05, W, 1.4, { size: 72, align: 'center' });
-  mark(s, 'ln'); line(s, W / 2 - 2.6, 4.75, W / 2 + 2.6, 4.75, { color: C.white, w: 1.5, t: 45 });
-  mark(s, 'pg'); tx(s, pages, 0, 5.0, W, 0.45, { size: 18, color: C.sub, align: 'center' });
-  s.notes = notes || '';
-  plan(s, { auto: [['no', 'drop', 0, { by: 0.05 }], ['ti', 'pop', 300, { from: 0.5, over: 1.06 }], ['ln', 'wipe', 800, { dir: 'l', dur: 600 }], ['pg', 'fade', 1200]] });
-}
-
-// ── 미리보기 목록(레퍼런스 '…미리보기' 화면): 큰 번호 + 제목 + 작은 설명, 지금 항목만 밝게 ──
-function menu(content, kicker, items, cur, notes) {
-  const s = content({ kicker, notes, full: true });
-  items.forEach(([n, t, d], i) => {
-    const y = 1.75 + i * 1.75, on = i === cur, done = i < cur;
-    mark(s, `m${i}`);
-    card(s, ML + 0.3, y, FW - 0.6, 1.5, { active: true });
-    tx(s, n, ML + 0.75, y, 1.5, 1.5, { size: 60, valign: 'middle', color: C.dim });
-    tx(s, t, ML + 2.35, y + 0.22, FW - 4.0, 0.65, { size: 32, color: on ? C.yellow : C.white });
-    tx(s, d, ML + 2.35, y + 0.88, FW - 4.0, 0.45, { size: 18, color: C.sub });
-    if (done) tx(s, '완료', ML + FW - 1.9, y, 1.2, 1.5, { size: 20, color: C.sub, valign: 'middle', align: 'right' });
-    mark(s, `x${i}`);
-    if (on) { s.addShape('ellipse', { x: ML + FW - 1.45, y: y + 0.4, w: 0.7, h: 0.7, fill: { type: 'none' }, line: { color: C.white, width: 2.5 } }); s.addShape('triangle', { x: ML + FW - 1.2, y: y + 0.58, w: 0.3, h: 0.34, rotate: 90, fill: { color: C.white }, line: { type: 'none' } }); }
-  });
-  const dimmed = items.map((_, i) => i).filter((i) => i !== cur);
-  plan(s, { auto: [...seqs(range('m', items.length), 'slideL', 450, 180), ...dimmed.map((i) => [`m${i}`, 'dim', 1000, { to: 0.32 }]), [`x${cur}`, 'pop', 1100]] });
-}
-
-// ── 쉬는 시간 ──
-function breakSlide(newSlide, at, next) {
-  const s = newSlide();
-  mark(s, 'b'); tx(s, '10분 **쉬자!**', 0, 2.6, W, 1.4, { size: 80, align: 'center' });
-  mark(s, 'c'); tx(s, [r(at, { color: C.yellow }), r('에 다시 시작')], 0, 4.3, W, 0.7, { size: 30, align: 'center' });
-  mark(s, 'd'); tx(s, `다음  ${next}`, 0, 5.3, W, 0.5, { size: 20, color: C.sub, align: 'center' });
-  s.notes = '쉬는 시간. 화장실 다녀오고, 물 마시고.';
-  plan(s, { auto: [['b', 'pop', 0], ['c', 'rise', 500], ['d', 'fade', 800]] });
-}
-
-// ── 기출 선지 O/X: 문장 넷, 클릭마다 하나씩 O/X와 이유 ──
-function oxSlide(content, { kicker, page, items, notes }) {
-  const s = content({ kicker, page, title: '기출 선지, **O**일까 **X**일까?', notes });
-  items.forEach(([t, v, why], i) => {
-    const y = 2.3 + i * 1.3;
-    mark(s, `t${i}`);
-    tx(s, `${i + 1}`, ML, y, 0.45, 0.5, { size: 26, color: C.yellow });
-    tx(s, t, ML + 0.55, y, LW - 1.6, 0.8, { size: 20, lsm: 1.15 });
-    mark(s, `m${i}`); oxMark(s, v, ML + LW - 0.45, y + 0.38, 0.62);
-    if (why) tx(s, `→ ${why}`, ML + 0.55, y + 0.82, LW - 1.6, 0.4, { size: 17, color: C.yellow });
-  });
-  plan(s, { auto: seqs(range('t', items.length), 'slideL', 450, 130), clicks: items.map((_, i) => ({ cue: `${i + 1}번 ${items[i][1]}`, steps: [[`m${i}`, items[i][1] === 'O' ? 'wheel' : 'pop', 0, items[i][1] === 'O' ? {} : { from: 2.2, over: 0.9 }]] })) });
-}
-
-// ── 문제 한 문항: 클릭 — 자료에 관점 붙이기 → 보기 하나씩 O/X(틀린 보기에는 줄 긋기) → 정답 동그라미 → 해설 ──
-function problemSlide(content, P) {
-  const s = content({ kicker: P.kicker, page: P.page, full: true, notes: P.notes });
-  mark(s, 'stem'); tx(s, P.stem, ML, 1.25, FW, 0.85, { size: 21, lsm: 1.15 });
-  const lw = 6.2;
-  mark(s, 'data');
-  P.rows.forEach(([k, v], i) => {
-    const y = 2.3 + i * 0.9;
-    tx(s, k, ML, y, 0.7, 0.8, { size: 18, color: C.sub });
-    tx(s, v, ML + 0.7, y, lw - 1.75, 0.85, { size: 17, lsm: 1.12 });
-  });
-  P.rows.forEach((_, i) => { mark(s, `g${i}`); tx(s, P.tags[i], ML + lw - 1.0, 2.3 + i * 0.9, 1.0, 0.5, { size: 20, color: C.yellow, align: 'right' }); });
-  const bx = ML + lw + 0.3, bw = W - ML - bx, ga = 'ㄱㄴㄷㄹ';
-  mark(s, 'bogi');
-  card(s, bx, 2.2, bw, 3.75);
-  tx(s, '< 보 기 >', bx, 2.28, bw, 0.36, { size: 15, color: C.sub, align: 'center' });
-  P.bogi.forEach((b, i) => {
-    const y = 2.7 + i * 0.8;
-    tx(s, `${ga[i]}.`, bx + 0.18, y, 0.4, 0.4, { size: 17 });
-    tx(s, b, bx + 0.55, y, bw - 1.25, 0.78, { size: 16, lsm: 1.12 });
-  });
-  P.bogi.forEach((_, i) => {
-    const y = 2.7 + i * 0.8;
-    mark(s, `o${i}`); oxMark(s, P.bogiOX[i], bx + bw - 0.38, y + 0.3, 0.44);
-    if (P.bogiOX[i] === 'X') { mark(s, `st${i}`); line(s, bx + 0.5, y + 0.36, bx + bw - 0.75, y + 0.36, { color: C.yellow, w: 3 }); }
-  });
-  const cw = FW / 5, cy = 6.25;
-  mark(s, 'ch');
-  P.choices.forEach((c, i) => tx(s, `${'①②③④⑤'[i]} ${c}`, ML + i * cw, cy, cw, 0.5, { size: 21 }));
-  mark(s, 'ans'); ring(s, ML + (P.answer - 1) * cw - 0.14, cy - 0.12, 0.66, 0.66, C.yellow, 4.5);
-  mark(s, 'why'); tx(s, [r(`정답 ${'①②③④⑤'[P.answer - 1]}   `, { color: C.yellow }), r(P.why, { color: C.sub })], ML, 7.0, FW, 0.8, { size: 18, lsm: 1.15 });
-  plan(s, { auto: [['stem', 'fade', 400], ['data', 'slideL', 600], ['bogi', 'slideR', 800], ['ch', 'rise', 1000]], clicks: [
-    { cue: '자료의 관점', steps: seqs(range('g', P.rows.length), 'pop', 0, 220) },
-    ...P.bogi.map((_, i) => ({ cue: `보기 ${ga[i]}`, steps: [[`o${i}`, P.bogiOX[i] === 'O' ? 'wheel' : 'pop', 0], ...(P.bogiOX[i] === 'X' ? [[`st${i}`, 'wipe', 300, { dir: 'l', dur: 400 }]] : [])] })),
-    { cue: '정답', steps: [['ans', 'wheel', 0], ['ans', 'pulse', 650], ['why', 'slideL', 700]] },
-  ] });
+  breakSlide(newSlide, '10:55', 'Ⅱ단원  03 행복의 기준과 의미');
+  partII(T);
 }
