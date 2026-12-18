@@ -29,3 +29,19 @@ export function makePack({ id, version, title, subject, units, ox = [], blank = 
     ],
   };
 }
+
+// 개념서(MINIMAP 내신판) 한 권 = 팩 하나. 문제 ID는 '책-중단원-종류번호' (예: t1-2-03-ox005)
+// 중단원마다 따로 번호를 매기므로, 한 중단원에 문제를 더해도 다른 중단원 문제 ID는 그대로입니다.
+// 새 문제는 그 중단원 목록의 끝에 추가하세요.
+export function makeBookPack({ id, version, title, subject, chapter, units }) {
+  const quizzes = [];
+  const cards = [];
+  units.forEach(({ no, unit, ox = [], blank = [], concept = [], flash = [] }) => {
+    const base = { subject, chapter, unit };
+    ox.forEach(([question, answer, explanation], i) => quizzes.push({ key: `${no}-ox${pad(i)}`, type: 'ox', ...base, question, answer, explanation }));
+    blank.forEach(([question, answer, hint], i) => quizzes.push({ key: `${no}-bl${pad(i)}`, type: 'blank', ...base, question, answer, hint }));
+    concept.forEach(([cardTitle, tag, body], i) => cards.push({ key: `${no}-cc${pad(i)}`, type: 'concept', ...base, title: cardTitle, tag, body }));
+    flash.forEach(([front, back], i) => cards.push({ key: `${no}-fc${pad(i)}`, type: 'flash', ...base, front, back }));
+  });
+  return { id, version, title, quizzes, cards };
+}

@@ -1,14 +1,19 @@
 // 앱에 함께 들어 있는 문제 팩 목록
 // 이 문제들은 Firebase에서 읽지 않고 앱 안에서 바로 불러옵니다. (무료 사용량 절약)
 // Firebase에는 강사님이 직접 만든 문제(custom)와 고친 문제(edited)만 저장됩니다.
-import t1u12 from './t1-u12.js';
-import t1u3 from './t1-u3.js';
-import t1u4 from './t1-u4.js';
-import t1u5 from './t1-u5.js';
-import t2u12 from './t2-u12.js';
-import t2u345 from './t2-u345.js';
+// 2026-12-18: MINIMAP 내신판 개념서 대단원 한 권 = 팩 하나 (예전 팩 t1-u12 등은 지움)
+import t11 from './t1-1.js';
+import t12 from './t1-2.js';
+import t13 from './t1-3.js';
+import t14 from './t1-4.js';
+import t15 from './t1-5.js';
+import t21 from './t2-1.js';
+import t22 from './t2-2.js';
+import t23 from './t2-3.js';
+import t24 from './t2-4.js';
+import t25 from './t2-5.js';
 
-export const PACKS = [t1u12, t1u3, t1u4, t1u5, t2u12, t2u345];
+export const PACKS = [t11, t12, t13, t14, t15, t21, t22, t23, t24, t25];
 
 // 순서: 팩 순서대로, 팩 안에서는 작성 순서대로 (createdAt 값을 작게 줘서 직접 만든 문제보다 앞에 오게)
 function build(kind) {

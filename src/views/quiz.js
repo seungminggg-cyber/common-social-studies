@@ -152,7 +152,7 @@ function conceptCard() {
   return html`
     <section class="card space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="card-title"><i class="fa-solid fa-scale-balanced text-indigo-500"></i>${today ? '오늘의 1분 개념' : '1분 개념 비교'}</h2>
+        <h2 class="card-title"><i class="fa-solid fa-scale-balanced text-indigo-500"></i>${today ? '오늘의 1분 개념' : '1분 개념 카드'}</h2>
         <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-blur">
           <i class="fa-solid ${S.ui.blur ? 'fa-eye' : 'fa-eye-slash'}"></i>${S.ui.blur ? '키워드 보기' : '키워드 가리기'}
         </button>
@@ -165,7 +165,7 @@ function conceptCard() {
               <h3 class="font-semibold text-slate-900">${c.title}</h3>
               ${c.tag ? html`<span class="chip bg-indigo-50 text-indigo-700">${c.tag}</span>` : ''}
             </div>
-            <p class="text-sm text-slate-700 leading-relaxed" ${S.ui.blur ? raw('data-action="toggle-blur"') : ''}>${highlightBrackets(c.body, S.ui.blur ? 'key-hidden' : 'key')}</p>
+            <p class="text-sm text-slate-700 leading-relaxed space-y-0.5" ${S.ui.blur ? raw('data-action="toggle-blur"') : ''}>${String(c.body || '').split(' / ').map((line) => html`<span class="block">${highlightBrackets(line, S.ui.blur ? 'key-hidden' : 'key')}</span>`)}</p>
           </div>
         `)}
       </div>

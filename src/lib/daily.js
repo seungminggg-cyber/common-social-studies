@@ -183,5 +183,7 @@ export function unitGroups(...lists) {
 export function unitList(...lists) {
   const set = new Set();
   lists.flat().forEach((x) => x.unit && set.add(x.unit));
-  return [...set].sort((a, b) => a.localeCompare(b, 'ko'));
+  // 통합사회1 단원(Ⅰ-1 …)을 먼저, 그다음 통합사회2 단원
+  const t2 = (u) => (u.startsWith('통합사회2') ? 1 : 0);
+  return [...set].sort((a, b) => t2(a) - t2(b) || a.localeCompare(b, 'ko'));
 }
