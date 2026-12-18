@@ -4,7 +4,7 @@
 // 주차별 내용은 w01.mjs, w02.mjs …에 있다.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, makeDeck, deckTools, finishNotes } from './lib.mjs';
+import { ROOT, makeDeck, deckTools, finishNotes, plan } from './lib.mjs';
 import { applyAnimations } from './anim.mjs';
 
 const wk = String(process.argv[2] || '1').padStart(2, '0');
@@ -12,6 +12,7 @@ const mod = await import(`./w${wk}.mjs`);
 const pres = makeDeck({ title: mod.TITLE });
 const T = deckTools(pres);
 mod.default(pres, T);
+for (const s of T.ALL) if (!s.spec && s.head) plan(s, {});
 const clicks = finishNotes(T.ALL);
 mkdirSync(join(ROOT, 'out'), { recursive: true });
 const FILE = join(ROOT, 'out', `${mod.FILE}.pptx`);

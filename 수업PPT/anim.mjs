@@ -34,12 +34,39 @@ function builder() {
   function effect(it0, sp, nodeType) {
     const OLD = { drop: 'float', wheel: 'fade', teeter: 'pulse' };
     const it = process.env.OT_ANIM === 'old' && OLD[it0.fx] ? { ...it0, fx: OLD[it0.fx], dur: undefined } : it0;
-    const dur = it.dur || { fade: 450, float: 550, zoom: 450, wipe: 500, flicker: 700, breathe: 1400, flash: 70, pulse: 220, drop: 500, wheel: 600, out: 300, dim: 400, teeter: 480 }[it.fx];
-    const head = (preset, sub, cls = 'entr', extra = '') => `<p:par><p:cTn id="${nid()}" presetID="${preset}" presetClass="${cls}" presetSubtype="${sub}"${extra} fill="hold" grpId="0" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>`;
+    const dur = it.dur || { pop: 520, slideL: 550, slideR: 550, rise: 600, move: 700, grow: 400, fade: 450, float: 550, zoom: 450, wipe: 500, flicker: 700, breathe: 1400, flash: 70, pulse: 220, drop: 500, wheel: 600, out: 300, dim: 400, teeter: 480 }[it.fx];
+    // letters: 글자 하나씩(ms 간격) — 제목이 타자 치듯 나타남
+    const iter = it.letters ? `<p:iterate type="lt"><p:tmAbs val="${it.letters}"/></p:iterate>` : '';
+    const head = (preset, sub, cls = 'entr', extra = '') => `<p:par><p:cTn id="${nid()}" presetID="${preset}" presetClass="${cls}" presetSubtype="${sub}"${extra} fill="hold" grpId="0" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst>${iter}<p:childTnLst>`;
+    // 값 여러 개를 거치는 움직임(튀어나오기의 커졌다 돌아오기 등). keys = [[시각(0~1), 값], …]
+    const animKeys = (sp, d, attr, keys) =>
+      `<p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="${nid()}" dur="${d}" fill="hold"/>${tgt(sp)}<p:attrNameLst><p:attrName>${attr}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst>${keys.map(([t, v]) => `<p:tav tm="${Math.round(t * 100000)}"><p:val><p:strVal val="${v}"/></p:val></p:tav>`).join('')}</p:tavLst></p:anim>`;
+    const animDecel = (sp, d, attr, from, to) =>
+      `<p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="${nid()}" dur="${d}" decel="100000" fill="hold"/>${tgt(sp)}<p:attrNameLst><p:attrName>${attr}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="${from}"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="${to}"/></p:val></p:tav></p:tavLst></p:anim>`;
     const tail = '</p:childTnLst></p:cTn></p:par>';
     switch (it.fx) {
       case 'fade':
         return head(10, 0) + setVis(sp) + fadeIn(sp, dur) + tail;
+      case 'pop': { // 튀어나오기: 작게 → 조금 크게 → 원래 크기 + 서서히
+        const o = it.over ?? 1.12, f = it.from ?? 0.2;
+        const k = [[0, `#ppt_w*${f}`], [0.62, `#ppt_w*${o}`], [1, '#ppt_w']], kh = k.map(([t, v]) => [t, v.replace('ppt_w', 'ppt_h')]);
+        return head(53, 16) + setVis(sp) + animKeys(sp, dur, 'ppt_w', k) + animKeys(sp, dur, 'ppt_h', kh) + fadeIn(sp, Math.round(dur * 0.5)) + tail;
+      }
+      case 'slideL': case 'slideR': { // 옆에서 미끄러져 들어와 멈춤(감속) + 서서히
+        const d = (it.by ?? 0.12) * (it.fx === 'slideL' ? -1 : 1);
+        return head(42, 0) + setVis(sp) + fadeIn(sp, Math.round(dur * 0.6)) + animDecel(sp, dur, 'ppt_x', `#ppt_x${d < 0 ? '' : '+'}${d}`, '#ppt_x') + animDecel(sp, dur, 'ppt_y', '#ppt_y', '#ppt_y') + tail;
+      }
+      case 'rise': // 아래에서 크게 올라와 멈춤(감속)
+        return head(42, 0) + setVis(sp) + fadeIn(sp, Math.round(dur * 0.6)) + animDecel(sp, dur, 'ppt_x', '#ppt_x', '#ppt_x') + animDecel(sp, dur, 'ppt_y', `#ppt_y+${it.by ?? 0.12}`, '#ppt_y') + tail;
+      case 'move': { // 이동 경로(이미 보이는 도형을 dx, dy만큼 옮김, 화면 비율 0~1)
+        emph.add(sp);
+        return `<p:par><p:cTn id="${nid()}" presetID="0" presetClass="path" presetSubtype="0" decel="100000" fill="hold" grpId="1" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animMotion origin="layout" path="M 0 0 L ${it.dx ?? 0} ${it.dy ?? 0} E" pathEditMode="relative" ptsTypes="AA"><p:cBhvr><p:cTn id="${nid()}" dur="${dur}" fill="hold"/>${tgt(sp)}<p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>` + tail;
+      }
+      case 'grow': { // 강조: 크기를 키운 채로 남음(by배)
+        const k = Math.round((it.by ?? 1.15) * 100000);
+        emph.add(sp);
+        return `<p:par><p:cTn id="${nid()}" presetID="6" presetClass="emph" presetSubtype="0" fill="hold" grpId="1" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animScale><p:cBhvr><p:cTn id="${nid()}" dur="${dur}" decel="100000" fill="hold"/>${tgt(sp)}</p:cBhvr><p:by x="${k}" y="${k}"/></p:animScale>` + tail;
+      }
       case 'float': // 떠오르기: 조금 아래에서 제자리로 + 서서히
         return head(42, 0) + setVis(sp) + fadeIn(sp, dur) + animProp(sp, dur, 'ppt_x', '#ppt_x', '#ppt_x') + animProp(sp, dur, 'ppt_y', '#ppt_y+.06', '#ppt_y') + tail;
       case 'zoom': { // 확대: 원래 크기의 s배에서 원래 크기로 + 서서히

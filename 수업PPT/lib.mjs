@@ -17,8 +17,9 @@ export const ROOT = dirname(fileURLToPath(import.meta.url));
 export const ART = join(ROOT, 'out/art');
 export { K };
 
-export const F = { head: 'Pretendard ExtraBold', body: 'Pretendard', semi: 'Pretendard SemiBold', med: 'Pretendard Medium' };
-export const W = 13.333, H = 8.333, ML = 0.7, LW = 7.75; // LW: 왼쪽 글 칸 너비(오른쪽은 강사 자리)
+// 글꼴: 모두 'Pretendard' + 굵게(강사 PC에 글꼴이 없어도 맑은 고딕 굵게로 나오게 — 겨울특강 OT에서 정한 방식)
+export const F = { head: 'Pretendard', body: 'Pretendard' };
+export const W = 13.333, H = 8.333, ML = 0.75, LW = 8.55; // LW: 왼쪽 글 칸 너비(오른쪽은 강사 자리)
 export const FW = W - 2 * ML; // 화면 전체를 쓸 때 너비
 
 export function makeDeck({ title }) {
@@ -32,52 +33,47 @@ export function makeDeck({ title }) {
   return pres;
 }
 
-// ── 그리기 도구 ── (C = 색 이름 → hex)
-export const C = { white: K.text, sub: K.sub, dim: K.dim, line: K.line, neon: K.neon, mint: K.mint, yellow: K.yellow, pink: K.pink, orange: K.orange, black: K.bg, panel: K.panel };
-const HEAVY = new Set([F.head]);
-const face = (font) => (HEAVY.has(font) ? { fontFace: F.body, bold: true } : { fontFace: font || F.body });
-// 글자 조각(색·굵기 바꾸기)
-export const r = (text, o = {}) => { const { font, ...rest } = o; return { text, options: font ? { ...face(font), ...rest } : rest }; };
-// '**낱말**' → 노란 굵은 글자, '__낱말__' → 민트 굵은 글자. 줄바꿈은 \n
+// ── 그리기 도구 ── 색은 흰색·노랑 두 가지가 중심(강사 2026-12-18). sub·dim은 옅은 흰색.
+export const C = { white: K.text, yellow: K.yellow, sub: K.sub, dim: K.dim, line: K.line, card: K.card, card2: K.card2, black: K.bg };
+// 글자 조각
+export const r = (text, o = {}) => ({ text, options: { bold: o.light ? false : true, ...o, light: undefined } });
+// '**낱말**' → 노란 글씨. 줄바꿈은 \n
 export function rich(str, o = {}) {
   const out = [];
   const lines = String(str).split('\n');
   lines.forEach((ln, li) => {
-    const parts = ln.split(/(\*\*[^*]+\*\*|__[^_]+__)/).filter((p) => p !== '');
+    const parts = ln.split(/(\*\*[^*]+\*\*)/).filter((p) => p !== '');
     if (!parts.length) parts.push(' ');
     parts.forEach((p, pi) => {
-      const last = pi === parts.length - 1 && li < lines.length - 1;
-      let run;
-      if (p.startsWith('**')) run = r(p.slice(2, -2), { font: F.head, color: o.hl || C.yellow });
-      else if (p.startsWith('__')) run = r(p.slice(2, -2), { font: F.head, color: o.hl2 || C.mint });
-      else run = r(p, {});
-      if (last) run.options.breakLine = true;
+      const run = p.startsWith('**') ? r(p.slice(2, -2), { color: o.hl || C.yellow }) : r(p, { light: o.light });
+      if (pi === parts.length - 1 && li < lines.length - 1) run.options.breakLine = true;
       out.push(run);
     });
   });
   return out;
 }
 export function tx(s, text, x, y, w, h, o = {}) {
-  const t = typeof text === 'string' && /\*\*|__/.test(text) ? rich(text, o) : text;
+  const t = typeof text === 'string' && text.includes('**') ? rich(text, o) : text;
   s.addText(t, {
     x, y, w, h, isTextBox: true, margin: o.margin ?? 0,
-    ...face(o.font), fontSize: o.size || 22, color: o.color || C.white, ...(o.bold ? { bold: true } : {}),
+    fontFace: 'Pretendard', bold: !o.light, fontSize: o.size || 22, color: o.color || C.white,
     align: o.align || 'left', valign: o.valign || 'top', lineSpacingMultiple: o.lsm || 1.15,
-    charSpacing: o.cs, paraSpaceAfter: o.psa, objectName: o.name, fit: 'none',
-    fill: o.fill ? { color: o.fill } : undefined, bullet: o.bullet,
+    charSpacing: o.cs, paraSpaceAfter: o.psa, fit: 'none', rotate: o.rotate,
   });
 }
 export function box(s, x, y, w, h, o = {}) {
   s.addShape(o.shape || (o.round ? 'roundRect' : 'rect'), {
     x, y, w, h,
     fill: o.fill ? { color: o.fill, transparency: o.ft || 0 } : { type: 'none' },
-    line: o.line === false ? { type: 'none' } : { color: o.line || C.line, width: o.lw ?? 1.5, transparency: o.lt || 0, dashType: o.dash },
-    rectRadius: o.radius ?? (o.round ? 0.12 : undefined), rotate: o.rotate, flipH: o.flipH, flipV: o.flipV,
+    line: o.line === false ? { type: 'none' } : { color: o.line || C.white, width: o.lw ?? 1.5, transparency: o.lt || 0, dashType: o.dash },
+    rectRadius: o.radius ?? (o.round ? 0.14 : undefined), rotate: o.rotate,
   });
 }
+// 칸(레퍼런스의 반투명 판처럼: 어두운 바탕 + 옅은 흰 테두리). active = 지금 보는 칸
+export const card = (s, x, y, w, h, o = {}) => box(s, x, y, w, h, { round: true, radius: o.radius ?? 0.14, fill: o.active ? C.card2 : C.card, line: o.line || C.white, lt: o.active ? 15 : 62, lw: o.lw ?? (o.active ? 2 : 1.5) });
 export const line = (s, x1, y1, x2, y2, o = {}) => s.addShape('line', {
   x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1) || 0.0001, h: Math.abs(y2 - y1) || 0.0001, flipH: x2 < x1, flipV: y2 < y1,
-  line: { color: o.color || C.neon, width: o.w ?? 2.5, dashType: o.dash, endArrowType: o.arrow ? 'triangle' : undefined, beginArrowType: o.arrow2 ? 'triangle' : undefined, transparency: o.t || 0 },
+  line: { color: o.color || C.white, width: o.w ?? 2.5, dashType: o.dash, endArrowType: o.arrow ? 'triangle' : undefined, transparency: o.t || 0 },
 });
 export const icon = (s, name, color, x, y, size) => {
   const p = join(ART, `ic-${name}-${color}.png`);
@@ -86,34 +82,34 @@ export const icon = (s, name, color, x, y, size) => {
 };
 export const dot = (s, color, cx, cy, size = 0.32) => s.addImage({ path: join(ART, `dot-${color}.png`), x: cx - size / 2, y: cy - size / 2, w: size, h: size });
 export const face_ = (s, id, x, y, size) => s.addImage({ path: join(ART, `face-${id}.png`), x, y, w: size, h: size });
-export function img(s, path, x, y, w, h, o = {}) { s.addImage({ path, x, y, w, h, rotate: o.rotate, transparency: o.transparency }); }
+export function img(s, path, x, y, w, h) { s.addImage({ path, x, y, w, h }); }
 export const sizeOf = (p) => { const b = readFileSync(p); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }; // PNG 크기
 export const mapInfo = (name) => JSON.parse(readFileSync(join(ART, `map-${name}.json`), 'utf8'));
+export const disc = (s, cx, cy, d, color = C.yellow) => s.addShape('ellipse', { x: cx - d / 2, y: cy - d / 2, w: d, h: d, fill: { color }, line: { type: 'none' } });
 
-// 말풍선: 둥근 네모 + 꼬리(작은 삼각형). tail = 'l'(왼쪽 가운데) | 'b'(아래 왼쪽) | 't'(위 왼쪽) | 'r'
+// 말풍선: 둥근 네모 + 꼬리. tail = 'l' | 'r' | 'b' | 't'
 export function bubble(s, text, x, y, w, h, o = {}) {
-  const col = o.color || C.neon;
-  box(s, x, y, w, h, { round: true, radius: 0.14, line: col, lw: 2, fill: o.fill || C.black });
-  const t = o.tail || 'l', k = 0.22;
-  if (t === 'l') s.addShape('triangle', { x: x - k + 0.02, y: y + h / 2 - k / 2, w: k, h: k, rotate: 270, fill: { color: col }, line: { type: 'none' } });
-  if (t === 'r') s.addShape('triangle', { x: x + w - 0.02, y: y + h / 2 - k / 2, w: k, h: k, rotate: 90, fill: { color: col }, line: { type: 'none' } });
-  if (t === 'b') s.addShape('triangle', { x: x + (o.tx ?? 0.5), y: y + h - 0.02, w: k, h: k, rotate: 180, fill: { color: col }, line: { type: 'none' } });
-  if (t === 't') s.addShape('triangle', { x: x + (o.tx ?? 0.5), y: y - k + 0.02, w: k, h: k, fill: { color: col }, line: { type: 'none' } });
-  tx(s, text, x + 0.22, y + 0.1, w - 0.44, h - 0.2, { size: o.size || 20, font: o.font || F.med, valign: 'middle', lsm: o.lsm || 1.2, align: o.align });
+  const col = o.color || C.white;
+  box(s, x, y, w, h, { round: true, radius: 0.16, line: col, lw: 2, lt: o.lt ?? 0, fill: C.card });
+  const t = o.tail || 'l', k = 0.24;
+  const tri = (xx, yy, rot) => s.addShape('triangle', { x: xx, y: yy, w: k, h: k * 0.8, rotate: rot, fill: { color: col, transparency: o.lt ?? 0 }, line: { type: 'none' } });
+  if (t === 'l') tri(x - k + 0.04, y + h / 2 - k * 0.4, 270);
+  if (t === 'r') tri(x + w - 0.04, y + h / 2 - k * 0.4, 90);
+  if (t === 'b') tri(x + (o.tx ?? 0.5), y + h - 0.02, 180);
+  if (t === 't') tri(x + (o.tx ?? 0.5), y - k * 0.8 + 0.02, 0);
+  tx(s, text, x + 0.25, y + 0.08, w - 0.5, h - 0.16, { size: o.size || 20, valign: 'middle', lsm: o.lsm || 1.2, align: o.align, color: o.tc });
 }
-// O/X 표시: 동그라미 또는 가위표를 크게(도형으로)
+// O/X: O는 노란 동그라미, X는 흰 가위표
 export function oxMark(s, v, cx, cy, d = 0.62) {
-  if (v === 'O') s.addShape('ellipse', { x: cx - d / 2, y: cy - d / 2, w: d, h: d, fill: { type: 'none' }, line: { color: C.mint, width: 4.5 } });
+  if (v === 'O') s.addShape('ellipse', { x: cx - d / 2, y: cy - d / 2, w: d, h: d, fill: { type: 'none' }, line: { color: C.yellow, width: 5 } });
   else {
-    const k = d * 0.42;
-    line(s, cx - k, cy - k, cx + k, cy + k, { color: C.pink, w: 5 });
-    line(s, cx - k, cy + k, cx + k, cy - k, { color: C.pink, w: 5 });
+    const k = d * 0.4;
+    line(s, cx - k, cy - k, cx + k, cy + k, { color: C.white, w: 5.5 });
+    line(s, cx - k, cy + k, cx + k, cy - k, { color: C.white, w: 5.5 });
   }
 }
-// 동그라미 치기(정답·단서 표시용, 'wheel' 효과와 함께)
-export const ring = (s, x, y, w, h, color = C.yellow, lw = 3.5) => s.addShape('ellipse', { x, y, w, h, fill: { type: 'none' }, line: { color, width: lw } });
-// 밑줄 긋기('wipe' 효과와 함께)
-export const under = (s, x, y, w, color = C.yellow, lw = 3.5) => line(s, x, y, x + w, y, { color, w: lw });
+export const ring = (s, x, y, w, h, color = C.yellow, lw = 4) => s.addShape('ellipse', { x, y, w, h, fill: { type: 'none' }, line: { color, width: lw } });
+export const under = (s, x, y, w, color = C.yellow, lw = 4) => line(s, x, y, x + w, y, { color, w: lw });
 
 // ── 애니메이션 표시(실제 효과는 anim.mjs가 파일에 써 넣음) ──
 // mark(s, '이름') 다음에 만든 도형은 그 이름의 묶음(mark(s, null)로 끝).
@@ -127,26 +123,15 @@ export function plan(s, { auto = [], clicks = [] }) {
     if (!s.groups[g]?.length) throw new Error(`묶음 없음: ${g}`);
     return { names: s.groups[g], fx, at, ...o };
   });
-  s.spec = { auto: conv(auto), clicks: clicks.map((c) => conv(c.steps)) };
+  s.spec = { auto: conv([...(s.head || []).filter(([g]) => s.groups[g]?.length), ...auto]), clicks: clicks.map((c) => conv(c.steps)) };
   s.cues = clicks.map((c) => c.cue);
 }
 export const seqs = (names, fx, start, gap, o) => names.map((g, i) => [g, fx, start + i * gap, o]); // 차례로
 export const range = (p, n) => Array.from({ length: n }, (_, i) => `${p}${i}`);
 
-// ── 진행 표시: 화면 맨 아래 가는 선(오늘 수업 다섯 부분, 지금 부분만 노랑) ──
-export const PARTS = ['시작', 'Ⅰ 통합적 관점', 'Ⅱ-03 행복의 기준과 의미', 'Ⅱ-04 행복한 삶의 조건', '문제 풀이 · 정리'];
-function progress(s, part) {
-  if (part == null) return;
-  const y = H - 0.32, gap = 0.08, n = PARTS.length;
-  const segW = (W - 2 * ML - gap * (n - 1)) / n;
-  PARTS.forEach((_, i) => {
-    s.addShape('line', { x: ML + i * (segW + gap), y, w: segW, h: 0.0001, line: { color: i === part ? C.yellow : C.line, width: i === part ? 3 : 1.5 } });
-  });
-  tx(s, PARTS[part], ML, y - 0.36, 5, 0.3, { size: 12, color: C.dim, font: F.semi });
-}
-
 // ── 슬라이드 만들기 ──
 export function deckTools(pres) {
+  // 슬라이드에 plan이 없으면 머리만 자동으로
   const ALL = [];
   let SECTION = '';
   const section = (title) => { SECTION = title; pres.addSection({ title }); };
@@ -161,20 +146,25 @@ export function deckTools(pres) {
     s.addText = (t, o = {}) => at(t, tag(o));
     s.addShape = (k, o = {}) => as(k, tag(o));
     s.addImage = (o = {}) => ai(tag(o));
-    progress(s, part);
     ALL.push(s);
     return s;
   }
-  // 내용 슬라이드: 위 작은 머리말(kicker, 하늘) + 오른쪽 끝 'MINIMAP n쪽' + 큰 제목
-  //   full: 제목 줄도 화면 전체 너비
-  function content({ part, kicker, page, title, sub, notes, full }) {
-    const s = newSlide({ part });
+  // 내용 슬라이드(레퍼런스 화면 짜임): 왼쪽 위 이름표(노란 막대 + 흰 굵은 글씨) + 오른쪽 'MINIMAP n쪽'
+  //   + 그 아래 가는 선 + 큰 제목(흰 굵은 글씨, **노랑** 포인트). 이름표·선·제목은 슬라이드가 열리면 저절로 나타남.
+  function content({ kicker, page, title, notes, full, size }) {
+    const s = newSlide();
     const tw = full ? FW : LW;
-    if (kicker) tx(s, kicker, ML, 0.42, tw - 2.2, 0.36, { size: 16, color: C.neon, font: F.semi, cs: 0.5 });
-    if (page) tx(s, page, ML + tw - 2.6, 0.42, 2.6, 0.36, { size: 14, color: C.dim, font: F.semi, align: 'right' });
-    if (title) tx(s, title, ML, 0.82, tw, 0.75, { size: 34, font: F.head, valign: 'middle' });
-    if (sub) tx(s, sub, ML, 1.55, tw, 0.5, { size: 20, color: C.sub, font: F.med });
+    mark(s, '_k');
+    if (kicker) {
+      s.addShape('rect', { x: ML, y: 0.5, w: 0.09, h: 0.36, fill: { color: C.yellow }, line: { type: 'none' } });
+      tx(s, kicker, ML + 0.22, 0.48, tw - 2.8, 0.4, { size: 18, valign: 'middle' });
+    }
+    if (page) tx(s, page, ML + tw - 2.6, 0.48, 2.6, 0.4, { size: 15, color: C.dim, align: 'right', valign: 'middle' });
+    mark(s, '_l'); s.addShape('line', { x: ML, y: 1.06, w: tw, h: 0.0001, line: { color: C.white, width: 1.2, transparency: 55 } });
+    if (title) { mark(s, '_t'); tx(s, title, ML, 1.25, tw, 0.8, { size: size || 38, valign: 'middle' }); }
+    mark(s, null);
     s.notes = notes || '';
+    s.head = [['_k', 'fade', 0], ['_l', 'wipe', 100, { dir: 'l', dur: 500 }], ...(title ? [['_t', 'slideL', 150]] : [])];
     return s;
   }
   return { ALL, section, newSlide, content };

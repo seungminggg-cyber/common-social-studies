@@ -27,7 +27,7 @@ const hex = (k) => '#' + COLORS[{ cyan: 'neon', white: 'text' }[k] || k];
 
 // ── 점 표시(목록 앞·지도 위치): 동그라미 두 겹 ──
 if (!only || only === 'icons') {
-  for (const k of ['cyan', 'mint', 'yellow', 'pink', 'white']) {
+  for (const k of ['white', 'yellow', 'dim']) {
     const c = hex(k);
     add(`dot-${k}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24"><circle r="9.5" fill="none" stroke="${c}" stroke-width="1.4" opacity=".55"/><circle r="4.6" fill="${c}"/></svg>`, 240, 240);
   }
@@ -38,7 +38,7 @@ if (!only || only === 'icons') {
   for (const [name, cols] of Object.entries(ICONS)) {
     const body = inner(name);
     for (const k of cols) {
-      add(`ic-${name}-${k}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 26 26"><g fill="none" stroke="${hex(k)}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`, 300, 300);
+      add(`ic-${name}-${k}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 26 26"><g fill="none" stroke="${hex(k)}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`, 300, 300);
     }
   }
 }
@@ -65,7 +65,7 @@ if (!only || only === 'maps') {
     const hot = (m.hot || []).map((iso) => pathOf(proj, { type: 'FeatureCollection', features: W.countries.features.filter((f) => f.properties.iso === iso) })).join(' ');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">
       <path d="${land}" fill="#${COLORS.land}" stroke="#${COLORS.coast}" stroke-width="${m.coast ?? 1.6}" stroke-linejoin="round"/>
-      ${hot ? `<path d="${hot}" fill="#${COLORS.landHot}" stroke="#${COLORS.mint}" stroke-width="2"/>` : ''}
+      ${hot ? `<path d="${hot}" fill="#${COLORS.landHot}" stroke="#${COLORS.yellow}" stroke-width="2.4"/>` : ''}
       <path d="${bord}" fill="none" stroke="#${COLORS.coast}" stroke-width="${m.border ?? 1}" stroke-dasharray="4 4" opacity=".7"/></svg>`;
     add(`map-${name}`, svg, w * (m.scale || 2), h * (m.scale || 2));
     const pts = Object.fromEntries(Object.entries(m.points || {}).map(([k, ll]) => { const [x, y] = proj(ll); return [k, [+(x / w).toFixed(4), +(y / h).toFixed(4)]]; }));
