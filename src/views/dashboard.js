@@ -270,7 +270,7 @@ function videoCard(students) {
     <section class="card space-y-4">
       <div>
         <h2 class="card-title"><i class="fa-brands fa-youtube text-rose-500"></i>수업 영상 수강 인증</h2>
-        <p class="card-desc">학교별 최근 영상 5개까지 보여요.</p>
+        <p class="card-desc">반별 최근 영상 5개까지 보여요.</p>
       </div>
       ${blocks.length ? blocks : html`<div class="empty">등록된 영상이나 학생이 없어요.</div>`}
     </section>
@@ -285,8 +285,8 @@ export function dashboardView() {
   const students = approved().filter((u) => !filter || u.schoolId === filter);
   const header = html`
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <select class="input !w-auto" data-change="admin-filter" aria-label="학교 필터">
-        <option value="" ${!filter ? 'selected' : ''}>전체 학교</option>
+      <select class="input !w-auto" data-change="admin-filter" aria-label="반 필터">
+        <option value="" ${!filter ? 'selected' : ''}>전체 반</option>
         ${activeSchools(filter).map((s) => html`<option value="${s.id}" ${s.id === filter ? 'selected' : ''}>${s.name}</option>`)}
       </select>
       <div class="flex items-center gap-2 text-xs text-slate-500">

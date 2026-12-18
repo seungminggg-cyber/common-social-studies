@@ -13,7 +13,7 @@ function schoolPicker() {
         <button type="button" class="btn btn-sm shrink-0 ${s.id === S.ui.schoolId ? 'btn-primary' : 'btn-secondary'}" data-action="pick-school" data-id="${s.id}">${s.name}</button>
       `)}
     </div>
-    <p class="text-xs text-slate-500">강사 미리보기: 학생들은 자기 학교 화면만 볼 수 있어요.</p>
+    <p class="text-xs text-slate-500">강사 미리보기: 학생들은 자기 반 화면만 볼 수 있어요.</p>
   `;
 }
 
@@ -124,7 +124,7 @@ export function schoolView() {
   const id = S.school.id;
   const sch = S.schools.find((s) => s.id === id);
   if (!S.schoolsLoaded) return html`<div class="empty">불러오는 중...</div>`;
-  if (!sch) return html`<div class="space-y-4">${schoolPicker()}<div class="empty">학교 정보가 없어요.</div></div>`;
+  if (!sch) return html`<div class="space-y-4">${schoolPicker()}<div class="empty">반 정보가 없어요.</div></div>`;
   return html`
     <div class="space-y-5">
       ${schoolPicker()}

@@ -8,7 +8,7 @@ import {
 } from '../store.js';
 import { html } from '../lib/html.js';
 import { toast, copyText, safeUrl, youtubeId, clampNumber, ddayText, todayKey } from '../lib/util.js';
-import { seedSampleData } from '../seed.js';
+import { resetCard, firstClassCard, deleteSchoolDeep, deleteStudentDeep } from './reset.js';
 import {
   dashboardView, activityOf, activityText, loadDashboard,
 } from './dashboard.js';
@@ -24,22 +24,10 @@ const pending = () => S.t.users.filter((u) => u.status !== 'approved');
 const reportOf = (uid) => S.t.reports[uid] || {};
 const scoresOf = (uid) => (Array.isArray(reportOf(uid).scores) ? reportOf(uid).scores : []);
 
-function schoolOptions(selected, { withAll = false, allLabel = '전체 학교' } = {}) {
+function schoolOptions(selected, { withAll = false, allLabel = '전체 반' } = {}) {
   return html`
     ${withAll ? html`<option value="" ${!selected ? 'selected' : ''}>${allLabel}</option>` : ''}
     ${activeSchools(selected).map((s) => html`<option value="${s.id}" ${s.id === selected ? 'selected' : ''}>${s.name}</option>`)}
-  `;
-}
-
-// ---------- 처음 시작 안내 ----------
-function seedBanner() {
-  if (!S.schoolsLoaded || S.schools.length > 0) return '';
-  return html`
-    <section class="card border-indigo-300 bg-indigo-50 space-y-3">
-      <h2 class="card-title"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i>처음 오셨네요! 샘플 데이터로 시작해 볼까요?</h2>
-      <p class="text-sm text-slate-600 leading-relaxed">기존 앱에 있던 5개 학교 정보, O/X·빈칸 퀴즈, 개념 카드, 플래시카드를 한 번에 넣어드려요. 넣은 뒤에 자유롭게 고치거나 지울 수 있어요. (예시 학생은 넣지 않아요)</p>
-      <button type="button" class="btn btn-primary" data-action="seed" ${S.ui.busy ? 'disabled' : ''}>샘플 데이터로 시작하기</button>
-    </section>
   `;
 }
 
@@ -57,7 +45,7 @@ function pendingCard() {
               <p class="font-semibold">${u.name}</p>
               <p class="text-xs text-slate-500 truncate"><i class="${u.provider === 'google' ? 'fa-brands fa-google' : 'fa-regular fa-envelope'} mr-1"></i>${u.email || '이메일 없음'}</p>
             </div>
-            <select class="input sm:w-36" id="ap-school-${u.id}" aria-label="학교">${schoolOptions(u.schoolId)}</select>
+            <select class="input sm:w-36" id="ap-school-${u.id}" aria-label="반">${schoolOptions(u.schoolId)}</select>
             <div class="flex gap-2">
               <button type="button" class="btn btn-primary btn-sm" data-action="approve" data-id="${u.id}">승인</button>
               <button type="button" class="btn btn-secondary btn-sm" data-action="reject" data-id="${u.id}">거절</button>
@@ -86,7 +74,7 @@ function bulkCard() {
       </div>
       <form class="space-y-2" data-submit="bulk-scores">
         <div class="grid grid-cols-2 gap-2">
-          <select class="input" id="bulk-school" name="school" data-change="noop" aria-label="학교">${schoolOptions(sel, { withAll: true, allLabel: '학교 전체에서 찾기' })}</select>
+          <select class="input" id="bulk-school" name="school" data-change="noop" aria-label="반">${schoolOptions(sel, { withAll: true, allLabel: '학교 전체에서 찾기' })}</select>
           <input class="input" id="bulk-week" name="week" maxlength="20" placeholder="회차 (예: ${nextWeekLabel(sel)})" />
         </div>
         <textarea class="input font-mono" id="bulk-rows" name="rows" rows="5" placeholder="김민준 | 98 | 100&#10;이서연 | 92 | 95"></textarea>
@@ -104,7 +92,7 @@ function studentCard(u) {
     <li id="stu-${u.id}" class="rounded-xl border border-slate-200 p-4 space-y-3">
       <div class="flex flex-wrap items-center gap-2">
         <p class="font-bold text-base">${u.name}</p>
-        <select class="input !w-auto !py-1 !text-sm" data-change="change-school" data-id="${u.id}" aria-label="학교">${schoolOptions(u.schoolId)}</select>
+        <select class="input !w-auto !py-1 !text-sm" data-change="change-school" data-id="${u.id}" aria-label="반">${schoolOptions(u.schoolId)}</select>
         <span class="text-xs text-slate-400 truncate">${u.email}</span>
         <div class="ml-auto flex gap-1">
           <button type="button" class="btn btn-secondary btn-sm" data-action="copy-sms" data-id="${u.id}"><i class="fa-regular fa-message"></i>학부모 문자</button>
@@ -138,7 +126,7 @@ function rosterCard() {
     <section class="card space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="card-title"><i class="fa-solid fa-users text-indigo-500"></i>수강생 <span class="text-slate-400 font-medium">${list.length}명</span></h2>
-        <select class="input !w-auto" data-change="admin-filter" aria-label="학교 필터">${schoolOptions(filter, { withAll: true })}</select>
+        <select class="input !w-auto" data-change="admin-filter" aria-label="반 필터">${schoolOptions(filter, { withAll: true })}</select>
       </div>
       ${list.length === 0 ? html`<div class="empty">승인된 학생이 없어요. 학생들에게 앱 주소를 보내서 가입하게 해주세요.</div>` : html`
         <ul class="space-y-3">${list.map(studentCard)}</ul>
@@ -166,7 +154,7 @@ function schoolTabs() {
       ${S.schools.map((s) => html`
         <button type="button" class="btn btn-sm ${s.id === S.ui.schoolId ? 'btn-primary' : 'btn-secondary'} ${s.hidden ? 'opacity-60' : ''}" data-action="pick-school" data-id="${s.id}">${s.hidden ? html`<i class="fa-regular fa-eye-slash"></i>` : ''}${s.name}</button>`)}
       <form class="flex gap-1.5" data-submit="add-school">
-        <input class="input !py-1.5 !w-32" id="new-school" name="name" maxlength="20" placeholder="새 학교 이름" />
+        <input class="input !py-1.5 !w-32" id="new-school" name="name" maxlength="20" placeholder="새 반 이름" />
         <button class="btn btn-secondary btn-sm"><i class="fa-solid fa-plus"></i>추가</button>
       </form>
     </div>
@@ -185,14 +173,17 @@ function schoolInfoCard(sch) {
     <section class="card space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="card-title"><i class="fa-solid fa-school text-indigo-500"></i>${sch.name} 기본 정보</h2>
-        <button type="button" class="btn btn-sm ${sch.hidden ? 'btn-primary' : 'btn-secondary'}" data-action="toggle-school-hidden" data-id="${id}">
-          <i class="fa-regular ${sch.hidden ? 'fa-eye' : 'fa-eye-slash'}"></i>${sch.hidden ? '다시 보이기' : '가입 화면에서 숨기기'}
-        </button>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="btn btn-sm ${sch.hidden ? 'btn-primary' : 'btn-secondary'}" data-action="toggle-school-hidden" data-id="${id}">
+            <i class="fa-regular ${sch.hidden ? 'fa-eye' : 'fa-eye-slash'}"></i>${sch.hidden ? '다시 보이기' : '가입 화면에서 숨기기'}
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm hover:!text-rose-600" data-action="delete-school" data-id="${id}" ${S.ui.busy ? 'disabled' : ''}><i class="fa-regular fa-trash-can"></i>반 삭제</button>
+        </div>
       </div>
-      ${sch.hidden ? html`<p class="text-sm rounded-xl bg-slate-100 text-slate-600 px-3 py-2">숨긴 학교·반이에요. 가입 화면과 학교 목록에 나오지 않아요. (이미 속한 학생은 그대로 쓸 수 있어요)</p>` : ''}
+      ${sch.hidden ? html`<p class="text-sm rounded-xl bg-slate-100 text-slate-600 px-3 py-2">숨긴 반이에요. 가입 화면과 반 목록에 나오지 않아요. (이미 속한 학생은 그대로 쓸 수 있어요)</p>` : ''}
       <form class="space-y-3" data-submit="save-school" data-id="${id}">
         <div class="grid grid-cols-2 gap-3">
-          ${field('name', '학교 이름', 'maxlength="20" required')}
+          ${field('name', '반 이름', 'maxlength="20" required')}
           ${field('schedule', '수업 시간', 'maxlength="40" placeholder="매주 토요일 14:00~17:00"')}
           ${field('examName', '시험 이름', 'maxlength="20" placeholder="기말고사"')}
           <div>
@@ -200,7 +191,7 @@ function schoolInfoCard(sch) {
             <input class="input" type="date" id="sch-examDate-${id}" name="examDate" value="${sch.examDate || ''}" min="${todayKey().slice(0, 4)}-01-01" />
           </div>
         </div>
-        ${field('notice', '학교 공지', 'maxlength="120"')}
+        ${field('notice', '반 공지', 'maxlength="120"')}
         ${field('scope', '시험 범위', 'maxlength="80"')}
         <button class="btn btn-primary">저장</button>
       </form>
@@ -231,7 +222,7 @@ function videosCard() {
     <section class="card space-y-4">
       <h2 class="card-title"><i class="fa-brands fa-youtube text-rose-500"></i>수업 영상</h2>
       <form class="space-y-2" data-submit="add-video">
-        <input class="input" id="vid-title" name="title" maxlength="80" placeholder="영상 제목 (예: [계양고] 롤스 정의론 완벽 정리)" />
+        <input class="input" id="vid-title" name="title" maxlength="80" placeholder="영상 제목 (예: [1주차] 행복의 기준과 의미 정리)" />
         <div class="grid grid-cols-3 gap-2">
           <input class="input col-span-2" id="vid-url" name="url" placeholder="유튜브 주소 (https://youtu.be/...)" />
           <input class="input" id="vid-date" name="date" maxlength="10" placeholder="표시 날짜 (예: 11/09)" />
@@ -316,7 +307,7 @@ function examCard() {
         <h2 class="card-title"><i class="fa-regular fa-calendar text-rose-500"></i>시험 일정</h2>
         <p class="card-desc">고치면 바로 저장되고, 학생 홈의 D-Day와 강사 홈의 "다가오는 시험"에 반영돼요.</p>
       </div>
-      ${activeSchools().length === 0 ? html`<div class="empty">학교가 없어요.</div>` : html`
+      ${activeSchools().length === 0 ? html`<div class="empty">반이 없어요.</div>` : html`
         <ul class="divide-y divide-slate-100">
           ${activeSchools().map((s) => {
             const d = ddayText(s.examDate);
@@ -340,7 +331,7 @@ function schoolsTab() {
   return html`
     ${examCard()}
     ${schoolTabs()}
-    ${!sch ? html`<div class="empty">학교를 선택하거나 추가해 주세요.</div>` : html`
+    ${!sch ? html`<div class="empty">반을 선택하거나 추가해 주세요.</div>` : html`
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         <div class="space-y-5">${schoolInfoCard(sch)}${intelsAdminCard()}</div>
         <div class="space-y-5">${videosCard()}${materialsCard()}</div>
@@ -569,7 +560,7 @@ function settingsTab() {
           <h2 class="card-title"><i class="fa-solid fa-pen text-indigo-500"></i>앱 이름·공지</h2>
           <form class="space-y-3" data-submit="save-config">
             ${field('appTitle', '앱 이름', '승민T 통합사회 클래스')}
-            ${field('appSubtitle', '부제목', '작전고 · 계양고 · ...')}
+            ${field('appSubtitle', '부제목 (로그인 화면, 비워도 돼요)', '예: 겨울방학 특강')}
             ${field('teacherName', '강사 호칭', '승민T')}
             ${field('noticeHeadline', '전체 공지 제목')}
             ${field('noticeSubtext', '전체 공지 내용')}
@@ -578,7 +569,7 @@ function settingsTab() {
         </section>
         <section class="card space-y-3">
           <h2 class="card-title"><i class="fa-solid fa-download text-indigo-500"></i>데이터 백업</h2>
-          <p class="text-sm text-slate-600">학생, 성적, 퀴즈, 학교 정보를 파일 하나로 내려받아요. 한 달에 한 번 정도 받아두면 안심이에요.</p>
+          <p class="text-sm text-slate-600">학생, 성적, 퀴즈, 반 정보를 파일 하나로 내려받아요. 한 달에 한 번 정도 받아두면 안심이에요.</p>
           <button type="button" class="btn btn-secondary" data-action="backup" ${S.ui.busy ? 'disabled' : ''}><i class="fa-solid fa-file-arrow-down"></i>백업 파일 받기 (.json)</button>
         </section>
       </div>
@@ -593,12 +584,13 @@ export function teacherView() {
   const waiting = pending().length;
   return html`
     <div class="space-y-5">
-      ${seedBanner()}
+      ${resetCard()}
+      ${firstClassCard()}
       <div class="seg overflow-x-auto">
         ${tabBtn('dashboard', '현황판')}
         ${tabBtn('students', '학생·성적', waiting ? String(waiting) : '')}
         ${tabBtn('tests', '주간 테스트')}
-        ${tabBtn('schools', '학교·영상·자료')}
+        ${tabBtn('schools', '반·영상·자료')}
         ${tabBtn('content', '퀴즈·카드 추가')}
         ${tabBtn('review', '문제 검토·수정')}
         ${tabBtn('settings', '설정·백업')}
@@ -678,10 +670,6 @@ export const teacherActions = {
     S.ui.adminFilter = el.value;
     refresh();
   },
-  seed: () => withBusy(async () => {
-    await seedSampleData();
-    toast('샘플 데이터를 넣었어요!');
-  }),
 
   // 학생
   approve: async (el) => {
@@ -700,7 +688,7 @@ export const teacherActions = {
   },
   'change-school': async (el) => {
     await updateDoc(doc(db, 'users', el.dataset.id), { schoolId: el.value });
-    toast('학교를 바꿨어요.');
+    toast('반을 바꿨어요.');
   },
   'set-hw': async (el) => {
     const v = el.value === '' ? null : clampNumber(el.value, 0, 100);
@@ -744,7 +732,7 @@ export const teacherActions = {
       }
       const matches = pool.filter((u) => u.name === name);
       if (matches.length === 0) return problems.push(`학생 없음: ${name}`);
-      if (matches.length > 1) return problems.push(`같은 이름이 여러 명: ${name} (위에서 학교를 골라주세요)`);
+      if (matches.length > 1) return problems.push(`같은 이름이 여러 명: ${name} (위에서 반을 골라주세요)`);
       const u = matches[0];
       const list = (newScores[u.id] || scoresOf(u.id)).filter((s) => s.week !== week);
       newScores[u.id] = [...list, { week, score: clampNumber(score, 0, 100) }];
@@ -783,22 +771,35 @@ export const teacherActions = {
   'delete-student': async (el) => {
     const u = S.t.users.find((x) => x.id === el.dataset.id);
     if (!u || !confirm(`${u.name} 학생을 삭제할까요?\n성적, 플래너, 오답 노트가 모두 지워지고 되돌릴 수 없어요.`)) return;
-    await deleteSubcollection(`users/${u.id}/days`);
-    await deleteSubcollection(`users/${u.id}/weak`);
-    await deleteDoc(doc(db, 'reports', u.id));
-    await deleteDoc(doc(db, 'users', u.id));
-    toast(`${u.name} 학생을 삭제했어요.`);
+    const full = await deleteStudentDeep(u.id);
+    toast(full ? `${u.name} 학생을 삭제했어요.` : `${u.name} 학생을 삭제했어요. (퀴즈 기록은 새 보안 규칙을 붙여넣은 뒤 지워져요)`);
   },
 
   // 학교
   'add-school': async (form, e, data) => {
     const name = str(data, 'name');
-    if (!name) return toast('학교 이름을 입력해 주세요.', 'error');
+    if (!name) return toast('반 이름을 입력해 주세요.', 'error');
     const ref = await addDoc(collection(db, 'schools'), { name, order: S.schools.length + 1 });
     S.ui.schoolId = ref.id;
     savePref('schoolId', ref.id);
     form.reset();
     toast(`${name}을(를) 추가했어요.`);
+  },
+  'delete-school': async (el) => {
+    const sch = S.schools.find((s) => s.id === el.dataset.id);
+    if (!sch) return;
+    const members = S.t.users.filter((u) => u.schoolId === sch.id);
+    if (members.length) {
+      toast(`${sch.name}에 학생 ${members.length}명이 있어요. 학생을 다른 반으로 옮기거나 삭제한 뒤 지워 주세요.`, 'error');
+      return;
+    }
+    if (!confirm(`'${sch.name}'을(를) 삭제할까요?\n이 반의 수업 영상·자료실·제보·수강 인증이 모두 지워지고 되돌릴 수 없어요.`)) return;
+    await withBusy(() => deleteSchoolDeep(sch.id));
+    if (S.ui.schoolId === sch.id) {
+      S.ui.schoolId = '';
+      savePref('schoolId', '');
+    }
+    toast(`${sch.name}을(를) 삭제했어요.`);
   },
   'toggle-school-hidden': async (el) => {
     const sch = S.schools.find((s) => s.id === el.dataset.id);
@@ -820,7 +821,7 @@ export const teacherActions = {
   },
   'save-school': async (form, e, data) => {
     const name = str(data, 'name');
-    if (!name) return toast('학교 이름은 비울 수 없어요.', 'error');
+    if (!name) return toast('반 이름은 비울 수 없어요.', 'error');
     await updateDoc(doc(db, 'schools', form.dataset.id), {
       name,
       schedule: str(data, 'schedule'),
@@ -829,7 +830,7 @@ export const teacherActions = {
       notice: str(data, 'notice'),
       scope: str(data, 'scope'),
     });
-    toast('학교 정보를 저장했어요.');
+    toast('반 정보를 저장했어요.');
   },
   'add-video': async (form, e, data) => {
     const title = str(data, 'title');

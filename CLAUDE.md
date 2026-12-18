@@ -22,7 +22,7 @@ npm install
 npm run build                 # 배포용 빌드 (dist/)
 npm run dev:emu               # 에뮬레이터에 연결해서 실행 (VITE_USE_EMULATOR=1)
 node tests/check-packs.mjs    # 문제 팩 형식 검사
-npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only firestore "npm run test:rules"   # 보안 규칙 테스트 (13개)
+npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only firestore "npm run test:rules"   # 보안 규칙 테스트 (14개)
 ```
 - 화면 테스트: 에뮬레이터(`emulators:start --project common-social-studies --only auth,firestore`) + `dev:emu`를 켜고 Playwright로 강사·학생 흐름을 돌린다.
   - 강사 계정은 Auth 에뮬레이터 REST로 만들고 `admins/{uid}` 문서를 `Authorization: Bearer owner`로 넣는다.
@@ -35,13 +35,14 @@ npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only fi
   - 폼 안의 입력값은 `lib/drafts.js`에 임시 저장되어, 실시간 데이터로 화면이 다시 그려져도 지워지지 않는다.
 - `src/lib/html.js` — `html` 태그 템플릿이 모든 값을 **자동 이스케이프**한다(XSS 방지). 검증된 HTML만 `raw()`로 넣는다. 속성 문자열을 조건부로 넣을 때도 `raw('data-action="..."')`처럼 써야 한다.
 - `src/store.js` — 전역 상태 `S`, Firestore 실시간 리스너, 역할(teacher/student/pending/new) 판별, 문제·카드 합치기(`mergeContent`).
-- `src/views/` — home, quiz, school, study, teacher(강사 관리), dashboard(현황판), review(문제 검토·수정), tests(주간 테스트·학부모 리포트), auth.
+- `src/views/` — home, quiz, school, study, teacher(강사 관리), dashboard(현황판), review(문제 검토·수정), tests(주간 테스트·학부모 리포트), reset(예전 샘플 학교 정리·첫 반 만들기), auth.
+- 화면 문구는 '학교' 대신 **'반'**을 쓴다(데이터 이름은 그대로 `schools`, `schoolId`). 학생 탭 이름은 '우리 반'.
 - `src/lib/testAnalysis.js` — 종이 주간 테스트 채점·문항 분석·학생별 강점/보완점/학습 처방(화면과 무관, node로 검사 가능).
 - `src/lib/daily.js` — 오늘의 10문제. `config/app.progress`(강사가 고른 진도 주차: focus=이번 주 대단원, taught=배운 대단원)가 있으면 이번 주 단원 위주 + 배운 단원 복습으로 출제. 10주 진도표는 `WEEK_PLAN`.
 - `src/content/` — **기본 문제 팩**(통합사회1 Ⅰ~Ⅴ, 통합사회2 Ⅰ~Ⅴ). `index.js`의 `PACKS`에 등록. `build.js`의 `makePack`으로 만든다.
 - `src/audio.js` — 집중 사운드(Web Audio로 합성). `src/pomodoro.js` — 끝나는 시각 기준 타이머.
 - `src/packs.js` — 강사 로그인 시 한 번 실행되는 데이터 정리(이전 방식으로 Firestore에 복사된 팩 문서 삭제, 강사가 만든 문제에 `custom` 표시). `config/app.contentV2`로 완료 여부 기록.
-- `src/seed.js` — 첫 실행 샘플 데이터(학교 5개, 공지). 예전 샘플 문제 문장은 정리용으로만 남아 있다.
+- `src/seed.js` — 샘플 학교는 더 이상 만들지 않는다. 반이 하나도 없으면 강사 홈에 '첫 반 만들기'(`createFirstClass`). `LEGACY_SCHOOLS`·`LEGACY_CONFIG`는 예전 샘플(인천 학교 5곳, 학교 이름 부제목·공지)을 찾아 지우는 데만 쓴다(`views/reset.js`의 '처음부터 다시 시작하기' 카드). 예전 샘플 문제 문장도 정리용으로만 남아 있다.
 
 ## Firestore 데이터 구조
 - `admins/{uid}` — 강사 계정 표시. 앱에서 만들 수 없고 Firebase 콘솔에서만 추가.

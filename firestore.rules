@@ -127,12 +127,14 @@ service cloud.firestore {
       match /days/{dayId} {
         allow read: if isTeacher() || isOwner(uid);
         allow write: if isOwner(uid) && isApproved();
+        allow delete: if isTeacher(); // 학생 계정을 지울 때
       }
 
       // 오답 노트
       match /weak/{quizId} {
         allow read: if isTeacher() || isOwner(uid);
         allow write: if isOwner(uid) && isApproved();
+        allow delete: if isTeacher(); // 학생 계정을 지울 때
       }
     }
 

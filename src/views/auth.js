@@ -147,18 +147,18 @@ export function profileSetupView() {
     <div class="card space-y-5">
       <div>
         <h2 class="card-title">처음 오셨네요! 반가워요</h2>
-        <p class="card-desc">이름과 학교를 알려주시면 ${teacherName()}이 확인 후 승인해 드려요.</p>
+        <p class="card-desc">이름과 반을 알려주시면 ${teacherName()}이 확인 후 승인해 드려요.</p>
       </div>
-      ${noSchools ? html`<div class="empty">아직 학교 정보가 준비되지 않았어요.<br />${teacherName()}에게 문의해 주세요.</div>` : html`
+      ${noSchools ? html`<div class="empty">아직 반이 준비되지 않았어요.<br />${teacherName()}에게 문의해 주세요.</div>` : html`
         <form class="space-y-3" data-submit="create-profile">
           <div>
             <label class="label" for="pf-name">이름</label>
             <input class="input" id="pf-name" name="name" maxlength="20" placeholder="실명을 입력하세요" required />
           </div>
           <div>
-            <label class="label" for="pf-school">학교 / 반</label>
+            <label class="label" for="pf-school">반</label>
             <select class="input" id="pf-school" name="schoolId" required>
-              <option value="">학교·반 선택</option>
+              <option value="">반 선택</option>
               ${S.schools.filter((s) => !s.hidden).map((s) => html`<option value="${s.id}">${s.name}</option>`)}
             </select>
           </div>
@@ -194,7 +194,7 @@ export function pendingView() {
       <div class="rounded-xl bg-slate-50 p-3 text-sm">
         <span class="font-semibold">${S.profile?.name}</span>
         <span class="text-slate-400 mx-1">·</span>
-        <span>${schoolName(S.profile?.schoolId) || '학교 미정'}</span>
+        <span>${schoolName(S.profile?.schoolId) || '반 미정'}</span>
       </div>
       <button type="button" class="btn btn-ghost w-full" data-action="logout">로그아웃</button>
     </div>
@@ -286,7 +286,7 @@ export const authActions = {
     const name = String(data.get('name')).trim();
     const schoolId = String(data.get('schoolId'));
     if (!name) return toast('이름을 입력해 주세요.', 'error');
-    if (!schoolId) return toast('학교를 선택해 주세요.', 'error');
+    if (!schoolId) return toast('반을 선택해 주세요.', 'error');
     const user = auth.currentUser;
     await setDoc(doc(db, 'users', user.uid), {
       name,

@@ -7,6 +7,7 @@ import {
 import { html } from '../lib/html.js';
 import { ddayText, prettyDate, todayKey, parseDateKey } from '../lib/util.js';
 import { quoteOfToday } from '../quotes.js';
+import { resetCard, firstClassCard } from './reset.js';
 import { todaysQuizzes, progressOf, progressLabel } from '../lib/daily.js';
 
 function greeting() {
@@ -195,6 +196,8 @@ function teacherHome() {
         <p class="text-sm text-slate-500">${prettyDate(todayKey())}</p>
         <h2 class="text-2xl font-bold">${greeting()}, ${teacherName()}</h2>
       </div>
+      ${resetCard()}
+      ${firstClassCard()}
       ${waiting.length ? html`
         <button type="button" class="w-full flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-left hover:bg-amber-100 transition" data-action="go" data-tab="admin" data-sub="students">
           <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center"><i class="fa-solid fa-user-clock"></i></span>

@@ -18,9 +18,10 @@ import { installBanner, installActions, registerServiceWorker } from './install.
 import { syncPacks } from './packs.js';
 import { reviewActions } from './views/review.js';
 import { testsActions, printReportView } from './views/tests.js';
+import { resetActions } from './views/reset.js';
 
 const actions = {
-  ...authActions, ...quizActions, ...schoolActions, ...studyActions, ...teacherActions, ...dashboardActions, ...installActions, ...homeActions, ...reviewActions, ...testsActions,
+  ...authActions, ...quizActions, ...schoolActions, ...studyActions, ...teacherActions, ...dashboardActions, ...installActions, ...homeActions, ...reviewActions, ...testsActions, ...resetActions,
   tab: (el) => {
     S.ui.tab = el.dataset.tab;
     refresh();
@@ -33,7 +34,7 @@ function tabsFor() {
   const tabs = [
     { id: 'home', label: '홈', short: '홈', icon: 'fa-house' },
     { id: 'quiz', label: '오늘의 퀴즈', short: '퀴즈', icon: 'fa-bolt' },
-    { id: 'school', label: '우리 학교', short: '우리 학교', icon: 'fa-school' },
+    { id: 'school', label: '우리 반', short: '우리 반', icon: 'fa-people-group' },
   ];
   if (S.role === 'student') tabs.push({ id: 'study', label: '내 공부', short: '내 공부', icon: 'fa-calendar-check' });
   if (S.role === 'teacher') tabs.push({ id: 'admin', label: '강사 관리', short: '관리', icon: 'fa-sliders' });

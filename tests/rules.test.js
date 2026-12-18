@@ -151,3 +151,16 @@ test('강사는 모든 학생 정보와 성적을 관리할 수 있다', async (
   await assertSucceeds(setDoc(doc(t, 'quizzes/q9'), { question: '새 문제' }));
   await assertSucceeds(getDoc(doc(t, 'users/stuA/days/2026-11-02')));
 });
+
+test('강사는 학생 계정을 지울 때 기록(플래너·오답 노트)도 지울 수 있고, 고칠 수는 없다', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const d = ctx.firestore();
+    await setDoc(doc(d, 'users/stuA/days/2026-12-01'), { pomo: 1 });
+    await setDoc(doc(d, 'users/stuA/weak/q1'), { quizId: 'q1' });
+  });
+  const t = as('teacher');
+  await assertFails(setDoc(doc(t, 'users/stuA/days/2026-12-01'), { pomo: 99 }));
+  await assertSucceeds(deleteDoc(doc(t, 'users/stuA/days/2026-12-01')));
+  await assertSucceeds(deleteDoc(doc(t, 'users/stuA/weak/q1')));
+  await assertFails(deleteDoc(doc(as('stuB'), 'users/stuA/weak/q1')));
+});

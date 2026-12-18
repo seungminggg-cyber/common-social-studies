@@ -1,50 +1,34 @@
-// 처음 시작할 때 넣는 샘플 데이터 (강사 관리 화면의 [샘플 데이터로 시작하기] 버튼)
-import { doc, writeBatch, collection } from 'firebase/firestore';
+// 처음 시작할 때 쓰는 기본값과, 예전 샘플 데이터를 알아보는 데 쓰는 목록
+// (2026-12: 예전 인천 학교 5곳 샘플은 더 이상 넣지 않아요. 강사가 '첫 반 만들기'로 시작합니다.)
+import { doc, setDoc, addDoc, collection } from 'firebase/firestore';
 import { db } from './firebase.js';
 
-const SCHOOLS = [
-  {
-    id: 'gyeyang', order: 1, name: '계양고', schedule: '매주 토요일 14:00~17:00',
-    examName: '기말고사', examDate: '2026-12-03',
-    notice: '이번 주 롤스·노직 분배적 정의 부교재 변형 테스트를 진행합니다.',
-    scope: 'Ⅳ. 인권 보장과 헌법 ~ Ⅶ. 문화와 다양성',
-  },
-  {
-    id: 'jakjeon', order: 2, name: '작전고', schedule: '매주 토요일 18:00~21:00',
-    examName: '기말고사', examDate: '2026-12-02',
-    notice: '시장경제와 금융 파트 고난도 기출 선지 정리본 배부 완료!',
-    scope: 'Ⅴ. 시장 경제와 금융 ~ Ⅷ. 세계화와 평화',
-  },
-  {
-    id: 'icintl', order: 3, name: '인천국제고', schedule: '매주 일요일 10:00~13:00',
-    examName: '기말고사', examDate: '2026-12-01',
-    notice: '심화 지문 대비 사상가 원전 텍스트 분석 주간입니다.',
-    scope: '전 범위 심화',
-  },
-  {
-    id: 'seoun', order: 4, name: '서운고', schedule: '매주 일요일 14:00~17:00',
-    examName: '기말고사', examDate: '2026-12-04',
-    notice: '문화 상대주의와 보편 윤리 단원 수행평가 대비 자료를 올렸습니다.',
-    scope: 'Ⅵ. 사회 정의와 불평등 ~ Ⅶ. 문화와 다양성',
-  },
-  {
-    id: 'gyesan', order: 5, name: '계산여고', schedule: '매주 일요일 18:00~21:00',
-    examName: '기말고사', examDate: '2026-12-03',
-    notice: '헌법상의 기본권과 국가기관 역할 백지 테스트 예고!',
-    scope: 'Ⅳ. 인권 보장과 헌법',
-  },
+// 예전 샘플 학교 (정리용). id 또는 이름이 같으면 '처음부터 다시 시작' 카드에서 지울 대상으로 보여 줘요.
+export const LEGACY_SCHOOLS = [
+  { id: 'gyeyang', name: '계양고' },
+  { id: 'jakjeon', name: '작전고' },
+  { id: 'icintl', name: '인천국제고' },
+  { id: 'seoun', name: '서운고' },
+  { id: 'gyesan', name: '계산여고' },
 ];
 
-const MATERIALS = {
-  gyeyang: [
-    { title: '계양고 학교 프린트 빈칸 복습 테스트지', tag: '필수자료' },
-    { title: '계양고 수행평가 서술형 감점 방지 가이드', tag: '수행대비' },
-  ],
-  jakjeon: [{ title: '작전고 최근 3개년 기출 선지 O/X 모음집', tag: '기출분석' }],
-  icintl: [{ title: '인천국제고 고난도 사상가 원전 선지 분석집', tag: '심화자료' }],
-  seoun: [{ title: '서운고 교과서 날개 질문 총정리 노트', tag: '내신직결' }],
-  gyesan: [{ title: '계산여고 기본권 유형 분류 핵심 요약표', tag: '암기필수' }],
+// 예전 샘플이 넣은 앱 설정 문구 (그대로 남아 있으면 정리할 때 비워요)
+export const LEGACY_CONFIG = {
+  appSubtitle: '작전고 · 계양고 · 인천국제고 · 서운고 · 계산여고',
+  noticeHeadline: '이번 주는 2학기 기말 대비 핵심 선지 정복 주간!',
+  noticeSubtext: '등하교 시간 3분만 투자해서 O/X와 빈칸 퀴즈를 풀어보세요. 틀린 문제는 오답 노트에 자동으로 모입니다.',
 };
+
+export const DEFAULT_CLASS_NAME = '예비고1 통합사회 특강 1반';
+
+// 첫 반 만들기: 반 하나 + 비어 있는 앱 이름·강사 호칭만 기본값으로 채움 (이미 있으면 그대로)
+export async function createFirstClass({ name, schedule = '', config = {} }) {
+  const fill = {};
+  if (!config.appTitle) fill.appTitle = '승민T 통합사회';
+  if (!config.teacherName) fill.teacherName = '승민T';
+  if (Object.keys(fill).length) await setDoc(doc(db, 'config', 'app'), fill, { merge: true });
+  return addDoc(collection(db, 'schools'), { name, schedule, order: 1, createdAt: Date.now() });
+}
 
 // 예전 샘플 문제 (이전 교육과정 단원명). 지금은 새로 넣지 않고,
 // 문제 팩이 처음 들어갈 때 이미 들어 있던 샘플만 골라서 지우는 데 사용합니다.
@@ -103,37 +87,6 @@ const CARDS = [
   { type: 'flash', unit: '시장 경제', front: '기회비용 = ?', back: '[명시적 비용](실제 지출한 돈) + [암묵적 비용](포기한 대안의 가치)' },
   { type: 'flash', unit: '인권과 헌법', front: '바이마르 헌법(1919)에서 처음 명시된 기본권은?', back: '인간다운 생활을 할 권리인 [사회권]' },
 ];
-
-export async function seedSampleData() {
-  const batch = writeBatch(db);
-  let t = Date.now();
-
-  batch.set(doc(db, 'config', 'app'), {
-    appTitle: '승민T 통합사회 클래스',
-    appSubtitle: '작전고 · 계양고 · 인천국제고 · 서운고 · 계산여고',
-    teacherName: '승민T',
-    noticeHeadline: '이번 주는 2학기 기말 대비 핵심 선지 정복 주간!',
-    noticeSubtext: '등하교 시간 3분만 투자해서 O/X와 빈칸 퀴즈를 풀어보세요. 틀린 문제는 오답 노트에 자동으로 모입니다.',
-  }, { merge: true });
-
-  SCHOOLS.forEach(({ id, ...data }) => {
-    batch.set(doc(db, 'schools', id), data);
-    (MATERIALS[id] || []).forEach((m) => {
-      batch.set(doc(collection(db, 'schools', id, 'materials')), { ...m, url: '', createdAt: t++ });
-    });
-  });
-
-  batch.set(doc(collection(db, 'schools', 'gyeyang', 'videos')), {
-    title: '[계양고 기말 1강] 롤스 vs 노직 핵심 선지 비교 (샘플 영상)',
-    youtubeUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
-    date: '11/01',
-    createdAt: t++,
-  });
-
-  // 퀴즈와 카드는 문제 팩(src/content)에서 자동으로 들어갑니다.
-
-  await batch.commit();
-}
 
 // 예전 샘플인지 확인하는 데 쓰는 문장 목록
 export const LEGACY_SAMPLE_TEXTS = new Set([
