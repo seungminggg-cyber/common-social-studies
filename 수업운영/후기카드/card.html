@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>한 학기 돌아보기 카드</title>
+<!-- 리브 아카데미 통합사회 내신 정규반 마무리용 개인 카드 (A4 양면 2쪽). 만들기: node 수업운영/후기카드/build.mjs -->
+<link rel="stylesheet" href="../../textbook/node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<link rel="stylesheet" href="../../textbook/node_modules/@fontsource-variable/hahmlet/index.css">
+<style>
+  :root {
+    --navy: #1f2b52;      /* 주색: 남색 */
+    --accent: #e0703a;    /* 강조색: 주황 */
+    --ink: #22252b;
+    --sub: #6b7180;
+    --line: #c9ccd4;      /* 쓰는 줄 */
+    --soft: #f4f5f8;
+    --warm: #fdf3ec;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body {
+    font-family: 'Pretendard Variable', sans-serif;
+    color: var(--ink);
+    font-size: 9.6pt;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm; height: 297mm;
+    padding: 13mm 14mm 11mm;
+    position: relative; overflow: hidden;
+    page-break-after: always;
+    display: flex; flex-direction: column;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  /* 위 띠 */
+  .top {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2.2pt solid var(--navy); padding-bottom: 3.2mm; margin-bottom: 4.5mm;
+  }
+  .brand { font-size: 8.4pt; font-weight: 600; color: var(--sub); letter-spacing: .02em; }
+  .brand b { color: var(--accent); font-weight: 800; }
+  .title {
+    font-family: 'Hahmlet Variable', serif; font-weight: 700;
+    font-size: 25pt; color: var(--navy); letter-spacing: -.02em; line-height: 1.15; margin-top: 1.2mm;
+  }
+  .title small { font-size: 12pt; font-weight: 500; color: var(--sub); margin-left: 2mm; letter-spacing: 0; }
+  .lead { font-size: 8.8pt; color: var(--sub); margin-top: 1.4mm; }
+  .p2title { font-family: 'Hahmlet Variable', serif; font-weight: 700; font-size: 17pt; color: var(--navy); }
+
+  .info { display: grid; grid-template-columns: 30mm 30mm; gap: 1.6mm 2.4mm; }
+  .info div { border-bottom: .7pt solid var(--line); font-size: 8.2pt; color: var(--sub); padding: 0 0 1.2mm; height: 6.6mm; display: flex; align-items: flex-end; }
+  .info .wide { grid-column: 1 / 3; }
+
+  /* 단원 머리 */
+  .sec { margin-bottom: 4.2mm; }
+  .sec-h { display: flex; align-items: baseline; gap: 2.2mm; margin-bottom: 2.4mm; }
+  .no {
+    font-family: 'Hahmlet Variable', serif; font-weight: 700; font-size: 13pt; color: var(--accent); line-height: 1;
+  }
+  .sec-h h2 { font-size: 12.2pt; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
+  .sec-h span { font-size: 8.4pt; color: var(--sub); }
+
+  /* 질문 칸 */
+  .q { margin-bottom: 3.2mm; }
+  .q > label { display: block; font-weight: 700; font-size: 9.8pt; margin-bottom: .6mm; }
+  .q > label em { font-style: normal; font-weight: 500; color: var(--sub); font-size: 8.4pt; margin-left: 1.2mm; }
+  .lines { background-image: linear-gradient(to bottom, transparent calc(100% - .7pt), var(--line) calc(100% - .7pt)); background-size: 100% 8.6mm; }
+  .l1 { height: 8.6mm; } .l2 { height: 17.2mm; } .l3 { height: 25.8mm; } .l4 { height: 34.4mm; } .l5 { height: 43mm; } .l6 { height: 51.6mm; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .box { border: .8pt solid var(--line); border-radius: 2.4mm; padding: 2.6mm 3.4mm 1.6mm; }
+  .box.good { border-color: #b9c3dd; }
+  .box.sorry { border-color: #ecc3a9; }
+  .box > label { display: flex; align-items: center; gap: 1.6mm; font-weight: 800; font-size: 9.8pt; margin-bottom: .4mm; }
+  .tag { font-size: 7.6pt; font-weight: 700; color: #fff; background: var(--navy); border-radius: 1mm; padding: .3mm 1.6mm; }
+  .sorry .tag { background: var(--accent); }
+
+  .score { display: flex; align-items: center; gap: 2.4mm; font-size: 9pt; color: var(--sub); flex-wrap: wrap; }
+  .score b { color: var(--ink); font-weight: 700; }
+  .blank { display: inline-block; min-width: 20mm; border-bottom: .7pt solid var(--line); height: 5.6mm; }
+  .arrow { color: var(--accent); font-weight: 800; }
+
+  /* 체크 목록 */
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8mm 3mm; margin-top: .8mm; }
+  .chip { display: flex; align-items: center; gap: 1.8mm; font-size: 9.2pt; }
+  .cb { width: 3.6mm; height: 3.6mm; border: .9pt solid var(--navy); border-radius: .7mm; flex: none; }
+  .chip .etc { flex: 1; border-bottom: .7pt solid var(--line); height: 4.2mm; }
+
+  /* 별점(1~5) */
+  table.rate { width: 100%; border-collapse: collapse; margin-top: .6mm; }
+  table.rate th { font-size: 7.6pt; font-weight: 600; color: var(--sub); text-align: center; padding-bottom: 1mm; }
+  table.rate th:first-child { text-align: left; }
+  table.rate td { padding: 1.35mm 0; border-top: .6pt solid #e3e5ea; font-size: 9.4pt; }
+  table.rate td.c { text-align: center; width: 13mm; }
+  .dot { font-style: normal; display: inline-block; width: 4.6mm; height: 4.6mm; border: .9pt solid var(--navy); border-radius: 50%; font-size: 6.8pt; line-height: 4.1mm; text-align: center; color: var(--sub); font-weight: 600; }
+
+  /* 문장 잇기 */
+  .sent { font-size: 10pt; line-height: 2.55; }
+  .sent .fill { display: inline-block; border-bottom: .7pt solid var(--line); width: 52mm; height: 6mm; vertical-align: -1.2mm; }
+  .sent .fill.long { width: 120mm; }
+
+  /* 한 줄 소개(강조 상자) */
+  .quote { background: var(--warm); border-radius: 2.6mm; padding: 3mm 4mm 2mm 12mm; position: relative; }
+  .quote::before { content: '“'; position: absolute; left: 3.2mm; top: -1.6mm; font-family: 'Hahmlet Variable', serif; font-size: 32pt; font-weight: 700; color: var(--accent); }
+  .quote > label { display: block; font-weight: 800; font-size: 10pt; color: var(--navy); margin-bottom: .4mm; }
+  .quote > label em { font-style: normal; font-weight: 500; color: var(--sub); font-size: 8.4pt; margin-left: 1.2mm; }
+  .quote .lines { background-image: linear-gradient(to bottom, transparent calc(100% - .7pt), #e8c8b2 calc(100% - .7pt)); }
+
+  /* 목표 */
+  .goals { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 3mm; }
+  .goal { border: .8pt solid var(--line); border-radius: 2.4mm; padding: 2.4mm 3mm; }
+  .goal h3 { font-size: 9.4pt; font-weight: 800; color: var(--navy); margin-bottom: 1.2mm; }
+  .goal .row { display: flex; align-items: flex-end; gap: 1.2mm; font-size: 8.8pt; color: var(--sub); height: 7.6mm; }
+  .goal .row .blank { min-width: 0; flex: 1; }
+
+  /* 수능반 안내 */
+  .winter { display: flex; align-items: center; gap: 4mm; background: var(--soft); border-radius: 2.4mm; padding: 2.6mm 4mm; flex-wrap: wrap; }
+  .winter b { font-size: 9.6pt; color: var(--navy); font-weight: 800; }
+  .winter .chip { font-size: 9pt; }
+
+  /* 동의 */
+  .consent { border-top: 1pt dashed #b7bbc6; padding-top: 2.8mm; margin-top: auto; }
+  .consent p { font-size: 8.4pt; color: var(--sub); margin-bottom: 1.6mm; }
+  .consent p b { color: var(--ink); }
+  .consent .chips { grid-template-columns: 1fr 1fr; gap: 1.4mm 4mm; }
+  .consent .chip { font-size: 8.8pt; }
+  .sign { display: flex; justify-content: flex-end; gap: 2mm; font-size: 8.6pt; color: var(--sub); margin-top: 2mm; align-items: flex-end; }
+  .sign .blank { min-width: 32mm; }
+
+  .foot { text-align: center; font-size: 8.6pt; color: var(--sub); margin-top: 3mm; }
+  .foot b { color: var(--accent); font-weight: 800; }
+  .pageno { position: absolute; bottom: 6mm; right: 14mm; font-size: 7.4pt; color: #a3a7b2; }
+</style>
+</head>
+<body>
+
+<!-- ───────── 1쪽: 나를 돌아보며 + 수업 돌아보기 ───────── -->
+<section class="page">
+  <div class="top">
+    <div>
+      <div class="brand"><b>리브 아카데미</b> · 통합사회 내신 정규반 · 승민T</div>
+      <div class="title">한 학기 돌아보기 카드<small>2026 2학기</small></div>
+      <div class="lead">정답은 없어요. 떠오르는 대로 솔직하게, 편하게 적어 주세요.</div>
+    </div>
+    <div class="info">
+      <div>이름</div><div>학교</div>
+      <div class="wide">함께한 기간&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 ~ 2026년 12월</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="no">01</span><h2>나를 돌아보며</h2><span>이번 학기, 나는 어떻게 공부했나요?</span></div>
+    <div class="two">
+      <div class="box good">
+        <label><span class="tag">칭찬</span>스스로 칭찬해 주고 싶은 점</label>
+        <div class="lines l4"></div>
+      </div>
+      <div class="box sorry">
+        <label><span class="tag">아쉬움</span>조금 아쉬웠던 점</label>
+        <div class="lines l4"></div>
+      </div>
+    </div>
+    <div class="q" style="margin-top:3.2mm">
+      <label>가장 뿌듯했던 순간 하나<em>예: 처음으로 백지 테스트를 다 채운 날, 시험지를 받았는데 아는 문제가 나왔을 때</em></label>
+      <div class="lines l2"></div>
+    </div>
+    <div class="score" style="margin-bottom:2.6mm">
+      <b>이번 학기 나에게 점수를 준다면?</b>
+      <span class="blank" style="min-width:16mm"></span> / 100점&nbsp;&nbsp;이유 <span class="blank" style="flex:1"></span>
+    </div>
+    <div class="score">
+      <b>이번 학기 통합사회 성적</b> (적고 싶은 사람만 · 점수나 등급)
+      &nbsp;중간고사 <span class="blank"></span><span class="arrow">→</span> 기말고사 <span class="blank"></span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="no">02</span><h2>승민T 통합사회 수업</h2><span>수업과 자료를 돌아봐요</span></div>
+    <div class="q">
+      <label>도움이 많이 된 것에 모두 ✓, 가장 좋았던 하나에는 ★</label>
+      <div class="chips">
+        <div class="chip"><i class="cb"></i>개념 수업 · 판서</div>
+        <div class="chip"><i class="cb"></i>학교별 주간지</div>
+        <div class="chip"><i class="cb"></i>백지 테스트</div>
+        <div class="chip"><i class="cb"></i>학교별 모의고사</div>
+        <div class="chip"><i class="cb"></i>학습지 변형 문제</div>
+        <div class="chip"><i class="cb"></i>직보 기출유사 시험지</div>
+        <div class="chip"><i class="cb"></i>시험 전날 한 장 정리</div>
+        <div class="chip"><i class="cb"></i>질문 · 1:1 피드백</div>
+        <div class="chip"><i class="cb"></i>기타 <span class="etc"></span></div>
+      </div>
+    </div>
+
+    <div class="q">
+      <label>해당하는 곳에 ○ 해 주세요</label>
+      <table class="rate">
+        <tr><th></th><th>전혀<br>아니에요</th><th>아니에요</th><th>보통</th><th>그래요</th><th>매우<br>그래요</th></tr>
+        <tr><td>설명이 이해하기 쉬웠어요</td><td class="c"><i class="dot">1</i></td><td class="c"><i class="dot">2</i></td><td class="c"><i class="dot">3</i></td><td class="c"><i class="dot">4</i></td><td class="c"><i class="dot">5</i></td></tr>
+        <tr><td>수업 자료가 학교 시험에 도움이 됐어요</td><td class="c"><i class="dot">1</i></td><td class="c"><i class="dot">2</i></td><td class="c"><i class="dot">3</i></td><td class="c"><i class="dot">4</i></td><td class="c"><i class="dot">5</i></td></tr>
+        <tr><td>질문하기 편하고 수업 분위기가 좋았어요</td><td class="c"><i class="dot">1</i></td><td class="c"><i class="dot">2</i></td><td class="c"><i class="dot">3</i></td><td class="c"><i class="dot">4</i></td><td class="c"><i class="dot">5</i></td></tr>
+        <tr><td>통합사회 실력이 늘었다고 느껴요</td><td class="c"><i class="dot">1</i></td><td class="c"><i class="dot">2</i></td><td class="c"><i class="dot">3</i></td><td class="c"><i class="dot">4</i></td><td class="c"><i class="dot">5</i></td></tr>
+        <tr><td>다른 친구에게 이 수업을 추천하고 싶어요</td><td class="c"><i class="dot">1</i></td><td class="c"><i class="dot">2</i></td><td class="c"><i class="dot">3</i></td><td class="c"><i class="dot">4</i></td><td class="c"><i class="dot">5</i></td></tr>
+      </table>
+    </div>
+
+    <div class="q">
+      <label>수업 전과 후, 나에게 달라진 점<em>빈칸을 채워 문장을 완성해 보세요</em></label>
+      <div class="sent">
+        수업을 듣기 전에 통합사회는 <span class="fill"></span> 과목이었는데,<br>
+        지금은 <span class="fill long"></span> .
+      </div>
+    </div>
+  </div>
+  <div class="pageno">1 / 2 · 뒷면에 이어서</div>
+</section>
+
+<!-- ───────── 2쪽: 수업 후기 + 내년 + 동의 ───────── -->
+<section class="page">
+  <div class="top" style="margin-bottom:4mm">
+    <div class="p2title">수업 후기 &amp; 내년의 나</div>
+    <div class="brand"><b>리브 아카데미</b> · 승민T 통합사회</div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="no">03</span><h2>수업 후기</h2><span>승민T에게 하고 싶은 이야기</span></div>
+    <div class="q">
+      <label>기억에 남는 수업 장면이나 말 한마디</label>
+      <div class="lines l2"></div>
+    </div>
+    <div class="quote q">
+      <label>친구에게 승민T 통합사회 수업을 한 줄로 소개한다면?<em>예: “○○한 수업이야!”</em></label>
+      <div class="lines l1"></div>
+    </div>
+    <div class="q">
+      <label>자유롭게 남기는 수업 후기<em>좋았던 점, 고마웠던 점, 솔직한 한마디 무엇이든</em></label>
+      <div class="lines l5"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="no">04</span><h2>내년을 향해</h2><span>2027년, 고2가 되는 나</span></div>
+    <div class="q">
+      <label>내년 수업에서 이것만은 꼭 바라요<em>더 했으면 하는 것, 바뀌었으면 하는 것</em></label>
+      <div class="lines l2"></div>
+    </div>
+    <div class="goals">
+      <div class="goal">
+        <h3>내신 목표</h3>
+        <div class="row">통합사회 <span class="blank"></span></div>
+        <div class="row">전체 평균 <span class="blank"></span></div>
+      </div>
+      <div class="goal">
+        <h3>모의고사 · 수능 목표</h3>
+        <div class="row">통합사회 <span class="blank"></span></div>
+        <div class="row">가고 싶은 대학 <span class="blank"></span></div>
+      </div>
+      <div class="goal">
+        <h3>꼭 이루고 싶은 것 하나</h3>
+        <div class="lines l2" style="margin-top:-1mm"></div>
+      </div>
+    </div>
+    <div class="q" style="margin-top:3.2mm">
+      <label>1년 뒤의 나에게 한마디</label>
+      <div class="lines l1"></div>
+    </div>
+    <div class="winter">
+      <b>겨울방학 통합사회 수능 대비반</b>
+      <div class="chip"><i class="cb"></i>함께할래요</div>
+      <div class="chip"><i class="cb"></i>고민 중이에요</div>
+      <div class="chip"><i class="cb"></i>어려워요</div>
+      <div class="chip" style="flex:1; min-width:60mm">궁금한 점 <span class="etc"></span></div>
+    </div>
+  </div>
+
+  <div class="consent">
+    <p><b>후기 활용 동의</b> — 적어 준 후기를 승민T 수업 소개(블로그·SNS·설명회 자료)에 실어도 될까요? 이름과 얼굴은 싣지 않아요.</p>
+    <div class="chips">
+      <div class="chip"><i class="cb"></i>네, 이름 없이 실어도 좋아요</div>
+      <div class="chip"><i class="cb"></i>네, 학교·이니셜과 함께 좋아요 (예: ○○고 김○○)</div>
+      <div class="chip"><i class="cb"></i>성적 변화도 함께 실어도 좋아요</div>
+      <div class="chip"><i class="cb"></i>아니요, 승민T만 봐 주세요</div>
+    </div>
+    <div class="sign">이름 <span class="blank"></span></div>
+  </div>
+  <div class="foot">한 학기 동안 정말 고생 많았어요. <b>방학에도 함께해요!</b> — 승민T</div>
+  <div class="pageno">2 / 2</div>
+</section>
+
+</body>
+</html>
