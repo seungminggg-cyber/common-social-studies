@@ -33,6 +33,11 @@ npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only fi
 - `src/main.js` — 화면 그리기(morphdom으로 바뀐 부분만 갱신), 이벤트 위임, 탭 구성.
   - 클릭은 `data-action`, 폼 제출은 `data-submit`, 변경은 `data-change`, 입력은 `data-input`으로 연결한다. 각 view 파일이 `xxxActions` 객체를 내보내고 main에서 합친다.
   - 폼 안의 입력값은 `lib/drafts.js`에 임시 저장되어, 실시간 데이터로 화면이 다시 그려져도 지워지지 않는다.
+- **디자인(2026-12-18)**: 강사 교재 표지 느낌 — MINIMAP 개념서 '유성우'(밤하늘 남색 + 금빛 별 지구)와 MINT 주간지 '크리스털 잎'(짙은 청록 + 민트 보석 잎).
+  - 색은 `tailwind.config.js`: 화면의 `indigo`(주 색) = 밤하늘 남색, `violet`(보조) = 민트, 그 밖에 `night`·`mint`·`gold`·`deep`·`paper`. 클래스 이름은 그대로 두고 값만 바꿔 앱 전체 색이 바뀐다.
+  - 그림은 `src/lib/art.js`(별 지구 `starGlobe`, 밤하늘 `nightSky`, 크리스털 잎 `crystalLeaf`), 자료는 `src/lib/art-data.js`(자동 생성: Natural Earth 110m 해안선, 표지와 같은 계산의 잎 면). 표지 코드는 `기출변형/cover/mmap-night2.js`(G3)·`mint-fantasy2.js`(I1, 다른 브랜치).
+  - 판 클래스(`src/style.css`): `night-panel`(머리 줄·로그인·홈 첫 카드·집중 타이머), `deep-panel`(퀴즈 진행 카드·휴식 타이머), 이름표 `tag-gold`·`tag-mint`, 막대 `bar-mint`·`bar-gold`.
+  - 앱 아이콘(`public/icons/`)도 별 지구. 주소창 색 `#0B1B3A`.
 - `src/lib/html.js` — `html` 태그 템플릿이 모든 값을 **자동 이스케이프**한다(XSS 방지). 검증된 HTML만 `raw()`로 넣는다. 속성 문자열을 조건부로 넣을 때도 `raw('data-action="..."')`처럼 써야 한다.
 - `src/store.js` — 전역 상태 `S`, Firestore 실시간 리스너, 역할(teacher/student/pending/new) 판별, 문제·카드 합치기(`mergeContent`).
 - `src/views/` — home, quiz, school, study, teacher(강사 관리), dashboard(현황판), review(문제 검토·수정), tests(주간 테스트·학부모 리포트), reset(예전 샘플 학교 정리·첫 반 만들기), auth.

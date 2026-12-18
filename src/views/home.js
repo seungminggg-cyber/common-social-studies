@@ -4,7 +4,8 @@
 import {
   S, refresh, savePref, schoolName, teacherName, activeSchools,
 } from '../store.js';
-import { html } from '../lib/html.js';
+import { html, raw } from '../lib/html.js';
+import { starGlobe, nightSky } from '../lib/art.js';
 import { ddayText, prettyDate, todayKey, parseDateKey } from '../lib/util.js';
 import { quoteOfToday } from '../quotes.js';
 import { resetCard, firstClassCard } from './reset.js';
@@ -19,28 +20,31 @@ function greeting() {
   return '조금만 더 힘내요';
 }
 
-function quoteCard() {
+// 첫 카드: MINIMAP 표지 '유성우'처럼 밤하늘 + 별 지구. 날짜·인사·오늘의 한마디, 학생은 시험 D-Day도
+function heroCard({ name, sch }) {
   const q = quoteOfToday();
+  const exam = sch?.examDate ? parseDateKey(sch.examDate) : null;
+  const d = sch?.examDate ? ddayText(sch.examDate) : '';
   return html`
-    <section class="card bg-gradient-to-br from-indigo-700 to-violet-700 border-0 text-white space-y-3">
-      <p class="text-xs font-semibold text-indigo-200 flex items-center gap-1.5"><i class="fa-solid fa-quote-left"></i>오늘의 한마디</p>
-      <blockquote class="text-lg sm:text-xl font-semibold leading-relaxed">${q.text}</blockquote>
-      <p class="text-sm text-indigo-200">— ${q.by}</p>
-    </section>
-  `;
-}
-
-function ddayCard(sch) {
-  if (!sch?.examDate) return '';
-  const d = ddayText(sch.examDate);
-  const exam = parseDateKey(sch.examDate);
-  return html`
-    <section class="card border-rose-200 flex items-center justify-between gap-4">
-      <div class="min-w-0">
-        <p class="text-sm text-slate-500">${sch.name} ${sch.examName || '시험'}</p>
-        <p class="text-sm text-slate-400">${exam.getMonth() + 1}월 ${exam.getDate()}일${sch.scope ? ` · ${sch.scope}` : ''}</p>
+    <section class="night-panel p-5 sm:p-7">
+      <div class="pointer-events-none absolute inset-0">${raw(nightSky({ id: 'hs', w: 600, h: 300, stars: 70, meteors: 5, seed: 127, cls: 'w-full h-full' }))}</div>
+      <div class="pointer-events-none absolute -right-12 -top-12 w-40 h-40 opacity-60 sm:opacity-100 sm:-right-4 sm:-top-6 sm:w-72 sm:h-72">${raw(starGlobe({ id: 'hero' }))}</div>
+      <div class="relative space-y-5 sm:max-w-[60%]">
+        <div>
+          <span class="tag-gold">${prettyDate(todayKey())}</span>
+          <h2 class="mt-2 pr-16 sm:pr-0 text-2xl sm:text-[1.7rem] font-bold leading-snug">${greeting()},<br class="sm:hidden" /> ${name}</h2>
+        </div>
+        <figure class="space-y-1.5">
+          <figcaption class="text-xs font-semibold text-gold-200/80 flex items-center gap-1.5"><i class="fa-solid fa-star text-[10px]"></i>오늘의 한마디</figcaption>
+          <blockquote class="text-base sm:text-lg font-medium leading-relaxed text-white/95">${q.text}</blockquote>
+          <p class="text-sm text-white/55">— ${q.by}</p>
+        </figure>
+        ${exam && d !== '시험 종료' ? html`
+          <div class="inline-flex items-center gap-4 rounded-xl border border-gold-200/25 bg-night-950/40 px-4 py-2.5">
+            <span class="text-3xl sm:text-4xl font-extrabold tabular-nums glow-gold">${d}</span>
+            <span class="text-sm leading-tight text-white/80"><b class="text-white">${sch.examName || '시험'}</b><span class="block text-white/55">${exam.getMonth() + 1}월 ${exam.getDate()}일${sch.scope ? ` · ${sch.scope}` : ''}</span></span>
+          </div>` : ''}
       </div>
-      <p class="text-4xl sm:text-5xl font-bold text-rose-600 shrink-0 tabular-nums">${d}</p>
     </section>
   `;
 }
@@ -150,15 +154,10 @@ function studentHome() {
   const sch = S.schools.find((s) => s.id === S.profile.schoolId);
   return html`
     <div class="space-y-5">
-      <div>
-        <p class="text-sm text-slate-500">${prettyDate(todayKey())}</p>
-        <h2 class="text-2xl font-bold">${greeting()}, ${S.profile.name}님</h2>
-      </div>
+      ${heroCard({ name: `${S.profile.name}님`, sch })}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-        <div class="lg:col-start-1">${quoteCard()}</div>
-        ${sch?.examDate ? html`<div class="lg:col-start-1">${ddayCard(sch)}</div>` : ''}
-        <div class="lg:col-start-2 lg:row-start-1 lg:row-span-3">${todoCard()}</div>
-        <div class="lg:col-start-1">${noticeCard(sch)}</div>
+        <div>${todoCard()}</div>
+        <div>${noticeCard(sch)}</div>
       </div>
     </div>
   `;
@@ -192,10 +191,7 @@ function teacherHome() {
   const c = S.config || {};
   return html`
     <div class="space-y-5">
-      <div>
-        <p class="text-sm text-slate-500">${prettyDate(todayKey())}</p>
-        <h2 class="text-2xl font-bold">${greeting()}, ${teacherName()}</h2>
-      </div>
+      ${heroCard({ name: teacherName() })}
       ${resetCard()}
       ${firstClassCard()}
       ${waiting.length ? html`
@@ -206,7 +202,6 @@ function teacherHome() {
         </button>` : ''}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         <div class="space-y-5">
-          ${quoteCard()}
           <section class="card space-y-3">
             <h2 class="card-title"><i class="fa-solid fa-bullhorn text-amber-500"></i>전체 공지 (학생 홈에 보여요)</h2>
             ${c.noticeHeadline || c.noticeSubtext ? html`

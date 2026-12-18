@@ -3,6 +3,7 @@ import { doc, setDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firest
 import { db } from '../firebase.js';
 import { S, refresh } from '../store.js';
 import { html, raw, highlightBrackets } from '../lib/html.js';
+import { crystalLeaf } from '../lib/art.js';
 import {
   todaysQuizzes, todaysCards, progressDeck, progressLabel, unitGroups, DAILY_OX, DAILY_BLANK,
 } from '../lib/daily.js';
@@ -42,19 +43,21 @@ function noticeBanner() {
   const solved = quizzes.filter((q) => ans[q.id] !== undefined).length;
   const pct = quizzes.length ? Math.round((solved / quizzes.length) * 100) : 0;
   return html`
-    <section class="rounded-2xl bg-gradient-to-br from-indigo-700 to-violet-700 p-5 sm:p-6 text-white">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-2 flex-1">
-          <h2 class="text-lg sm:text-xl font-bold">${solved >= quizzes.length && quizzes.length ? '모두 풀었어요! 대단해요' : filterValue() === 'today' ? '오늘도 3분 퀴즈로 시작해요' : '단원 전체 문제에 도전해요'}</h2>
-          <div class="h-2 rounded-full bg-white/15 overflow-hidden max-w-sm"><div class="h-full rounded-full bg-amber-300 transition-all" style="width:${pct}%"></div></div>
+    <section class="deep-panel p-5 sm:p-6">
+      <div class="pointer-events-none absolute right-3 top-3 h-28 sm:right-6 sm:-top-3 sm:h-[125%]">${raw(crystalLeaf({ id: 'qz', cls: 'h-full w-auto' }))}</div>
+      <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:pr-36">
+        <div class="space-y-2.5 flex-1 pr-20 sm:pr-0">
+          <span class="tag-mint">${filterValue() === 'today' ? '오늘의 10문제' : '단원별 풀기'}</span>
+          <h2 class="text-lg sm:text-xl font-bold">${solved >= quizzes.length && quizzes.length ? '모두 풀었어요! 대단해요' : filterValue() === 'today' ? '방학에도, 꾸준하게 — 오늘의 3분' : '단원 전체 문제에 도전해요'}</h2>
+          <div class="h-2 rounded-full bg-white/15 overflow-hidden max-w-sm"><div class="h-full rounded-full bar-mint transition-all" style="width:${pct}%"></div></div>
         </div>
-        <div class="flex shrink-0 rounded-xl bg-white/10 divide-x divide-white/15">
+        <div class="flex shrink-0 rounded-xl bg-deep-dark/40 border border-white/10 divide-x divide-white/10">
           <div class="px-4 py-3 text-center">
-            <p class="text-xs text-indigo-200">${filterValue() === 'today' ? '오늘 푼 문제' : '이 단원 푼 문제'}</p>
+            <p class="text-xs text-mint-200/80">${filterValue() === 'today' ? '오늘 푼 문제' : '이 단원 푼 문제'}</p>
             <p class="text-lg font-bold">${solved} / ${quizzes.length}</p>
           </div>
           <div class="px-4 py-3 text-center">
-            <p class="text-xs text-indigo-200">오답 노트</p>
+            <p class="text-xs text-mint-200/80">오답 노트</p>
             <p class="text-lg font-bold">${isStudent() ? S.weak.length : '-'}개</p>
           </div>
         </div>

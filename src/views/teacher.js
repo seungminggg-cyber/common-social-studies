@@ -74,7 +74,7 @@ function bulkCard() {
       </div>
       <form class="space-y-2" data-submit="bulk-scores">
         <div class="grid grid-cols-2 gap-2">
-          <select class="input" id="bulk-school" name="school" data-change="noop" aria-label="반">${schoolOptions(sel, { withAll: true, allLabel: '학교 전체에서 찾기' })}</select>
+          <select class="input" id="bulk-school" name="school" data-change="noop" aria-label="반">${schoolOptions(sel, { withAll: true, allLabel: '반 전체에서 찾기' })}</select>
           <input class="input" id="bulk-week" name="week" maxlength="20" placeholder="회차 (예: ${nextWeekLabel(sel)})" />
         </div>
         <textarea class="input font-mono" id="bulk-rows" name="rows" rows="5" placeholder="김민준 | 98 | 100&#10;이서연 | 92 | 95"></textarea>

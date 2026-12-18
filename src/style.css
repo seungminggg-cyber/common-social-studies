@@ -10,7 +10,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased;
+    @apply bg-paper text-slate-900 font-sans antialiased;
     word-break: keep-all;
   }
   /* 아이폰에서 입력칸을 누를 때 화면이 확대되지 않도록 */
@@ -23,13 +23,51 @@
 
 @layer components {
   .card {
-    @apply bg-white rounded-2xl border border-slate-200 p-5 sm:p-6;
+    @apply bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_2px_rgba(6,26,44,0.04)];
   }
   .card-title {
     @apply text-base font-bold text-slate-900 flex items-center gap-2;
   }
   .card-desc {
     @apply text-sm text-slate-500 mt-1;
+  }
+  /* 밤하늘 판 (MINIMAP 표지 '유성우'): 홈 첫 카드, 로그인 화면, 집중 타이머 */
+  .night-panel {
+    @apply relative overflow-hidden rounded-2xl text-white;
+    background: radial-gradient(90% 80% at 85% 10%, rgba(91, 120, 210, 0.35), transparent 60%),
+      radial-gradient(70% 60% at 10% 100%, rgba(44, 140, 158, 0.18), transparent 65%),
+      linear-gradient(180deg, #0b1b3a 0%, #1d2f63 100%);
+  }
+  /* 짙은 청록 판 (MINT 표지 '크리스털 잎'): 퀴즈 진행 카드 */
+  .deep-panel {
+    @apply relative overflow-hidden rounded-2xl text-white;
+    background: radial-gradient(75% 120% at 82% 40%, #1d7e92 0%, #123f5e 48%, #0a1a33 100%);
+  }
+  /* 표지의 작은 이름표 상자 (금빛 바탕 + 남색 글자) */
+  .tag-gold {
+    @apply inline-flex items-center gap-1 rounded-[4px] bg-gold-200 px-1.5 py-0.5 text-[11px] font-bold leading-none text-night-950;
+  }
+  .tag-mint {
+    @apply inline-flex items-center gap-1 rounded-[4px] bg-mint-400 px-1.5 py-0.5 text-[11px] font-bold leading-none text-mint-950;
+  }
+  /* 금빛 글자 (표지 제목처럼 크림 → 금색) */
+  .text-goldgrad {
+    background: linear-gradient(180deg, #fff6dc 0%, #ffd98a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glow-gold {
+    color: #ffd98a;
+    text-shadow: 0 0 14px rgba(255, 217, 138, 0.5);
+  }
+  /* 진행 막대: 민트 보석 */
+  .bar-mint {
+    background: linear-gradient(90deg, #1fa982, #5fe0b4 60%, #bffbe4);
+    box-shadow: 0 0 8px rgba(95, 224, 180, 0.55);
+  }
+  .bar-gold {
+    background: linear-gradient(90deg, #f7c463, #ffe7b0);
   }
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition

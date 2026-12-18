@@ -1,7 +1,8 @@
 import './style.css';
 import morphdom from 'morphdom';
 import { S, onRender, refresh, ensureWatches, savePref, appTitle, schoolName } from './store.js';
-import { html } from './lib/html.js';
+import { html, raw } from './lib/html.js';
+import { starGlobe, nightSky } from './lib/art.js';
 import { toast } from './lib/util.js';
 import { drafts } from './lib/drafts.js';
 import { initPomodoro, remainingMs, formatMs, pomo } from './pomodoro.js';
@@ -44,24 +45,26 @@ function tabsFor() {
 function appShell(content) {
   const tabs = tabsFor();
   const who = S.role === 'teacher'
-    ? html`<span class="chip bg-rose-50 text-rose-700"><i class="fa-solid fa-chalkboard-user"></i>강사</span>`
-    : html`<span class="chip bg-indigo-50 text-indigo-700">${schoolName(S.profile?.schoolId)} · ${S.profile?.name}</span>`;
+    ? html`<span class="tag-gold"><i class="fa-solid fa-chalkboard-user"></i>강사</span>`
+    : html`<span class="chip bg-white/10 text-white/85">${schoolName(S.profile?.schoolId)} · ${S.profile?.name}</span>`;
   return html`
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 pt-[env(safe-area-inset-top)]">
-      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <header class="night-panel !rounded-none !overflow-visible sticky top-0 z-30 border-b border-white/10 pt-[env(safe-area-inset-top)]">
+      <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-70">${raw(nightSky({ id: 'hd', w: 1200, h: 64, stars: 60, meteors: 2, seed: 31, cls: 'w-full h-full' }))}</div>
+      <div class="relative max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center"><i class="fa-solid fa-earth-asia"></i></div>
+          <span class="w-9 h-9 shrink-0">${raw(starGlobe({ id: 'logo', small: true }))}</span>
           <h1 class="font-bold text-base sm:text-lg truncate">${appTitle()}</h1>
         </div>
-        <nav class="hidden lg:flex items-center gap-1">
+        <nav class="hidden lg:flex items-stretch self-stretch gap-1">
           ${tabs.map((t) => html`
-            <button type="button" class="btn btn-sm !text-sm ${S.ui.tab === t.id ? 'bg-indigo-50 text-indigo-700' : 'btn-ghost'}" data-action="tab" data-tab="${t.id}">
-              <i class="fa-solid ${t.icon}"></i>${t.label}
+            <button type="button" class="relative inline-flex items-center gap-1.5 px-3 text-sm font-semibold transition ${S.ui.tab === t.id ? 'text-white' : 'text-white/55 hover:text-white'}" data-action="tab" data-tab="${t.id}">
+              <i class="fa-solid ${t.icon} ${S.ui.tab === t.id ? 'text-gold-300' : ''}"></i>${t.label}
+              ${S.ui.tab === t.id ? html`<span class="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bar-gold"></span>` : ''}
             </button>`)}
         </nav>
         <div class="flex items-center gap-2 shrink-0">
           <span class="hidden sm:inline-flex">${who}</span>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="logout" title="로그아웃"><i class="fa-solid fa-arrow-right-from-bracket"></i><span class="hidden sm:inline">로그아웃</span></button>
+          <button type="button" class="btn btn-sm text-white/60 hover:text-white hover:bg-white/10" data-action="logout" title="로그아웃"><i class="fa-solid fa-arrow-right-from-bracket"></i><span class="hidden sm:inline">로그아웃</span></button>
         </div>
       </div>
     </header>
@@ -71,7 +74,8 @@ function appShell(content) {
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)]">
       <div class="grid" style="grid-template-columns: repeat(${tabs.length}, minmax(0, 1fr))">
         ${tabs.map((t) => html`
-          <button type="button" class="flex flex-col items-center gap-1 py-2.5 text-xs font-medium ${S.ui.tab === t.id ? 'text-indigo-600' : 'text-slate-500'}" data-action="tab" data-tab="${t.id}">
+          <button type="button" class="relative flex flex-col items-center gap-1 py-2.5 text-xs ${S.ui.tab === t.id ? 'text-night-900 font-bold' : 'text-slate-500 font-medium'}" data-action="tab" data-tab="${t.id}">
+            ${S.ui.tab === t.id ? html`<span class="absolute top-0 inset-x-[28%] h-[3px] rounded-b-full bar-mint"></span>` : ''}
             <i class="fa-solid ${t.icon} text-lg"></i>${t.short}
           </button>`)}
       </div>

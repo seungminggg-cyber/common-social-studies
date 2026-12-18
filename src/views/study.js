@@ -2,7 +2,8 @@
 import { doc, setDoc, deleteDoc, increment } from 'firebase/firestore';
 import { db } from '../firebase.js';
 import { S, refresh, savePref, schoolName, teacherName } from '../store.js';
-import { html } from '../lib/html.js';
+import { html, raw } from '../lib/html.js';
+import { nightSky, crystalLeaf } from '../lib/art.js';
 import { dateKey, todayKey, prettyDate, toast, copyText, newId, clampNumber } from '../lib/util.js';
 import { pomo, remainingMs, formatMs, toggle, reset, switchPhase, setDurations } from '../pomodoro.js';
 import { SOUNDS, sound, playSound, setRainDensity, setVolume, unlockAudio } from '../audio.js';
@@ -174,17 +175,18 @@ function timerSection() {
         <div class="flex flex-wrap gap-1.5">${preset(25, 5)}${preset(50, 10)}${preset(100, 20)}</div>
       </div>
 
-      <div class="rounded-2xl ${isFocus ? 'bg-slate-900' : 'bg-emerald-900'} text-white p-6 text-center space-y-4">
-        <span id="pomo-phase" class="chip ${isFocus ? 'bg-indigo-500' : 'bg-emerald-500'} text-white">${isFocus ? '집중 시간' : '휴식 시간'}${running ? '' : ' · 대기'}</span>
-        <div id="pomo-display" class="text-6xl sm:text-7xl font-bold tabular-nums tracking-wider">${formatMs(remainingMs())}</div>
-        <div class="flex justify-center gap-2">
-          <button type="button" class="btn ${running ? 'bg-white/15 hover:bg-white/25' : 'bg-indigo-500 hover:bg-indigo-400'} text-white px-8" data-action="pomo-toggle">
+      <div class="${isFocus ? 'night-panel' : 'deep-panel'} p-6 text-center space-y-4">
+        <div class="pointer-events-none absolute inset-0">${raw(isFocus ? nightSky({ id: 'pm', w: 600, h: 260, stars: 60, meteors: 2, seed: 41, cls: 'w-full h-full' }) : crystalLeaf({ id: 'pml', cls: 'absolute right-4 top-4 h-[85%] w-auto opacity-40' }))}</div>
+        <span id="pomo-phase" class="relative ${isFocus ? 'tag-gold' : 'tag-mint'}">${isFocus ? '집중 시간' : '휴식 시간'}${running ? '' : ' · 대기'}</span>
+        <div id="pomo-display" class="relative text-6xl sm:text-7xl font-bold tabular-nums tracking-wider">${formatMs(remainingMs())}</div>
+        <div class="relative flex justify-center gap-2">
+          <button type="button" class="btn ${running ? 'bg-white/15 hover:bg-white/25 text-white' : 'bg-gold-300 hover:bg-gold-200 text-night-950'} px-8" data-action="pomo-toggle">
             <i class="fa-solid ${running ? 'fa-pause' : 'fa-play'}"></i>${running ? '일시정지' : '시작'}
           </button>
           <button type="button" class="btn bg-white/10 hover:bg-white/20 text-white" data-action="pomo-switch">${isFocus ? '휴식으로' : '집중으로'}</button>
           <button type="button" class="btn bg-white/10 hover:bg-white/20 text-white" data-action="pomo-reset" aria-label="초기화"><i class="fa-solid fa-rotate-left"></i></button>
         </div>
-        <p class="text-sm text-slate-300">오늘 완주한 집중 시간 <b class="text-amber-300">${dayData(S.todayKey).pomo}회</b></p>
+        <p class="relative text-sm text-white/70">오늘 완주한 집중 시간 <b class="text-gold-300">${dayData(S.todayKey).pomo}회</b></p>
       </div>
 
       <div class="grid grid-cols-2 gap-3 max-w-sm">
