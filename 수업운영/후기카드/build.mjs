@@ -1,4 +1,4 @@
-// 한 학기 돌아보기 카드 → PDF(A4 양면 2쪽) + 미리보기 PNG
+// 내신 정규반 돌아보기 카드 → PDF(A4 한 쪽) + 미리보기 PNG
 // 만들기: NODE_PATH=/opt/node-tools/node_modules node 수업운영/후기카드/build.mjs   → 수업운영/후기카드/out/ (playwright가 전역에 있을 때)
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -23,7 +23,7 @@ const over = await page.evaluate(() => [...document.querySelectorAll('.page')].m
 }));
 console.log('쪽별 아래 여백(px):', over);
 
-await page.pdf({ path: join(out, '한학기-돌아보기-카드.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
+await page.pdf({ path: join(out, '내신정규반-돌아보기-카드.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
 const pages = await page.$$('.page');
 for (let i = 0; i < pages.length; i++) await pages[i].screenshot({ path: join(out, `미리보기-${i + 1}.png`) });
 await browser.close();
