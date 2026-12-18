@@ -1,11 +1,13 @@
 // 홈 탭: 앱을 열면 가장 먼저 보이는 화면
 // 학생: 오늘의 한마디, 시험 D-Day, 오늘 할 일, 공지 모아보기
-// 강사: 오늘의 한마디, 승인 대기 알림, 학교별 시험 일정, 공지 미리보기
-import { S, refresh, savePref, schoolName, teacherName } from '../store.js';
+// 강사: 오늘의 한마디, 승인 대기 알림, 이번 주 진도·주간 테스트, 학교별 시험 일정, 공지 미리보기
+import {
+  S, refresh, savePref, schoolName, teacherName, activeSchools,
+} from '../store.js';
 import { html } from '../lib/html.js';
 import { ddayText, prettyDate, todayKey, parseDateKey } from '../lib/util.js';
 import { quoteOfToday } from '../quotes.js';
-import { todaysQuizzes } from '../lib/daily.js';
+import { todaysQuizzes, progressOf, progressLabel } from '../lib/daily.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -62,7 +64,7 @@ function todoItem({ icon, color, title, detail, done, tab, sub }) {
 
 function todoCard() {
   const answers = S.today?.answers || {};
-  const daily = todaysQuizzes(S.quizzes, S.config?.dailySubject);
+  const daily = todaysQuizzes(S.quizzes, S.config);
   const total = daily.length;
   const solved = daily.filter((q) => answers[q.id] !== undefined).length;
   const videos = S.school.videos;
@@ -161,10 +163,29 @@ function studentHome() {
   `;
 }
 
+// 강사 홈: 이번 주 진도와 최근 주간 테스트
+function weekCard() {
+  const prog = progressOf(S.config);
+  const latest = (S.t.tests || [])[0];
+  const answered = latest ? Object.values(latest.answers || {}).filter((a) => Array.isArray(a) && a.some(Boolean)).length : 0;
+  return html`
+    <section class="card space-y-3">
+      <h2 class="card-title"><i class="fa-solid fa-route text-indigo-500"></i>이번 주 수업</h2>
+      <div class="rounded-xl bg-indigo-50 p-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-sm"><b>${prog ? `${prog.week ? `${prog.week}주차 · ` : ''}${progressLabel(S.config)}` : '진도 설정 안 함'}</b><span class="block text-xs text-slate-500">학생 '오늘의 10문제' 출제 범위</span></span>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="go" data-tab="admin" data-sub="settings"><i class="fa-solid fa-sliders"></i>진도 바꾸기</button>
+      </div>
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-sm">${latest ? html`<b>${latest.title}</b> <span class="text-slate-500">${prettyDate(latest.date)}</span><span class="block text-xs text-slate-500">답 입력 ${answered}명 · ${latest.publishedAt ? '학생 앱에 공개됨' : '아직 공개 안 함'}</span>` : html`<b>주간 테스트</b><span class="block text-xs text-slate-500">종이 시험 답을 넣으면 학부모 분석 리포트를 만들어요.</span>`}</span>
+        <button type="button" class="btn btn-primary btn-sm" data-action="go" data-tab="admin" data-sub="tests"><i class="fa-solid fa-magnifying-glass-chart"></i>${latest ? '분석·리포트' : '테스트 만들기'}</button>
+      </div>
+    </section>`;
+}
+
 function teacherHome() {
   const waiting = S.t.users.filter((u) => u.status !== 'approved');
   const students = S.t.users.filter((u) => u.status === 'approved');
-  const exams = S.schools
+  const exams = activeSchools()
     .filter((s) => s.examDate && ddayText(s.examDate) !== '시험 종료')
     .sort((a, b) => String(a.examDate).localeCompare(String(b.examDate)));
   const c = S.config || {};
@@ -194,13 +215,14 @@ function teacherHome() {
           </section>
         </div>
         <div class="space-y-5">
+          ${weekCard()}
           <section class="card space-y-3">
             <div class="flex items-center justify-between gap-2">
               <h2 class="card-title"><i class="fa-solid fa-users text-indigo-500"></i>수강생 ${students.length}명</h2>
               <button type="button" class="btn btn-primary btn-sm" data-action="go" data-tab="admin" data-sub="dashboard"><i class="fa-solid fa-chart-column"></i>현황판 보기</button>
             </div>
             <ul class="divide-y divide-slate-100 text-sm">
-              ${S.schools.map((s) => html`
+              ${activeSchools().map((s) => html`
                 <li class="py-2 flex justify-between"><span>${s.name}</span><span class="text-slate-500">${students.filter((u) => u.schoolId === s.id).length}명</span></li>`)}
             </ul>
           </section>

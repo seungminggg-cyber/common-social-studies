@@ -41,6 +41,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'users/wait'), { name: '박대기', schoolId: 'a', status: 'pending' });
     await setDoc(doc(db, 'reports/stuA'), { homeworkRate: 90, scores: [] });
     await setDoc(doc(db, 'reports/stuB'), { homeworkRate: 80, scores: [] });
+    await setDoc(doc(db, 'tests/t1'), { title: '1주차', answers: { stuA: ['1', '2'] } });
   });
 });
 
@@ -128,6 +129,17 @@ test('학생은 퀴즈·학교 정보·앱 설정을 수정할 수 없다', asyn
   await assertFails(setDoc(doc(as('stuA'), 'quizzes/q2'), { question: '가짜' }));
   await assertFails(updateDoc(doc(as('stuA'), 'schools/a'), { notice: '휴강!' }));
   await assertFails(setDoc(doc(as('stuA'), 'config/app'), { appTitle: '해킹' }));
+});
+
+test('주간 테스트(문항·학생 답)는 강사만 보고 쓸 수 있다', async () => {
+  await assertFails(getDoc(doc(as('stuA'), 'tests/t1')));
+  await assertFails(getDocs(collection(as('stuA'), 'tests')));
+  await assertFails(setDoc(doc(as('stuA'), 'tests/t2'), { title: '가짜' }));
+  await assertFails(getDoc(doc(anon(), 'tests/t1')));
+  const t = as('teacher');
+  await assertSucceeds(getDocs(collection(t, 'tests')));
+  await assertSucceeds(setDoc(doc(t, 'tests/t2'), { title: '2주차', items: [] }));
+  await assertSucceeds(deleteDoc(doc(t, 'tests/t2')));
 });
 
 test('강사는 모든 학생 정보와 성적을 관리할 수 있다', async () => {

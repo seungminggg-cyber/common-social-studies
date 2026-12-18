@@ -141,5 +141,11 @@ service cloud.firestore {
       allow read: if isTeacher() || isOwner(uid);
       allow write: if isTeacher();
     }
+
+    // 주간 테스트(종이 시험) 문항 정보·학생 답·분석: 강사만
+    // 학생에게는 강사가 공개한 자기 결과 요약만 reports/{uid} 에 들어가요.
+    match /tests/{testId} {
+      allow read, write: if isTeacher();
+    }
   }
 }

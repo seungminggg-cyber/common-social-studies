@@ -22,7 +22,7 @@ npm install
 npm run build                 # 배포용 빌드 (dist/)
 npm run dev:emu               # 에뮬레이터에 연결해서 실행 (VITE_USE_EMULATOR=1)
 node tests/check-packs.mjs    # 문제 팩 형식 검사
-npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only firestore "npm run test:rules"   # 보안 규칙 테스트 (12개)
+npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only firestore "npm run test:rules"   # 보안 규칙 테스트 (13개)
 ```
 - 화면 테스트: 에뮬레이터(`emulators:start --project common-social-studies --only auth,firestore`) + `dev:emu`를 켜고 Playwright로 강사·학생 흐름을 돌린다.
   - 강사 계정은 Auth 에뮬레이터 REST로 만들고 `admins/{uid}` 문서를 `Authorization: Bearer owner`로 넣는다.
@@ -35,7 +35,9 @@ npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only fi
   - 폼 안의 입력값은 `lib/drafts.js`에 임시 저장되어, 실시간 데이터로 화면이 다시 그려져도 지워지지 않는다.
 - `src/lib/html.js` — `html` 태그 템플릿이 모든 값을 **자동 이스케이프**한다(XSS 방지). 검증된 HTML만 `raw()`로 넣는다. 속성 문자열을 조건부로 넣을 때도 `raw('data-action="..."')`처럼 써야 한다.
 - `src/store.js` — 전역 상태 `S`, Firestore 실시간 리스너, 역할(teacher/student/pending/new) 판별, 문제·카드 합치기(`mergeContent`).
-- `src/views/` — home, quiz, school, study, teacher(강사 관리), dashboard(현황판), review(문제 검토·수정), auth.
+- `src/views/` — home, quiz, school, study, teacher(강사 관리), dashboard(현황판), review(문제 검토·수정), tests(주간 테스트·학부모 리포트), auth.
+- `src/lib/testAnalysis.js` — 종이 주간 테스트 채점·문항 분석·학생별 강점/보완점/학습 처방(화면과 무관, node로 검사 가능).
+- `src/lib/daily.js` — 오늘의 10문제. `config/app.progress`(강사가 고른 진도 주차: focus=이번 주 대단원, taught=배운 대단원)가 있으면 이번 주 단원 위주 + 배운 단원 복습으로 출제. 10주 진도표는 `WEEK_PLAN`.
 - `src/content/` — **기본 문제 팩**(통합사회1 Ⅰ~Ⅴ, 통합사회2 Ⅰ~Ⅴ). `index.js`의 `PACKS`에 등록. `build.js`의 `makePack`으로 만든다.
 - `src/audio.js` — 집중 사운드(Web Audio로 합성). `src/pomodoro.js` — 끝나는 시각 기준 타이머.
 - `src/packs.js` — 강사 로그인 시 한 번 실행되는 데이터 정리(이전 방식으로 Firestore에 복사된 팩 문서 삭제, 강사가 만든 문제에 `custom` 표시). `config/app.contentV2`로 완료 여부 기록.
@@ -43,10 +45,11 @@ npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only fi
 
 ## Firestore 데이터 구조
 - `admins/{uid}` — 강사 계정 표시. 앱에서 만들 수 없고 Firebase 콘솔에서만 추가.
-- `config/app` — 앱 이름, 공지, `teacherName`, `dailySubject`(오늘의 문제 과목), `deletedPackItems`(강사가 지운 팩 문제 ID), `contentV2`.
-- `schools/{id}` (+ `videos/{vid}/summaries/{uid}`, `materials`, `intels`) — 학교 정보, 시험(`examName`, `examDate`), 영상, 자료, 제보.
+- `config/app` — 앱 이름, 공지, `teacherName`, `dailySubject`(진도 설정을 안 쓸 때 오늘의 문제 과목), `progress`({week, focus, taught}), `deletedPackItems`(강사가 지운 팩 문제 ID), `contentV2`.
+- `schools/{id}` (+ `videos/{vid}/summaries/{uid}`, `materials`, `intels`) — 학교(=반) 정보, 시험(`examName`, `examDate`), 영상, 자료, 제보. `hidden: true`면 가입 화면·강사 목록에서 숨김(학생이 있으면 강사 화면엔 보임).
 - `users/{uid}` — 학생(`name`, `schoolId`, `status: pending|approved`, `retryCards`). 하위 `days/{yyyy-mm-dd}`(퀴즈 답, 플래너, 뽀모도로 수), `weak/{quizId}`(오답 노트).
-- `reports/{uid}` — 강사만 쓰는 성적(`scores[{week, score, avg}]`), 숙제율, 코멘트.
+- `reports/{uid}` — 강사만 쓰는 성적(`scores[{week, score, avg, testId?}]`), 숙제율, 코멘트, `tests.{testId}`(강사가 공개한 주간 테스트 분석 요약 — 학생 '성적·오답'에 보임).
+- `tests/{id}` — **강사만** 읽고 쓰는 종이 주간 테스트: `items[{no, answer, kind, points, unit, level, type, concept}]`, `answers{uid: [...]}`, `comments{uid}`, `publishedAt`. 학부모 리포트는 인쇄/PDF(`S.ui.printReport` → main.js가 리포트만 그림)와 문자용 요약 복사.
 - `quizzes`, `cards` — **강사가 직접 만든 것(`custom: true`)과 고친 것(`edited: true`)만** 저장. 기본 문제는 앱 번들에서 읽는다.
 - 보안 규칙: `firestore.rules`. 바꾸면 테스트(`tests/rules.test.js`)도 함께 고치고, 강사에게 Firebase 콘솔 규칙 탭에 붙여넣어 달라고 안내해야 한다(자동 배포되지 않음).
 
@@ -118,3 +121,10 @@ npx -y firebase-tools@13.29.1 emulators:exec --project demo-rules-test --only fi
 - **2028 예시문항 완전 분석 특강 교재(2026-11-06, 브랜치 `claude/sample-lecture`, 폴더 `기출변형/특강/`)**: 예시문항 25문항을 7유형(사상가 한 명·두 사상가 비교·지도 기후·통계 그래프·계산·사료 문서·수업 장면 사례)으로 묶어 출제 의도→풀이 순서→문항 분석 카드(원문 대신 새로 쓴 요약)→함정 선지→연습 38문항, 끝에 예시문항과 단원·배점·형식이 같은 쌍둥이 세트 25문항. 63문항 모두 정답 가리고 다시 풀기 일치. `node 기출변형/특강/build.mjs`(학생용 49쪽·교사용 73쪽·정답과 해설 12쪽), `python3 특강/hwpx_sp.py …`(한글), 검사는 `tools/*.mjs sp`. 진행 기록 `기출변형/특강/진행.md`. 표지는 옛 표지(완성본 표지는 따로 요청).
   - 2026-11-07 강사 요청으로 **개념서 단원 순서**로 다시 구성: 00 한눈에 → 풀이 전략 7가지(짧게) → 통합사회1 Ⅰ~Ⅴ·통합사회2 Ⅰ~Ⅴ마다 출제 포인트·문항 분석 카드(“전략 NN” 표시)·연습 문항 → 쌍둥이 세트. Ⅰ단원(예시문항 없음)은 학평 1번 안내 + 연습 2문항(`p-H.js`). 학생용 54쪽·교사용 73쪽. **책 속 설명은 ‘-이다/-한다’ 말투**(‘-하자’ 쓰지 않음, 쪽 메모 칸 문구도 특강 빌드에서 바꿈).
   - 2026-11-07 **강의용(평가원 원문 수록)**: `python3 -I 기출변형/특강/crop-orig.py <예시문항 문제지 PDF> <저장소 밖 폴더>`로 25문항 원문 그림을 잘라 `SP_ORIG=<폴더> node 특강/build.mjs lecture` → 분석 카드 왼쪽에 원문, 오른쪽에 단서·풀이·함정(교사용은 판서 노트). 강의용 학생용 65쪽·교사용 74쪽, 한글 파일도 원문 그림 포함. **원문 그림·결과물은 저작권 때문에 저장소에 올리지 않는다**(코드만 커밋).
+
+## 김포 너를위한 메이트 학원 겨울 특강 (2026-12~)
+- 반: '예비고1 통합사회 특강 1반'(학생 4명), 주 1회 3시간, 수업 중에는 앱을 쓰지 않음. 주간 테스트는 종이로 보고 강사가 답을 앱에 입력.
+- 진도: 통합사회1 4주(1주차 Ⅰ+Ⅱ, Ⅲ, Ⅳ, Ⅴ) + 통합사회2 6주(Ⅰ, Ⅱ, Ⅲ 2주, Ⅳ, Ⅴ). 강사 관리 → 설정에서 주차를 고르면 오늘의 10문제가 따라감.
+- 주간 테스트 흐름(강사 관리 → 주간 테스트): ① 문항 정보(AI 문항 분석 명령어 복사 → 시험지 PDF와 함께 Claude/제미나이에 → 결과 붙여넣기) ② 학생 답 ③ 분석(문항별 정답률·고른 오답·단원/유형/난이도) ④ 학부모 리포트(인쇄/PDF, 문자 요약, 학생 앱에 공개 → 성적 그래프에도 100점 환산으로 반영).
+- 2026-12-18 조사한 대형 학원 앱 기능 중 다음 후보: 과제 카드, 오답 반복 복습(1·3·7일), 질문하기, 순공 시간, 통사2 Ⅲ~Ⅴ 단원 이름 맞추기.
+

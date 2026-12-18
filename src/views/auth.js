@@ -142,7 +142,7 @@ export function loginView() {
 }
 
 export function profileSetupView() {
-  const noSchools = S.schoolsLoaded && S.schools.length === 0;
+  const noSchools = S.schoolsLoaded && S.schools.filter((s) => !s.hidden).length === 0;
   return shell(html`
     <div class="card space-y-5">
       <div>
@@ -156,10 +156,10 @@ export function profileSetupView() {
             <input class="input" id="pf-name" name="name" maxlength="20" placeholder="실명을 입력하세요" required />
           </div>
           <div>
-            <label class="label" for="pf-school">학교</label>
+            <label class="label" for="pf-school">학교 / 반</label>
             <select class="input" id="pf-school" name="schoolId" required>
-              <option value="">학교 선택</option>
-              ${S.schools.map((s) => html`<option value="${s.id}">${s.name}</option>`)}
+              <option value="">학교·반 선택</option>
+              ${S.schools.filter((s) => !s.hidden).map((s) => html`<option value="${s.id}">${s.name}</option>`)}
             </select>
           </div>
           <button class="btn btn-primary w-full py-3" ${S.ui.busy ? 'disabled' : ''}>가입 신청하기</button>

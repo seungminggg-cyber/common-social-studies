@@ -85,7 +85,7 @@ export function refresh() {
 // ---------- 실시간 연결 관리 ----------
 const subs = new Map();
 
-function listen(key, ref, onData) {
+function listen(key, ref, onData, onError) {
   stop(key);
   const unsub = onSnapshot(
     ref,
@@ -95,6 +95,10 @@ function listen(key, ref, onData) {
     },
     (err) => {
       console.warn(`[${key}]`, err.code || err.message);
+      if (onError) {
+        onError(err);
+        refresh();
+      }
     },
   );
   subs.set(key, unsub);
@@ -199,7 +203,7 @@ function setRole(next) {
   S.days = {};
   S.daysRange = '';
   S.school = { id: '', videos: [], materials: [], intels: [], summaries: {}, loaded: false };
-  S.t = { users: [], reports: {} };
+  S.t = { users: [], reports: {}, tests: [] };
   if (!next) return;
 
   const uid = S.user.uid;
@@ -222,6 +226,14 @@ function setRole(next) {
     });
     listen('r:reports', collection(db, 'reports'), (snap) => {
       S.t.reports = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+    });
+    // 주간 테스트 (강사만). 새 보안 규칙을 붙여넣기 전이면 권한 오류 → 안내 카드
+    listen('r:tests', collection(db, 'tests'), (snap) => {
+      S.t.tests = list(snap).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.createdAt || 0) - (a.createdAt || 0));
+      S.t.testsLoaded = true;
+      S.t.testsError = '';
+    }, (err) => {
+      S.t.testsError = err.code || 'error';
     });
   }
 
@@ -304,6 +316,12 @@ function watchSchool(id) {
 }
 
 // ---------- 자주 쓰는 계산 ----------
+// 숨긴 학교(반)는 가입 화면과 목록에서 빼요. 강사 화면에서는 학생이 남아 있는 곳만 계속 보여요.
+export function activeSchools(keepId = '') {
+  const used = new Set(S.role === 'teacher' ? S.t.users.map((u) => u.schoolId) : []);
+  return S.schools.filter((s) => !s.hidden || s.id === keepId || used.has(s.id));
+}
+
 export function schoolName(id) {
   return S.schools.find((s) => s.id === id)?.name || '';
 }

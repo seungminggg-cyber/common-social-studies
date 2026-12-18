@@ -113,13 +113,41 @@ input[type='range'] {
   @apply bg-rose-600;
 }
 
-/* 오답 시험지 인쇄: 시험지 부분만 인쇄 */
+/* 학부모 리포트 인쇄 (A4, 학생마다 새 쪽) */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+#report-print .report-page {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  #report-print .page-break {
+    break-after: page;
+  }
+  #report-print .report-page {
+    border: none !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  #report-print section,
+  #report-print table tr {
+    break-inside: avoid;
+  }
+}
+/* 인쇄할 때 시험지·리포트 부분만 보이게 */
 @media print {
   body * {
     visibility: hidden;
   }
   #print-sheet,
-  #print-sheet * {
+  #print-sheet *,
+  #report-print,
+  #report-print * {
     visibility: visible;
   }
   #print-sheet {

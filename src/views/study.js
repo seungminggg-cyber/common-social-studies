@@ -6,6 +6,7 @@ import { html } from '../lib/html.js';
 import { dateKey, todayKey, prettyDate, toast, copyText, newId, clampNumber } from '../lib/util.js';
 import { pomo, remainingMs, formatMs, toggle, reset, switchPhase, setDurations } from '../pomodoro.js';
 import { SOUNDS, sound, playSound, setRainDensity, setVolume, unlockAudio } from '../audio.js';
+import { myTestsSection } from './tests.js';
 
 const SUBJECTS = ['통합사회', '국어', '영어', '수학', '탐구', '수행평가', '기타'];
 
@@ -325,7 +326,7 @@ export function studyView() {
       </div>
       ${tab === 'planner' ? plannerSection() : ''}
       ${tab === 'timer' ? timerSection() : ''}
-      ${tab === 'report' ? html`<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">${scoreSection()}${weakSection()}</div>` : ''}
+      ${tab === 'report' ? html`<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">${scoreSection()}${weakSection()}</div>${myTestsSection()}` : ''}
     </div>
   `;
 }

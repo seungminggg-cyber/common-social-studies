@@ -17,9 +17,10 @@ import { dashboardActions } from './views/dashboard.js';
 import { installBanner, installActions, registerServiceWorker } from './install.js';
 import { syncPacks } from './packs.js';
 import { reviewActions } from './views/review.js';
+import { testsActions, printReportView } from './views/tests.js';
 
 const actions = {
-  ...authActions, ...quizActions, ...schoolActions, ...studyActions, ...teacherActions, ...dashboardActions, ...installActions, ...homeActions, ...reviewActions,
+  ...authActions, ...quizActions, ...schoolActions, ...studyActions, ...teacherActions, ...dashboardActions, ...installActions, ...homeActions, ...reviewActions, ...testsActions,
   tab: (el) => {
     S.ui.tab = el.dataset.tab;
     refresh();
@@ -84,6 +85,8 @@ function view() {
   if (!S.role) return loadingView();
   if (S.role === 'new') return profileSetupView();
   if (S.role === 'pending') return pendingView();
+  // 학부모 리포트 인쇄: 리포트만 그림
+  if (S.role === 'teacher' && S.ui.printReport) return printReportView();
 
   const ids = tabsFor().map((t) => t.id);
   if (!ids.includes(S.ui.tab)) S.ui.tab = 'home';
@@ -195,6 +198,10 @@ document.addEventListener('change', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && S.ui.printMode) {
     S.ui.printMode = '';
+    refresh();
+  }
+  if (e.key === 'Escape' && S.ui.printReport) {
+    S.ui.printReport = null;
     refresh();
   }
 });

@@ -3,12 +3,20 @@ import {
   doc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, writeBatch,
 } from 'firebase/firestore';
 import { db } from '../firebase.js';
-import { S, refresh, savePref, schoolName, teacherName } from '../store.js';
+import {
+  S, refresh, savePref, schoolName, teacherName, activeSchools,
+} from '../store.js';
 import { html } from '../lib/html.js';
 import { toast, copyText, safeUrl, youtubeId, clampNumber, ddayText, todayKey } from '../lib/util.js';
 import { seedSampleData } from '../seed.js';
-import { dashboardView } from './dashboard.js';
-import { unitList } from '../lib/daily.js';
+import {
+  dashboardView, activityOf, activityText, loadDashboard,
+} from './dashboard.js';
+import { testsView } from './tests.js';
+import {
+  unitList, chapterList, chapterKey, chapterLabel, progressOf, progressLabel, weekPreset, WEEK_PLAN,
+  todaysQuizzes,
+} from '../lib/daily.js';
 import { reviewView, removeContent } from './review.js';
 
 const approved = () => S.t.users.filter((u) => u.status === 'approved');
@@ -19,7 +27,7 @@ const scoresOf = (uid) => (Array.isArray(reportOf(uid).scores) ? reportOf(uid).s
 function schoolOptions(selected, { withAll = false, allLabel = '전체 학교' } = {}) {
   return html`
     ${withAll ? html`<option value="" ${!selected ? 'selected' : ''}>${allLabel}</option>` : ''}
-    ${S.schools.map((s) => html`<option value="${s.id}" ${s.id === selected ? 'selected' : ''}>${s.name}</option>`)}
+    ${activeSchools(selected).map((s) => html`<option value="${s.id}" ${s.id === selected ? 'selected' : ''}>${s.name}</option>`)}
   `;
 }
 
@@ -140,6 +148,8 @@ function rosterCard() {
 }
 
 function studentsTab() {
+  // 학부모 문자에 넣을 앱 학습 기록을 미리 불러와 둠 (열 때 한 번만)
+  if (!S.t.dash && S.t.usersLoaded && S.schoolsLoaded) loadDashboard();
   return html`
     ${pendingCard()}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -154,7 +164,7 @@ function schoolTabs() {
   return html`
     <div class="flex flex-wrap gap-2 items-center">
       ${S.schools.map((s) => html`
-        <button type="button" class="btn btn-sm ${s.id === S.ui.schoolId ? 'btn-primary' : 'btn-secondary'}" data-action="pick-school" data-id="${s.id}">${s.name}</button>`)}
+        <button type="button" class="btn btn-sm ${s.id === S.ui.schoolId ? 'btn-primary' : 'btn-secondary'} ${s.hidden ? 'opacity-60' : ''}" data-action="pick-school" data-id="${s.id}">${s.hidden ? html`<i class="fa-regular fa-eye-slash"></i>` : ''}${s.name}</button>`)}
       <form class="flex gap-1.5" data-submit="add-school">
         <input class="input !py-1.5 !w-32" id="new-school" name="name" maxlength="20" placeholder="새 학교 이름" />
         <button class="btn btn-secondary btn-sm"><i class="fa-solid fa-plus"></i>추가</button>
@@ -173,7 +183,13 @@ function schoolInfoCard(sch) {
   const dday = ddayText(sch.examDate);
   return html`
     <section class="card space-y-4">
-      <h2 class="card-title"><i class="fa-solid fa-school text-indigo-500"></i>${sch.name} 기본 정보</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="card-title"><i class="fa-solid fa-school text-indigo-500"></i>${sch.name} 기본 정보</h2>
+        <button type="button" class="btn btn-sm ${sch.hidden ? 'btn-primary' : 'btn-secondary'}" data-action="toggle-school-hidden" data-id="${id}">
+          <i class="fa-regular ${sch.hidden ? 'fa-eye' : 'fa-eye-slash'}"></i>${sch.hidden ? '다시 보이기' : '가입 화면에서 숨기기'}
+        </button>
+      </div>
+      ${sch.hidden ? html`<p class="text-sm rounded-xl bg-slate-100 text-slate-600 px-3 py-2">숨긴 학교·반이에요. 가입 화면과 학교 목록에 나오지 않아요. (이미 속한 학생은 그대로 쓸 수 있어요)</p>` : ''}
       <form class="space-y-3" data-submit="save-school" data-id="${id}">
         <div class="grid grid-cols-2 gap-3">
           ${field('name', '학교 이름', 'maxlength="20" required')}
@@ -300,9 +316,9 @@ function examCard() {
         <h2 class="card-title"><i class="fa-regular fa-calendar text-rose-500"></i>시험 일정</h2>
         <p class="card-desc">고치면 바로 저장되고, 학생 홈의 D-Day와 강사 홈의 "다가오는 시험"에 반영돼요.</p>
       </div>
-      ${S.schools.length === 0 ? html`<div class="empty">학교가 없어요.</div>` : html`
+      ${activeSchools().length === 0 ? html`<div class="empty">학교가 없어요.</div>` : html`
         <ul class="divide-y divide-slate-100">
-          ${S.schools.map((s) => {
+          ${activeSchools().map((s) => {
             const d = ddayText(s.examDate);
             return html`
               <li class="py-2.5 grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
@@ -463,6 +479,57 @@ const GEMINI_PROMPT = `고등학교 통합사회 내신 대비용 문제를 만�
 OX | 단원명 | 문제지문 | O또는X | 해설
 BLANK | 단원명 | 빈칸이 [    ] 로 표시된 지문 | 정답 | 초성힌트`;
 
+// 진도 맞춤 출제: 배운 대단원·이번 주 대단원 정하기
+function progressCard() {
+  const c = S.config || {};
+  const p = progressOf(c);
+  const chapters = chapterList(S.quizzes, S.cards);
+  const state = (key) => (p?.focus.has(key) ? 'focus' : p?.taught.has(key) ? 'taught' : 'none');
+  const count = (key, type) => S.quizzes.filter((q) => q.type === type && chapterKey(q) === key).length;
+  const today = p ? todaysQuizzes(S.quizzes, c) : [];
+  const fromFocus = today.filter((q) => p?.focus.has(chapterKey(q))).length;
+  const stateBtn = (key, value, label) => html`
+    <button type="button" class="seg-btn !py-1 !text-xs ${state(key) === value ? 'active' : ''}" data-action="set-chapter" data-key="${key}" data-state="${value}">${label}</button>`;
+  return html`
+    <section class="card space-y-4 lg:col-span-2 border-indigo-300">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 class="card-title"><i class="fa-solid fa-route text-indigo-500"></i>진도에 맞춘 오늘의 10문제</h2>
+          <p class="card-desc">수업한 단원만 나오게 해요. <b>이번 주</b> 단원에서 6문제, 지난 단원 <b>복습</b>에서 4문제가 나오고, 오늘의 1분 개념·암기 카드도 같은 범위로 나와요. 단원별 풀기는 학생이 언제든 모든 단원을 볼 수 있어요.</p>
+        </div>
+        ${p ? html`<button type="button" class="btn btn-ghost btn-sm" data-action="progress-off"><i class="fa-solid fa-power-off"></i>진도 설정 끄기</button>` : ''}
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="text-sm font-semibold text-slate-700" for="progress-week">주차로 한 번에 설정</label>
+        <select class="input !w-auto" id="progress-week" data-change="set-week" aria-label="주차">
+          <option value="">주차 고르기</option>
+          ${WEEK_PLAN.map((keys, i) => html`<option value="${i + 1}" ${p?.week === i + 1 ? 'selected' : ''}>${i + 1}주차 · ${keys.map(chapterLabel).join('·')}${i === 7 ? ' (2주째)' : ''}</option>`)}
+        </select>
+        <span class="text-xs text-slate-500">매주 수업이 끝나면 다음 주차로 바꿔 주세요.</span>
+      </div>
+      <div class="rounded-xl ${p ? 'bg-indigo-50 text-indigo-900' : 'bg-amber-50 text-amber-900'} px-4 py-3 text-sm">
+        ${p
+          ? html`<b>지금 출제 범위:</b> ${p.week ? `${p.week}주차 · ` : ''}${progressLabel(c)} — 오늘은 이번 주 단원 ${fromFocus}문제 + 복습 ${today.length - fromFocus}문제`
+          : html`진도 설정이 꺼져 있어요. 지금은 ${c.dailySubject || '모든 과목'} 전체에서 나와서 <b>아직 배우지 않은 단원 문제도 나와요.</b>`}
+      </div>
+      <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">
+        ${chapters.map((ch) => html`
+          <li class="flex flex-wrap items-center gap-2 rounded-xl border ${state(ch.key) === 'focus' ? 'border-indigo-400 bg-indigo-50/60' : 'border-slate-200'} px-3 py-2">
+            <div class="flex-1 min-w-[10rem]">
+              <p class="text-sm font-semibold">${chapterLabel(ch.key)}. ${ch.name}</p>
+              <p class="text-xs text-slate-400">O/X ${count(ch.key, 'ox')} · 빈칸 ${count(ch.key, 'blank')}</p>
+            </div>
+            <div class="seg !p-0.5">
+              ${stateBtn(ch.key, 'none', '안 배움')}
+              ${stateBtn(ch.key, 'taught', '복습')}
+              ${stateBtn(ch.key, 'focus', '이번 주')}
+            </div>
+          </li>`)}
+      </ul>
+    </section>
+  `;
+}
+
 function settingsTab() {
   const c = S.config || {};
   const field = (key, label, placeholder = '') => html`
@@ -474,9 +541,10 @@ function settingsTab() {
   const daily = c.dailySubject || '';
   return html`
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-      <section class="card space-y-3 lg:col-span-2 border-indigo-200">
-        <h2 class="card-title"><i class="fa-solid fa-calendar-day text-indigo-500"></i>오늘의 10문제 출제 범위</h2>
-        <p class="card-desc">지금 배우는 과목만 골라 두면, 학생들의 "오늘의 10문제"와 "오늘의 1분 개념"이 그 과목에서만 나와요. 단원별 풀기는 항상 모든 과목을 볼 수 있어요.</p>
+      ${progressCard()}
+      <section class="card space-y-3 lg:col-span-2 ${progressOf(c) ? 'opacity-60' : ''}">
+        <h2 class="card-title"><i class="fa-solid fa-layer-group text-indigo-500"></i>진도 설정을 쓰지 않을 때: 과목 전체에서 출제</h2>
+        <p class="card-desc">${progressOf(c) ? '지금은 위의 진도 설정이 켜져 있어서 이 설정은 쓰이지 않아요.' : '진도 설정을 끄면 고른 과목 전체에서 매일 골고루 나와요.'}</p>
         <div class="seg max-w-lg">
           <button type="button" class="seg-btn ${!daily ? 'active' : ''}" data-action="set-daily-subject" data-subject="">전체 과목</button>
           ${subjects.map((sub) => html`<button type="button" class="seg-btn ${daily === sub ? 'active' : ''}" data-action="set-daily-subject" data-subject="${sub}">${sub}</button>`)}
@@ -529,6 +597,7 @@ export function teacherView() {
       <div class="seg overflow-x-auto">
         ${tabBtn('dashboard', '현황판')}
         ${tabBtn('students', '학생·성적', waiting ? String(waiting) : '')}
+        ${tabBtn('tests', '주간 테스트')}
         ${tabBtn('schools', '학교·영상·자료')}
         ${tabBtn('content', '퀴즈·카드 추가')}
         ${tabBtn('review', '문제 검토·수정')}
@@ -536,6 +605,7 @@ export function teacherView() {
       </div>
       ${tab === 'dashboard' ? dashboardView() : ''}
       ${tab === 'students' ? studentsTab() : ''}
+      ${tab === 'tests' ? testsView() : ''}
       ${tab === 'schools' ? schoolsTab() : ''}
       ${tab === 'content' ? contentTab() : ''}
       ${tab === 'review' ? reviewView() : ''}
@@ -565,9 +635,11 @@ function smsText(u) {
   const r = reportOf(u.id);
   const scores = scoresOf(u.id);
   const latest = scores[scores.length - 1];
+  const act = activityOf(u.id);
   return `안녕하세요 학부모님, ${schoolName(u.schoolId)} 통합사회 담당 강사 ${teacherName()}입니다.
 
 [${u.name} 학생 주간 학습 리포트]
+■ 앱 학습: ${act ? activityText(act) : '기록 없음'}
 ■ 과제 수행률: ${r.homeworkRate ?? '-'}%
 ■ 주간 테스트: ${latest ? `${latest.score}점 (반 평균 ${latest.avg ?? '-'}점)` : '아직 없음'}
 ■ 강사 코멘트: ${r.comment || '-'}
@@ -700,6 +772,11 @@ export const teacherActions = {
   'copy-sms': async (el) => {
     const u = S.t.users.find((x) => x.id === el.dataset.id);
     if (!u) return;
+    if (!S.t.dash?.loadedAt) {
+      loadDashboard();
+      toast('앱 학습 기록을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+      return;
+    }
     await copyText(smsText(u));
     toast(`${u.name} 학부모 문자를 복사했어요.`);
   },
@@ -722,6 +799,12 @@ export const teacherActions = {
     savePref('schoolId', ref.id);
     form.reset();
     toast(`${name}을(를) 추가했어요.`);
+  },
+  'toggle-school-hidden': async (el) => {
+    const sch = S.schools.find((s) => s.id === el.dataset.id);
+    if (!sch) return;
+    await updateDoc(doc(db, 'schools', sch.id), { hidden: !sch.hidden });
+    toast(sch.hidden ? `${sch.name}을(를) 다시 보이게 했어요.` : `${sch.name}을(를) 가입 화면에서 숨겼어요.`);
   },
   'exam-name': async (el) => {
     await updateDoc(doc(db, 'schools', el.dataset.id), { examName: el.value.trim() });
@@ -847,6 +930,31 @@ export const teacherActions = {
   'del-card': async (el) => {
     if (!confirm('이 카드를 삭제할까요?')) return;
     await removeContent('cards', el.dataset.id);
+  },
+
+  // 진도 설정
+  'set-week': async (el) => {
+    const week = Number(el.value);
+    if (!week) return;
+    await setDoc(doc(db, 'config', 'app'), { progress: weekPreset(week) }, { merge: true });
+    toast(`${week}주차 진도로 바꿨어요. 오늘의 10문제가 ${progressLabel({ progress: weekPreset(week) })}으로 나와요.`);
+  },
+  'set-chapter': async (el) => {
+    const p = progressOf(S.config) || { focus: new Set(), taught: new Set(), week: 0 };
+    const focus = new Set(p.focus);
+    const taught = new Set(p.taught);
+    const { key, state } = el.dataset;
+    focus.delete(key);
+    taught.delete(key);
+    if (state === 'focus') { focus.add(key); taught.add(key); }
+    if (state === 'taught') taught.add(key);
+    const progress = { week: 0, focus: [...focus], taught: [...taught] };
+    await setDoc(doc(db, 'config', 'app'), { progress: taught.size ? progress : null }, { merge: true });
+  },
+  'progress-off': async () => {
+    if (!confirm('진도 설정을 끌까요? 끄면 과목 전체에서 문제가 나와요.')) return;
+    await setDoc(doc(db, 'config', 'app'), { progress: null }, { merge: true });
+    toast('진도 설정을 껐어요.');
   },
 
   // 설정

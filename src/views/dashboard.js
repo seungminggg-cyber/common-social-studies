@@ -2,9 +2,13 @@
 // 실시간으로 계속 읽으면 무료 사용량을 많이 쓰기 때문에, 열 때와 [새로고침]을 누를 때만 불러옵니다.
 import { collection, getDocs, query, where, documentId } from 'firebase/firestore';
 import { db } from '../firebase.js';
-import { S, refresh, schoolName } from '../store.js';
+import {
+  S, refresh, schoolName, activeSchools,
+} from '../store.js';
 import { html } from '../lib/html.js';
-import { dateKey, todayKey, parseDateKey } from '../lib/util.js';
+import {
+  dateKey, todayKey, parseDateKey, isBlankCorrect,
+} from '../lib/util.js';
 
 const KOR_DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -67,6 +71,45 @@ function isActive(d) {
     || (Array.isArray(d.items) && d.items.length)
     || d.goal,
   );
+}
+
+// 학부모 리포트·문자용: 최근 7일 앱 학습 기록 (현황판 데이터를 불러온 뒤에 쓸 수 있어요)
+export function activityOf(uid) {
+  const dash = S.t.dash;
+  if (!dash?.students || !dash.dayKeys) return null;
+  const data = dash.students[uid] || { days: {}, weak: [] };
+  const qmap = new Map(S.quizzes.map((q) => [q.id, q]));
+  let answered = 0;
+  let correct = 0;
+  let quizDays = 0;
+  let pomo = 0;
+  let activeDays = 0;
+  dash.dayKeys.forEach((k) => {
+    const d = data.days[k];
+    if (isActive(d)) activeDays += 1;
+    const ans = Object.entries(d?.answers || {}).filter(([id]) => qmap.has(id));
+    if (ans.length) quizDays += 1;
+    ans.forEach(([id, choice]) => {
+      const q = qmap.get(id);
+      answered += 1;
+      if (q.type === 'ox' ? choice === q.answer : isBlankCorrect(choice, q.answer)) correct += 1;
+    });
+    pomo += Number(d?.pomo) || 0;
+  });
+  return {
+    days: dash.dayKeys.length,
+    activeDays,
+    quizDays,
+    answered,
+    rate: answered ? Math.round((correct / answered) * 100) : null,
+    pomo,
+    weak: data.weak.length,
+  };
+}
+
+export function activityText(a) {
+  if (!a) return '';
+  return `최근 ${a.days}일 중 ${a.quizDays}일 퀴즈 참여 · 푼 문제 ${a.answered}개${a.rate === null ? '' : ` (정답률 ${a.rate}%)`} · 집중 타이머 ${a.pomo}회 · 오답 노트 ${a.weak}개`;
 }
 
 function studentStats(u) {
@@ -199,7 +242,7 @@ function wrongCard(students) {
 function videoCard(students) {
   const dash = S.t.dash;
   const filter = S.ui.adminFilter;
-  const schools = S.schools.filter((s) => !filter || s.id === filter);
+  const schools = activeSchools().filter((s) => !filter || s.id === filter);
   const blocks = schools.map((sch) => {
     const members = students.filter((u) => u.schoolId === sch.id);
     const vids = (dash.videos[sch.id] || []).slice(0, 5);
@@ -244,7 +287,7 @@ export function dashboardView() {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <select class="input !w-auto" data-change="admin-filter" aria-label="학교 필터">
         <option value="" ${!filter ? 'selected' : ''}>전체 학교</option>
-        ${S.schools.map((s) => html`<option value="${s.id}" ${s.id === filter ? 'selected' : ''}>${s.name}</option>`)}
+        ${activeSchools(filter).map((s) => html`<option value="${s.id}" ${s.id === filter ? 'selected' : ''}>${s.name}</option>`)}
       </select>
       <div class="flex items-center gap-2 text-xs text-slate-500">
         ${dash?.loadedAt ? html`<span>${new Date(dash.loadedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 기준</span>` : ''}

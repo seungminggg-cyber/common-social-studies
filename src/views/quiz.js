@@ -3,7 +3,9 @@ import { doc, setDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firest
 import { db } from '../firebase.js';
 import { S, refresh } from '../store.js';
 import { html, raw, highlightBrackets } from '../lib/html.js';
-import { todaysQuizzes, todaysCards, unitGroups, DAILY_OX, DAILY_BLANK } from '../lib/daily.js';
+import {
+  todaysQuizzes, todaysCards, progressDeck, progressLabel, unitGroups, DAILY_OX, DAILY_BLANK,
+} from '../lib/daily.js';
 import { isBlankCorrect, firstAnswer, toast } from '../lib/util.js';
 
 const isStudent = () => S.role === 'student';
@@ -14,13 +16,13 @@ const retryCards = () => (isStudent() ? S.profile?.retryCards || [] : S.ui.local
 const filterValue = () => S.ui.quizFilter || 'today';
 function currentQuizzes() {
   const f = filterValue();
-  return f === 'today' ? todaysQuizzes(S.quizzes, S.config?.dailySubject) : S.quizzes.filter((q) => q.unit === f);
+  return f === 'today' ? todaysQuizzes(S.quizzes, S.config) : S.quizzes.filter((q) => q.unit === f);
 }
 
 function filterSelect() {
   const groups = unitGroups(S.quizzes, S.cards);
   const f = filterValue();
-  const daily = S.config?.dailySubject;
+  const daily = progressLabel(S.config);
   return html`
     <select class="input !py-2 font-semibold" data-change="quiz-filter" aria-label="문제 범위">
       <option value="today" ${f === 'today' ? 'selected' : ''}>오늘의 ${DAILY_OX + DAILY_BLANK}문제${daily ? ` · ${daily}` : ''} (매일 바뀌어요)</option>
@@ -143,7 +145,7 @@ function conceptCard() {
   const all = S.cards.filter((c) => c.type === 'concept');
   if (all.length === 0) return '';
   const today = filterValue() === 'today';
-  const cards = today ? todaysCards(all, 2, S.config?.dailySubject) : all.filter((c) => c.unit === filterValue());
+  const cards = today ? todaysCards(all, 2, S.config) : all.filter((c) => c.unit === filterValue());
   return html`
     <section class="card space-y-4">
       <div class="flex items-center justify-between gap-2">
@@ -171,7 +173,8 @@ function conceptCard() {
 
 function flashcard() {
   const f = filterValue();
-  const all = S.cards.filter((c) => c.type === 'flash' && (f === 'today' || c.unit === f));
+  const flash = S.cards.filter((c) => c.type === 'flash');
+  const all = f === 'today' ? progressDeck(flash, S.config) : flash.filter((c) => c.unit === f);
   const retry = retryCards();
   const deck = S.ui.fcFilter === 'retry' ? all.filter((c) => retry.includes(c.id)) : all;
   if (S.ui.fcIndex >= deck.length) S.ui.fcIndex = 0;
