@@ -50,13 +50,13 @@ export default function partII({ section, newSlide, content }) {
       notes: '너희는 언제 행복했어? 시험 끝난 날? 치킨 먹을 때? 사람마다 다르지.\n행복은 생활에서 충분한 만족감과 즐거움을 느끼는 상태야. 그런데 세 가지 특징이 있어.\n첫째, 남을 해치면서 얻은 즐거움을 행복이라 하긴 어렵지? 그래서 행복은 윤리적 문제이기도 해.\n둘째, 행복은 사람들이 바라는 삶의 목표, 이상이야.\n셋째, 행복은 이성을 가진 인간이 삶 전체를 보며 느끼는 거라서, 순간적인 쾌락이랑은 달라. "행복 = 순간적 쾌락"은 틀린 선지.' });
     mark(s, 'def'); tx(s, '생활에서 충분한 **만족감과 즐거움**을 느끼는 상태', ML, 2.25, LW, 0.65, { size: 27 });
     mark(s, 'def2'); tx(s, '무엇을 행복으로 여기는지는 사람·시대·지역마다 다름.', ML, 2.95, LW, 0.45, { size: 19, color: C.sub });
-    const T3 = [['관계 속에서 형성', '남을 해친 즐거움은 행복 아님 → **윤리적 문제**'], ['삶의 이상', '사람들이 추구하는 **삶의 목표**를 보여 줌'], ['이성을 가진 인간의 경험', '삶 전체를 보는 만족 → **순간적 쾌락과 다름**']];
+    const T3 = [['관계 속에서 형성', '남을 해친 즐거움 X → **윤리적 문제**'], ['삶의 이상', '사람들이 추구하는 **삶의 목표**'], ['이성을 가진 인간의 경험', '삶 전체의 만족 → **순간적 쾌락과 다름**']];
     T3.forEach(([t, d], i) => {
       const y = 3.75 + i * 1.0;
       mark(s, `t${i}`);
       card(s, ML, y, LW, 0.85);
-      tx(s, [r(`${i + 1}  `, { color: C.yellow }), r(t)], ML + 0.3, y, 3.4, 0.85, { size: 21, valign: 'middle' });
-      tx(s, d, ML + 3.7, y, LW - 3.9, 0.85, { size: 18, valign: 'middle', color: C.sub });
+      tx(s, [r(`${i + 1}  `, { color: C.yellow }), r(t)], ML + 0.3, y, 3.8, 0.85, { size: 21, valign: 'middle' });
+      tx(s, d, ML + 4.1, y, LW - 4.25, 0.85, { size: 18, valign: 'middle', color: C.sub });
     });
     mark(s, 'trap'); tx(s, '"행복 = 순간적인 육체적 쾌락" → **X**', ML, 6.95, LW, 0.5, { size: 21 });
     plan(s, { auto: [['def', 'rise', 500], ['def2', 'fade', 900]], clicks: [
@@ -71,7 +71,7 @@ export default function partII({ section, newSlide, content }) {
       notes: '오늘 만날 서양 사상가들을 시대 순서로 한 줄에 놓아 보자.\n고대 그리스는 이성과 덕, 헬레니즘은 전쟁이 계속되니까 흔들리지 않는 마음의 평온, 중세는 신앙, 근대는 칸트의 도덕 법칙과 벤담·밀의 쾌락.\n시대가 사상을 만든다는 것, 이게 뒤에 나오는 "행복의 기준"이랑도 이어져.' });
     const y = 3.0, x0 = ML + 0.4, x1 = W - ML - 0.4;
     mark(s, 'axis'); line(s, x0, y, x1, y, { color: C.white, w: 2.5, t: 40, arrow: true });
-    const E = [['고대 그리스', ['socrates', 'aristotle'], '이성과 덕을 갖춘 삶'], ['헬레니즘', ['epicurus', 'zeno'], '흔들리지 않는 마음의 평온'], ['중세', ['aquinas'], '신앙, 신과 하나 됨'], ['근대', ['kant', 'bentham', 'mill'], '도덕 법칙 / 쾌락의 증진']];
+    const E = [['고대 그리스', ['socrates', 'aristotle'], '이성과 덕을 갖춘 삶'], ['헬레니즘', ['epicurus', 'zeno'], '흔들리지 않는\n마음의 평온'], ['중세', ['aquinas'], '신앙, 신과 하나 됨'], ['근대', ['kant', 'bentham', 'mill'], '도덕 법칙 / 쾌락의 증진']];
     const step = (x1 - x0) / 4;
     E.forEach(([era, fs, kw], i) => {
       const cx = x0 + step * (i + 0.5);
@@ -109,7 +109,7 @@ export default function partII({ section, newSlide, content }) {
       notes: '소크라테스는 "검토하지 않는 삶은 살 가치가 없다." 참된 앎이 있으면 덕을 실천하고, 덕이 있으면 행복해. 앎, 덕, 행복이 하나야. 지덕복합일.\n아리스토텔레스는 행복을 최고선, 궁극적 목적이라고 했어. 인간만의 기능인 이성을 덕에 따라 평생 탁월하게 발휘하는 활동이 행복이야.\n차이점! 소크라테스는 알면 실천한다고 봤지만, 아리스토텔레스는 알기만 해선 부족하고 반복된 실천, 습관이 있어야 한다고 봤어.\n(썰) 아리스토텔레스는 알렉산드로스 대왕의 스승이었어. 대왕을 가르친 사람이 "하루 운동했다고 몸짱 안 된다"는 얘기를 한 거지.' });
     const fs = 1.55;
     mark(s, 'f0'); face_(s, 'socrates', ML, 1.35, fs); tx(s, '소크라테스', ML - 0.2, 1.35 + fs + 0.05, fs + 0.4, 0.45, { size: 20, color: C.yellow, align: 'center' });
-    mark(s, 'b0'); bubble(s, '날마다 덕을 이야기하고 나를 검토하는 것이 가장 큰 좋음이다.\n**검토하지 않는 삶은 살 가치가 없다.**', ML + fs + 0.4, 1.45, 7.6, 1.2, { size: 19, tail: 'l' });
+    mark(s, 'b0'); bubble(s, '날마다 덕을 이야기하고 나를 검토하는 것이 가장 큰 좋음.\n**검토하지 않는 삶은 살 가치가 없다.**', ML + fs + 0.4, 1.45, 7.6, 1.2, { size: 19, tail: 'l' });
     mark(s, 'f1'); face_(s, 'aristotle', W - ML - fs, 2.95, fs); tx(s, '아리스토텔레스', W - ML - fs - 0.45, 2.95 + fs + 0.05, fs + 0.9, 0.45, { size: 20, color: C.yellow, align: 'center' });
     mark(s, 'b1'); bubble(s, '행복은 이성을 덕에 따라 발휘하는 활동이다.\n**제비 한 마리가 봄을 만들지 못한다.**', W - ML - fs - 0.4 - 7.6, 3.05, 7.6, 1.2, { size: 19, tail: 'r' });
     const cw = (FW - 0.3) / 2, cy = 5.2, ch = 2.2;
@@ -202,7 +202,7 @@ export default function partII({ section, newSlide, content }) {
   {
     const s = content({ kicker: '03  개념 03   ●●● 최다 빈출', title: '에피쿠로스의 **욕구 정리법**', page: pg('k0303'), full: true,
       notes: '에피쿠로스는 욕구를 세 가지로 나눴어. 밥, 잠처럼 살려면 꼭 필요한 건 채워. 맛집 음식처럼 자연스럽지만 꼭 필요하진 않은 건 절제해. 명품, 명예, 권력처럼 자연스럽지도 필요하지도 않은 건 버려.\n주의! 모든 욕구를 다 버리라는 게 아니야. 필수적인 건 채워. 그리고 쾌락을 늘리는 게 아니라 고통을 없애는 데 힘써. 이걸 소극적 쾌락주의라고 해.' });
-    const B = [['채움', '자연적 · 필수적'], ['절제', '자연적 · 필수적이지 않음'], ['버림', '자연적이지도 필수적이지도 않음']];
+    const B = [['채움', '자연적 · 필수적'], ['절제', '자연적 · 필수적이지 않음'], ['버림', '자연적 X · 필수적 X']];
     const bw = (FW - 0.6) / 3, by = 4.15, bh = 2.0;
     B.forEach(([t, d], i) => {
       const x = ML + i * (bw + 0.3);
@@ -233,7 +233,7 @@ export default function partII({ section, newSlide, content }) {
     for (let i = 0; i < n; i++) { mark(s, `c${i}`); box(s, cx0 + i * gap, top, cw, h, { fill: C.card, line: C.white, lt: 35 }); }
     mark(s, 'base'); box(s, cx0 - 0.35, top + h, (n - 1) * gap + cw + 0.7, 0.22, { fill: C.card2, line: C.white, lt: 30 });
     mark(s, 'lab'); tx(s, '스토아 = 기둥이 늘어선 **지붕 있는 복도**', ML, 5.5, LW, 0.5, { size: 23 });
-    mark(s, 'who'); tx(s, [r('노예 출신 '), r('에픽테토스', { color: C.yellow }), r('  부터  '), r('로마 황제 '), r('마르쿠스 아우렐리우스', { color: C.yellow }), r('  까지')], ML, 6.25, LW, 0.5, { size: 20 });
+    mark(s, 'who'); tx(s, [r('노예 출신 '), r('에픽테토스', { color: C.yellow }), r('부터 로마 황제 '), r('마르쿠스 아우렐리우스', { color: C.yellow }), r('까지')], ML, 6.25, LW, 0.5, { size: 19 });
     mark(s, 'link'); tx(s, '→ "나에게 **달린 것**과 **달리지 않은 것**을 구별하라"', ML, 6.95, LW, 0.5, { size: 21 });
     plan(s, { clicks: [
       { cue: '기둥 복도', steps: [['base', 'wipe', 0, { dir: 'l', dur: 500 }], ...seqs(range('c', n), 'rise', 200, 90), ['roof', 'drop', 1000, { by: 0.1 }], ['lab', 'slideL', 1400]] },
@@ -297,8 +297,8 @@ export default function partII({ section, newSlide, content }) {
     kicker: '03  사상가 이야기', page: pg('k0304'), title: '칸트는 **걸어 다니는 시계**', face: 'kant', name: '칸트',
     lines: [
       { text: '평생 고향 쾨니히스베르크를 거의 떠나지 않음.\n매일 **같은 시각**에 같은 길을 산책했다고 전해짐.', cue: '매일 같은 산책', h: 1.0 },
-      { text: '그래서 동네 사람들이 칸트를 보고 **시계를 맞췄다**는 이야기가 있음.', cue: '시계를 맞춤', h: 1.0 },
-      { text: '"하고 싶어서"가 아니라 "해야 하니까" 지키는 규칙', cue: '규칙의 사람', h: 0.8, sub: true },
+      { text: '그래서 동네 사람들이 칸트를 보고\n**시계를 맞췄다**는 이야기가 있음.', cue: '시계를 맞춤', h: 1.0 },
+      { text: '"하고 싶어서"가 아니라\n"해야 하니까" 지키는 규칙', cue: '규칙의 사람', h: 1.0, sub: true },
     ],
     link: '그래서 시험에서는  **의무 의식** · 도덕 법칙 → 행복할 **자격**',
     notes: '칸트는 평생 고향 쾨니히스베르크를 거의 안 떠났고, 매일 정해진 시각에 같은 길을 산책해서 동네 사람들이 칸트를 보고 시계를 맞췄다는 이야기가 전해져. (정확한 시각은 이야기마다 달라.)\n칸트 사상도 딱 이래. 하고 싶어서가 아니라 해야 하니까, 의무 의식에서 나온 행동만 도덕적 가치가 있어.\n그리고 도덕은 "어떻게 행복해질까"가 아니라 "어떻게 행복을 누릴 자격을 갖출까"를 가르쳐.\n(아퀴나스 썰) 아퀴나스는 덩치가 크고 말이 없어서 친구들이 "벙어리 황소"라고 놀렸대. 그런데 스승이 "이 황소의 울음소리가 온 세상에 울릴 것"이라고 했다는 이야기가 전해져.',
@@ -333,13 +333,13 @@ export default function partII({ section, newSlide, content }) {
 
   // ★ 썰: 벤담의 유해 → 쾌락 계산
   story(content, {
-    kicker: '03  사상가 이야기', page: pg('k0305'), title: '지금도 **런던 대학에 앉아 있는** 철학자', face: 'bentham', name: '벤담',
+    kicker: '03  사상가 이야기', page: pg('k0305'), title: '지금도 **런던 대학에 있는** 철학자', face: 'bentham', name: '벤담',
     lines: [
-      { text: '죽기 전 "내 몸을 보존해서 전시해 달라"는 유언을 남김.', cue: '유언', h: 0.8 },
-      { text: '지금도 런던 대학(UCL)에 옷을 입은 채 **앉아 있음**.\n(머리는 밀랍으로 만든 모형)', cue: '오토 아이콘', h: 1.0 },
+      { text: '죽기 전 "내 몸을 보존해서 전시해 달라"는\n유언을 남김.', cue: '유언', h: 1.0 },
+      { text: '지금도 런던 대학(UCL)에\n옷을 입은 채 **앉아 있음**. (머리는 밀랍 모형)', cue: '오토 아이콘', h: 1.0 },
       { text: '죽어서도 쓸모 있게!\n모든 것을 쾌락과 고통으로 **계산**한 사람', cue: '계산하는 사람', h: 1.0 },
     ],
-    link: '그래서 시험에서는  쾌락은 **양**으로 계산 · 최대 다수의 최대 행복',
+    link: '그래서 시험에서는  쾌락의 **양** · 최대 다수의 최대 행복',
     notes: '벤담은 죽기 전에 자기 몸을 해부해서 연구에 쓰고, 뼈대에 옷을 입혀 보존해 달라고 유언했어. 그래서 지금도 런던 대학(UCL)에 앉아 있어. 진짜 머리는 보존이 잘 안 돼서 지금은 밀랍 모형이야. 이걸 "오토 아이콘"이라고 불러.\n죽어서도 쓸모 있게, 이게 벤담다운 계산이야. 벤담은 모든 걸 쾌락과 고통의 양으로 계산했거든.\n다음 화면에서 우리도 쾌락 계산 한번 해 보자.',
   });
 
@@ -347,7 +347,7 @@ export default function partII({ section, newSlide, content }) {
   {
     const s = content({ kicker: '03  개념 05   벤담', title: '벤담처럼 **쾌락 계산**해 보자!', page: pg('k0305'),
       notes: '상황: 내가 미리 부른 택시를 탔는데, 아이 둘 데리고 급히 병원 가야 하는 사람이 택시를 찾고 있어. 양보할까?\n벤담은 관련된 모든 사람의 쾌락과 고통을 다 더하고 빼. (클릭하며 하나씩) 아이와 보호자가 빨리 가는 쾌락 +8, 내 뿌듯함 +3, 내가 다시 기다리는 불편 -3, 기다릴 친구의 불편 -2.\n합계 +6. 양보하는 게 옳아. 핵심: 결과로 판단, 모든 사람은 똑같이 한 사람으로 계산. 숫자는 가상의 크기야.' });
-    mark(s, 'sit'); tx(s, '내가 잡은 택시, 아픈 아이를 데리고 급히 병원에 가야 하는 사람에게 **양보할까?**', ML, 2.2, LW, 0.9, { size: 21, lsm: 1.2 });
+    mark(s, 'sit'); tx(s, '내가 잡은 택시, 아픈 아이를 데리고\n급히 병원에 가야 하는 사람에게 **양보할까?**', ML, 2.2, LW, 0.9, { size: 21, lsm: 1.2 });
     const R = [['아이와 보호자가 빨리 병원에 감', '+8'], ['남을 도운 나의 뿌듯함', '+3'], ['다른 택시를 기다리는 나의 불편', '−3'], ['약속 장소에서 더 기다릴 친구의 불편', '−2']];
     R.forEach(([t, v], i) => {
       const y = 3.3 + i * 0.68;
@@ -426,7 +426,7 @@ export default function partII({ section, newSlide, content }) {
     });
     mark(s, 'jy');
     face_(s, 'jeongyakyong', ML, 6.05, 1.15);
-    tx(s, [r('정약용  ', { color: C.yellow }), r('열복(관직·부귀)'), r('  과  ', { color: C.sub }), r('청복(소박한 맑은 삶)'), r(' 모두 행복, '), r('청복이 더 참된 행복', { color: C.yellow })], ML + 1.4, 6.05, FW - 1.4, 1.15, { size: 21, valign: 'middle' });
+    tx(s, [r('정약용  ', { color: C.yellow }), r('열복(관직·부귀)과 청복(소박한 맑은 삶) 모두 행복', { breakLine: true }), r('청복이 더 참된 행복', { color: C.yellow })], ML + 1.4, 6.05, FW - 1.4, 1.15, { size: 21, valign: 'middle' });
     plan(s, { clicks: [
       ...range('c', 3).map((g, i) => ({ cue: T[i][1], steps: [[g, 'rise', 0]] })),
       { cue: '정약용', steps: [['jy', 'slideL', 0]] },
@@ -437,7 +437,7 @@ export default function partII({ section, newSlide, content }) {
   {
     const s = content({ kicker: '03  개념 07   ●●○ 빈출', title: '시대에 따라 다른 **행복의 기준**', page: pg('k0307'), full: true,
       notes: '선사 시대에는 먹을 거 구하고 살아남는 게 행복. 고대 그리스는 이성과 덕. 헬레니즘은 전쟁 때문에 마음의 평온. 중세는 신앙과 구원. 근대는 시민 계급이 커지면서 자유와 평등. 현대는 자아실현과 삶의 질.\n우리나라로 오면 1970년대 산업화 시기에는 열심히 일해 가난에서 벗어나는 것, 오늘날은 일상의 작은 즐거움.' });
-    const E = [['선사', '살아남기 · 식량'], ['고대 그리스', '이성과 덕'], ['헬레니즘', '**마음의 평온**'], ['중세', '신앙 · 구원'], ['근대', '**자유와 평등**'], ['현대', '자아실현\n삶의 질']];
+    const E = [['선사', '살아남기\n식량 확보'], ['고대 그리스', '이성과 덕'], ['헬레니즘', '**마음의 평온**'], ['중세', '신앙 · 구원'], ['근대', '**자유와 평등**'], ['현대', '자아실현\n삶의 질']];
     const bw = (FW - 5 * 0.15) / 6;
     E.forEach(([t, d], i) => {
       const x = ML + i * (bw + 0.15);
@@ -514,7 +514,7 @@ export default function partII({ section, newSlide, content }) {
     const rx = ML + 8.6, rw = W - ML - rx;
     mark(s, 'par'); tx(s, '쾌락의 역설', rx, 2.25, rw, 0.5, { size: 23, color: C.yellow }); tx(s, '자극만 좇으면\n더 센 자극 → 권태·고통', rx, 2.8, rw, 0.9, { size: 18, lsm: 1.2 });
     mark(s, 'mac'); tx(s, '쾌락 기계에\n들어갈래?', rx, 4.1, rw, 1.0, { size: 26, lsm: 1.1 }); tx(s, '평생 원하는 경험을 진짜처럼.\n대신 평생 기계 안에.', rx, 5.15, rw, 0.9, { size: 16, color: C.sub, lsm: 1.2 });
-    mark(s, 'ans'); tx(s, '진정한 행복 =\n**스스로 노력해 의미 있게 사는 삶**', rx, 6.2, rw, 1.0, { size: 19, lsm: 1.2 });
+    mark(s, 'ans'); tx(s, '진정한 행복 =\n**스스로 노력해**\n**의미 있게 사는 삶**', rx, 6.0, rw, 1.3, { size: 19, lsm: 1.15 });
     plan(s, { auto: seqs(range('i', 4), 'slideL', 400, 120), clicks: [
       { cue: '모두 행복으로', steps: [...seqs(range('a', 4), 'wipe', 0, 120, { dir: 'l', dur: 400 }), ['core', 'pop', 600, { from: 0.3, over: 1.15 }], ['lab0', 'fade', 900]] },
       { cue: '쾌락의 역설', steps: [['par', 'slideR', 0]] },
@@ -540,7 +540,7 @@ export default function partII({ section, newSlide, content }) {
     const rx = ML + 8.55, rw = W - ML - rx;
     mark(s, 'obj'); tx(s, '객관적 요소', rx, 2.35, rw, 0.5, { size: 23 }); tx(s, '소득 · 주거 · 기대 수명\n교육 · 안전 · 환경', rx, 2.85, rw, 0.9, { size: 18, color: C.sub, lsm: 1.2 });
     mark(s, 'sub'); tx(s, '주관적 요소', rx, 4.0, rw, 0.5, { size: 23, color: C.yellow }); tx(s, '삶의 만족도 · 행복감', rx, 4.5, rw, 0.5, { size: 18, color: C.sub });
-    mark(s, 'msg'); tx(s, '조건이 좋다고\n만족이 **반드시** 높은 건 아님.', rx, 5.4, rw, 1.0, { size: 20, lsm: 1.2 });
+    mark(s, 'msg'); tx(s, '조건이 좋다고\n만족도가 **반드시**\n높은 건 아님.', rx, 5.4, rw, 1.3, { size: 20, lsm: 1.15 });
     plan(s, { auto: [['src', 'fade', 400], ...seqs(range('n', 5), 'fade', 500, 100), ...range('b', 5).map((g, i) => [g, 'wipe', 600 + i * 150, { dir: 'l', dur: 700 }]), ...seqs(range('v', 5), 'fade', 1300, 100), ['srcl', 'fade', 1400]], clicks: [
       { cue: '대한민국은?', steps: [['n5', 'pop', 0], ['b5', 'wipe', 300, { dir: 'l', dur: 900 }], ['v5', 'fade', 1100]] },
       { cue: '두 요소', steps: [['obj', 'slideR', 0], ['sub', 'slideR', 300]] },
@@ -581,14 +581,14 @@ export default function partII({ section, newSlide, content }) {
   {
     const s = content({ kicker: '04  미리보기', title: '행복한 삶의 **네 가지 조건**', page: pg('u04'), full: true,
       notes: '네 가지. 질 높은 정주 환경, 경제적 안정, 민주주의의 발전, 도덕적 실천과 성찰.\n시험은 사례를 주고 "어떤 조건이냐"를 많이 물어. 『택리지』면 정주 환경, 맹자 항산이면 경제적 안정, 란츠게마인데·기근이면 민주주의, 소크라테스 성찰이면 도덕적 성찰.' });
-    const T = [['01', '질 높은 정주 환경', '『택리지』'], ['02', '경제적 안정', '맹자 · 이스털린'], ['03', '민주주의의 발전', '란츠게마인데 · 센'], ['04', '도덕적 실천과 성찰', '사회적 자본 · 증자']];
+    const T = [['01', '질 높은\n정주 환경', '『택리지』'], ['02', '경제적\n안정', '맹자 · 이스털린'], ['03', '민주주의의\n발전', '란츠게마인데 · 센'], ['04', '도덕적 실천과\n성찰', '사회적 자본 · 증자']];
     const bw = (FW - 0.9) / 4;
     T.forEach(([n, t, d], i) => {
       const x = ML + i * (bw + 0.3);
       mark(s, `c${i}`);
       card(s, x, 2.4, bw, 3.4, { active: true });
       tx(s, n, x + 0.3, 2.6, bw, 0.9, { size: 48, color: C.dim });
-      tx(s, t, x + 0.3, 3.65, bw - 0.6, 1.0, { size: 25, lsm: 1.15 });
+      tx(s, t, x + 0.3, 3.65, bw - 0.5, 1.0, { size: 23, lsm: 1.15 });
       mark(s, `k${i}`); tx(s, d, x + 0.3, 4.95, bw - 0.6, 0.5, { size: 18, color: C.yellow });
     });
     plan(s, { auto: seqs(range('c', 4), 'rise', 400, 170), clicks: [{ cue: '자주 나오는 자료', steps: seqs(range('k', 4), 'pop', 0, 200) }] });
@@ -598,7 +598,7 @@ export default function partII({ section, newSlide, content }) {
   {
     const s = content({ kicker: '04  개념 01   ●●● 최다 빈출', title: '살기 좋은 곳의 조건, **『택리지』**', page: pg('k0401'), full: true,
       notes: '정주 환경은 사람이 자리 잡고 사는 곳의 자연환경과 인문환경을 다 포함해. 깨끗한 자연, 상하수도·교통·병원 같은 기반 시설, 치안·복지 같은 인문환경.\n조선 후기 이중환의 『택리지』는 살기 좋은 곳의 조건으로 네 가지를 꼽았어. 지리, 생리, 인심, 산수.\n시험 함정: 경제활동에 유리한 곳은 "생리"야. "산수"는 아름다운 경치. 그리고 『택리지』는 자연환경만 본 게 아니라 인심 같은 인문환경도 봤어.\n(맹자 썰) 맹모삼천지교 알지? 맹자 어머니가 아들 교육 때문에 세 번 이사했다는 이야기. 사는 곳이 사람을 바꾼다는 거, 이게 정주 환경이야. 요즘 학원가 근처로 이사 가는 것도 비슷하지.' });
-    const T = [['지리', '좋은 터(배산임수)', '안전·쾌적한 입지'], ['생리', '땅이 기름지고 물자가 잘 오감', '**일자리 · 경제적 여건**'], ['인심', '이웃의 정 · 좋은 풍속', '공동체 · 관계'], ['산수', '아름다운 자연 경치', '녹지 · 여가']];
+    const T = [['지리', '좋은 터(배산임수)', '안전·쾌적한 입지'], ['생리', '땅이 기름지고\n물자가 잘 오감', '**일자리 · 경제적 여건**'], ['인심', '이웃의 정\n좋은 풍속', '공동체 · 관계'], ['산수', '아름다운 자연 경치', '녹지 · 여가']];
     const bw = (FW - 0.9) / 4;
     T.forEach(([t, d, now], i) => {
       const x = ML + i * (bw + 0.3);
@@ -629,11 +629,11 @@ export default function partII({ section, newSlide, content }) {
     mark(s, 'in'); s.addShape('ellipse', { x: cx - 1.3, y: cy - 1.0, w: 2.6, h: 1.8, fill: { color: C.card2 }, line: { color: C.yellow, width: 2.5 } });
     tx(s, '중심: 시설·교통\n땅값 ↑', cx - 1.3, cy - 1.0, 2.6, 1.8, { size: 19, align: 'center', valign: 'middle', lsm: 1.15 });
     const rx = ML + 6.2, rw = W - ML - rx;
-    mark(s, 'p'); tx(s, '**공간적 불평등**', rx, 2.25, rw, 0.55, { size: 26 }); tx(s, '고소득층은 좋은 곳, 저소득층은 열악한 곳에 모임.', rx, 2.85, rw, 0.5, { size: 18, color: C.sub });
+    mark(s, 'p'); tx(s, '**공간적 불평등**', rx, 2.25, rw, 0.55, { size: 26 }); tx(s, '좋은 곳은 고소득층, 열악한 곳은 저소득층', rx, 2.85, rw, 0.5, { size: 18, color: C.sub });
     const S3 = ['저렴한 **공공 주택**', '누구나 이용하는 **대중교통**', '학교·병원·문화 시설을 **고르게**'];
     S3.forEach((t, i) => { mark(s, `s${i}`); tx(s, [r('→  ', { color: C.yellow }), ...rich(t)], rx, 3.65 + i * 0.6, rw, 0.5, { size: 21 }); });
     mark(s, 'x'); tx(s, '고급 주택가에만 문화 시설 → 격차 **더 커짐**', rx, 5.6, rw, 0.5, { size: 19, color: C.sub });
-    mark(s, 'hd'); tx(s, [r('하이데거  ', { color: C.yellow }), ...rich('참된 거주 = 소유가 아니라 땅과 존재를 **보살핌**')], rx, 6.4, rw, 0.8, { size: 19 });
+    mark(s, 'hd'); tx(s, [r('하이데거', { color: C.yellow, breakLine: true }), ...rich('참된 거주 = 소유가 아니라 땅과 존재를 **보살핌**')], rx, 6.2, rw, 0.95, { size: 17 });
     plan(s, { auto: [['out', 'pop', 400, { from: 0.6, over: 1.03 }], ['in', 'pop', 700]], clicks: [
       { cue: '공간적 불평등', steps: [['p', 'slideR', 0]] },
       { cue: '해결 방법', steps: seqs(range('s', 3), 'slideR', 0, 250) },
@@ -655,11 +655,11 @@ export default function partII({ section, newSlide, content }) {
       mark(s, `c${i}`);
       card(s, x, 3.95, 3.9, 1.6, { active: true });
       tx(s, t, x + 0.3, 4.05, 3.3, 0.65, { size: 28, color: C.yellow });
-      tx(s, [r(d), r(`  =  ${k}`, { color: C.sub })], x + 0.3, 4.75, 3.4, 0.55, { size: 19 });
+      tx(s, [r(d, { breakLine: true }), r(`= ${k}`, { color: C.sub })], x + 0.3, 4.7, 3.4, 0.8, { size: 18, lsm: 1.1 });
     });
     mark(s, 'arr'); line(s, ML + 3.95, 4.75, ML + 4.55, 4.75, { color: C.white, w: 3, arrow: true });
     mark(s, 'king'); tx(s, '그래서 왕은 백성의 생업을 **먼저** 보장 → **왕도 정치**', ML, 5.85, FW, 0.5, { size: 22 });
-    mark(s, 'ex'); tx(s, '단, **선비**는 항산이 없어도 항심을 지킴!', ML + 8.85, 3.95, FW - 8.85, 1.6, { size: 24, valign: 'middle', lsm: 1.2 });
+    mark(s, 'ex'); tx(s, '단, **선비**는\n항산이 없어도\n항심을 지킴!', ML + 8.85, 3.95, FW - 8.85, 1.6, { size: 24, valign: 'middle', lsm: 1.2 });
     mark(s, 'min'); tx(s, '민본주의(백성이 나라의 근본) ≠ 민주주의(국민이 주권자)', ML, 6.6, FW, 0.5, { size: 19, color: C.sub });
     plan(s, { auto: [['f', 'pop', 300]], clicks: [
       { cue: '맹자의 말', steps: [['b', 'slideL', 0]] },
@@ -674,14 +674,14 @@ export default function partII({ section, newSlide, content }) {
   {
     const s = content({ kicker: '04  개념 03   경제적 안정', title: '국가가 돕는 방법', page: pg('k0403'), full: true,
       notes: '국가는 사회 보장 제도로 경제적 안정을 도와. 사회 보험은 보험료를 내고 필요할 때 받는 것, 가입 의무. 국민연금, 건강 보험, 고용 보험, 산재 보험.\n공공 부조는 생활이 어려운 사람에게 세금으로 최저 생활 보장. 국민 기초 생활 보장 제도.\n사회 서비스는 돌봄·상담 같은 비금전적 지원.\n함정: "국민연금은 공공 부조" → X. 보험료를 내니까 사회 보험.\n기본 소득은 찬반이 갈려. 찬성은 행정 비용 줄고 생활 보장, 반대는 고소득층도 받으니 불평등 완화 효과 작고, 근로 의욕 줄 수 있고, 돈이 많이 든다.' });
-    const T = [['사회 보험', '보험료를 내고 필요할 때 받음\n가입 **의무**', '국민연금 · 건강 보험 · 고용 보험'], ['공공 부조', '**세금**으로 최저 생활 보장\n본인 부담 없음', '국민 기초 생활 보장 제도'], ['사회 서비스', '돌봄 · 상담 · 재활\n돈이 아닌 지원', '노인 돌봄 · 장애인 활동 지원']];
+    const T = [['사회 보험', '보험료를 내고\n필요할 때 받음 · 가입 **의무**', '국민연금 · 건강 보험\n고용 보험'], ['공공 부조', '**세금**으로 최저 생활 보장\n본인 부담 없음', '국민 기초 생활 보장 제도'], ['사회 서비스', '돌봄 · 상담 · 재활\n돈이 아닌 지원', '노인 돌봄 · 장애인 활동 지원']];
     const bw = (FW - 0.6) / 3;
     T.forEach(([t, d, e], i) => {
       const x = ML + i * (bw + 0.3);
       mark(s, `c${i}`);
       card(s, x, 2.25, bw, 2.75, { active: true });
       tx(s, t, x + 0.3, 2.4, bw - 0.6, 0.65, { size: 28, color: C.yellow });
-      tx(s, d, x + 0.3, 3.1, bw - 0.6, 0.95, { size: 19, lsm: 1.2 });
+      tx(s, d, x + 0.3, 3.1, bw - 0.6, 0.95, { size: 18, lsm: 1.2 });
       tx(s, e, x + 0.3, 4.2, bw - 0.6, 0.6, { size: 16, color: C.sub, lsm: 1.15 });
     });
     mark(s, 'trap'); tx(s, '"국민연금은 공공 부조" → **X** (보험료를 냄 = 사회 보험)', ML, 5.25, FW, 0.5, { size: 21 });
@@ -738,8 +738,8 @@ export default function partII({ section, newSlide, content }) {
     mark(s, 'why'); tx(s, '**기본권** 보장 · 참여의 **성취감과 소속감** · 시민은 참여의 **주체**', ML, 5.35, FW, 0.55, { size: 22, align: 'center' });
     mark(s, 'tb');
     const rows = [['나라', '노르웨이', '아이슬란드', '핀란드'], ['민주주의 지수', '1위', '3위', '5위'], ['세계 행복', '7위', '3위', '1위']];
-    rows.forEach((row, ri) => row.forEach((v, ci) => tx(s, v, ML + ci * 2.4, 6.1 + ri * 0.42, 2.4, 0.4, { size: 16, align: ci ? 'center' : 'left', color: ri === 0 ? C.sub : ci === 0 ? C.sub : C.white })));
-    tx(s, '민주주의 상위 나라는 행복 순위도 **대체로** 높음 (EIU·SDSN, 2023)', ML + 9.8, 6.1, FW - 9.8, 1.2, { size: 17, lsm: 1.25 });
+    rows.forEach((row, ri) => row.forEach((v, ci) => tx(s, v, ML + ci * 1.95, 6.1 + ri * 0.42, 1.95, 0.4, { size: 16, align: ci ? 'center' : 'left', color: ri === 0 ? C.sub : ci === 0 ? C.sub : C.white })));
+    tx(s, '민주주의 상위 나라는\n행복 순위도 **대체로** 높음\n(EIU·SDSN, 2023)', ML + 8.0, 6.05, FW - 8.0, 1.3, { size: 17, lsm: 1.2 });
     plan(s, { clicks: [
       { cue: '란츠게마인데', steps: [['a', 'slideL', 0]] },
       { cue: '센의 기근 연구', steps: [['b', 'slideR', 0]] },
@@ -760,7 +760,7 @@ export default function partII({ section, newSlide, content }) {
     const rx = ML + 7.2, rw = W - ML - rx;
     mark(s, 'h'); tx(s, '헬퍼스 하이', rx, 2.25, rw, 0.55, { size: 25, color: C.yellow }); tx(s, '남을 위해 돈을 쓴 사람이 더 행복해짐.\n금액 크기 · 고소득과는 관계없음.', rx, 2.85, rw, 0.9, { size: 18, lsm: 1.25 });
     mark(s, 'r'); tx(s, '도덕적 성찰', rx, 4.05, rw, 0.55, { size: 25, color: C.yellow }); tx(s, '증자: 하루 세 번 나를 돌아봄\n**역지사지** ↔ 아전인수', rx, 4.65, rw, 0.9, { size: 19, lsm: 1.25 });
-    mark(s, 't'); tx(s, '성찰은 한 번 깨닫고 끝? **X** → 평생 계속하는 실천', rx, 5.9, rw, 0.9, { size: 19, lsm: 1.2 });
+    mark(s, 't'); tx(s, '성찰은 한 번 깨닫고 끝? **X**\n→ 평생 계속하는 실천', rx, 5.9, rw, 0.9, { size: 19, lsm: 1.2 });
     plan(s, { clicks: [
       { cue: '헬퍼스 하이', steps: [['h', 'slideR', 0]] },
       { cue: '사람들이 이어짐', steps: [['nodes', 'pop', 0], ['edges', 'wipe', 500, { dir: 'l', dur: 1200 }], ['cap', 'rise', 1500]] },

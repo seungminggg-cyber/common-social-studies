@@ -43,6 +43,13 @@ if (!only || only === 'icons') {
   }
 }
 
+// ── 표지용 빛 번짐(둥근 그러데이션) ──
+if (!only || only === 'icons') {
+  for (const [k, c] of Object.entries({ gold: COLORS.yellow, blue: '4A6BFF' })) {
+    add(`glow-${k}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g"><stop offset="0" stop-color="#${c}" stop-opacity=".55"/><stop offset=".45" stop-color="#${c}" stop-opacity=".18"/><stop offset="1" stop-color="#${c}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g)"/></svg>`, 600, 600);
+  }
+}
+
 // ── 사상가 초상: 동그라미로 자르고 가는 테두리 ──
 if (!only || only === 'faces') {
   for (const [id, col] of Object.entries(PORTRAITS)) {

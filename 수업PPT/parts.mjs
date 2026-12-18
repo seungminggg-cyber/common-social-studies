@@ -22,7 +22,7 @@ export function menu(content, kicker, items, cur, notes) {
     mark(s, `m${i}`);
     card(s, ML + 0.3, y, FW - 0.6, 1.5, { active: true });
     tx(s, n, ML + 0.75, y, 1.5, 1.5, { size: 60, valign: 'middle', color: C.dim });
-    tx(s, t, ML + 2.35, y + 0.22, FW - 4.0, 0.65, { size: 32, color: on ? C.yellow : C.white });
+    tx(s, t, ML + 2.35, y + 0.22, FW - 3.6, 0.65, { size: 30, color: on ? C.yellow : C.white });
     tx(s, d, ML + 2.35, y + 0.88, FW - 4.0, 0.45, { size: 18, color: C.sub });
     if (done) tx(s, '완료', ML + FW - 1.9, y, 1.2, 1.5, { size: 20, color: C.sub, valign: 'middle', align: 'right' });
     mark(s, `x${i}`);

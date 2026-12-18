@@ -27,17 +27,41 @@ export default function build(pres, T) {
   const { section, newSlide, content } = T;
   // ════════════════════ 시작 ════════════════════
   section('시작');
-  // 1. 표지 — 레퍼런스 첫 화면처럼 가운데 큰 글씨
+  // 1. 표지 — MINIMAP 앞표지(유성우) + 밤하늘 별 + 별똥별(강사 2026-12-18: 교재 표지로 더 화려하게)
   {
     const s = newSlide();
-    mark(s, 'a'); tx(s, '통합사회 겨울 특강', 0, 1.55, W, 0.6, { size: 26, color: C.sub, align: 'center', cs: 2 });
-    mark(s, 'ln'); line(s, W / 2 - 3.2, 2.35, W / 2 + 3.2, 2.35, { color: C.white, w: 1.2, t: 50 });
-    mark(s, 'b'); tx(s, '1주차', 0, 2.55, W, 1.6, { size: 100, align: 'center' });
-    mark(s, 'c'); tx(s, '**통합적 관점**과 **행복**', 0, 4.3, W, 0.9, { size: 44, align: 'center' });
-    mark(s, 'd'); tx(s, 'MINIMAP 통합사회1  Ⅰ단원 01~02 · Ⅱ단원 03~04', 0, 5.3, W, 0.5, { size: 20, color: C.sub, align: 'center' });
-    mark(s, 'e'); tx(s, '2026. 12. 20 (일)   통합사회 이승민   너를위한메이트학원', 0, 7.2, W, 0.45, { size: 17, color: C.dim, align: 'center' });
-    s.notes = '자, 반가워. 오늘부터 10주 동안 통합사회1·2를 한 바퀴 돌 거야.\n오늘은 첫 시간이니까 통합사회의 출발점인 "관점"과, 모든 사람이 바라는 "행복"을 배운다.';
-    plan(s, { auto: [['a', 'fade', 0], ['ln', 'wipe', 200, { dir: 'l', dur: 600 }], ['b', 'pop', 450], ['c', 'rise', 900], ['d', 'fade', 1300], ['e', 'fade', 1500]] });
+    // 별: 자리를 정해 두고(난수 고정) 작은 점을 흩뿌림, 몇 개는 계속 반짝임
+    let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const stars = Array.from({ length: 90 }, () => [rnd() * W, rnd() * H, 0.025 + rnd() * 0.05, rnd() < 0.18])
+      .filter(([x, y]) => !(x < 7.3 && y > 1.2 && y < 7.9)); // 글자 자리는 비움
+    mark(s, 'st');
+    stars.filter((x) => !x[3]).forEach(([x, y, d]) => s.addShape('ellipse', { x, y, w: d, h: d, fill: { color: C.white, transparency: 35 }, line: { type: 'none' } }));
+    mark(s, 'tw');
+    stars.filter((x) => x[3]).forEach(([x, y, d]) => s.addShape('ellipse', { x, y, w: d * 1.6, h: d * 1.6, fill: { color: C.yellow }, line: { type: 'none' } }));
+    // 별똥별 세 줄(오른쪽 위 → 왼쪽 아래)
+    const meteors = [[5.6, 0.1, 3.2, 1.1], [7.3, 0.15, 6.3, 0.95], [13.25, 7.0, 12.7, 8.1]];
+    meteors.forEach(([x1, y1, x2, y2], i) => { mark(s, `m${i}`); line(s, x1, y1, x2, y2, { color: C.white, w: 1.5, t: 25 }); });
+    // 표지 + 뒤의 빛
+    const ch = 7.25, cw = ch * 1100 / 1554, cx = W - 0.75 - cw, cy = (H - ch) / 2;
+    mark(s, 'gl'); img(s, join(ART, 'glow-blue.png'), cx - 1.6, cy - 1.0, cw + 3.2, ch + 2.0);
+    mark(s, 'gl2'); img(s, join(ART, 'glow-gold.png'), cx - 0.6, cy + ch * 0.25, cw + 1.2, cw + 1.2);
+    mark(s, 'cv'); img(s, join(ART, 'cover-t1.jpg'), cx, cy, cw, ch);
+    box(s, cx, cy, cw, ch, { line: C.white, lw: 1.2, lt: 60 });
+    // 왼쪽 글
+    mark(s, 'a'); tx(s, '통합사회 겨울 특강', ML, 1.55, 6.5, 0.55, { size: 24, color: C.sub, cs: 2 });
+    mark(s, 'ln'); line(s, ML, 2.25, ML + 4.6, 2.25, { color: C.yellow, w: 2.5 });
+    mark(s, 'b'); tx(s, '1주차', ML, 2.45, 6.5, 1.6, { size: 100, nowrap: true });
+    mark(s, 'c'); tx(s, '**통합적 관점**과\n**행복**', ML, 4.15, 6.5, 1.6, { size: 44, lsm: 1.1 });
+    mark(s, 'd'); tx(s, 'MINIMAP 통합사회1  Ⅰ단원 01~02 · Ⅱ단원 03~04', ML, 5.95, 6.6, 0.45, { size: 17, color: C.sub });
+    mark(s, 'e'); tx(s, '2026. 12. 20 (일)   통합사회 이승민   너를위한메이트학원', ML, 7.3, 6.6, 0.4, { size: 14, color: C.dim });
+    s.notes = '자, 반가워. 오늘부터 10주 동안 통합사회1·2를 한 바퀴 돌 거야. 교재는 이 MINIMAP.\n오늘은 첫 시간이니까 통합사회의 출발점인 "관점"과, 모든 사람이 바라는 "행복"을 배운다.';
+    plan(s, { auto: [
+      ['st', 'fade', 0, { dur: 900 }],
+      ['gl', 'fade', 300, { dur: 1200 }], ['cv', 'rise', 400, { by: 0.06, dur: 900 }], ['gl2', 'fade', 900, { dur: 900 }],
+      ...meteors.map((_, i) => [`m${i}`, 'wipe', 1100 + i * 350, { dir: 'r', dur: 500 }]),
+      ['a', 'fade', 700], ['ln', 'wipe', 900, { dir: 'l', dur: 600 }], ['b', 'pop', 1100], ['c', 'slideL', 1500], ['d', 'fade', 1900], ['e', 'fade', 2100],
+      ['tw', 'breathe', 200, { dur: 1300 }],
+    ] });
   }
 
   // 2. 오늘의 3시간 — 번호 목록(레퍼런스 메뉴 짜임)
@@ -90,7 +114,7 @@ export default function build(pres, T) {
   {
     const s = content({ kicker: '공부 방법', title: '이렇게 **공부하자!**', full: true,
       notes: '한 주는 이렇게 돌아가.\n일요일 수업에서 MINIMAP으로 개념을 배우고, 월요일부터 토요일까지는 MINT를 하루 30분씩 풀어.\n앱 오늘의 10문제도 매일 풀고, 다음 주 수업 시작할 때 지난주 범위 복습 테스트를 봐.\n틀린 건 내가 하나하나 확인할 거야.' });
-    const st = [['01', '일요일 수업', 'MINIMAP으로\n개념 이해'], ['02', '월~토 매일', '주간지 MINT\n하루 30분'], ['03', '매일 3분', '앱\n오늘의 10문제'], ['04', '다음 수업 시작', '복습 테스트\n오답 확인']];
+    const st = [['01', '일요일 수업', 'MINIMAP으로\n개념 이해'], ['02', '월~토 매일', '주간지 MINT\n하루 30분'], ['03', '매일 3분', '앱\n오늘의 10문제'], ['04', '다음 수업', '복습 테스트\n오답 확인']];
     const bw = (FW - 3 * 0.3) / 4;
     st.forEach(([n, t, d], i) => {
       const x = ML + i * (bw + 0.3);
@@ -113,7 +137,7 @@ export default function build(pres, T) {
     // 쪽 안 위치(쪽 크기 비율): 개념 머리 줄, 출제 빈도 점, 기출 선지 O/X 칸
     const zones = [[0.03, 0.205, 0.66, 0.035], [0.79, 0.205, 0.18, 0.035], [0.03, 0.555, 0.94, 0.14]];
     zones.forEach(([zx, zy, zw, zh], i) => { mark(s, `z${i}`); box(s, px + zx * pw, py + zy * ph, zw * pw, zh * ph, { line: C.yellow, lw: 3 }); });
-    const items = [['개념 번호', '중단원을 개념 01, 02 …로 나눔'], ['출제 빈도', '●○○ 기본  ●●○ 빈출  ●●● 최다 빈출'], ['기출 선지 O/X', '실제 시험 선지 모양 그대로'], ['한 장 정리', '중단원 끝, 개념을 한 쪽에'], ['난이도별 기출 변형', '하 · 중 · 상 문제로 마무리']];
+    const items = [['개념 번호', '중단원을 개념 01, 02 …로 나눔'], ['출제 빈도', '●○○ 기본  ●●○ 빈출\n●●● 최다 빈출'], ['기출 선지 O/X', '실제 시험 선지 모양 그대로'], ['한 장 정리', '중단원 끝, 개념을 한 쪽에'], ['난이도별 기출 변형', '하 · 중 · 상 문제로 마무리']];
     const tx0 = px + pw + 0.4, tw = ML + LW - tx0;
     items.forEach(([t, d], i) => {
       mark(s, `t${i}`);
@@ -141,7 +165,7 @@ export default function build(pres, T) {
     const s = content({ kicker: '01  생각 열기', title: '같은 시장, **네 가지 질문**', page: pg('k0106'),
       notes: '○○시 전통 시장 손님이 계속 줄고 있대. 학생 네 명이 이 문제를 탐구하겠다고 질문을 만들었어.\n하나씩 읽어 볼게. 갑은 언제부터 어떻게 변해 왔는지, 을은 어디로 옮겨 갔는지, 병은 제도가 어떤 영향을 줬는지, 정은 공정한지.\n같은 시장인데 질문이 다 다르지? 이게 오늘 배울 "관점"이야. 마지막 클릭에서 이름 붙여 볼게.' });
     mark(s, 'topic'); tx(s, '○○시 전통 시장의 손님이 해마다 줄고 있음.', ML, 2.2, LW, 0.45, { size: 21, color: C.sub });
-    const Q = [['갑', '대형 마트가 생긴 뒤 손님 수는 **언제부터, 어떻게** 변해 왔을까?', '시간적'], ['을', '상권은 **어디로** 옮겨 갔을까? 지도에 그려 보자.', '공간적'], ['병', '대형 마트 영업시간 **제한 제도**는 매출에 어떤 영향을 주었을까?', '사회적'], ['정', '대형 마트 영업 제한은 소비자의 선택권을 생각할 때 **공정할까?**', '윤리적']];
+    const Q = [['갑', '대형 마트가 생긴 뒤 손님 수는\n**언제부터, 어떻게** 변해 왔을까?', '시간적'], ['을', '상권은 **어디로** 옮겨 갔을까?\n지도에 그려 보자.', '공간적'], ['병', '대형 마트 영업시간 **제한 제도**는\n매출에 어떤 영향을 주었을까?', '사회적'], ['정', '대형 마트 영업 제한은 소비자의 선택권을\n생각할 때 **공정할까?**', '윤리적']];
     Q.forEach(([who, q, v], i) => {
       const y = 2.9 + i * 1.22;
       mark(s, `q${i}`);
@@ -162,7 +186,7 @@ export default function build(pres, T) {
       notes: '관점은 사물이나 현상을 바라보고 생각하는 태도나 방향이야. 같은 현상도 어떤 관점으로 보느냐에 따라 눈에 띄는 게 달라져.\n그리고 사회현상을 올바르게 보려면 세 가지 사고가 필요해. 객관적, 창의적, 개방적.\n시험에서는 이 셋을 섞어 놔. 특히 "편견에서 벗어나 사실과 논리로" 이건 객관적 사고야. 개방적 사고랑 바꿔치기 자주 나와.' });
     mark(s, 'def'); tx(s, '관점 = 바라보고 생각하는 **태도나 방향**', ML, 2.25, LW, 0.75, { size: 30 });
     mark(s, 'u'); under(s, ML + 4.4, 3.0, 3.45);
-    const T3 = [['객관적 사고', '선입견과 편견에서 벗어나 **사실과 논리**로 판단'], ['창의적 사고', '새로운 방법으로 보아 **처음 겪는 문제**에 대처'], ['개방적 사고', '나와 다른 생각을 이해하고 **문화의 다양성** 수용']];
+    const T3 = [['객관적 사고', '선입견과 편견에서 벗어나 **사실과 논리**로 판단'], ['창의적 사고', '새로운 방법으로 보아 **처음 겪는 문제**에 대처'], ['개방적 사고', '다른 생각을 이해하고 **문화의 다양성** 수용']];
     T3.forEach(([t, d], i) => {
       const y = 3.45 + i * 1.02;
       mark(s, `t${i}`);
@@ -193,7 +217,7 @@ export default function build(pres, T) {
       mark(s, `r${i}`);
       const y = 5.15 + i * 0.68;
       tx(s, k, ML, y, 0.9, 0.6, { size: 21, color: C.yellow, valign: 'middle' });
-      tx(s, v, ML + 1.0, y, LW - 1.0, 0.6, { size: 19, valign: 'middle' });
+      tx(s, v, ML + 1.0, y, LW - 1.0, 0.6, { size: 18, valign: 'middle' });
     });
     const d = (ax1 - ax0) * 0.42;
     plan(s, { auto: [['q', 'pop', 500]], clicks: [
@@ -289,7 +313,7 @@ export default function build(pres, T) {
       card(s, x, 3.5, w, 2.15, { active: i === 1 });
       tx(s, t, x + 0.3, 3.65, w - 0.6, 0.6, { size: 28, color: i ? C.yellow : C.white });
       tx(s, d, x + 0.3, 4.3, w - 0.6, 0.45, { size: 17, color: C.sub });
-      tx(s, e, x + 0.3, 4.85, w - 0.6, 0.65, { size: 20 });
+      tx(s, e, x + 0.3, 4.85, w - 0.6, 0.65, { size: 19 });
     });
     mark(s, 'eq'); tx(s, '윤리적 관점 = **가치 판단**', ML, 5.85, LW, 0.55, { size: 25, align: 'center' });
     mark(s, 'ex'); tx(s, [r('예시  ', { color: C.yellow }), r('자율 주행 자동차는 사고 순간 누구를 보호하도록 설계해야 할까?')], ML, 6.65, LW, 0.8, { size: 19 });
@@ -304,7 +328,7 @@ export default function build(pres, T) {
   {
     const s = content({ kicker: '01  개념 06   ●●● 최다 빈출', title: '관점 구분하기', page: pg('k0106'), full: true,
       notes: '네 관점을 한 장에 모아 보자. 시험에서는 질문이나 탐구 활동을 주고 어떤 관점인지 고르게 해.\n이 단서어를 기억해. 변화·추이·역사 나오면 시간적, 분포·이동·지역 차이면 공간적, 제도·정책·통계면 사회적, 바람직한가·공정·책임이면 윤리적.' });
-    const P4 = [['시간적', '언제부터, 어떻게\n변해 왔을까?', '변화 · 추이 · 역사\n배경 · 기원'], ['공간적', '어디에서,\n왜 그곳일까?', '위치 · 분포 · 지역 차이\n이동 · 교류'], ['사회적', '어떤 제도가\n영향을 주었을까?', '제도 · 법 · 정책\n구조 · 통계 · 설문'], ['윤리적', '이것은\n바람직한가?', '바람직한가 · 옳은가\n공정 · 책임']];
+    const P4 = [['시간적', '언제부터, 어떻게\n변해 왔을까?', '변화 · 추이 · 역사\n배경 · 기원'], ['공간적', '어디에서,\n왜 그곳일까?', '위치 · 분포\n지역 차이 · 이동'], ['사회적', '어떤 제도가\n영향을 주었을까?', '제도 · 법 · 정책\n구조 · 통계 · 설문'], ['윤리적', '이것은\n바람직한가?', '바람직한가 · 옳은가\n공정 · 책임']];
     const cw = (FW - 0.6) / 4;
     P4.forEach(([t, q, kw], i) => {
       const x = ML + i * (cw + 0.2);
@@ -392,7 +416,7 @@ export default function build(pres, T) {
       bubble(s, t, x, y + 0.45, bw, 0.85, { size: 25, tail: 'b', align: 'center', lt: 40 });
     });
     mark(s, 'ans'); tx(s, '정답은 **코끼리**', ML, 5.55, LW, 0.75, { size: 38 });
-    mark(s, 'idiom'); tx(s, [r('군맹무상(群盲撫象)  ', { color: C.yellow }), r('부분만 보고 전체를 판단하면 잘못 이해하게 됨.', { color: C.sub })], ML, 6.45, LW, 0.8, { size: 20 });
+    mark(s, 'idiom'); tx(s, [r('군맹무상(群盲撫象)', { color: C.yellow, breakLine: true }), r('부분만 보고 전체를 판단하면 잘못 이해하게 됨.', { color: C.sub })], ML, 6.45, LW, 0.8, { size: 20 });
     plan(s, { clicks: [
       ...range('b', 4).map((g, i) => ({ cue: ['벽', '기둥', '밧줄', '부채'][i], steps: [[g, 'pop', 0]] })),
       { cue: '정답 코끼리', steps: [['ans', 'pop', 0, { from: 0.4 }], ['idiom', 'slideL', 500]] },
@@ -418,7 +442,7 @@ export default function build(pres, T) {
     tx(s, '사회현상 = **사실 + 가치**\n여러 요인이 복잡하게 얽힘', rx, 2.8, rw, 1.0, { size: 22, lsm: 1.25 });
     const N = ['복잡한 현상을 **정확하고 깊이** 이해', '**근본적·다각적** 해결 방안', '인간과 세상을 보는 **통찰력**'];
     N.forEach((t, i) => { mark(s, `n${i}`); tx(s, [r(`${i + 1}  `, { color: C.yellow }), ...rich(t)], rx, 4.15 + i * 0.66, rw, 0.55, { size: 21 }); });
-    mark(s, 'trap'); tx(s, '학문을 더 잘게 나누면 통합적 관점이 생김 → **X**', rx, 6.35, rw, 0.9, { size: 20, color: C.sub, lsm: 1.2 });
+    mark(s, 'trap'); tx(s, '학문을 더 잘게 나누면\n통합적 관점이 생김 → **X**', rx, 6.35, rw, 0.9, { size: 20, color: C.sub, lsm: 1.2 });
     const mv = P4.map(([, sx, sy], i) => [`p${i}`, 'move', 0, { dx: fx(-sx * 0.95), dy: fy(-sy * 0.72), dur: 700 }]);
     plan(s, { auto: seqs(range('p', 4), 'pop', 500, 150), clicks: [
       { cue: '네 관점을 종합', steps: [...mv, ...range('p', 4).map((g) => [g, 'out', 650, { dur: 250 }]), ['core', 'pop', 750, { from: 0.3, over: 1.18 }]] },
@@ -431,7 +455,7 @@ export default function build(pres, T) {
   {
     const s = content({ kicker: '02  개념 03   ●○○ 기본 개념', title: '통합적 탐구의 과정', page: pg('k0203'), full: true,
       notes: '통합적 탐구는 네 단계야. 주제 선정, 계획 수립, 자료 수집 및 분석, 해결 방안 모색 및 선정.\n시험 포인트 두 개. 관점별 탐구 질문은 언제 만들어? 계획 수립 단계! 자료 단계 아니야.\n그리고 방안 고를 때는 적합성이랑 실현 가능성을 같이 따져.' });
-    const ST = [['01', '탐구 주제 및\n목적 선정', '통합적 관점이 필요한\n사회현상을 주제로'], ['02', '탐구 계획\n수립', '관점별 탐구 질문을\n만들고 자료 계획'], ['03', '자료 수집 및\n분석', '자료를 비교·분석하고\n연관성을 찾아 종합'], ['04', '해결 방안\n모색 및 선정', '적합성 + 실현 가능성\n→ 보고서']];
+    const ST = [['01', '탐구 주제 및\n목적 선정', '통합적 관점이 필요한\n사회현상을 주제로'], ['02', '탐구 계획\n수립', '관점별 탐구 질문을\n만들고 자료 계획'], ['03', '자료 수집 및\n분석', '자료를 비교·분석하고\n연관성을 찾아 종합'], ['04', '해결 방안\n모색 및 선정', '적합성 + 실현 가능성\n따져 방안 선정']];
     const bw = (FW - 3 * 0.45) / 4;
     ST.forEach(([n, t, d], i) => {
       const x = ML + i * (bw + 0.45);
@@ -439,7 +463,7 @@ export default function build(pres, T) {
       card(s, x, 2.35, bw, 3.1, { active: i === 1 });
       tx(s, n, x + 0.3, 2.5, bw, 0.8, { size: 40, color: i === 1 ? C.yellow : C.dim });
       tx(s, t, x + 0.3, 3.3, bw - 0.5, 0.95, { size: 22, lsm: 1.1 });
-      tx(s, d, x + 0.3, 4.35, bw - 0.45, 0.9, { size: 16, color: C.sub, lsm: 1.25 });
+      tx(s, d, x + 0.3, 4.35, bw - 0.45, 0.9, { size: 15, color: C.sub, lsm: 1.25 });
       if (i < 3) { mark(s, `a${i}`); line(s, x + bw + 0.08, 3.9, x + bw + 0.37, 3.9, { color: C.white, w: 2.5, arrow: true }); }
     });
     mark(s, 'pt'); tx(s, '관점별 질문은 **"탐구 계획 수립"** 단계에서 만듦.', ML, 5.85, FW, 0.55, { size: 25 });

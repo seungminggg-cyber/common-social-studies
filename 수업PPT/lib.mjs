@@ -52,14 +52,93 @@ export function rich(str, o = {}) {
   });
   return out;
 }
+// 줄바꿈은 자동으로 하지 않는다(wrap: false). 강사 PC에 Pretendard가 없으면 폭이 넓은 맑은 고딕으로 바뀌어
+//   애매한 곳에서 줄이 넘어갔음(2026-12-18 강사). 줄을 나눌 곳은 글에 '\n'으로 직접 적고,
+//   build 뒤 checkLines()가 맑은 고딕 기준으로 넉넉히 재어 칸을 넘는 줄을 알려 준다.
+export const TEXTS = [];
+const plainOf = (t) => (typeof t === 'string' ? t : t.map((x) => x.text + (x.options?.breakLine ? '\n' : '')).join(''));
 export function tx(s, text, x, y, w, h, o = {}) {
-  const t = typeof text === 'string' && text.includes('**') ? rich(text, o) : text;
+  let t = typeof text === 'string' && text.includes('**') ? rich(text, o) : text;
+  const before = plainOf(t);
+  if (o.nowrap !== true) t = autoWrap(t, w, o.size || 22);
+  const plain = plainOf(t).replace(/\*\*/g, '');
+  TEXTS.push({ s, text: plain, w, h, size: o.size || 22, lsm: o.lsm || 1.15, auto: before.replace(/\*\*/g, '') !== plain });
   s.addText(t, {
-    x, y, w, h, isTextBox: true, margin: o.margin ?? 0,
+    x, y, w, h, isTextBox: true, margin: o.margin ?? 0, wrap: false,
     fontFace: 'Pretendard', bold: !o.light, fontSize: o.size || 22, color: o.color || C.white,
     align: o.align || 'left', valign: o.valign || 'top', lineSpacingMultiple: o.lsm || 1.15,
     charSpacing: o.cs, paraSpaceAfter: o.psa, fit: 'none', rotate: o.rotate,
   });
+}
+// 칸보다 긴 줄은 어절(띄어쓰기) 경계에서만 나눈다. 줄 길이가 고르게 되도록 나누고,
+//   쉼표·마침표·물음표 뒤에서 나누는 것을 더 좋아한다(낱말 가운데서 끊기지 않게).
+function breakLine(line, w, size) {
+  if (lineWidth(line, size) <= w) return [line];
+  const words = line.split(' ');
+  const n = words.length;
+  const wid = (i, j) => lineWidth(words.slice(i, j).join(' '), size);
+  // best[i] = words[i..]를 나누는 가장 좋은 [비용, 다음 시작]
+  const best = Array(n + 1).fill(null); best[n] = [0, n];
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = i + 1; j <= n; j++) {
+      const lw = wid(i, j);
+      if (lw > w && j > i + 1) break;
+      const last = j === n;
+      const end = words[j - 1].slice(-1);
+      let c = (w - lw) ** 2 + 4; // 줄마다 남는 폭의 제곱 → 줄 길이가 고르게, 줄 하나마다 비용 → 줄 수는 적게
+      if (!last && /[,.?!)]/.test(end)) c -= 1.2; // 쉼표·마침표 뒤에서 나누기를 좋아함
+      if (last && j - i === 1) c += 3; // 마지막 줄에 어절 하나만 남지 않게
+      if (best[j] && (!best[i] || c + best[j][0] < best[i][0])) best[i] = [c + best[j][0], j];
+    }
+  }
+  const out = []; let i = 0;
+  while (i < n) { const j = best[i][1]; out.push(words.slice(i, j).join(' ')); i = j; }
+  return out;
+}
+function autoWrap(t, w, size) {
+  if (typeof t === 'string') return t.split('\n').map((ln) => breakLine(ln, w, size).join('\n')).join('\n');
+  // 글자 조각 배열: 줄 단위로 평문을 만들어 나눈 뒤, 나눈 자리에서 조각을 쪼갠다
+  const lines = [[]];
+  for (const run of t) { lines.at(-1).push(run); if (run.options?.breakLine) lines.push([]); }
+  const out = [];
+  for (const L of lines) {
+    if (!L.length) continue;
+    const plain = L.map((x) => x.text).join('');
+    const parts = breakLine(plain, w, size);
+    if (parts.length === 1) { out.push(...L); continue; }
+    // 나눌 위치(평문 글자 번호) 모으기
+    const cuts = []; let pos = 0;
+    for (const p of parts.slice(0, -1)) { pos += p.length; cuts.push(pos); pos += 1; } // 뒤 빈칸 하나 건너뜀
+    let at = 0;
+    L.forEach((run, ri) => {
+      const lastRun = ri === L.length - 1;
+      let txt = run.text, start = at;
+      at += txt.length;
+      const local = cuts.filter((c) => c >= start && c < start + txt.length).map((c) => c - start);
+      let prev = 0;
+      local.forEach((c) => {
+        out.push({ text: txt.slice(prev, c), options: { ...run.options, breakLine: true } });
+        prev = c + 1; // 빈칸 버림
+      });
+      const rest = txt.slice(prev);
+      const opt = { ...run.options }; if (!lastRun || !run.options?.breakLine) delete opt.breakLine; if (lastRun && run.options?.breakLine) opt.breakLine = true;
+      if (rest.length || !local.length) out.push({ text: rest, options: opt });
+    });
+  }
+  return out;
+}
+// 한 줄의 폭(인치) 어림: 맑은 고딕 굵게를 넉넉히 잡음(한글 1.0, 영문·숫자 0.6, 빈칸 0.35, 문장 부호 0.38 em)
+export function lineWidth(str, size) {
+  let em = 0;
+  for (const ch of str) {
+    if (/[\uAC00-\uD7A3\u3130-\u318F\u4E00-\u9FFF\u2460-\u24FF\u3000-\u303F]/.test(ch)) em += 1.0;
+    else if (ch === ' ') em += 0.35;
+    else if (/[A-Z0-9]/.test(ch)) em += 0.66;
+    else if (/[a-z]/.test(ch)) em += 0.56;
+    else if (/[·,.:;!?'"()\[\]~\-—/|]/.test(ch)) em += 0.4;
+    else em += 0.9; // 화살표·기호
+  }
+  return (em * size) / 72;
 }
 export function box(s, x, y, w, h, o = {}) {
   s.addShape(o.shape || (o.round ? 'roundRect' : 'rect'), {

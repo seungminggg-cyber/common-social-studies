@@ -40,3 +40,12 @@ python3 board_preview.py --pdf out/1주차-미리보기.pdf --all --out 1주차-
 - 시간: 안내 10 · Ⅰ 35 · 쉬기 · 03 55 · 쉬기 · 04 40 · 문제·정리 20분(썰을 넣으며 Ⅰ 5분을 03으로, 노트에 '⏱ 시각' 표시).
 - 사상가 썰(강사 2026-12-18): 화면 5개(소크라테스 신탁, 에피쿠로스 미식가, 스토아 이름, 칸트 산책, 벤담 유해), 나머지는 노트(아리스토텔레스·아퀴나스·밀·석가모니·노자·정약용·맹모삼천지교). 확인된 사실과 '전해지는 이야기'를 구분해 적음.
 - 문제 풀이: 개념서 최종본 번호 Ⅰ 5·8번, Ⅱ 3·5·13·17번. 그래프(이스털린, 소득과 행복)는 `palette.mjs` CHARTS → 선을 하나씩 닦아내기로 그림.
+
+## 줄바꿈 규칙 (강사 2026-12-18: "문장이 애매하게 끊긴다")
+- 강사 PC에 Pretendard가 없으면 폭이 넓은 맑은 고딕으로 바뀌어, PowerPoint가 낱말 가운데서 줄을 넘겼음.
+- 그래서 모든 글상자는 **자동 줄바꿈을 끔**(`wrap: false`). 줄은 글에 `\n`으로 직접 나누고(의미 덩어리에서), 칸보다 긴 줄은
+  `lib.mjs`의 `autoWrap`이 **어절(띄어쓰기) 경계에서만**, 줄 길이가 고르게, 쉼표·마침표 뒤를 좋아하며 나눈다.
+- 폭은 맑은 고딕 굵게 기준으로 넉넉히 어림(`lineWidth`). `node build.mjs 1` 뒤 `out/line-check.txt`(넘침 0이어야 함),
+  `out/auto-wrap.txt`(자동으로 나눈 곳 — 개념 화면은 여기서 보고 손으로 `\n`을 넣어 다듬음).
+- 표지: MINIMAP 앞표지(유성우 G3)를 `python3 -I cover.py`로 `out/art/cover-t1.jpg`에(먼저 기출변형에서 `node cover/build-cover.mjs mmapnight2 G3 quick`).
+- 글꼴 설치 파일: `out/Pretendard-글꼴-설치용.zip`(textbook/node_modules/pretendard의 TTF, OFL).
