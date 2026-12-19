@@ -21,7 +21,7 @@ export const ICONS = Object.fromEntries([
   'list-details', 'chart-dots', 'flag', 'mood-smile', 'leaf', 'alert-triangle', 'pencil', 'square-check', 'file-text', 'route',
   'map-2', 'gavel', 'heart', 'repeat', 'eye', 'stethoscope', 'building-skyscraper', 'bus', 'quote', 'chalkboard', 'zoom-question',
   'news', 'chart-bar', 'message-circle', 'arrows-split', 'puzzle', 'search', 'coffee', 'player-play', 'calendar-week', 'car',
-  'ban', 'check', 'x', 'arrow-right', 'question-mark', 'speakerphone', 'wind', 'user', 'temperature-sun', 'ice-cream', 'device-gamepad-2', 'brand-instagram', 'brand-youtube',
+  'ban', 'check', 'x', 'arrow-right', 'question-mark', 'speakerphone', 'wind', 'user', 'temperature-sun', 'crown', 'building-bank', 'coin', 'trees', 'book', 'leaf', 'ice-cream', 'device-gamepad-2', 'brand-instagram', 'brand-youtube',
 ].map((n) => [n, ALL]));
 // 사상가 초상(그림 파일 이름 pt-<id>.jpg) → 테두리 색
 export const PORTRAITS = {

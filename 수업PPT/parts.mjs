@@ -143,7 +143,11 @@ export function problemSlide(content, P) {
     P.choices.forEach((c, i) => tx(s, `${'①②③④⑤'[i]} ${c}`, ML + i * cw, cy, cw, 0.5, { size: 20 }));
     mark(s, 'ans'); ring(s, ML + (P.answer - 1) * cw - 0.14, cy - 0.12, 0.66, 0.66, C.yellow, 4.5);
   }
-  mark(s, 'why'); tx(s, [r(`정답 ${'①②③④⑤'[P.answer - 1]}   `, { color: C.yellow }), r(P.why, { color: C.sub })], ML, 7.05, FW, 0.8, { size: 17, lsm: 1.15 });
+  // 해설: 선지·보기가 오른쪽 단에 있으면 왼쪽 단(자료 아래)에 둬서 겹치지 않게(강사 2026-12-19: 79쪽 겹침)
+  mark(s, 'why');
+  const whyT = [r(`정답 ${'①②③④⑤'[P.answer - 1]}   `, { color: C.yellow }), r(P.why, { color: C.sub })];
+  if (long) tx(s, whyT, ML, Math.max(y + 0.35, 4.3), dw, 8.0 - Math.max(y + 0.35, 4.3), { size: 17, lsm: 1.2 });
+  else tx(s, whyT, ML, 7.05, FW, 0.8, { size: 17, lsm: 1.15 });
   const dataG = (P.data || []).map((_, i) => [`d${i}`, 'fade', 500 + i * 150]);
   plan(s, { auto: [['stem', 'fade', 300], ...dataG, ...(hasBogi ? [['bogi', 'slideR', 700]] : []), ['ch', 'rise', 900]], clicks: [
     ...clicks,
