@@ -19,7 +19,7 @@ const OUT = join(ROOT, 'out/art');
 mkdirSync(OUT, { recursive: true });
 const TB = join(ROOT, '../textbook');
 const ICON_DIR = join(TB, 'node_modules/@tabler/icons/icons/outline');
-const only = process.argv[2]; // 'icons' | 'faces' | 'maps' (없으면 모두)
+const only = process.argv[2]; // 'icons' | 'faces' | 'maps' | 'charts' | 'draw' (없으면 모두)
 
 const jobs = []; // { name, svg, w, h }
 const add = (name, svg, w, h) => jobs.push({ name, svg, w, h });
@@ -105,6 +105,45 @@ if (!only || only === 'charts') {
     c.series.forEach((sr, i) => add(`chart-${name}-s${i}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><path d="${smooth(sr.pts.map(([x, y]) => [X(x), Y(y)]))}" fill="none" stroke="#${COLORS[sr.color]}" stroke-width="7" stroke-linecap="round"/></svg>`, w, h));
     writeFileSync(join(OUT, `chart-${name}.json`), JSON.stringify({ aspect: w / h, ends: c.series.map((sr) => { const [x, y] = sr.pts.at(-1); return [+(X(x) / w).toFixed(4), +(Y(y) / h).toFixed(4)]; }) }));
   }
+}
+
+// ── 손그림(분필 느낌 선): 시대별 교복, 녹는 아이스크림, 온도계 ──
+if (!only || only === 'draw') {
+  const W_ = hex('text'), Y_ = hex('yellow'), D_ = '#2B2B2B';
+  const st = `stroke="${W_}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+  const head = `<circle cx="100" cy="62" r="30" fill="#111" ${st}/><path d="M88 100 L88 108 M112 100 L112 108" ${st}/>`;
+  const hair = `<path d="M70 58 Q72 28 100 28 Q130 28 131 58 Q118 44 100 46 Q84 44 70 58 Z" fill="${W_}"/>`;
+  const torso = (fill) => `<path d="M38 258 L46 136 Q50 112 82 106 L118 106 Q150 112 154 136 L162 258" fill="${fill}" ${st}/>`;
+  const fig = (body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 262">${body}${extra}</svg>`;
+  // ① 검정 교복 + 학생모(1970년대)
+  add('draw-uni1', fig(torso(D_) + head
+    + `<path d="M84 106 L84 92 L116 92 L116 106" fill="${D_}" ${st}/>`
+    + [128, 154, 180, 206, 232].map((y) => `<circle cx="100" cy="${y}" r="5" fill="${Y_}"/>`).join('')
+    + `<path d="M100 112 L100 256" stroke="${W_}" stroke-width="3"/>`
+    + `<path d="M66 44 Q66 20 100 18 Q134 20 134 44 Z" fill="${D_}" ${st}/><path d="M62 46 Q100 64 142 46" fill="none" ${st}/><circle cx="100" cy="32" r="5" fill="${Y_}"/>`), 400, 524);
+  // ② 교복 자율화(사복): 줄무늬 티셔츠
+  add('draw-uni2', fig(torso('none') + head + hair
+    + `<path d="M84 108 Q100 124 116 108" fill="none" ${st}/>`
+    + [150, 180, 210, 240].map((y) => `<path d="M${48 - (y - 136) * 0.06} ${y} L${152 + (y - 136) * 0.06} ${y}" stroke="${Y_}" stroke-width="7"/>`).join('')), 400, 524);
+  // ③ 블레이저 + 넥타이(1990년대~)
+  add('draw-uni3', fig(torso(D_) + head + hair
+    + `<path d="M84 106 L100 170 L116 106 Z" fill="${W_}"/>`
+    + `<path d="M96 112 L104 112 L108 160 L100 172 L92 160 Z" fill="${Y_}"/>`
+    + `<path d="M82 106 L100 186 L118 106" fill="none" ${st}/><path d="M100 186 L100 256" stroke="${W_}" stroke-width="3"/>`
+    + `<rect x="120" y="140" width="22" height="6" fill="${Y_}"/>`), 400, 524);
+  // ④ 요즘 생활복(후드 집업)
+  add('draw-uni4', fig(`<path d="M58 112 Q48 60 100 24 Q152 60 142 112" fill="${D_}" ${st}/>` + torso(D_) + head + hair
+    + `<path d="M100 112 L100 256" stroke="${Y_}" stroke-width="5"/>`
+    + `<path d="M88 112 L84 150 M112 112 L116 150" ${st}/><circle cx="84" cy="154" r="4" fill="${W_}"/><circle cx="116" cy="154" r="4" fill="${W_}"/>`
+    + `<path d="M58 206 L90 206 L90 236 L56 236 M142 206 L110 206 L110 236 L144 236" fill="none" ${st}/>`), 400, 524);
+  // 녹는 아이스크림: 콘·아이스크림(본체)과 흘러내리는 방울(따로 → 떨어지게)
+  const cone = `<path d="M60 120 L100 250 L140 120 Z" fill="#2B2B2B" ${st}/><clipPath id="cc"><path d="M60 120 L100 250 L140 120 Z"/></clipPath><g clip-path="url(#cc)"><path d="M70 150 L124 120 M80 182 L134 150 M90 214 L128 180 M76 122 L118 230 M96 120 L126 184" stroke="${W_}" stroke-width="3" opacity=".6"/></g>`;
+  const scoop = `<path d="M48 124 Q40 70 100 56 Q160 70 152 124 Q146 140 138 128 Q130 150 120 130 Q110 158 100 132 Q88 146 80 130 Q70 150 62 128 Q54 138 48 124 Z" fill="${Y_}" ${st}/><path d="M78 82 Q92 72 104 76" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>`;
+  add('draw-ice', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">${cone}${scoop}</svg>`, 400, 600);
+  add('draw-drip', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><path d="M64 128 Q60 176 66 196 Q72 210 76 194 Q78 170 72 128 Z" fill="${Y_}"/><path d="M128 128 Q126 200 132 224 Q138 240 142 222 Q144 190 138 128 Z" fill="${Y_}"/><ellipse cx="96" cy="292" rx="34" ry="7" fill="${Y_}"/></svg>`, 400, 600);
+  // 온도계: 유리관과 수은 기둥(따로 → 아래에서 위로 차오르게)
+  add('draw-thermo', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 300"><path d="M28 230 L28 28 Q28 10 40 10 Q52 10 52 28 L52 230" fill="none" ${st}/><circle cx="40" cy="254" r="26" fill="none" ${st}/>${[50, 90, 130, 170, 210].map((y) => `<path d="M56 ${y} L68 ${y}" stroke="${W_}" stroke-width="4"/>`).join('')}</svg>`, 160, 600);
+  add('draw-merc', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 300"><rect x="34" y="22" width="12" height="230" rx="6" fill="${Y_}"/><circle cx="40" cy="254" r="19" fill="${Y_}"/></svg>`, 160, 600);
 }
 
 // ── 한 장에 모아 그린 뒤 하나씩 잘라 저장 ──

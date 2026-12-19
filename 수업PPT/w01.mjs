@@ -22,6 +22,7 @@ const PG = { u01: 6, k0101: 6, k0102: 6, k0103: 7, k0104: 7, k0105: 8, k0106: 8,
   u03: 26, k0302: 27, k0303: 30, s03: 47, x03: 50, u04: 53, s04: 64, x04: 66 };
 const pg = (k) => `MINIMAP ${PG[k]}쪽`;
 const fx = (x) => +(x / W).toFixed(4), fy = (y) => +(y / H).toFixed(4); // 이동 경로용(화면 비율)
+const RX0 = ML + LW + 0.3; // 오른쪽 빈자리(강사 자리)에 그림을 둘 때 왼쪽 끝
 
 export default function build(pres, T) {
   const { section, newSlide, content } = T;
@@ -66,7 +67,7 @@ export default function build(pres, T) {
 
   // 2. 오늘의 3시간 — 번호 목록(레퍼런스 메뉴 짜임)
   {
-    const s = content({ kicker: '오늘 수업', title: '오늘의 **3시간**',
+    const s = content({ kicker: '오늘 수업', title: '수업구성',
       notes: '오늘 3시간은 이렇게 가.\n처음 10분은 교재랑 공부법 안내, 그다음 Ⅰ단원 통합적 관점 35분.\n쉬고 나서 03 행복의 기준과 의미 55분, 여기가 사상가가 많아서 오늘 제일 중요해.\n한 번 더 쉬고 04 행복한 삶의 조건 40분, 마지막 20분은 기출 변형 문제 풀고 정리해.' });
     const L = [['10:00', '안내 · 공부 방법', '10분'], ['10:10', 'Ⅰ 통합적 관점', '35분'], ['10:45', '쉬는 시간', '10분'], ['10:55', 'Ⅱ-03 행복의 기준과 의미', '55분'], ['11:50', '쉬는 시간', '10분'], ['12:00', 'Ⅱ-04 행복한 삶을 실현하기 위한 조건', '40분'], ['12:40', '문제 풀이 · 정리', '20분']];
     L.forEach(([t, n, m], i) => {
@@ -77,13 +78,12 @@ export default function build(pres, T) {
       tx(s, n, ML + 1.45, y, 5.6, 0.55, { size: brk ? 19 : 23, color: brk ? C.dim : C.white, valign: 'middle' });
       tx(s, m, ML + LW - 1.1, y, 1.1, 0.55, { size: 18, color: C.sub, align: 'right', valign: 'middle' });
     });
-    mark(s, 'tag'); tx(s, '오늘의 승부처', ML + LW - 3.2, 2.3 + 3 * 0.75, 2.0, 0.55, { size: 18, color: C.yellow, align: 'right', valign: 'middle' });
-    plan(s, { auto: seqs(range('l', 7), 'slideL', 500, 110), clicks: [{ cue: '오늘의 승부처', steps: [['tag', 'pop', 0], ['l3', 'pulse', 350]] }] });
+    plan(s, { auto: seqs(range('l', 7), 'slideL', 500, 110) });
   }
 
   // 3. 10주 진도
   {
-    const s = content({ kicker: '10주 진도', title: '10주 동안 가는 길', full: true,
+    const s = content({ kicker: '10주 진도', title: '10주 커리큘럼', full: true,
       notes: '10주 전체 그림이야. 1~4주는 통합사회1 다섯 단원, 5~10주는 통합사회2.\n오늘이 1주차, 통합사회1 Ⅰ단원이랑 Ⅱ단원을 한 번에 나가.' });
     const x0 = 3.15, x1 = W - ML - 0.75, step = (x1 - x0) / 5;
     const row = (label, sub, ly, items, wk0, slots, p) => {
@@ -162,7 +162,7 @@ export default function build(pres, T) {
 
   // 생각 열기: 전통 시장
   {
-    const s = content({ kicker: '01  생각 열기', title: '같은 시장, **네 가지 질문**', page: pg('k0106'),
+    const s = content({ kicker: '01  생각 열기', title: '같은 시장을 주제로 **네 가지 질문**', page: pg('k0106'),
       notes: '○○시 전통 시장 손님이 계속 줄고 있대. 학생 네 명이 이 문제를 탐구하겠다고 질문을 만들었어.\n하나씩 읽어 볼게. 갑은 언제부터 어떻게 변해 왔는지, 을은 어디로 옮겨 갔는지, 병은 제도가 어떤 영향을 줬는지, 정은 공정한지.\n같은 시장인데 질문이 다 다르지? 이게 오늘 배울 "관점"이야. 마지막 클릭에서 이름 붙여 볼게.' });
     mark(s, 'topic'); tx(s, '○○시 전통 시장의 손님이 해마다 줄고 있음.', ML, 2.2, LW, 0.45, { size: 21, color: C.sub });
     const Q = [['갑', '대형 마트가 생긴 뒤 손님 수는\n**언제부터, 어떻게** 변해 왔을까?', '시간적'], ['을', '상권은 **어디로** 옮겨 갔을까?\n지도에 그려 보자.', '공간적'], ['병', '대형 마트 영업시간 **제한 제도**는\n매출에 어떤 영향을 주었을까?', '사회적'], ['정', '대형 마트 영업 제한은 소비자의 선택권을\n생각할 때 **공정할까?**', '윤리적']];
@@ -185,7 +185,6 @@ export default function build(pres, T) {
     const s = content({ kicker: '01  개념 01   ●○○ 기본 개념', title: '관점의 의미와 바람직한 사고', page: pg('k0101'),
       notes: '관점은 사물이나 현상을 바라보고 생각하는 태도나 방향이야. 같은 현상도 어떤 관점으로 보느냐에 따라 눈에 띄는 게 달라져.\n그리고 사회현상을 올바르게 보려면 세 가지 사고가 필요해. 객관적, 창의적, 개방적.\n시험에서는 이 셋을 섞어 놔. 특히 "편견에서 벗어나 사실과 논리로" 이건 객관적 사고야. 개방적 사고랑 바꿔치기 자주 나와.' });
     mark(s, 'def'); tx(s, '관점 = 바라보고 생각하는 **태도나 방향**', ML, 2.25, LW, 0.75, { size: 30 });
-    mark(s, 'u'); under(s, ML + 4.4, 3.0, 3.45);
     const T3 = [['객관적 사고', '선입견과 편견에서 벗어나 **사실과 논리**로 판단'], ['창의적 사고', '새로운 방법으로 보아 **처음 겪는 문제**에 대처'], ['개방적 사고', '다른 생각을 이해하고 **문화의 다양성** 수용']];
     T3.forEach(([t, d], i) => {
       const y = 3.45 + i * 1.02;
@@ -195,7 +194,7 @@ export default function build(pres, T) {
       tx(s, d, ML + 2.75, y, LW - 3.0, 0.86, { size: 19, valign: 'middle', color: C.sub });
     });
     mark(s, 'trap'); tx(s, '"편견에서 벗어나 사실과 논리로" = **객관적 사고** (개방적 사고 아님!)', ML, 6.75, LW, 0.5, { size: 19 });
-    plan(s, { auto: [['def', 'rise', 500], ['u', 'wipe', 1000, { dir: 'l', dur: 500 }]], clicks: [
+    plan(s, { auto: [['def', 'rise', 500]], clicks: [
       { cue: '세 가지 사고', steps: seqs(range('t', 3), 'slideL', 0, 250) },
       { cue: '자주 나오는 함정', steps: [['t1', 'dim', 0, { to: 0.3 }], ['t2', 'dim', 0, { to: 0.3 }], ['trap', 'rise', 200], ['t0', 'pulse', 600]] },
     ] });
@@ -204,7 +203,7 @@ export default function build(pres, T) {
   // 개념 02 시간적 관점 — 점이 과거에서 미래로 이동
   {
     const s = content({ kicker: '01  개념 02   ●●○ 빈출', title: '시간적 관점', page: pg('k0102'),
-      notes: '첫 번째, 시간적 관점. "언제부터, 어떻게 변해 왔을까?"를 묻는 관점이야.\n현상이 나타난 시대적 배경, 역사적 맥락에 초점을 둬. 자료는 사료, 옛 신문, 과거 통계.\n과거를 보는 이유는 현재를 이해하고 미래를 예측하기 위해서야. 선지에 "미래의 변화 방향 예측"이 나오면 시간적 관점.' });
+      notes: '첫 번째, 시간적 관점. "언제부터, 어떻게 변해 왔을까?"를 묻는 관점이야.\n현상이 나타난 시대적 배경, 역사적 맥락에 초점을 둬.\n(교복 그림) 1970년대엔 검정 교복에 모자, 1983년엔 교복 자율화로 사복, 몇 년 뒤 학교마다 교복이 다시 생겨 블레이저, 요즘은 편한 생활복까지. 왜 이렇게 바뀌었을까? 그 시대 배경을 찾는 게 시간적 관점이야. 자료는 사료, 옛 신문, 과거 통계.\n과거를 보는 이유는 현재를 이해하고 미래를 예측하기 위해서야. 선지에 "미래의 변화 방향 예측"이 나오면 시간적 관점.' });
     mark(s, 'q'); bubble(s, '**언제부터, 어떻게** 변해 왔을까?', ML, 2.2, LW, 0.95, { size: 27, tail: 'b', tx: 0.6 });
     const ay = 4.1, ax0 = ML + 0.3, ax1 = ML + LW - 0.3;
     mark(s, 'axis'); line(s, ax0, ay, ax1, ay, { color: C.white, w: 2.5, t: 30, arrow: true });
@@ -219,10 +218,18 @@ export default function build(pres, T) {
       tx(s, k, ML, y, 0.9, 0.6, { size: 21, color: C.yellow, valign: 'middle' });
       tx(s, v, ML + 1.0, y, LW - 1.0, 0.6, { size: 18, valign: 'middle' });
     });
+    // 오른쪽: 시대별 교복 그림(손그림)
+    const UNI = [['1970년대', '검정 교복'], ['1983년', '교복 자율화'], ['1990년대', '블레이저'], ['요즘', '생활복']];
+    UNI.forEach(([yr, t], i) => {
+      const x = RX0 + (i % 2) * 1.55, y = 2.05 + Math.floor(i / 2) * 2.6;
+      mark(s, `u${i}`); img(s, join(ART, `draw-uni${i + 1}.png`), x + 0.1, y, 1.3, 1.7);
+      mark(s, `ul${i}`); tx(s, `**${yr}**\n${t}`, x - 0.05, y + 1.75, 1.6, 0.7, { size: 15, align: 'center', lsm: 1.1 });
+    });
     const d = (ax1 - ax0) * 0.42;
     plan(s, { auto: [['q', 'pop', 500]], clicks: [
       { cue: '과거에서 미래로', steps: [['axis', 'wipe', 0, { dir: 'l', dur: 600 }], ['p0', 'fade', 200], ['mv', 'pop', 350], ['p1', 'fade', 900], ['mv', 'move', 900, { dx: fx(d), dur: 800 }], ['p2', 'fade', 1800], ['mv', 'move', 1800, { dx: fx(d), dur: 800 }], ['pred', 'fade', 2600]] },
       { cue: '초점·자료·예시', steps: seqs(range('r', 3), 'slideL', 0, 220) },
+      { cue: '교복 네 시대', steps: [...[0, 1, 2, 3].flatMap((i) => [[`u${i}`, 'pop', i * 450], [`ul${i}`, 'fade', i * 450 + 250]])] },
     ] });
   }
 
@@ -283,7 +290,7 @@ export default function build(pres, T) {
   // 개념 04 사회적 관점
   {
     const s = content({ kicker: '01  개념 04   ●●● 최다 빈출', title: '사회적 관점', page: pg('k0104'),
-      notes: '세 번째, 사회적 관점. 사회 구조와 제도가 개인의 생각과 행동에 어떤 영향을 주는지 봐.\n예를 들어 선거권 나이가 18세로 낮아진 뒤 청소년 정치 참여가 어떻게 달라졌는지 분석하는 거.\n자료는 설문, 통계, 면담, 참여 관찰. 그리고 이거 꼭 기억해. 정치, 경제도 사회적 관점에 들어가. "경제 문제라서 사회적 관점과 관계없다" 이러면 틀린 거야.' });
+      notes: '세 번째, 사회적 관점. 사회 구조와 제도가 개인의 생각과 행동에 어떤 영향을 주는지 봐.\n예를 들어 볼게. 너희 고등학교 들어가는 2026년 3월부터 법으로 수업 시간에 스마트폰 사용이 제한돼(초·중등교육법 개정, 교육·긴급 상황은 예외). 이 법 때문에 쉬는 시간 모습, 친구 관계, 수업 집중이 어떻게 바뀌었는지 조사하는 게 사회적 관점이야. 제도가 개인의 행동을 바꾸니까.\n(더) 호주는 16세 미만 SNS 계정을 막는 법을 만들어서 화제가 됐지. 이런 것도 다 사회적 관점의 탐구 주제야.\n자료는 설문, 통계, 면담, 참여 관찰. 그리고 이거 꼭 기억해. 정치, 경제도 사회적 관점에 들어가. "경제 문제라서 사회적 관점과 관계없다" 이러면 틀린 거야.' });
     mark(s, 'q'); bubble(s, '어떤 **구조와 제도**가 영향을 주었을까?', ML, 2.2, LW, 0.95, { size: 27, tail: 'b', tx: 0.6 });
     mark(s, 'sys'); card(s, ML + 1.6, 3.55, LW - 3.2, 0.75, { active: true });
     tx(s, '사회 구조 · 사회 제도', ML + 1.6, 3.55, LW - 3.2, 0.75, { size: 24, color: C.yellow, align: 'center', valign: 'middle' });
@@ -291,12 +298,28 @@ export default function build(pres, T) {
     mark(s, 'ppl'); [0.27, 0.5, 0.73].forEach((f) => icon(s, 'users', 'white', ML + LW * f - 0.3, 4.85, 0.6));
     tx(s, '개인의 생각과 행동', ML, 5.45, LW, 0.4, { size: 18, color: C.sub, align: 'center' });
     mark(s, 'ex');
-    tx(s, [r('예시  ', { color: C.yellow }), r('선거권 나이가 18세로 낮아진 뒤 청소년 정치 참여의 변화')], ML, 6.0, LW, 0.45, { size: 19 });
+    tx(s, [r('예시  ', { color: C.yellow }), r('수업 중 스마트폰 사용을 제한하는 법이 생긴 뒤 학교생활의 변화')], ML, 6.0, LW, 0.45, { size: 19 });
     tx(s, [r('자료  ', { color: C.yellow }), r('설문 조사 · 통계 분석 · 면담 · 참여 관찰')], ML, 6.5, LW, 0.45, { size: 19 });
     mark(s, 'stamp'); tx(s, '정치·경제도 **사회적 관점!**', ML + LW - 4.2, 7.05, 4.2, 0.55, { size: 24, align: 'right' });
+    // 오른쪽: 휴대폰 화면에 알림이 뜨다가 '사용 제한' 표시가 덮음
+    const RX = ML + LW + 0.45, px = RX + 0.55, py = 2.25, pw = 1.85, ph = 3.4;
+    mark(s, 'ph'); box(s, px, py, pw, ph, { round: true, radius: 0.22, fill: C.card, line: C.white, lw: 3 });
+    box(s, px + pw / 2 - 0.3, py + 0.14, 0.6, 0.07, { round: true, radius: 0.03, fill: C.white, line: false });
+    const NOTI = [['brand-instagram', 'SNS 알림'], ['brand-youtube', '숏폼'], ['device-gamepad-2', '게임'], ['message-circle', '단톡방']];
+    NOTI.forEach(([ic, t], i) => {
+      mark(s, `n${i}`);
+      const y = py + 0.45 + i * 0.68;
+      box(s, px + 0.15, y, pw - 0.3, 0.55, { round: true, radius: 0.12, fill: C.card2, line: C.white, lt: 50 });
+      icon(s, ic, 'white', px + 0.25, y + 0.1, 0.35);
+      tx(s, t, px + 0.7, y, pw - 0.85, 0.55, { size: 14, valign: 'middle' });
+    });
+    mark(s, 'ban');
+    s.addShape('ellipse', { x: px - 0.25, y: py + ph / 2 - 1.17, w: pw + 0.5, h: pw + 0.5, fill: { type: 'none' }, line: { color: C.yellow, width: 9 } });
+    line(s, px + 0.1, py + ph / 2 - 0.85, px + pw - 0.1, py + ph / 2 + 0.95, { color: C.yellow, w: 9 });
+    mark(s, 'law'); tx(s, '수업 중 사용 제한\n**2026년 3월 시행**', RX, py + ph + 0.2, W - ML - RX, 0.85, { size: 17, align: 'center', lsm: 1.15 });
     plan(s, { auto: [['q', 'pop', 500]], clicks: [
       { cue: '구조·제도 → 개인', steps: [['sys', 'drop', 0, { by: 0.08 }], ['arr', 'wipe', 400, { dir: 't', dur: 400 }], ['ppl', 'pop', 750]] },
-      { cue: '예시·자료', steps: [['ex', 'slideL', 0]] },
+      { cue: '예시: 휴대폰 법', steps: [['ph', 'rise', 0], ...seqs(range('n', 4), 'pop', 400, 230), ['ban', 'pop', 1500, { from: 2.0, over: 0.92 }], ['ban', 'teeter', 2050], ['law', 'fade', 2100], ['ex', 'slideL', 2300]] },
       { cue: '정치·경제', steps: [['stamp', 'pop', 0, { from: 2.2, over: 0.92 }], ['stamp', 'teeter', 600]] },
     ] });
   }
@@ -346,10 +369,12 @@ export default function build(pres, T) {
   // 비교: 소재가 아니라 초점
   {
     const s = content({ kicker: '01  비교', title: '**소재**가 아니라 **초점**을 보자!', page: pg('s01'),
-      notes: '가장 많이 틀리는 이유: 소재만 보고 고르는 거야. "고령화"라는 같은 소재로 네 관점이 다 나와.\n연도별 추이면 시간적, 도시와 농촌 차이면 공간적, 연금 제도면 사회적, 부양은 누구 책임이어야 하나면 윤리적.\n그리고 "제도"라는 말이 보인다고 무조건 사회적 아니야. 제도의 효과를 분석하면 사회적, 제도가 공정한지 평가하면 윤리적.' });
+      notes: '가장 많이 틀리는 이유: 소재만 보고 고르는 거야. 같은 소재로 네 관점이 다 나와. 너희가 다 아는 두바이 초콜릿으로 해 보자.\n유행이 언제 시작해서 어떻게 번졌나 → 시간적. 두바이에서 어떤 길로 우리나라까지 왔나 → 공간적. 숏폼과 알고리즘이 사람들 소비를 어떻게 바꿨나 → 사회적. 품귀일 때 웃돈 얹어 되파는 건 공정한가 → 윤리적.\n그리고 "제도"라는 말이 보인다고 무조건 사회적 아니야. 제도의 효과를 분석하면 사회적, 제도가 공정한지 평가하면 윤리적.' });
     mark(s, 'c'); card(s, ML, 2.3, 2.1, 3.65, { active: true });
-    tx(s, '고령화', ML, 2.3, 2.1, 3.65, { size: 32, align: 'center', valign: 'middle' });
-    const L = [['고령 인구의 연도별 추이', '시간적'], ['도시와 농촌의 고령화 차이', '공간적'], ['노인 복지·연금 제도의 효과', '사회적'], ['노부모 부양은 누구의 책임?', '윤리적']];
+    tx(s, '두바이\n초콜릿', ML, 2.3, 2.1, 3.65, { size: 30, align: 'center', valign: 'middle', lsm: 1.1 });
+    mark(s, 'ph'); img(s, join(ART, 'ph-dubai.jpg'), RX0, 2.3, 2.95, 2.95 * 970 / 1400);
+    tx(s, '사진: WiseWoman, CC BY 4.0', RX0, 2.3 + 2.95 * 970 / 1400 + 0.05, 2.95, 0.3, { size: 9, color: C.sub, nowrap: true });
+    const L = [['유행은 언제부터 어떻게 번졌나', '시간적'], ['두바이 → 우리나라 전파 경로', '공간적'], ['숏폼 알고리즘이 소비에 준 영향', '사회적'], ['웃돈 붙인 되팔기는 공정한가', '윤리적']];
     L.forEach(([t, v], i) => {
       const y = 2.35 + i * 0.92;
       mark(s, `l${i}`);
@@ -360,7 +385,7 @@ export default function build(pres, T) {
     mark(s, 'trap');
     tx(s, '"제도"가 보이면 무조건 사회적?', ML, 6.15, LW, 0.5, { size: 23 });
     tx(s, '효과를 **분석** → 사회적    옳은지 **평가** → 윤리적', ML, 6.7, LW, 0.5, { size: 21 });
-    plan(s, { auto: [['c', 'pop', 500]], clicks: [
+    plan(s, { auto: [['c', 'pop', 500], ['ph', 'rise', 800]], clicks: [
       { cue: '네 가지 초점', steps: range('l', 4).flatMap((g, i) => [[g, 'slideL', i * 450], [`v${i}`, 'pop', i * 450 + 250]]) },
       { cue: '제도 함정', steps: [['trap', 'rise', 0]] },
     ] });
@@ -407,7 +432,7 @@ export default function build(pres, T) {
   // 02 생각 열기: 코끼리 만지기
   {
     const s = content({ kicker: '02  생각 열기', title: '이것은 **무엇일까?**', page: pg('k0202'),
-      notes: '앞을 못 보는 사람 넷이 어떤 동물을 만지고 말해. (클릭하며 하나씩)\n"벽 같아!" "기둥 같아!" "밧줄 같아!" "커다란 부채 같아!"\n정답은? 코끼리야. 다들 일부만 만지고 전체를 안다고 한 거지. 이걸 군맹무상이라고 해.\n사회현상도 마찬가지야. 한 관점으로만 보면 코끼리 다리만 만지는 거야.' });
+      notes: '앞을 못 보는 사람 넷이 어떤 동물을 만지고 말해. (클릭하며 하나씩)\n"벽 같아!" "기둥 같아!" "밧줄 같아!" "커다란 부채 같아!"\n정답은? 코끼리야. 다들 일부만 만지고 전체를 안다고 한 거지. 이걸 군맹무상이라고 해.\n사회현상도 마찬가지야. 한 관점으로만 보면 코끼리 다리만 만지는 거야.\n(오른쪽 그림) 일본 에도 시대 화가 하나부사 잇초의 그림이야. 다들 코끼리 한 부분씩 붙잡고 있지? 원래 인도 불교 경전에 나오는 이야기야.' });
     const B = [['배를 만진 사람', '"벽 같아!"'], ['다리를 만진 사람', '"기둥 같아!"'], ['꼬리를 만진 사람', '"밧줄 같아!"'], ['귀를 만진 사람', '"커다란 부채 같아!"']];
     B.forEach(([w, t], i) => {
       const x = ML + (i % 2) * (LW / 2 + 0.1), y = 2.3 + Math.floor(i / 2) * 1.55, bw = LW / 2 - 0.1;
@@ -416,10 +441,12 @@ export default function build(pres, T) {
       bubble(s, t, x, y + 0.45, bw, 0.85, { size: 25, tail: 'b', align: 'center', lt: 40 });
     });
     mark(s, 'ans'); tx(s, '정답은 **코끼리**', ML, 5.55, LW, 0.75, { size: 38 });
+    mark(s, 'el'); const eh = 2.95 * 1014 / 1400; img(s, join(ART, 'ph-elephant.jpg'), RX0, 2.3, 2.95, eh);
+    tx(s, '하나부사 잇초 그림(1888 인쇄본)\n퍼블릭 도메인', RX0, 2.3 + eh + 0.05, 2.95, 0.45, { size: 9, color: C.sub, lsm: 1.05 });
     mark(s, 'idiom'); tx(s, [r('군맹무상(群盲撫象)', { color: C.yellow, breakLine: true }), r('부분만 보고 전체를 판단하면 잘못 이해하게 됨.', { color: C.sub })], ML, 6.45, LW, 0.8, { size: 20 });
     plan(s, { clicks: [
       ...range('b', 4).map((g, i) => ({ cue: ['벽', '기둥', '밧줄', '부채'][i], steps: [[g, 'pop', 0]] })),
-      { cue: '정답 코끼리', steps: [['ans', 'pop', 0, { from: 0.4 }], ['idiom', 'slideL', 500]] },
+      { cue: '정답 코끼리', steps: [['ans', 'pop', 0, { from: 0.4 }], ['el', 'zoom', 300], ['idiom', 'slideL', 700]] },
     ] });
   }
 
@@ -477,7 +504,7 @@ export default function build(pres, T) {
   // 02 개념 04 통합적 탐구의 실제: 폭염
   {
     const s = content({ kicker: '02  개념 04   ●●● 최다 빈출', title: '여름철 폭염 피해를 네 관점으로', page: pg('k0204'),
-      notes: '실제로 해 보자. 주제는 여름철 폭염 피해.\n시간적: 폭염 일수가 어떻게 변해 왔나. 공간적: 피해는 어느 지역에 몰리나, 열섬이 심한 곳은. 사회적: 무더위 쉼터, 야외 노동자 휴식 제도는 충분한가. 윤리적: 냉방이 어려운 취약 계층에 사회는 어떤 책임을 져야 하나.\n이걸 종합하면 쉼터 확대, 노동 보호 강화, 에너지 복지 지원처럼 여러 측면을 담은 해결책이 나와. 이게 통합적 탐구야.' });
+      notes: '실제로 해 보자. 주제는 여름철 폭염 피해. (온도계가 쭉 올라가고 아이스크림이 녹아내림) 작년 여름 기억나지? 밖에 5분만 있어도 아이스크림 다 녹던 날.\n시간적: 폭염 일수가 어떻게 변해 왔나. 공간적: 피해는 어느 지역에 몰리나, 열섬이 심한 곳은. 사회적: 무더위 쉼터, 야외 노동자 휴식 제도는 충분한가. 윤리적: 냉방이 어려운 취약 계층에 사회는 어떤 책임을 져야 하나.\n이걸 종합하면 쉼터 확대, 노동 보호 강화, 에너지 복지 지원처럼 여러 측면을 담은 해결책이 나와. 이게 통합적 탐구야.' });
     const R = [['시간적', '최근 수십 년 동안 폭염 일수는 어떻게 변해 왔을까?'], ['공간적', '폭염 피해는 어느 지역에 집중될까? 도시 열섬이 심한 곳은?'], ['사회적', '무더위 쉼터, 야외 노동자 휴식 보장 제도는 충분할까?'], ['윤리적', '냉방이 어려운 취약 계층을 위해 사회는 어떤 책임을 져야 할까?']];
     R.forEach(([t, q], i) => {
       const y = 2.3 + i * 0.95;
@@ -489,6 +516,13 @@ export default function build(pres, T) {
     mark(s, 'sum');
     tx(s, '종합하면', ML, 6.25, 1.6, 0.6, { size: 20, color: C.sub, valign: 'middle' });
     tx(s, '쉼터 확대 + 노동 보호 + **에너지 복지**', ML + 1.6, 6.25, LW - 1.6, 0.6, { size: 25, valign: 'middle' });
+    mark(s, 'th'); img(s, join(ART, 'draw-thermo.png'), RX0 + 0.1, 2.4, 0.75, 2.8);
+    mark(s, 'hg'); img(s, join(ART, 'draw-merc.png'), RX0 + 0.1, 2.4, 0.75, 2.8);
+    mark(s, 'deg'); tx(s, '**38℃**', RX0 - 0.2, 5.3, 1.4, 0.5, { size: 22, align: 'center' });
+    mark(s, 'ice'); img(s, join(ART, 'draw-ice.png'), RX0 + 1.15, 2.6, 1.75, 2.62);
+    mark(s, 'drp'); img(s, join(ART, 'draw-drip.png'), RX0 + 1.15, 2.6, 1.75, 2.62);
+    mark(s, 'melt'); tx(s, '녹는 중…', RX0 + 1.15, 5.3, 1.75, 0.5, { size: 18, align: 'center', color: C.sub });
+    s.head.push(['th', 'fade', 300], ['hg', 'wipe', 500, { dir: 'b', dur: 1600 }], ['deg', 'pop', 2000], ['ice', 'pop', 600], ['drp', 'wipe', 1400, { dir: 't', dur: 1500 }], ['melt', 'fade', 2600]);
     plan(s, { clicks: [...range('r', 4).map((g, i) => ({ cue: ['시간적', '공간적', '사회적', '윤리적'][i], steps: [[g, 'slideL', 0]] })), { cue: '종합', steps: [['sum', 'pop', 0]] }] });
   }
 

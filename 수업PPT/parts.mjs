@@ -36,10 +36,9 @@ export function menu(content, kicker, items, cur, notes) {
 export function breakSlide(newSlide, at, next) {
   const s = newSlide();
   mark(s, 'b'); tx(s, '10분 **쉬자!**', 0, 2.6, W, 1.4, { size: 80, align: 'center' });
-  mark(s, 'c'); tx(s, [r(at, { color: C.yellow }), r('에 다시 시작')], 0, 4.3, W, 0.7, { size: 30, align: 'center' });
   mark(s, 'd'); tx(s, `다음  ${next}`, 0, 5.3, W, 0.5, { size: 20, color: C.sub, align: 'center' });
   s.notes = '쉬는 시간. 화장실 다녀오고, 물 마시고.';
-  plan(s, { auto: [['b', 'pop', 0], ['c', 'rise', 500], ['d', 'fade', 800]] });
+  plan(s, { auto: [['b', 'pop', 0], ['d', 'fade', 600]] });
 }
 
 // ── 기출 선지 O/X: 문장 넷, 클릭마다 하나씩 O/X와 이유 ──
